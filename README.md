@@ -9,7 +9,7 @@ To maintain consistency, each use case folder should be named after its correspo
 
 For example, the folder for "popQA Benchmark" should be named `popqa_benchmark`, and the folder for "Agent as a Judge" should be named `agent_as_a_judge`.
 
-If your subsection covers multiple benchmarks, please still use one folder per paper section — each section maps to exactly one folder. You are free to organize files within that folder however you like. 
+If your subsection covers multiple benchmarks, please still use one folder per paper section — each section maps to exactly one folder. You are free to organize files within that folder however you like.
 
 (For example, the "Web Search Benchmarks" section contains multiple benchmarks, but they should all live under a single `web_search_benchmarks` folder.)
 
@@ -26,17 +26,17 @@ If your subsection covers multiple benchmarks, please still use one folder per p
 
 **Note: We provide an [`example_benchmark`](./example_benchmark) folder as a reference template. Please refer to its structure and README when setting up your own use case folder.**
 
-## Submission Policy
+# Submission Policy
 
-### Submitting Code
+## Submitting Code
 Each use case should be developed on its own branch (e.g., `feat/add_popqa_benchmark`). When ready, create a pull request and assign `echo-yiyiyi` (Ziyi Yang) as the reviewer. She will review whether the code structure meets the requirements and either leave comments (if changes are needed) or merge (if approved).
 
 If the reviewer requests changes, please address them promptly. Once updated, go to the pull request → Reviewers → click "Re-request review" to notify Ziyi for another round of review.
 
 
-## Suggestions
+# Suggestions
 
-### Formatting Before You Commit
+## Formatting Before You Commit
 We have configured pre-commit hooks to enforce code formatting. Please make sure your code passes all checks before committing. Run:
 
 ```bash
@@ -44,9 +44,9 @@ pip install pre-commit
 
 pre-commit install
 
-pre-commit run
+pre-commit run example_benchmark  ## replace example_benchmark with the name of your use case folder
 ```
 
 This will check your code against the configured rules and automatically fix any issues.
 
-### Submodule
+## ? Submodule
