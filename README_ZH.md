@@ -1,4 +1,4 @@
-# camel-benchmarks-and-applications
+# [benchmarks_and_applications](https://github.com/camel-ai/benchmarks_and_applications)
 CAMEL 框架论文中各类基准测试与应用的代码仓库。
 
 # 贡献指南
@@ -11,7 +11,7 @@ CAMEL 框架论文中各类基准测试与应用的代码仓库。
 
 如果你的小节包含多个基准测试，请仍然以论文章节为单位组织文件夹——每个章节严格对应一个文件夹，文件夹内部可以根据自己的代码结构自由组织。（例如，"Web Search Benchmarks" 章节包含多个基准测试，但它们都应放在同一个 `web_search_benchmarks` 文件夹下。）
 
-# Use Case 文件夹内容要求
+## Use Case 文件夹内容要求
 
 1. **【必须】** 提供一个声明 Python 版本和依赖项的文件，如 `pyproject.toml`（推荐）、`requirements.txt`、`environment.yaml` 等。
 2. **【必须】** 提供一个 `README.md` 文件，详细描述你的 use case，包括：
@@ -24,17 +24,17 @@ CAMEL 框架论文中各类基准测试与应用的代码仓库。
 
 **注：我们提供了 [`example_benchmark`](./example_benchmark) 文件夹作为参考模板。请在搭建自己的 use case 文件夹时参照其结构和 README。**
 
-# 提交规范
+## 提交规范
 
-## 提交代码
+### 提交代码
 每个 use case 应在独立分支上开发（例如 `feat/add_popqa_benchmark`）。代码完成后，创建 Pull Request 并将 `echo-yiyiyi`（Ziyi Yang）指定为 reviewer。她会审核代码结构是否符合要求，不通过会留下评论，通过则直接合并。
 
 如果 reviewer 要求修改，请尽快处理。修改完成后，前往对应 Pull Request → Reviewers → 点击 "Re-request review" 通知 Ziyi 再次审核。
 
 
-# 讨论
+## 讨论
 
-## 提交前格式化代码
+### 提交前格式化代码
 我们配置了 pre-commit hooks 来规范代码格式。请在提交前确保代码通过所有检查：
 
 ```bash
@@ -47,4 +47,4 @@ pre-commit run
 
 以上命令会检查代码是否符合规范，并自动修复格式问题。
 
-## Submodule
+### ? Submodule
