@@ -1,37 +1,52 @@
-# camel-use-cases
+# camel-benchmarks-and-applications
 Code for various benchmarks and applications in the CAMEL framework paper.
 
-# Contrubution Guidelines
+# Contribution Guidelines
 
-## 文件夹组织
+## Folder Organization
 
-为了保持统一，我修改了每个use case的名字，请大家参考最新overleaf-渲染CAMEL_camel-ai.tex看到的use case名字，根据snake case命名法作为你的use case的文件夹名，方便论文的读者找到源码。
+To maintain consistency, each use case folder should be named after its corresponding section title in the paper, using snake_case. Please refer to the latest rendered version of `CAMEL_camel-ai.tex` on Overleaf for the exact use case names.
 
-比如在论文中 popQA Benchmark的文件夹名应该是 popqa_benchmark。Agent as a Judge的文件夹名应该是 agent_as_judge。
+For example, the folder for "popQA Benchmark" should be named `popqa_benchmark`, and the folder for "Agent as a Judge" should be named `agent_as_a_judge`.
 
-如果你的subsection包含多个benchmark,请依然根据文章中的章节来区分不同的use case，即一个章节严格对应一个文件夹，但是你可以在里面根据自己的代码结构组织文件。（比如web search benchmarks包含多个benchmark，但是它们都属于web search这个章节，所以应该放在同一个文件夹下）
+If your subsection covers multiple benchmarks, please still use one folder per paper section — each section maps to exactly one folder. You are free to organize files within that folder however you like. 
 
-# Inside your use case folder/repo
+(For example, the "Web Search Benchmarks" section contains multiple benchmarks, but they should all live under a single `web_search_benchmarks` folder.)
 
-1. [必须]一个如何描述依赖的文件是必须的，比如pyproject.toml（recommended）,requirements.txt, etc.
-2. [必须]README.md 文件是必须的，用于描述你的use case的详细信息，包括：
-   - 你的use case的简要描述
-   - Step by step 的安装和运行指南，detailedly指导读者如何复现你的实验
-        - （必须）从git clone 开始指导读者，（推荐）考虑到仓库很大，推荐给出让读者可以只clone这一个benchmark的代码的命令。
-        - 如果需要使用特定的数据集，请在README.md文件中列出所有需要的数据集，并给出下载链接。
-        - 确保自己测试过从零开始，按照你的README.md文件的指导，可以完全复现你的实验和结果。
-3. [可选]如果你的实验需要配置环境变量，请在.env.example文件中列出所有需要配置的环境变量并给出示例
+# Inside Your Use Case Folder
+
+1. **[Required]** A dependency/environment specification file that declares the Python version and dependencies, such as `pyproject.toml` (recommended), `requirements.txt`, `environment.yaml`, etc.
+2. **[Required]** A `README.md` file describing your use case in detail, including:
+   - A brief description of your use case.
+   - Step-by-step installation and execution instructions that guide readers through reproducing your experiments:
+     - **(Required)** Start from `git clone`. Since this repository is large, it is **(recommended)** to provide a command that allows readers to clone only your specific benchmark (e.g., using sparse checkout).
+     - If your experiment requires specific datasets, list all of them in the README with download links.
+     - Make sure you have personally tested the entire workflow from scratch — following your own README should fully reproduce your experiments and results.
+3. **[Optional]** If your experiment requires environment variables or API keys, provide a `.env.example` file listing all required variables with example values.
+
+**Note: We provide an [`example_benchmark`](./example_benchmark) folder as a reference template. Please refer to its structure and README when setting up your own use case folder.**
+
+# Submission Policy
+
+## Submitting Code
+Each use case should be developed on its own branch (e.g., `feat/add_popqa_benchmark`). When ready, create a pull request and assign `echo-yiyiyi` (Ziyi Yang) as the reviewer. She will review whether the code structure meets the requirements and either leave comments (if changes are needed) or merge (if approved).
+
+If the reviewer requests changes, please address them promptly. Once updated, go to the pull request → Reviewers → click "Re-request review" to notify Ziyi for another round of review.
 
 
+# Suggestions
 
+## Formatting Before You Commit
+We have configured pre-commit hooks to enforce code formatting. Please make sure your code passes all checks before committing. Run:
 
-# 提交policy
+```bash
+pip install pre-commit
 
-## 在commit之前，Formatting
-我们配置了pre-commit hooks，请确保自己的代码符合pre-commit hooks的要求。运行`pre-commit run --all-files`可以检查自己的代码是否符合要求并自动修复。
+pre-commit install
 
-## 提交代码
-每个use case的代码应该创建一个自己的分支（比如`feat/add_popqa_benchmark`），提交时创建一个pull request，并assign reviewer为`echo-yiyiyi`（Ziyi Yang）.她会审核代码结构是否符合要求，并留comment（如果不通过）或者merge（如果通过）。
+pre-commit run
+```
 
-如果 reviewer 认为代码结构不符合要求，请根据 reviewer 的建议尽快进行修改，提交代码后request ziyi再次review。
+This will check your code against the configured rules and automatically fix any issues.
 
+## Submodule
