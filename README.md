@@ -1,4 +1,4 @@
-# camel-benchmarks-and-applications
+# [benchmarks_and_applications](https://github.com/camel-ai/benchmarks_and_applications)
 Code for various benchmarks and applications in the CAMEL framework paper.
 
 # Contribution Guidelines
@@ -13,7 +13,7 @@ If your subsection covers multiple benchmarks, please still use one folder per p
 
 (For example, the "Web Search Benchmarks" section contains multiple benchmarks, but they should all live under a single `web_search_benchmarks` folder.)
 
-# Inside Your Use Case Folder
+## Inside Your Use Case Folder
 
 1. **[Required]** A dependency/environment specification file that declares the Python version and dependencies, such as `pyproject.toml` (recommended), `requirements.txt`, `environment.yaml`, etc.
 2. **[Required]** A `README.md` file describing your use case in detail, including:
@@ -26,17 +26,17 @@ If your subsection covers multiple benchmarks, please still use one folder per p
 
 **Note: We provide an [`example_benchmark`](./example_benchmark) folder as a reference template. Please refer to its structure and README when setting up your own use case folder.**
 
-# Submission Policy
+## Submission Policy
 
-## Submitting Code
+### Submitting Code
 Each use case should be developed on its own branch (e.g., `feat/add_popqa_benchmark`). When ready, create a pull request and assign `echo-yiyiyi` (Ziyi Yang) as the reviewer. She will review whether the code structure meets the requirements and either leave comments (if changes are needed) or merge (if approved).
 
 If the reviewer requests changes, please address them promptly. Once updated, go to the pull request → Reviewers → click "Re-request review" to notify Ziyi for another round of review.
 
 
-# Suggestions
+## Suggestions
 
-## Formatting Before You Commit
+### Formatting Before You Commit
 We have configured pre-commit hooks to enforce code formatting. Please make sure your code passes all checks before committing. Run:
 
 ```bash
@@ -49,4 +49,4 @@ pre-commit run
 
 This will check your code against the configured rules and automatically fix any issues.
 
-## Submodule
+### Submodule
