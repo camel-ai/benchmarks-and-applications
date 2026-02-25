@@ -44,7 +44,7 @@ pip install pre-commit
 
 pre-commit install
 
-pre-commit run example_benchmark  ## replace example_benchmark with the name of your use case folder
+pre-commit run
 ```
 
 This will check your code against the configured rules and automatically fix any issues.
