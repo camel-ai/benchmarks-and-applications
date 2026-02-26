@@ -16,6 +16,7 @@ If your subsection covers multiple benchmarks, please still use one folder per p
 ## Inside Your Use Case Folder
 
 1. **[Required]** A dependency/environment specification file that declares the Python version and dependencies, such as `pyproject.toml` (recommended), `requirements.txt`, `environment.yaml`, etc.
+   (If the core code of your implementation has already been packaged as a pip package, you don't need to include the source code — just declare it as a dependency.)
 2. **[Required]** A `README.md` file describing your use case in detail, including:
    - A brief description of your use case.
    - Step-by-step installation and execution instructions that guide readers through reproducing your experiments:
@@ -27,14 +28,6 @@ If your subsection covers multiple benchmarks, please still use one folder per p
 **Note: We provide an [`example_benchmark`](./example_benchmark) folder as a reference template. Please refer to its structure and README when setting up your own use case folder.**
 
 # Submission Policy
-
-## Submitting Code
-Each use case should be developed on its own branch (e.g., `feat/add_popqa_benchmark`). When ready, create a pull request and assign `echo-yiyiyi` (Ziyi Yang) as the reviewer. She will review whether the code structure meets the requirements and either leave comments (if changes are needed) or merge (if approved).
-
-If the reviewer requests changes, please address them promptly. Once updated, go to the pull request → Reviewers → click "Re-request review" to notify Ziyi for another round of review.
-
-
-# Suggestions
 
 ## Formatting Before You Commit
 We have configured pre-commit hooks to enforce code formatting. Please make sure your code passes all checks before committing. Run:
@@ -49,4 +42,9 @@ pre-commit run
 
 This will check your code against the configured rules and automatically fix any issues.
 
-## ? Submodule
+## Submitting Code
+Each use case should be developed on its own branch (e.g., `feat/add_popqa_benchmark`). When ready, create a pull request and assign `echo-yiyiyi` (Ziyi Yang) as the reviewer. She will review whether the code structure meets the requirements and either leave comments (if changes are needed) or merge (if approved).
+
+Before requesting a review, please make sure you have completed all the checklist items in the pull request template.
+
+If the reviewer requests changes, please address them promptly. Once updated, go to the pull request → Reviewers → click "Re-request review" to notify Ziyi for another round of review.
