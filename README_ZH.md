@@ -25,7 +25,7 @@ CAMEL 框架论文中各类基准测试与应用的代码仓库。
      - 请确保你已亲自从零开始测试过——按照你的 README 指引，能够完整复现实验与结果。
 3. **【可选】** 如果实验需要配置环境变量或 API Key，请提供 `.env.example` 文件，列出所有需要配置的变量及示例值。
 
-**注：我们提供了 [`example_benchmark`](./example_benchmark) 文件夹作为参考模板。请在搭建自己的 use case 文件夹时参照其结构和 README。**
+**注：我们提供了 [`example_benchmark`](./example_benchmark) 文件夹作为参考模板。请在搭建自己的 use case 文件夹时参照其结构和 README。**(每个新的benchmark或者application文件夹和现在的example_benchmark是并列关系，不要放在example_benchmark文件夹里面)
 
 ## 提交规范
 

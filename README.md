@@ -25,7 +25,7 @@ If your subsection covers multiple benchmarks, please still use one folder per p
      - Make sure you have personally tested the entire workflow from scratch — following your own README should fully reproduce your experiments and results.
 3. **[Optional]** If your experiment requires environment variables or API keys, provide a `.env.example` file listing all required variables with example values.
 
-**Note: We provide an [`example_benchmark`](./example_benchmark) folder as a reference template. Please refer to its structure and README when setting up your own use case folder.**
+**Note: We provide an [`example_benchmark`](./example_benchmark) folder as a reference template. Please refer to its structure and README when setting up your own use case folder.** (Each new benchmark or application folder should be a sibling of `example_benchmark` — do not place it inside the `example_benchmark` folder.)
 
 # Submission Policy
 
