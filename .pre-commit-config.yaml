@@ -13,6 +13,14 @@ repos:
       exclude: ^docs/  # Ignore all docs
       additional_dependencies:
       - tomli  # for python_version < '3.11'
+  - repo: local
+    hooks:
+    - id: check-license
+      name: Check License
+      entry: python licenses/update_license.py . licenses/license_template.txt
+      language: system
+      types: [python]
+      exclude: ^(docs/|examples/usecases/)  # Ignore files under docs and examples/usecases
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.16.3
     hooks:
