@@ -14,6 +14,9 @@ CAMEL 框架论文中各类基准测试与应用的代码仓库。
 ## Use Case 文件夹内容要求
 
 1. **【必须】** 提供一个声明 Python 版本和依赖项的文件，如 `pyproject.toml`（推荐）、`requirements.txt`、`environment.yaml` 等。
+
+(如果你们的实现的核心代码已经包装成了pip package，则不需要把源码放进来，只需要声明为依赖即可)
+
 2. **【必须】** 提供一个 `README.md` 文件，详细描述你的 use case，包括：
    - use case 的简要介绍。
    - 逐步的安装与运行指南，引导读者完整复现你的实验：
@@ -25,14 +28,6 @@ CAMEL 框架论文中各类基准测试与应用的代码仓库。
 **注：我们提供了 [`example_benchmark`](./example_benchmark) 文件夹作为参考模板。请在搭建自己的 use case 文件夹时参照其结构和 README。**
 
 ## 提交规范
-
-### 提交代码
-每个 use case 应在独立分支上开发（例如 `feat/add_popqa_benchmark`）。代码完成后，创建 Pull Request 并将 `echo-yiyiyi`（Ziyi Yang）指定为 reviewer。她会审核代码结构是否符合要求，不通过会留下评论，通过则直接合并。
-
-如果 reviewer 要求修改，请尽快处理。修改完成后，前往对应 Pull Request → Reviewers → 点击 "Re-request review" 通知 Ziyi 再次审核。
-
-
-## 讨论
 
 ### 提交前格式化代码
 我们配置了 pre-commit hooks 来规范代码格式。请在提交前确保代码通过所有检查：
@@ -47,4 +42,9 @@ pre-commit run
 
 以上命令会检查代码是否符合规范，并自动修复格式问题。
 
-### ? Submodule
+### 提交代码
+每个 use case 应在独立分支上开发（例如 `feat/add_popqa_benchmark`）。代码完成后，创建 Pull Request 并将 `echo-yiyiyi`（Ziyi Yang）指定为 reviewer。她会审核代码结构是否符合要求，不通过会留下评论，通过则直接合并。
+
+请在请求 review 之前，确保已完成 Pull Request 模板中的所有 checklist 项。
+
+如果 reviewer 要求修改，请尽快处理。修改完成后，前往对应 Pull Request → Reviewers → 点击 "Re-request review" 通知 Ziyi 再次审核。
