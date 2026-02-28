@@ -1,0 +1,328 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+"""
+生成AIME题目质量对比柱状图
+用于论文插图 - 学术风格
+"""
+
+import json
+import matplotlib.pyplot as plt
+import numpy as np
+from pathlib import Path
+import seaborn as sns
+
+# 设置学术论文风格
+plt.style.use("seaborn-v0_8-paper")
+sns.set_palette("Set2")
+plt.rcParams.update(
+    {
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "DejaVu Serif"],
+        "font.size": 11,
+        "axes.labelsize": 12,
+        "axes.titlesize": 13,
+        "xtick.labelsize": 11,
+        "ytick.labelsize": 11,
+        "legend.fontsize": 10,
+        "figure.titlesize": 14,
+        "figure.dpi": 300,
+        "savefig.dpi": 300,
+        "savefig.bbox": "tight",
+        "axes.linewidth": 1.2,
+        "grid.linewidth": 0.8,
+        "lines.linewidth": 2,
+        "patch.linewidth": 1.2,
+        "xtick.major.width": 1.2,
+        "ytick.major.width": 1.2,
+        "axes.unicode_minus": False,
+    }
+)
+
+
+def load_evaluation_results():
+    """加载评估结果：优先加载完整版，否则回退旧版"""
+    base = Path(__file__).parent
+    complete = base / "llm_judge_all_results_complete.json"
+    legacy = base / "llm_judge_all_results.json"
+    if complete.exists():
+        with open(complete, "r", encoding="utf-8") as f:
+            return json.load(f)
+    with open(legacy, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def plot_overall_quality_comparison(data, output_dir):
+    """绘制总体质量对比柱状图 - 学术风格"""
+    # 提取数据
+    datasets = ["Generated", "AIME 2024", "AIME 2025"]
+    scores = [
+        data["generated"]["statistics"]["total"]["mean"],
+        data["aime_2024"]["statistics"]["total"]["mean"],
+        data["aime_2025"]["statistics"]["total"]["mean"],
+    ]
+    stds = [
+        data["generated"]["statistics"]["total"]["std"],
+        data["aime_2024"]["statistics"]["total"]["std"],
+        data["aime_2025"]["statistics"]["total"]["std"],
+    ]
+
+    # 样本数
+    n_samples = [
+        len(data["generated"]["results"]),
+        len(data["aime_2024"]["results"]),
+        len(data["aime_2025"]["results"]),
+    ]
+
+    # 学术风格颜色（柔和但专业）
+    colors = ["#E74C3C", "#3498DB", "#2ECC71"]  # 红、蓝、绿的专业配色
+
+    # 创建图表
+    fig, ax = plt.subplots(figsize=(8, 5))
+    x = np.arange(len(datasets))
+    width = 0.55
+
+    # 绘制柱状图
+    bars = ax.bar(
+        x,
+        scores,
+        width,
+        yerr=stds,
+        capsize=6,
+        color=colors,
+        alpha=0.85,
+        edgecolor="black",
+        linewidth=1.5,
+        error_kw={"linewidth": 2, "ecolor": "black", "alpha": 0.6},
+    )
+
+    # 在柱子上方显示数值和样本数
+    for i, (bar, score, std, n) in enumerate(zip(bars, scores, stds, n_samples)):
+        height = bar.get_height()
+        # 显示分数±标准差
+        ax.text(
+            bar.get_x() + bar.get_width() / 2.0,
+            height + std + 0.25,
+            f"{score:.2f}±{std:.2f}",
+            ha="center",
+            va="bottom",
+            fontsize=10,
+            fontweight="bold",
+        )
+        # 显示样本数
+        ax.text(
+            bar.get_x() + bar.get_width() / 2.0,
+            height / 2,
+            f"n={n}",
+            ha="center",
+            va="center",
+            fontsize=9,
+            color="white",
+            fontweight="bold",
+        )
+
+    # 设置标签和标题
+    ax.set_xlabel("Dataset", fontsize=13, fontweight="bold")
+    ax.set_ylabel("Overall Quality Score", fontsize=13, fontweight="bold")
+    # ax.set_title('Quality Comparison: Generated vs. AIME Benchmarks',
+    #  fontsize=14, fontweight='bold', pad=15)
+    ax.set_xticks(x)
+    ax.set_xticklabels(datasets, fontsize=12)
+    ax.set_ylim(0, 11.5)
+
+    # 添加网格线（更细致）
+    ax.yaxis.grid(True, linestyle="--", alpha=0.4, linewidth=0.8)
+    ax.set_axisbelow(True)
+
+    # 添加参考线（目标分数线）
+    ax.axhline(
+        y=7.5,
+        color="gray",
+        linestyle=":",
+        linewidth=2.5,
+        alpha=0.7,
+        label="Target Threshold (7.5)",
+        zorder=0,
+    )
+    ax.legend(fontsize=10, loc="lower right", framealpha=0.95, edgecolor="black")
+
+    # 添加边框
+    for spine in ax.spines.values():
+        spine.set_linewidth(1.2)
+
+    plt.tight_layout()
+    output_path = output_dir / "quality_comparison_overall.png"
+    plt.savefig(output_path, dpi=300, bbox_inches="tight", facecolor="white")
+    print(f"✅ 总体质量对比图已保存: {output_path}")
+
+    # 同时保存PDF版本（学术论文常用）
+    output_path_pdf = output_dir / "quality_comparison_overall.pdf"
+    plt.savefig(output_path_pdf, dpi=300, bbox_inches="tight", facecolor="white")
+    print(f"✅ PDF版本已保存: {output_path_pdf}")
+    plt.close()
+
+
+def plot_dimension_comparison(data, output_dir):
+    """绘制各维度对比柱状图 - 学术风格"""
+    dimensions = [
+        "clarity",
+        "correctness",
+        "difficulty",
+        "answer_validity",
+        "completeness",
+    ]
+    dimension_names = [
+        "Clarity",
+        "Correctness",
+        "Difficulty\nMatch",
+        "Answer\nValidity",
+        "Completeness",
+    ]
+
+    # 提取数据
+    generated_scores = [
+        data["generated"]["statistics"][dim]["mean"] for dim in dimensions
+    ]
+    aime2024_scores = [
+        data["aime_2024"]["statistics"][dim]["mean"] for dim in dimensions
+    ]
+    aime2025_scores = [
+        data["aime_2025"]["statistics"][dim]["mean"] for dim in dimensions
+    ]
+
+    # 学术风格颜色
+    colors = ["#E74C3C", "#3498DB", "#2ECC71"]
+
+    # 创建图表
+    fig, ax = plt.subplots(figsize=(12, 5.5))
+    x = np.arange(len(dimensions))
+    width = 0.26
+
+    # 绘制柱状图
+    bars1 = ax.bar(
+        x - width,
+        generated_scores,
+        width,
+        label="Generated",
+        color=colors[0],
+        alpha=0.85,
+        edgecolor="black",
+        linewidth=1.3,
+    )
+    bars2 = ax.bar(
+        x,
+        aime2024_scores,
+        width,
+        label="AIME 2024",
+        color=colors[1],
+        alpha=0.85,
+        edgecolor="black",
+        linewidth=1.3,
+    )
+    bars3 = ax.bar(
+        x + width,
+        aime2025_scores,
+        width,
+        label="AIME 2025",
+        color=colors[2],
+        alpha=0.85,
+        edgecolor="black",
+        linewidth=1.3,
+    )
+
+    # 在柱子上方显示数值
+    for bars, color in zip([bars1, bars2, bars3], colors):
+        for bar in bars:
+            height = bar.get_height()
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                height + 0.2,
+                f"{height:.1f}",
+                ha="center",
+                va="bottom",
+                fontsize=9,
+                fontweight="bold",
+            )
+
+    # 设置标签和标题
+    ax.set_xlabel("Quality Dimension", fontsize=13, fontweight="bold")
+    ax.set_ylabel("Score (1-10 scale)", fontsize=13, fontweight="bold")
+    # ax.set_title('Dimension-wise Quality Comparison',
+    #  fontsize=14, fontweight='bold', pad=15)
+    ax.set_xticks(x)
+    ax.set_xticklabels(dimension_names, fontsize=11)
+    ax.set_ylim(0, 11.5)
+
+    # 添加图例
+    ax.legend(
+        fontsize=11,
+        loc="upper right",
+        framealpha=0.95,
+        edgecolor="black",
+        ncol=3,
+        columnspacing=1.5,
+    )
+
+    # 添加网格线
+    ax.yaxis.grid(True, linestyle="--", alpha=0.4, linewidth=0.8)
+    ax.set_axisbelow(True)
+
+    # 添加边框
+    for spine in ax.spines.values():
+        spine.set_linewidth(1.2)
+
+    plt.tight_layout()
+    output_path = output_dir / "quality_comparison_dimensions.png"
+    plt.savefig(output_path, dpi=300, bbox_inches="tight", facecolor="white")
+    print(f"✅ 维度对比图已保存: {output_path}")
+
+    # 保存PDF版本
+    output_path_pdf = output_dir / "quality_comparison_dimensions.pdf"
+    plt.savefig(output_path_pdf, dpi=300, bbox_inches="tight", facecolor="white")
+    print(f"✅ PDF版本已保存: {output_path_pdf}")
+    plt.close()
+
+
+def main():
+    """主函数"""
+    print("\n📊 生成AIME质量对比图表...")
+    print("=" * 60)
+
+    # 加载数据
+    data = load_evaluation_results()
+
+    # 输出目录
+    output_dir = Path(__file__).parent / "figures"
+    output_dir.mkdir(exist_ok=True)
+
+    # 生成图表
+    plot_overall_quality_comparison(data, output_dir)
+    plot_dimension_comparison(data, output_dir)
+
+    print("=" * 60)
+    print(f"✅ 所有图表已生成！保存在: {output_dir}")
+    print("\n📝 可在LaTeX中使用以下代码插入图片：")
+    print("\\begin{figure}[htbp]")
+    print("  \\centering")
+    print(
+        "  \\includegraphics[width=0.8\\textwidth]{figures/quality_comparison_overall.png}"
+    )
+    print(
+        "  \\caption{Overall quality comparison between generated problems and AIME benchmarks.}"
+    )
+    print("  \\label{fig:quality_overall}")
+    print("\\end{figure}")
+
+
+if __name__ == "__main__":
+    main()
