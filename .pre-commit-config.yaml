@@ -10,8 +10,13 @@ repos:
     rev: v2.4.1
     hooks:
     - id: codespell
-      args: ["-L", "ABD,ajust"]
-      exclude: ^docs/  # Ignore all docs
+- repo: https://github.com/codespell-project/codespell
+    # Configuration for codespell is in pyproject.toml
+    rev: v2.4.1
+    hooks:
+    - id: codespell
+      exclude: ^(docs/|paper2poster/(assets|logo_store|requirements\.txt)/)
+      args: ["-L", "ABD,ajust,ths,experimint,rouge"]
       additional_dependencies:
       - tomli  # for python_version < '3.11'
   - repo: local
@@ -26,7 +31,7 @@ repos:
     rev: v8.16.3
     hooks:
       - id: gitleaks
-        exclude: ^docs/
+        exclude: ^(docs/|paper2poster/logo_store/)
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.4.0
     hooks:
