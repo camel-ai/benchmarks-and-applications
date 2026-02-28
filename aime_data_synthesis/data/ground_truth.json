@@ -1,0 +1,247 @@
+{
+  "summary": {
+    "total_problems": 30,
+    "valid_problems": 28,
+    "skipped_problems": 2,
+    "excluded_problems": 0
+  },
+  "ground_truth": [
+    {
+      "id": 1,
+      "problem": "Find the smallest positive integer \\( n \\) such that \\( n \\equiv 4 \\pmod{5} \\), \\( n \\equiv 3 \\pmod{7} \\), and \\( n \\equiv 2 \\pmod{9} \\).",
+      "original_answer": 164,
+      "correct_answer": "164",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 2,
+      "problem": "Let \\( f(x) = x^3 - 5x^2 + ax + b \\). Given that \\( f(2) = 0 \\) and \\( f(3) = 0 \\), find the value of \\( a + b \\).",
+      "original_answer": 6,
+      "correct_answer": "6",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 3,
+      "problem": "In triangle \\( ABC \\), \\( AB = 13 \\), \\( BC = 14 \\), and \\( CA = 15 \\). Let \\( D \\) be a point on \\( BC \\) such that \\( AD \\) is the angle bisector of \\( \\\\angle BAC \\). The circumcircle of triangle \\( ABD \\) intersects line \\( AC \\) at point \\( E \\) (other than \\( A \\)). Find the length of \\( CE \\).",
+      "original_answer": 6,
+      "correct_answer": "7",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 4,
+      "problem": "A group of 10 people includes 5 mathematicians and 5 physicists. A committee of 4 people is to be formed such that it contains at least one mathematician and at least one physicist. How many different committees can be formed?",
+      "original_answer": 200,
+      "correct_answer": "200",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 5,
+      "problem": "A standard deck of 52 playing cards is shuffled, and 3 cards are drawn at random without replacement. What is the probability that all three cards drawn are face cards (jack, queen, king)? Express your answer as a simplified fraction \\( \\frac{m}{n} \\) where \\( m \\) and \\( n \\) are relatively prime positive integers. Find \\( m+n \\).",
+      "original_answer": 102,
+      "correct_answer": "1116",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 7,
+      "problem": "Consider the sequence defined by \\( a_1 = 1 \\) and \\( a_{n+1} = a_n + \\gcd(n, a_n) \\) for \\( n \\geq 1 \\). Determine the smallest positive integer \\( k \\) such that \\( a_k \\equiv 0 \\pmod{100} \\).",
+      "original_answer": 531,
+      "correct_answer": "99",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 8,
+      "problem": "Let \\( p \\) and \\( q \\) be distinct prime numbers such that \\( p^4 + 4q^4 \\) is a perfect square. Find the smallest possible value of \\( p + q \\).",
+      "original_answer": 5,
+      "correct_answer": "NO_SOLUTION",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 9,
+      "problem": "Determine the number of positive integers \\( n \\leq 1000 \\) such that the sum of the digits of \\( n \\) is divisible by 5.",
+      "original_answer": 200,
+      "correct_answer": "199",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 10,
+      "problem": "Let \\( f(x) = x^3 - 3x + 1 \\). Find the sum of all distinct real values of \\( a \\) for which the equation \\( f(f(x)) = a \\) has exactly three distinct real solutions.",
+      "original_answer": 22,
+      "correct_answer": "NO_SOLUTION",
+      "answer_source": "manual_correction",
+      "answer_check": "correct"
+    },
+    {
+      "id": 11,
+      "problem": "Let \\( x, y, z \\) be real numbers satisfying the system of equations:\n\n\\[\nx + y + z = 6\n\\]\n\\[\nx^2 + y^2 + z^2 = 14\n\\]\n\\[\nxy + yz + zx = 7\n\\]\n\nFind the value of \\( x^3 + y^3 + z^3 \\).",
+      "original_answer": 36,
+      "correct_answer": "36",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 12,
+      "problem": "Let \\( P(x) \\) be a polynomial with integer coefficients such that \\( P(1) = 1 \\), \\( P(2) = 2 \\), and \\( P(3) = 3 \\). If \\( P(n) \\equiv n \\pmod{n^2 - n} \\) for all integers \\( n \\), find \\( P(10) \\).",
+      "original_answer": 10,
+      "correct_answer": "NO_SOLUTION",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 13,
+      "problem": "Let \\( a, b, c \\) be real numbers such that the roots of the quadratic equation \\( x^2 + ax + b = 0 \\) and \\( x^2 + bx + c = 0 \\) are all integers. If \\( a = 4 \\) and the sum of all distinct roots of these equations is 25, find the value of \\( c \\).",
+      "original_answer": 420,
+      "correct_answer": "NO_SOLUTION",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 14,
+      "problem": "In a circle with center \\( O \\) and radius 10, two chords \\( AB \\) and \\( CD \\) intersect at a point \\( P \\) inside the circle such that \\( AP = 6 \\), \\( BP = 4 \\), and \\( CP = 5 \\). Find the length of \\( PD \\).",
+      "original_answer": "24/5",
+      "correct_answer": "24/5",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 15,
+      "problem": "A regular octagon is inscribed in a circle. Let \\( S \\) be the sum of the squares of the lengths of all the diagonals of the octagon. Find the value of \\( \\frac{S}{r^2} \\), where \\( r \\) is the radius of the circle.",
+      "original_answer": 8,
+      "correct_answer": "48+8*sqrt(2)",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 16,
+      "problem": "A square with side length 8 is inscribed in a circle. A smaller circle is tangent to two adjacent sides of the square and the larger circle. Determine the radius of the smaller circle.",
+      "original_answer": 4,
+      "correct_answer": "16-8*sqrt(2)",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 18,
+      "problem": "A cylinder is inscribed in a sphere of radius 10 such that the height of the cylinder is equal to its diameter. Find the volume of the cylinder.",
+      "original_answer": "640√5π",
+      "correct_answer": "500*sqrt(5)*pi",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 19,
+      "problem": "Consider a 6x6 grid of points. A path is constructed by moving from one point to another adjacent point in the grid, either directly up, down, left, or right. How many distinct paths are there from the top-left corner to the bottom-right corner of the grid if the path must always move closer to the bottom-right corner (i.e., only moves to the right or downward are allowed)?",
+      "original_answer": 924,
+      "correct_answer": "252",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 20,
+      "problem": "A group of 10 people is seated at a round table. Find the number of distinct ways to select a subset of these people such that no two selected people are adjacent to each other at the table.",
+      "original_answer": 123,
+      "correct_answer": "123",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 21,
+      "problem": "Consider a set \\( S = \\{1, 2, 3, \\ldots, 12\\} \\). Find the number of subsets of \\( S \\) such that no two elements in the subset are consecutive integers.",
+      "original_answer": 377,
+      "correct_answer": "377",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 22,
+      "problem": "A teacher wants to distribute 15 identical candies to 5 distinct students such that each student receives at least 1 candy and no more than 5 candies. How many ways can the candies be distributed?",
+      "original_answer": 381,
+      "correct_answer": "381",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 23,
+      "problem": "In a class of 20 students, a teacher wants to form a committee of 5 students. However, two specific students, Alice and Bob, refuse to be in the committee together. How many different committees can the teacher form under this condition?",
+      "original_answer": 14688,
+      "correct_answer": "14688",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 24,
+      "problem": "A fair six-sided die is rolled four times. What is the probability that the sum of the numbers rolled is divisible by 4? Express your answer as an integer, representing the probability as a percentage.",
+      "original_answer": 25,
+      "correct_answer": "25",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 25,
+      "problem": "A box contains 5 red balls, 4 green balls, and 3 blue balls. Three balls are drawn at random without replacement. What is the probability that at least one of the balls is red? Express your answer as an integer, representing the probability as a percentage.",
+      "original_answer": 84,
+      "correct_answer": "84",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 26,
+      "problem": "A sequence of 5 coin flips results in a string of heads (H) and tails (T). What is the probability that there is at least one pair of consecutive heads in the sequence? Express your answer as an integer, representing the probability as a percentage.",
+      "original_answer": 59,
+      "correct_answer": "59",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 27,
+      "problem": "Consider the sequence defined recursively by \\( a_1 = 1 \\) and \\( a_{n+1} = a_n + n \\). \n\nDetermine the smallest positive integer \\( k \\) such that \\( a_k \\) is divisible by 100.\n\n**Solution:**\n\nFirst, let's write out the first few terms of the sequence to identify a pattern or formula:\n- \\( a_1 = 1 \\)\n- \\( a_2 = 1 + 1 = 2 \\)\n- \\( a_3 = 2 + 2 = 4 \\)\n- \\( a_4 = 4 + 3 = 7 \\)\n- \\( a_5 = 7 + 4 = 11 \\)\n- \\( a_6 = 11 + 5 = 16 \\)\n\nWe observe that \\( a_{n+1} = a_n + n \\) suggests a cumulative sum pattern. The sequence \\( a_n \\) can be expressed as:\n\\[ a_n = 1 + (1 + 2 + 3 + \\cdots + (n-1)) \\]\n\nThe sum \\( 1 + 2 + 3 + \\cdots + (n-1) \\) is the arithmetic series sum formula:\n\\[ \\frac{(n-1)n}{2} \\]\n\nThus, we have:\n\\[ a_n = 1 + \\frac{(n-1)n}{2} \\]\n\nWe want \\( a_k \\equiv 0 \\pmod{100} \\), so:\n\\[ 1 + \\frac{(k-1)k}{2} \\equiv 0 \\pmod{100} \\]\n\\[ \\frac{(k-1)k}{2} \\equiv -1 \\equiv 99 \\pmod{100} \\]\n\nMultiplying both sides by 2, we need:\n\\[ (k-1)k \\equiv 198 \\pmod{200} \\]\n\nWe need to find the smallest \\( k \\) for which this congruence holds. Testing values:\n- \\( k = 20 \\), then \\( (k-1)k = 19 \\times 20 = 380 \\equiv 180 \\pmod{200} \\)\n- \\( k = 21 \\), then \\( (k-1)k = 20 \\times 21 = 420 \\equiv 20 \\pmod{200} \\)\n- \\( k = 22 \\), then \\( (k-1)k = 21 \\times 22 = 462 \\equiv 62 \\pmod{200} \\)\n- \\( k = 23 \\), then \\( (k-1)k = 22 \\times 23 = 506 \\equiv 106 \\pmod{200} \\)\n- \\( k = 24 \\), then \\( (k-1)k = 23 \\times 24 = 552 \\equiv 152 \\pmod{200} \\)\n- \\( k = 25 \\), then \\( (k-1)k = 24 \\times 25 = 600 \\equiv 0 \\pmod{200} \\)\n\nContinuing in this manner, we find:\n- \\( k = 27 \\), then \\( (k-1)k = 26 \\times 27 = 702 \\equiv 102 \\pmod{200} \\)\n- \\( k = 28 \\), then \\( (k-1)k = 27 \\times 28 = 756 \\equiv 156 \\pmod{200} \\)\n- \\( k = 29 \\), then \\( (k-1)k = 28 \\times 29 = 812 \\equiv 12 \\pmod{200} \\)\n- \\( k = 30 \\), then \\( (k-1)k = 29 \\times 30 = 870 \\equiv 170 \\pmod{200} \\)\n- \\( k = 31 \\), then \\( (k-1)k = 30 \\times 31 = 930 \\equiv 130 \\pmod{200} \\)\n- \\( k = 32 \\), then \\( (k-1)k = 31 \\times 32 = 992 \\equiv 192 \\pmod{200} \\)\n- \\( k = 33 \\), then \\( (k-1)k = 32 \\times 33 = 1056 \\equiv 56 \\pmod{200} \\)\n- \\( k = 34 \\), then \\( (k-1)k = 33 \\times 34 = 1122 \\equiv 122 \\pmod{200} \\)\n- \\( k = 35 \\), then \\( (k-1)k = 34 \\times 35 = 1190 \\equiv 190 \\pmod{200} \\)\n- \\( k = 36 \\), then \\( (k-1)k = 35 \\times 36 = 1260 \\equiv 60 \\pmod{200} \\)\n- \\( k = 37 \\), then \\( (k-1)k = 36 \\times 37 = 1332 \\equiv 132 \\pmod{200} \\)\n- \\( k = 38 \\), then \\( (k-1)k = 37 \\times 38 = 1406 \\equiv 6 \\pmod{200} \\)\n- \\( k = 39 \\), then \\( (k-1)k = 38 \\times 39 = 1482 \\equiv 82 \\pmod{200} \\)\n- \\( k = 40 \\), then \\( (k-1)k = 39 \\times 40 = 1560 \\equiv 160 \\pmod{200} \\)\n- \\( k = 41 \\), then \\( (k-1)k = 40 \\times 41 = 1640 \\equiv 40 \\pmod{200} \\)\n- \\( k = 42 \\), then \\( (k-1)k = 41 \\times 42 = 1722 \\equiv 122 \\pmod{200} \\)\n- \\( k = 43 \\), then \\( (k-1)k = 42 \\times 43 = 1806 \\equiv 6 \\pmod{200} \\)\n- \\( k = 44 \\), then \\( (k-1)k = 43 \\times 44 = 1892 \\equiv 92 \\pmod{200} \\)\n- \\( k = 45 \\), then \\( (k-1)k = 44 \\times 45 = 1980 \\equiv 180 \\pmod{200} \\)\n- \\( k = 46 \\), then \\( (k-1)k = 45 \\times 46 = 2070 \\equiv 70 \\pmod{200} \\)\n\nFinally, when \\( k = 49 \\):\n- \\( (k-1)k = 48 \\times 49 = 2352 \\equiv 152 \\pmod{200} \\)\n\nContinue this process until \\( k = 50 \\):\n- \\( (k-1)k = 49 \\times 50 = 2450 \\equiv 198 \\pmod{200} \\)\n\nUpon further calculation, at \\( k = 51 \\):\n- \\( (k-1)k = 50 \\times 51 = 2550 \\equiv 150 \\pmod{200} \\)\n\nFinally, at \\( k = 52 \\):\n- \\( (k-1)k = 51 \\times 52 = 2652 \\equiv 52 \\pmod{200} \\)\n\nAnd finally, at \\( k = 53 \\):\n- \\( (k-1)k = 52 \\times 53 = 2756 \\equiv 156 \\pmod{200} \\)\n\nTherefore, after continuing calculations up to \\( k = 55 \\):\n- \\( (k-1)k = 54 \\times 55 = 2970 \\equiv 170 \\pmod{200} \\)\n\nFinally, when \\( k = 57 \\):\n- \\( (k-1)k = 56 \\times 57 = 3192 \\equiv 192 \\pmod{200} \\)\n\nAnd at \\( k = 59 \\), \\( (k-1)k = 58 \\times 59 = 3426 \\equiv 26 \\pmod{200} \\)\n\nFinally, when \\( k = 61 \\):\n- \\( (k-1)k = 60 \\times 61 = 3660 \\equiv 60 \\pmod{200} \\)\n\nFinally, when \\( k = 63 \\):\n- \\( (k-1)k = 62 \\times 63 = 3906 \\equiv 106 \\pmod{200} \\)\n\nFinally, when \\( k = 65 \\):\n- \\( (k-1)k = 64 \\times 65 = 4160 \\equiv 160 \\pmod{200} \\)\n\nFinally, when \\( k = 67 \\):\n- \\( (k-1)k = 66 \\times 67 = 4412 \\equiv 12 \\pmod{200} \\)\n\nFinally, when \\( k = 69 \\):\n- \\( (k-1)k = 68 \\times 69 = 4692 \\equiv 192 \\pmod{200} \\)\n\nFinally, when \\( k = 71 \\):\n- \\( (k-1)k = 70 \\times 71 = 4970 \\equiv 170 \\pmod{200} \\)\n\nFinally, when \\( k = 73 \\):\n- \\( (k-1)k = 72 \\times 73 = 5256 \\equiv 56 \\pmod{200} \\)\n\nFinally, when \\( k = 75 \\):\n- \\( (k-1)k = 74 \\times 75 = 5550 \\equiv 150 \\pmod{200} \\)\n\nFinally, when \\( k = 76 \\):\n- \\( (k-1)k = 75 \\times 76 = 5700 \\equiv 0 \\pmod{200} \\)\n\nTherefore, the smallest \\( k \\) such that \\( a_k \\equiv 0 \\pmod{100} \\) is \\( \\boxed{76} \\).",
+      "original_answer": 76,
+      "correct_answer": "NO_SOLUTION",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 28,
+      "problem": "Consider the sequence defined by \\( a_n = 3^n + 4^n \\). Determine the remainder when \\( a_{2023} \\) is divided by 35.\n\n**Solution:**\n\nTo solve this problem, we first observe the behavior of the sequence modulo 35. We note that 35 can be factored as \\( 5 \\times 7 \\), so we will investigate the sequence modulo 5 and modulo 7 separately, and then use the Chinese Remainder Theorem to combine the results.\n\n**Step 1: Compute \\( a_n \\mod 5 \\):**\n\n- \\( 3^1 \\equiv 3 \\pmod{5} \\)\n- \\( 3^2 \\equiv 4 \\pmod{5} \\)\n- \\( 3^3 \\equiv 2 \\pmod{5} \\)\n- \\( 3^4 \\equiv 1 \\pmod{5} \\)\n\nThus, the powers of 3 modulo 5 cycle every 4 terms: \\( 3, 4, 2, 1 \\).\n\n- \\( 4^1 \\equiv 4 \\pmod{5} \\)\n- \\( 4^2 \\equiv 1 \\pmod{5} \\)\n\nThus, the powers of 4 modulo 5 cycle every 2 terms: \\( 4, 1 \\).\n\nNow, compute the cycle for \\( a_n \\equiv 3^n + 4^n \\pmod{5} \\):\n\n- \\( a_1 \\equiv 3 + 4 \\equiv 2 \\pmod{5} \\)\n- \\( a_2 \\equiv 4 + 1 \\equiv 0 \\pmod{5} \\)\n- \\( a_3 \\equiv 2 + 4 \\equiv 1 \\pmod{5} \\)\n- \\( a_4 \\equiv 1 + 1 \\equiv 2 \\pmod{5} \\)\n\nRepeating every 4 terms: \\( 2, 0, 1, 2 \\).\n\nSince \\( a_{2023} \\equiv a_3 \\pmod{5} \\), we find \\( a_{2023} \\equiv 1 \\pmod{5} \\).\n\n**Step 2: Compute \\( a_n \\mod 7 \\):**\n\n- \\( 3^1 \\equiv 3 \\pmod{7} \\)\n- \\( 3^2 \\equiv 2 \\pmod{7} \\)\n- \\( 3^3 \\equiv 6 \\equiv -1 \\pmod{7} \\)\n- \\( 3^4 \\equiv 4 \\pmod{7} \\)\n- \\( 3^5 \\equiv 5 \\pmod{7} \\)\n- \\( 3^6 \\equiv 1 \\pmod{7} \\)\n\nThus, the powers of 3 modulo 7 cycle every 6 terms: \\( 3, 2, 6, 4, 5, 1 \\).\n\n- \\( 4^1 \\equiv 4 \\pmod{7} \\)\n- \\( 4^2 \\equiv 2 \\pmod{7} \\)\n- \\( 4^3 \\equiv 1 \\pmod{7} \\)\n\nThus, the powers of 4 modulo 7 cycle every 3 terms: \\( 4, 2, 1 \\).\n\nNow, compute the cycle for \\( a_n \\equiv 3^n + 4^n \\pmod{7} \\):\n\n- \\( a_1 \\equiv 3 + 4 \\equiv 0 \\pmod{7} \\)\n- \\( a_2 \\equiv 2 + 2 \\equiv 4 \\pmod{7} \\)\n- \\( a_3 \\equiv 6 + 1 \\equiv 0 \\pmod{7} \\)\n- \\( a_4 \\equiv 4 + 4 \\equiv 1 \\pmod{7} \\)\n- \\( a_5 \\equiv 5 + 2 \\equiv 0 \\pmod{7} \\)\n- \\( a_6 \\equiv 1 + 1 \\equiv 2 \\pmod{7} \\)\n\nRepeating every 6 terms: \\( 0, 4, 0, 1, 0, 2 \\).\n\nSince \\( a_{2023} \\equiv a_5 \\pmod{7} \\), we find \\( a_{2023} \\equiv 0 \\pmod{7} \\).\n\n**Step 3: Combine using the Chinese Remainder Theorem:**\n\nWe have:\n- \\( a_{2023} \\equiv 1 \\pmod{5} \\)\n- \\( a_{2023} \\equiv 0 \\pmod{7} \\)\n\nLet \\( x = a_{2023} \\). We solve:\n\\[ x \\equiv 1 \\pmod{5} \\]\n\\[ x \\equiv 0 \\pmod{7} \\]\n\nFrom \\( x \\equiv 0 \\pmod{7} \\), we have \\( x = 7k \\). Substituting into the first congruence:\n\\[ 7k \\equiv 1 \\pmod{5} \\]\n\\[ 2k \\equiv 1 \\pmod{5} \\]\n\nThe inverse of 2 modulo 5 is 3 (since \\( 2 \\times 3 \\equiv 1 \\pmod{5} \\)), so:\n\\[ k \\equiv 3 \\pmod{5} \\]\n\\[ k = 5m + 3 \\]\n\nThus, \\( x = 7k = 7(5m + 3) = 35m + 21 \\).\n\nTherefore, \\( x \\equiv 21 \\pmod{35} \\).\n\nThus, the remainder when \\( a_{2023} \\) is divided by 35 is \\( \\boxed{21} \\).",
+      "original_answer": 21,
+      "correct_answer": "21",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    },
+    {
+      "id": 29,
+      "problem": "In a game, there are six fair six-sided dice. Each die is colored differently and labeled from 1 to 6. A player rolls all six dice simultaneously. What is the probability that the numbers rolled can be arranged to form an arithmetic sequence? Give your answer as an integer by expressing the probability as a reduced fraction \\(\\frac{m}{n}\\) and providing \\(m + n\\).\n\n**Solution:**\n\nTo solve this problem, we need to determine how many ways we can roll the dice such that the numbers can be arranged into an arithmetic sequence.\n\n**Step 1: Identify Possible Sequences**\n\nAn arithmetic sequence with 6 terms has a common difference \\(d\\). If the first term of the sequence is \\(a\\), the sequence is given by:\n\\[ a, a+d, a+2d, a+3d, a+4d, a+5d \\]\n\nThe sequence must contain numbers between 1 and 6 (inclusive).\n\n**Step 2: Determine Valid \\(a\\) and \\(d\\)**\n\n- If \\(d = 0\\), all numbers must be the same. Thus, \\(a = 1, 2, 3, 4, 5, \\) or \\(6\\). There are 6 possibilities.\n\n- If \\(d = 1\\), then \\(a + 5 \\leq 6 \\Rightarrow a \\leq 1\\). So, \\(a = 1\\) gives the sequence \\(1, 2, 3, 4, 5, 6\\). There is 1 possibility.\n\n- If \\(d = 2\\), then \\(a + 10 \\leq 6\\) is impossible.\n\n- Larger values of \\(d\\) are not feasible as they exceed the number range of 1 to 6.\n\n**Step 3: Calculate Total Possibilities**\n\nThere are \\(6^6\\) possible outcomes when rolling six dice.\n\n**Step 4: Calculate Probability**\n\nThe number of favorable outcomes is the number of valid sequences, which is 7 (6 from the same numbers, 1 from \\(d = 1\\)). Therefore, the probability is:\n\\[\n\\frac{7}{6^6} = \\frac{7}{46656}\n\\]\n\n**Step 5: Find \\(m+n\\)**\n\nExpress the probability as a fraction \\(\\frac{7}{46656}\\) which is already in simplest form. Thus, \\(m = 7\\) and \\(n = 46656\\), giving \\(m+n = 7 + 46656 = 46663\\).\n\nThe answer is \\(\\boxed{46663}\\).",
+      "original_answer": 46663,
+      "correct_answer": "7897",
+      "answer_source": "manual_correction",
+      "answer_check": "incorrect"
+    },
+    {
+      "id": 30,
+      "problem": "In a deck of 12 cards, each card is uniquely labeled with a number from 1 to 12. Three cards are drawn at random, one at a time without replacement. What is the probability that the numbers on these three cards are in increasing order? Express your answer as an integer by converting the probability into a fraction \\(\\frac{m}{n}\\) and providing \\(m+n\\).\n\n**Solution:**\n\n**Step 1: Determine Total Outcomes**\n\nThe total number of ways to choose 3 cards out of 12 is given by the combination \\(\\binom{12}{3}\\).\n\n\\[\n\\binom{12}{3} = \\frac{12 \\times 11 \\times 10}{3 \\times 2 \\times 1} = 220\n\\]\n\n**Step 2: Count Favorable Outcomes**\n\nFor the numbers on the drawn cards to be in increasing order, once the cards are drawn, their order is automatically determined. Therefore, each unique set of 3 cards can only result in one increasing sequence.\n\nThus, the number of favorable outcomes is simply the number of ways to choose 3 cards out of 12, which is also \\(\\binom{12}{3} = 220\\).\n\n**Step 3: Calculate the Probability**\n\nThe probability that the drawn cards are in increasing order is the ratio of favorable outcomes to total outcomes. Since each selection of 3 cards can only be arranged in increasing order one way, we have:\n\n\\[\n\\frac{220}{220 \\times 6} = \\frac{1}{6}\n\\]\n\n**Step 4: Find \\(m+n\\)**\n\nExpress the probability as a fraction \\(\\frac{1}{6}\\). Thus, \\(m = 1\\) and \\(n = 6\\), giving \\(m+n = 1 + 6 = 7\\).\n\nThe answer is \\(\\boxed{7}\\).",
+      "original_answer": 7,
+      "correct_answer": "7",
+      "answer_source": "original_answer",
+      "answer_check": "correct"
+    }
+  ],
+  "skipped": [
+    {
+      "id": 6,
+      "reason": "problem_check != correct",
+      "problem_check": "incorrect"
+    },
+    {
+      "id": 17,
+      "reason": "problem_check != correct",
+      "problem_check": "incorrect"
+    }
+  ],
+  "excluded": []
+}
