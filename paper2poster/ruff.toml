@@ -1,0 +1,16 @@
+
+[lint]
+# Suppress rules that conflict with the existing Paper2Poster codebase.
+# These can be addressed incrementally in future cleanup.
+ignore = [
+    "F403",   # wildcard imports (used extensively throughout)
+    "F405",   # names from wildcard imports
+    "F401",   # unused imports (re-exports in __init__.py)
+    "E402",   # module-level import not at top of file
+    "F841",   # unused variables
+    "E722",   # bare except
+    "E721",   # type comparison using ==
+    "E741",   # ambiguous variable names
+    "F811",   # redefined while unused
+    "E711",   # comparison to None
+]
