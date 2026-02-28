@@ -1,0 +1,32 @@
+[
+  {
+    "id": "aime_ref_655",
+    "problem": "In a drawer Sandy has $5$ pairs of socks, each pair a different color.  On Monday, Sandy selects two individual socks at random from the $10$ socks in the drawer.  On Tuesday Sandy selects $2$ of the remaining $8$ socks at random, and on Wednesday two of the remaining $6$ socks at random.  The probability that Wednesday is the first day Sandy selects matching socks is $\\frac{m}{n}$ , where $m$ and $n$ are relatively prime positive integers. Find $m+n$ .",
+    "answer": "341",
+    "source": "TianHongZXY/aime-1983-2025"
+  },
+  {
+    "id": "aime_ref_115",
+    "problem": "Find the sum of all positive rational numbers that are less than 10 and that have denominator 30 when written in lowest terms.",
+    "answer": "400",
+    "source": "TianHongZXY/aime-1983-2025"
+  },
+  {
+    "id": "aime_ref_26",
+    "problem": "A gardener plants three maple trees, four oaks, and five birch trees in a row. He plants them in random order, each arrangement being equally likely. Let $\\frac m n$ in lowest terms be the probability that no two birch trees are next to one another. Find $m+n$ . ",
+    "answer": "106",
+    "source": "TianHongZXY/aime-1983-2025"
+  },
+  {
+    "id": "aime_ref_760",
+    "problem": "Suppose that $x$ , $y$ , and $z$ are complex numbers such that $xy = -80 - 320i$ , $yz = 60$ , and $zx = -96 + 24i$ , where $i$ $=$ $\\sqrt{-1}$ . Then there are real numbers $a$ and $b$ such that $x + y + z = a + bi$ . Find $a^2 + b^2$ .",
+    "answer": "74",
+    "source": "TianHongZXY/aime-1983-2025"
+  },
+  {
+    "id": "aime_ref_282",
+    "problem": "Many states use a sequence of three letters followed by a sequence of three digits as their standard license-plate pattern. Given that each three-letter three-digit arrangement is equally likely, the probability that such a license plate will contain at least one palindrome (a three-letter arrangement or a three-digit arrangement that reads the same left-to-right as it does right-to-left) is $m/n$ , where $m$ and $n$ are relatively prime positive integers. Find $m+n$ . ",
+    "answer": "59",
+    "source": "TianHongZXY/aime-1983-2025"
+  }
+]
