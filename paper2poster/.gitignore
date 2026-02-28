@@ -1,0 +1,14 @@
+# Paper2Poster runtime artifacts
+.env
+*_generated_posters/
+*_images_and_tables/
+contents/
+tmp/
+tree_splits/
+eval_results/
+Paper2Poster-data/
+__pycache__/
+*.pyc
+.ruff_cache/
+test_paper/
+eval_time_detail_parallel/
