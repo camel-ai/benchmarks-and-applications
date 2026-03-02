@@ -1,0 +1,337 @@
+[2025-04-09 15:12:47 INFO] [Config]:{'experience': {'reap_zombie': True, 'threshold': 0, 'upper_limit': 10}, 'codes': {'tmp_directory': 'tmp_codes', 'main_script': 'main.py'}, 'embedding_method': 'OpenAI', 'retrieval': {'top_k_code': 1, 'top_k_text': 1, 'searchcode_thresh': 0, 'searchtext_thresh': 0}}
+[2025-04-09 15:12:47 INFO] log_filename:Gomoku_HumanAgentInteraction_20230920135038.log
+[2025-04-09 15:12:47 INFO] 
+************************************************** Graph **************************************************
+6 Nodes:
+426948cc0b708e809b2a6dc5d22311b4, 0.0, 
+381878a47a642ac9e024c903626bf16f, 1.0, 
+6cbc5cc0c3f1546937c95eb07fd7a44c, 2.0, 
+56f63ba31999b648f132bf5dd7b26a75, 3.0, 
+921e618fee0f2ee619fd40df64edeac5, 4.0, 
+3d0e7c879614d0483683c94417f6459d, 5.0, 
+5 Edges:
+6cd46e638ebc07a812c5dd558f68b8af: 426948cc0b708e809b2a6dc5d22311b4 -> 381878a47a642ac9e024c903626bf16f (chief technology officer: write one or multiple files and make sure that every detail )
+188e36dc418d7528d235201495b6fec8: 381878a47a642ac9e024c903626bf16f -> 6cbc5cc0c3f1546937c95eb07fd7a44c (code reviewer: the highest priority comment is that the `tkinter.messagebox)
+98e78da69ac1249f4fe659dae5829580: 6cbc5cc0c3f1546937c95eb07fd7a44c -> 56f63ba31999b648f132bf5dd7b26a75 (code reviewer: the code seems to be well-structured and follows the regulat)
+5508d1c5ac8e1c0359bbdd6ba7c87d89: 56f63ba31999b648f132bf5dd7b26a75 -> 921e618fee0f2ee619fd40df64edeac5 (code reviewer: the code is well-structured and follows good coding practice)
+754ca90350d942f934775411666deec7: 921e618fee0f2ee619fd40df64edeac5 -> 3d0e7c879614d0483683c94417f6459d (code reviewer: please add a restart button.)
+************************************************** Graph **************************************************
+[2025-04-09 15:12:47 INFO] ZOMBIE EDGES: 
+
+[2025-04-09 15:12:47 INFO] ZOMBIE NODES: 
+
+[2025-04-09 15:12:47 INFO] 
+************************************************** Graph **************************************************
+6 Nodes:
+426948cc0b708e809b2a6dc5d22311b4, 0.0, 
+381878a47a642ac9e024c903626bf16f, 1.0, 
+6cbc5cc0c3f1546937c95eb07fd7a44c, 2.0, 
+56f63ba31999b648f132bf5dd7b26a75, 3.0, 
+921e618fee0f2ee619fd40df64edeac5, 4.0, 
+3d0e7c879614d0483683c94417f6459d, 5.0, 
+5 Edges:
+6cd46e638ebc07a812c5dd558f68b8af: 426948cc0b708e809b2a6dc5d22311b4 -> 381878a47a642ac9e024c903626bf16f (chief technology officer: write one or multiple files and make sure that every detail )
+188e36dc418d7528d235201495b6fec8: 381878a47a642ac9e024c903626bf16f -> 6cbc5cc0c3f1546937c95eb07fd7a44c (code reviewer: the highest priority comment is that the `tkinter.messagebox)
+98e78da69ac1249f4fe659dae5829580: 6cbc5cc0c3f1546937c95eb07fd7a44c -> 56f63ba31999b648f132bf5dd7b26a75 (code reviewer: the code seems to be well-structured and follows the regulat)
+5508d1c5ac8e1c0359bbdd6ba7c87d89: 56f63ba31999b648f132bf5dd7b26a75 -> 921e618fee0f2ee619fd40df64edeac5 (code reviewer: the code is well-structured and follows good coding practice)
+754ca90350d942f934775411666deec7: 921e618fee0f2ee619fd40df64edeac5 -> 3d0e7c879614d0483683c94417f6459d (code reviewer: please add a restart button.)
+************************************************** Graph **************************************************
+[2025-04-09 15:12:56 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:12:56 INFO] Get code embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 772
+total_tokens: 772
+
+[2025-04-09 15:12:56 INFO] DONE:get node embedding
+time cost:2.962956666946411
+
+[2025-04-09 15:12:57 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:12:57 INFO] Get code embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 972
+total_tokens: 972
+
+[2025-04-09 15:12:57 INFO] DONE:get node embedding
+time cost:1.7706282138824463
+
+[2025-04-09 15:12:59 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:12:59 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 8
+total_tokens: 8
+
+[2025-04-09 15:12:59 INFO] DONE:get task prompt embedding
+time cost:1.8393495082855225
+
+[2025-04-09 15:13:04 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:13:04 INFO] Get code embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 903
+total_tokens: 903
+
+[2025-04-09 15:13:04 INFO] DONE:get node embedding
+time cost:1.736543893814087
+
+[2025-04-09 15:13:10 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:13:10 INFO] Get code embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 843
+total_tokens: 843
+
+[2025-04-09 15:13:10 INFO] DONE:get node embedding
+time cost:2.4316940307617188
+
+[2025-04-09 15:13:15 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:13:15 INFO] Get code embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 879
+total_tokens: 879
+
+[2025-04-09 15:13:15 INFO] DONE:get node embedding
+time cost:1.914079189300537
+
+[2025-04-09 15:13:18 INFO] Init value:{'426948cc0b708e809b2a6dc5d22311b4': 0.0, '381878a47a642ac9e024c903626bf16f': 0.20892344171320726, '6cbc5cc0c3f1546937c95eb07fd7a44c': 0.2779942891630897, '56f63ba31999b648f132bf5dd7b26a75': 0.4180073540932911, '921e618fee0f2ee619fd40df64edeac5': 0.8348499021823856, '3d0e7c879614d0483683c94417f6459d': 1}
+
+Estimated value:{'426948cc0b708e809b2a6dc5d22311b4': 0.0, '381878a47a642ac9e024c903626bf16f': 0.20892344171320726, '6cbc5cc0c3f1546937c95eb07fd7a44c': 0.2779942891630897, '56f63ba31999b648f132bf5dd7b26a75': 0.4180073540932911, '921e618fee0f2ee619fd40df64edeac5': 0.8348499021823856, '3d0e7c879614d0483683c94417f6459d': 1}
+[2025-04-09 15:13:32 INFO] HTTP Request: POST https://yeysai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[2025-04-09 15:13:32 INFO] InstructionStar generation:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1988
+completion_tokens: 1573
+total_tokens: 3561
+
+[2025-04-09 15:13:50 INFO] HTTP Request: POST https://yeysai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[2025-04-09 15:13:50 INFO] InstructionStar generation:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1895
+completion_tokens: 1613
+total_tokens: 3508
+
+[2025-04-09 15:14:04 INFO] HTTP Request: POST https://yeysai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[2025-04-09 15:14:04 INFO] InstructionStar generation:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1991
+completion_tokens: 1505
+total_tokens: 3496
+
+[2025-04-09 15:14:22 INFO] HTTP Request: POST https://yeysai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[2025-04-09 15:14:22 INFO] InstructionStar generation:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 2122
+completion_tokens: 1740
+total_tokens: 3862
+
+[2025-04-09 15:14:38 INFO] HTTP Request: POST https://yeysai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[2025-04-09 15:14:38 INFO] InstructionStar generation:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1898
+completion_tokens: 1651
+total_tokens: 3549
+
+[2025-04-09 15:14:54 INFO] HTTP Request: POST https://yeysai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[2025-04-09 15:14:54 INFO] InstructionStar generation:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 2062
+completion_tokens: 1528
+total_tokens: 3590
+
+[2025-04-09 15:15:10 INFO] HTTP Request: POST https://yeysai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[2025-04-09 15:15:10 INFO] InstructionStar generation:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 2029
+completion_tokens: 1589
+total_tokens: 3618
+
+[2025-04-09 15:15:11 INFO] HTTP Request: POST https://yeysai.com/v1/chat/completions "HTTP/1.1 503 Service Unavailable"
+[2025-04-09 15:15:11 INFO] Retrying request to /chat/completions in 0.401597 seconds
+[2025-04-09 15:15:30 INFO] HTTP Request: POST https://yeysai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[2025-04-09 15:15:30 INFO] InstructionStar generation:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1859
+completion_tokens: 1816
+total_tokens: 3675
+
+[2025-04-09 15:15:56 INFO] HTTP Request: POST https://yeysai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[2025-04-09 15:15:56 INFO] InstructionStar generation:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1919
+completion_tokens: 1741
+total_tokens: 3660
+
+[2025-04-09 15:16:11 INFO] HTTP Request: POST https://yeysai.com/v1/chat/completions "HTTP/1.1 200 OK"
+[2025-04-09 15:16:11 INFO] InstructionStar generation:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1862
+completion_tokens: 1665
+total_tokens: 3527
+
+[2025-04-09 15:16:11 INFO] Sorted-and-Truncated Experiences (with instructionStar):426948cc0b708e809b2a6dc5d22311b4 -> 3d0e7c879614d0483683c94417f6459d  valueGain=1.000000 len(instructionPath)=5 instructionStar=To transition from the initial source code to the target code for the Gomoku game, the following ste426948cc0b708e809b2a6dc5d22311b4 -> 921e618fee0f2ee619fd40df64edeac5  valueGain=0.834850 len(instructionPath)=4 instructionStar=### Transition from Initial to Final Code VersionThis transition includes modifications in both th381878a47a642ac9e024c903626bf16f -> 3d0e7c879614d0483683c94417f6459d  valueGain=0.791077 len(instructionPath)=4 instructionStar=To transition from the initial source code to the final version, we need to address several key modi6cbc5cc0c3f1546937c95eb07fd7a44c -> 3d0e7c879614d0483683c94417f6459d  valueGain=0.722006 len(instructionPath)=3 instructionStar=To transition from the initial source code to the final target code, we will perform a series of mod381878a47a642ac9e024c903626bf16f -> 921e618fee0f2ee619fd40df64edeac5  valueGain=0.625926 len(instructionPath)=3 instructionStar=### Transition from Source Code to Target Code: Detailed InstructionsThe goal is to transition the56f63ba31999b648f132bf5dd7b26a75 -> 3d0e7c879614d0483683c94417f6459d  valueGain=0.581993 len(instructionPath)=2 instructionStar=### Instructions for Transition from Initial Code to Final Code:The transition from the source cod6cbc5cc0c3f1546937c95eb07fd7a44c -> 921e618fee0f2ee619fd40df64edeac5  valueGain=0.556856 len(instructionPath)=2 instructionStar=### Transitioning from Source Code to Target Code for the Gomoku GameTo transition from the source426948cc0b708e809b2a6dc5d22311b4 -> 56f63ba31999b648f132bf5dd7b26a75  valueGain=0.418007 len(instructionPath)=3 instructionStar=### Transitioning from Source Code to Target Code for Gomoku GameIn order to transition from the *426948cc0b708e809b2a6dc5d22311b4 -> 6cbc5cc0c3f1546937c95eb07fd7a44c  valueGain=0.277994 len(instructionPath)=2 instructionStar=### Transition from Source Code to Target Code: Detailed InstructionsThe transition from the **sou381878a47a642ac9e024c903626bf16f -> 56f63ba31999b648f132bf5dd7b26a75  valueGain=0.209084 len(instructionPath)=2 instructionStar=### Instructions for Transitioning from Source Code to Target Code for the Gomoku Game#### Overvie
+[2025-04-09 15:16:11 INFO] [Conclusion]:
+prompt_tokens:19625, completion_tokens:16421, total_tokens:36046
+[2025-04-09 15:16:11 INFO] [Conclusion]:
+text_prompt_tokens:8, text_total_tokens:8
+code_prompt_tokens:4369, code_total_tokens:4369
+prompt_tokens:4377, total_tokens:4377
+[2025-04-09 15:16:14 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:14 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 18
+total_tokens: 18
+
+[2025-04-09 15:16:14 INFO] DONE: get edge embedding
+time cost:2.176692008972168
+
+[2025-04-09 15:16:16 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:16 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 145
+total_tokens: 145
+
+[2025-04-09 15:16:16 INFO] DONE: get edge embedding
+time cost:2.7603516578674316
+
+[2025-04-09 15:16:19 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:19 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 339
+total_tokens: 339
+
+[2025-04-09 15:16:19 INFO] DONE: get edge embedding
+time cost:2.487614631652832
+
+[2025-04-09 15:16:21 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:21 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 260
+total_tokens: 260
+
+[2025-04-09 15:16:21 INFO] DONE: get edge embedding
+time cost:2.4739863872528076
+
+[2025-04-09 15:16:24 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:24 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 6
+total_tokens: 6
+
+[2025-04-09 15:16:24 INFO] DONE: get edge embedding
+time cost:2.436497211456299
+
+[2025-04-09 15:16:24 INFO] DONE: got all EDGE embeddings
+EDGE embedding time cost:12.336660861968994
+
+[2025-04-09 15:16:26 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:26 INFO] Get code embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 769
+total_tokens: 769
+
+[2025-04-09 15:16:26 INFO] DONE: get node embedding
+time cost:2.0368406772613525
+
+[2025-04-09 15:16:26 INFO] DONE: got all NODE embeddings
+NODE embedding time cost:2.0368406772613525
+
+[2025-04-09 15:16:28 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:28 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1573
+total_tokens: 1573
+
+[2025-04-09 15:16:28 INFO] DONE: get exprience embedding
+time cost:2.333141803741455
+
+[2025-04-09 15:16:31 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:31 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1613
+total_tokens: 1613
+
+[2025-04-09 15:16:31 INFO] DONE: get exprience embedding
+time cost:2.3916711807250977
+
+[2025-04-09 15:16:32 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:32 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1505
+total_tokens: 1505
+
+[2025-04-09 15:16:32 INFO] DONE: get exprience embedding
+time cost:1.8021948337554932
+
+[2025-04-09 15:16:35 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:35 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1740
+total_tokens: 1740
+
+[2025-04-09 15:16:35 INFO] DONE: get exprience embedding
+time cost:2.493680238723755
+
+[2025-04-09 15:16:37 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:37 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1651
+total_tokens: 1651
+
+[2025-04-09 15:16:37 INFO] DONE: get exprience embedding
+time cost:1.7716999053955078
+
+[2025-04-09 15:16:39 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:39 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1528
+total_tokens: 1528
+
+[2025-04-09 15:16:39 INFO] DONE: get exprience embedding
+time cost:2.506622791290283
+
+[2025-04-09 15:16:41 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:41 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1589
+total_tokens: 1589
+
+[2025-04-09 15:16:41 INFO] DONE: get exprience embedding
+time cost:2.003145694732666
+
+[2025-04-09 15:16:44 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:44 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1816
+total_tokens: 1816
+
+[2025-04-09 15:16:44 INFO] DONE: get exprience embedding
+time cost:2.5108869075775146
+
+[2025-04-09 15:16:46 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:46 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1741
+total_tokens: 1741
+
+[2025-04-09 15:16:46 INFO] DONE: get exprience embedding
+time cost:2.4670798778533936
+
+[2025-04-09 15:16:48 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
+[2025-04-09 15:16:48 INFO] Get text embedding from text-embedding-ada-002:
+**[OpenAI_Usage_Info Receive]**
+prompt_tokens: 1665
+total_tokens: 1665
+
+[2025-04-09 15:16:48 INFO] DONE: get exprience embedding
+time cost:1.8400890827178955
+
+[2025-04-09 15:16:48 INFO] DONE: got all EXPERIENCE embeddings
+EXPERIENCE embedding time cost:22.125854969024658
+
+[2025-04-09 15:16:48 INFO] All embedding DONE
+time cost:36.499356508255005
+
+[2025-04-09 15:16:48 INFO] len(previous_memory)=0
+[2025-04-09 15:16:48 INFO] len(merged_dic)=1
+ merged_dic dumped to D:\ChatDev\ecl\memory\MemoryCards.json
+[2025-04-09 15:16:48 INFO] [Conclusion]:
+text_prompt_tokens:17189, text_total_tokens:17189
+code_prompt_tokens:769, code_total_tokens:769
+prompt_tokens:17958, total_tokens:17958
