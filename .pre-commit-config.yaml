@@ -9,7 +9,7 @@ repos:
     rev: v2.4.1
     hooks:
       - id: codespell
-        exclude: ^(docs/|paper2poster/(assets|logo_store|requirements\.txt)/)
+        exclude: ^(docs/|paper2poster/(assets|logo_store|requirements\.txt)/|interactive_medical_consultation/data/)
         args: ["-L", "ABD,ajust,ths,experimint,rouge"]
         additional_dependencies:
           - tomli  # for python_version < '3.11'
