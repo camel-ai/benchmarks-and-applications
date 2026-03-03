@@ -13,6 +13,7 @@ dependencies = [
     "markdown",
     "numpy",
     "openai",
+    "python-dotenv",
     "pyyaml",
     "requests",
     "tenacity",

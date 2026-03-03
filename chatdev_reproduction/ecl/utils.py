@@ -17,10 +17,7 @@ from tenacity import (
     wait_exponential
 )
 OPENAI_API_KEY = os.environ['OPENAI_API_KEY']
-if 'BASE_URL' in os.environ:
-    BASE_URL = os.environ['BASE_URL']
-else:
-    BASE_URL = None
+BASE_URL = os.environ.get('OPENAI_API_BASE_URL') or os.environ.get('BASE_URL')
 
 def getFilesFromType(sourceDir, filetype):
     files = []

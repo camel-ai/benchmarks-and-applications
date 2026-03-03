@@ -17,9 +17,11 @@ import os
 import sys
 
 from camel.types import ModelType
+from dotenv import load_dotenv
 
 root = os.path.dirname(__file__)
 sys.path.append(root)
+load_dotenv(os.path.join(root, ".env"))
 
 from chatdev.chat_chain import ChatChain
 
