@@ -17,7 +17,7 @@ def get_openai_client():
         return _OPENAI_CLIENT
 
     api_key = os.environ.get("OPENAI_API_KEY")
-    base_url = os.environ.get("BASE_URL")
+    base_url = os.environ.get("OPENAI_API_BASE_URL") or os.environ.get("BASE_URL")
     if not api_key:
         raise RuntimeError("OPENAI_API_KEY environment variable is required.")
 

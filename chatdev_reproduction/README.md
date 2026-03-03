@@ -17,8 +17,6 @@ git sparse-checkout set chatdev_reproduction
 ```bash
 cd chatdev_reproduction
 uv venv .venv
-# Linux / macOS: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
 uv sync
 ```
 
@@ -27,7 +25,7 @@ uv sync
 Create a local `.env` file from `chatdev_reproduction/.env.example` and fill:
 
 - `OPENAI_API_KEY` (required)
-- `BASE_URL` (optional, for OpenAI-compatible endpoints)
+- `OPENAI_API_BASE_URL` (optional, for OpenAI-compatible endpoints)
 
 ## Quick Start
 
