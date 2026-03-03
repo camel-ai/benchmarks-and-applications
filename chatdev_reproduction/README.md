@@ -4,7 +4,7 @@ Reproduction package for ChatDev-style multi-agent software generation workflows
 
 ## Setup
 
-### Clone from GitHub (recommended sparse checkout)
+### Clone the GitHub Repository (recommended sparse checkout)
 
 ```bash
 git clone --filter=blob:none --sparse https://github.com/camel-ai/benchmarks_and_applications.git
