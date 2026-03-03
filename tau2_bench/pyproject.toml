@@ -1,0 +1,23 @@
+[tool.poetry]
+name = "tau2-bench"
+version = "0.1.0"
+description = "τ²-Bench: A Multi-Turn Agent Benchmark for Airline, Retail, and Telecom Domains"
+authors = ["CAMEL-AI Team"]
+readme = "README.md"
+license = "Apache License 2.0"
+keywords = [
+    "multi-agent-systems",
+    "benchmark",
+    "tau2-bench",
+]
+repository = "https://github.com/camel-ai/benchmarks_and_applications.git"
+
+[tool.poetry.dependencies]
+python = ">=3.10.0,<3.13"
+camel-ai = {extras = ["all"], version = ">=0.2.89"}
+python-dotenv = ">=1.0.0"
+openai = ">=1.0.0"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
