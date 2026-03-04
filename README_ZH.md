@@ -11,6 +11,12 @@ CAMEL 框架论文中各类基准测试与应用的代码仓库。
 
 如果你的小节包含多个基准测试，请仍然以论文章节为单位组织文件夹——每个章节严格对应一个文件夹，文件夹内部可以根据自己的代码结构自由组织。（例如，"Web Search Benchmarks" 章节包含多个基准测试，但它们都应放在同一个 `web_search_benchmarks` 文件夹下。）
 
+## 文件夹大小限制与数据管理规范
+
+- **每个 use case 文件夹总大小不得超过 10 MB。** 提交前请检查文件夹大小（`du -sh your_folder/`）。
+- **禁止将数据集或大文件直接提交到本仓库。** 请将数据上传至你自己的 Hugging Face 账号（参考 [Hugging Face Datasets 指南](https://huggingface.co/docs/datasets/)），并在 use case 的 `README.md` 中分享链接。
+- 大型二进制文件（PDF、图片、模型权重等）也应托管在外部，并在 README 中提供链接。
+
 ## Use Case 文件夹内容要求
 
 1. **【必须】** 提供一个声明 Python 版本和依赖项的文件，如 `pyproject.toml`（推荐）、`requirements.txt`、`environment.yaml` 等。

@@ -13,6 +13,12 @@ If your subsection covers multiple benchmarks, please still use one folder per p
 
 (For example, the "Web Search Benchmarks" section contains multiple benchmarks, but they should all live under a single `web_search_benchmarks` folder.)
 
+## Size Limit & Data Policy
+
+- **Each use case folder must not exceed 10 MB in total size.** Please check your folder size before committing (`du -sh your_folder/`).
+- **Do NOT commit datasets or large data files directly to this repository.** Instead, upload your data to your own Hugging Face account (see [Hugging Face Datasets guide](https://huggingface.co/docs/datasets/)) and share the link in your use case's `README.md`.
+- Large binary files (PDFs, images, model weights, etc.) should also be hosted externally and linked in the README.
+
 ## Inside Your Use Case Folder
 
 1. **[Required]** A dependency/environment specification file that declares the Python version and dependencies, such as `pyproject.toml` (recommended), `requirements.txt`, `environment.yaml`, etc.

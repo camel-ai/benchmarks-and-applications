@@ -15,6 +15,11 @@ Folder name: `<your_use_case_folder>`
 - [ ] Folder name matches the corresponding paper section title in snake_case
 - [ ] One folder per paper section (even if covering multiple benchmarks)
 
+### Size Limit & Data Policy
+
+- [ ] Use case folder total size is under 10 MB (`du -sh your_folder/`)
+- [ ] No datasets or large data files committed directly — data is uploaded to your own Hugging Face account and the link is provided in the README
+
 ### Required Files
 
 - [ ] Dependency/environment file included (`pyproject.toml` recommended, or `requirements.txt` / `environment.yaml`)

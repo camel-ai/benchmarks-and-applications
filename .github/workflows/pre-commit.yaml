@@ -28,3 +28,29 @@ jobs:
         python-version: "3.10"
     - name: Run pre-commit
       uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
+
+    - name: Check use case folder sizes (max 10 MB)
+      run: |
+        SKIP_DIRS="licenses .github example_benchmark"
+        MAX_KB=10240
+        failed=0
+        for dir in */; do
+          dir_name="${dir%/}"
+          if echo "$SKIP_DIRS" | grep -qw "$dir_name"; then
+            continue
+          fi
+          size_kb=$(du -sk "$dir" | cut -f1)
+          size_mb=$(awk "BEGIN {printf \"%.1f\", $size_kb / 1024}")
+          if [ "$size_kb" -gt "$MAX_KB" ]; then
+            echo "::error::$dir_name is ${size_mb} MB (limit: 10 MB)"
+            failed=1
+          else
+            echo "$dir_name: ${size_mb} MB ✓"
+          fi
+        done
+        if [ "$failed" -eq 1 ]; then
+          echo ""
+          echo "One or more use case folders exceed 10 MB."
+          echo "Please upload large files (datasets, images, etc.) to your own Hugging Face account and link them in your README."
+          exit 1
+        fi
