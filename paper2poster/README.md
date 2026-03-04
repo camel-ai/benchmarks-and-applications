@@ -52,6 +52,24 @@ conda install -c conda-forge poppler
 playwright install
 ```
 
+### Download data
+
+The logo store and poster layout training data are hosted on HuggingFace. Download and place them as follows:
+
+```bash
+# Logo store (required for automatic logo insertion)
+git clone https://huggingface.co/datasets/Paper2Poster/logo_store logo_store_tmp
+cp -r logo_store_tmp/conferences logo_store_tmp/institutes logo_store/
+rm -rf logo_store_tmp
+# Expected structure: logo_store/conferences/, logo_store/institutes/
+
+# Poster layout training data (required for layout generation)
+git clone https://huggingface.co/datasets/Paper2Poster/poster_data poster_data_tmp
+cp -r poster_data_tmp/Train poster_data_tmp/Test assets/poster_data/
+rm -rf poster_data_tmp
+# Expected structure: assets/poster_data/Train/, assets/poster_data/Test/
+```
+
 ### Environment variables
 
 Copy `.env.example` to `.env` and fill in your API keys:
