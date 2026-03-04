@@ -45,13 +45,14 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-from prompt import SYSTEM_MESSAGE, REFORMATTING_PROMPT_TEMPLATE
-from agent_factory import (
+# Local imports (after logger setup to avoid circular dependencies)
+from prompt import SYSTEM_MESSAGE, REFORMATTING_PROMPT_TEMPLATE  # noqa: E402
+from agent_factory import (  # noqa: E402
     create_gpt4o_mini_agent,
     create_gpt4_1_mini_agent,
     create_qwen_agent,
 )
-from utils import save_dataframe_to_csv
+from utils import save_dataframe_to_csv  # noqa: E402
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -111,6 +112,12 @@ def parse_arguments() -> argparse.Namespace:
         type=int,
         default=1,
         help="Total number of jobs for parallel processing",
+    )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default="GPT-4o-mini",
+        help="Model to use for reformatting (GPT-4o-mini, GPT-4-1-mini, or Qwen/Qwen2.5-7B-Instruct)",
     )
     return parser.parse_args()
 
@@ -312,7 +319,8 @@ def main() -> None:
     # Create a copy of the DataFrame for the output
     output_df = job_df.copy()
 
-    # Create the GPT-4o-mini agent
+    # Create the agent based on model selection
+    model = args.model
     if model == "GPT-4o-mini":
         logger.info("Creating GPT-4o-mini reformat agent")
         agent = create_gpt4o_mini_agent(SYSTEM_MESSAGE)
@@ -367,8 +375,8 @@ def main() -> None:
             else "unknown"
         )
 
-        # Find the corresponding problem text
-        problem_text = problem_data.get(problem_id, "Problem text not found")
+        # Find the corresponding problem text (for potential future use)
+        _ = problem_data.get(problem_id, "Problem text not found")
 
     # Save the final results - with improved CSV handling
     save_dataframe_to_csv(output_df, output_file)

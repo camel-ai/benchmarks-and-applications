@@ -38,7 +38,13 @@ import logging
 import re
 
 from evaluator import MathEvaluator
-from prompt import *
+from prompt import (
+    SYSTEM_PROMPT,
+    PLANNING_PROMPT,
+    EXECUTE_PROMPT,
+    FOLLOWUP_PROMPT,
+    WRAPUP_PROMPT,
+)
 from schema import Schema
 
 
@@ -253,8 +259,8 @@ class MathSolver:
             if response is not None and "\\boxed{" in response:
                 return response
 
-            # Extract next_action from response if it exists
-            next_action = self.extract_next_action(response)
+            # Extract next_action from response if it exists (for potential future use)
+            _ = self.extract_next_action(response)
 
             # If we're at max turns, force a final answer
             if not response:

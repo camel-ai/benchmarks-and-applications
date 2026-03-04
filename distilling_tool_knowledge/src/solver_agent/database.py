@@ -91,7 +91,7 @@ class DatabaseManager:
             if len(df) == 0:
                 return 1
             return df[id_column].max() + 1
-        except:
+        except Exception:
             return 1
 
     def insert_metadata(self, args, commit_hash: str):
@@ -238,7 +238,7 @@ class DatabaseManager:
                         result = ", ".join(str(x).strip('"""') for x in result)
                     # Clean up the result string
                     result = str(result).strip('"""')
-                except:
+                except Exception:
                     result = content
 
                 # Add result and close tool tag

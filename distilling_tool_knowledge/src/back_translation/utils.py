@@ -14,6 +14,11 @@
 import re
 from collections import defaultdict
 import logging
+import json
+import csv
+import pandas as pd
+
+logger = logging.getLogger(__name__)
 
 
 def setup_logging(log_level: str) -> logging.Logger:
@@ -247,7 +252,6 @@ def save_dataframe_to_csv(df, output_path):
         df (pd.DataFrame): DataFrame to save
         output_path (str): Path to the output CSV file
     """
-    import json
 
     # Create a copy to avoid modifying the original
     df_copy = df.copy()

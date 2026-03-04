@@ -174,7 +174,7 @@ class TestMathAgentIntegration(unittest.TestCase):
             )
 
             # Create loader and evaluator
-            loader = MathLoader(mode="train", logger=self.logger)
+            _ = MathLoader(mode="train", logger=self.logger)
             evaluator = MathEvaluator(logger=self.logger)
 
             # Create a test problem

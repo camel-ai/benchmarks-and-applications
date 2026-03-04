@@ -16,6 +16,7 @@ import pandas as pd
 from colorama import Fore, Style
 import logging
 import datetime
+import subprocess
 
 
 def get_problem_ids_from_csv(reasoning_csv, problem_csv):
@@ -122,5 +123,5 @@ def setup_logging(model_name, log_file_path=None):
 def get_git_commit_hash():
     try:
         return subprocess.check_output(["git", "rev-parse", "HEAD"]).decode().strip()
-    except:
+    except Exception:
         return "unknown"

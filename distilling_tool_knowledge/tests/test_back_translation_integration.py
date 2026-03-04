@@ -174,7 +174,7 @@ class TestBackTranslationIntegration(unittest.TestCase):
                 shutil.copy(self.test_reasoning_file, test_input_file)
 
                 # Test the workflow
-                result = translate_and_judge_main(
+                translate_and_judge_main(
                     input_file=test_input_file,
                     model_name="gpt-4o-mini",
                     output_file="enhanced_solution.csv",
@@ -202,7 +202,7 @@ class TestBackTranslationIntegration(unittest.TestCase):
 
             # Test the reformat workflow
             try:
-                result = reformat_main_direct(
+                reformat_main_direct(
                     enhanced_solutions_file="enhanced_solutions.csv",
                     problems_file=None,  # Test with None
                     output_file="reformatted.csv",
@@ -234,7 +234,7 @@ class TestBackTranslationIntegration(unittest.TestCase):
                 shutil.copy(self.test_reasoning_file, input_filename)
 
                 # Run the full workflow
-                result = translate_and_judge_main(
+                translate_and_judge_main(
                     input_file=input_filename,
                     model_name="gpt-4o-mini",
                     output_file="enhanced_solution.csv",

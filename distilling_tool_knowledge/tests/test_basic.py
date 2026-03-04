@@ -30,7 +30,7 @@ def test_basic_imports():
         0, os.path.join(os.path.dirname(__file__), "..", "src", "solver_agent")
     )
     try:
-        from math_solver import MathSolver
+        import math_solver  # noqa: F401
 
         print("✅ MathSolver import successful")
     except ImportError as e:
@@ -38,7 +38,7 @@ def test_basic_imports():
         return False
 
     try:
-        from math_loader import MathLoader
+        import math_loader  # noqa: F401
 
         print("✅ MathLoader import successful")
     except ImportError as e:
@@ -50,7 +50,7 @@ def test_basic_imports():
         0, os.path.join(os.path.dirname(__file__), "..", "src", "back_translation")
     )
     try:
-        from utils import format_problem, process_log
+        from utils import format_problem  # noqa: F401
 
         print("✅ Back translation utils import successful")
     except ImportError as e:
@@ -76,7 +76,7 @@ def test_basic_functionality():
     try:
         from math_solver import MathSolver
 
-        solver = MathSolver(
+        _ = MathSolver(
             model="gpt-4o-mini",
             multi_step=False,
             sympy_toolkit=False,
@@ -92,7 +92,7 @@ def test_basic_functionality():
     try:
         from math_loader import MathLoader
 
-        loader = MathLoader(mode="train")
+        _ = MathLoader(mode="train")
         print("✅ MathLoader initialization successful")
     except Exception as e:
         print(f"❌ MathLoader initialization failed: {e}")

@@ -20,7 +20,6 @@ from database import DatabaseManager
 
 from math_loader import MathLoader, MathProblem
 from evaluator import MathEvaluator
-from prompt import *
 from math_solver import MathSolver
 from utils import get_problem_ids_from_csv, setup_logging, get_git_commit_hash
 

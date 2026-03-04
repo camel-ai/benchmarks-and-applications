@@ -57,7 +57,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-from prompt import COT_PROMPT_TEMPLATE, JUDGE_PROMPT_TEMPLATE
+from prompt import COT_PROMPT_TEMPLATE, JUDGE_PROMPT_TEMPLATE  # noqa: E402
 
 
 def parse_arguments() -> argparse.Namespace:
