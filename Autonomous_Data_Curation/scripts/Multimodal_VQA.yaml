@@ -1,0 +1,59 @@
+### model
+model_name_or_path: /path/to/your/model
+trust_remote_code: true
+
+### method
+stage: sft
+do_train: true
+finetuning_type: full
+freeze_vision_tower: true
+freeze_multi_modal_projector: false
+deepspeed: ds_z3_config.json
+flash_attn: auto
+
+### dataset
+dataset: cot_1209_train_from_235b
+dataset_dir: /path/to/your/data
+template: qwen3_vl_nothink
+cutoff_len: 12800
+max_samples: 100000
+preprocessing_num_workers: 16
+packing: false
+
+### training
+learning_rate: 1.0e-05
+num_train_epochs: 1.0
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+lr_scheduler_type: cosine
+warmup_steps: 5
+optim: adamw_torch
+fp16: true
+max_grad_norm: 1.0
+
+### evaluation
+val_size: 0.05
+eval_strategy: steps
+eval_steps: 100
+per_device_eval_batch_size: 1
+
+### logging
+logging_steps: 2
+save_steps: 48
+plot_loss: true
+report_to: none
+
+### output
+output_dir: /path/to/save/your/trained_model
+overwrite_output_dir: true
+
+### multimodal (Qwen-VL specific)
+image_max_pixels: 589824
+image_min_pixels: 1024
+video_max_pixels: 65536
+video_min_pixels: 256
+
+### extra parameters
+enable_thinking: true
+ddp_timeout: 180000000
+include_num_input_tokens_seen: true
