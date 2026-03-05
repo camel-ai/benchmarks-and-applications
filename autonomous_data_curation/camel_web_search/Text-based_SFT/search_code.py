@@ -13,12 +13,13 @@
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import asyncio
-import os
 
 from camel.agents import ChatAgent
 from camel.models import ModelFactory
-from camel.types import ModelPlatformType, ModelType
-from camel.toolkits import SearchToolkit  # 来自 camel-ai[web_tools] :contentReference[oaicite:3]{index=3}
+from camel.types import ModelPlatformType
+from camel.toolkits import (
+    SearchToolkit,
+)  # 来自 camel-ai[web_tools] :contentReference[oaicite:3]{index=3}
 
 
 PROMPT = """
@@ -44,22 +45,26 @@ Do **not** include any explanatory text.
 Only output the **JSON array**.
 """
 
+
 async def main():
     # --- 1) 显式选模型（你可以改）
     # 最稳妥：指定一个更擅长 tool-use & 结构化输出的模型
     model = ModelFactory.create(
         model_platform=ModelPlatformType.OPENAI,
-        model_type="gpt-5.2",   # 你也可改成 GPT_4O_MINI 等 :contentReference[oaicite:4]{index=4}
+        model_type="gpt-5.2",  # 你也可改成 GPT_4O_MINI 等 :contentReference[oaicite:4]{index=4}
         model_config_dict={"temperature": 0.0},
     )
 
     # --- 2) 注入“真的能上网”的搜索工具
-    search_tool = SearchToolkit().search_duckduckgo  # CAMEL 示例用法 :contentReference[oaicite:5]{index=5}
+    search_tool = (
+        SearchToolkit().search_duckduckgo
+    )  # CAMEL 示例用法 :contentReference[oaicite:5]{index=5}
 
     agent = ChatAgent(model=model, tools=[search_tool])
 
     resp = await agent.astep(PROMPT)
     print(resp.msg.content)
+
 
 if __name__ == "__main__":
     asyncio.run(main())
