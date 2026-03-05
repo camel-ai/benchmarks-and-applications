@@ -45,7 +45,7 @@ def is_valid_agent_history_message(message: Message) -> bool:
     return (
         isinstance(message, AssistantMessage)
         or (isinstance(message, UserMessage) and not message.is_tool_call())
-        or (isinstance(message, ToolMessage) and message.requestor == "assistant")
+        or (isinstance(message, ToolMessage) and message.requester == "assistant")
     )
 
 

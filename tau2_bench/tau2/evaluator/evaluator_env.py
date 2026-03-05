@@ -110,7 +110,7 @@ class EnvironmentEvaluator(EvaluatorBase):
             try:
                 gold_environment.make_tool_call(
                     tool_name=action.name,
-                    requestor=action.requestor,
+                    requester=action.requester,
                     **action.arguments,
                 )
             except Exception as e:

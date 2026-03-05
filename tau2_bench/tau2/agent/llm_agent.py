@@ -286,18 +286,18 @@ class LLMGTAgent(LocalAgent[LLMAgentState]):
         If the action is a user action, returns instructions for the agent to give to the user.
         If the action is an agent action, returns instructions for the agent to perform the action.
         """
-        if action.requestor == "user":
+        if action.requester == "user":
             if include_function_args:
                 return f"Instruct the user to perform the following action: {action.get_func_format()}."
             else:
                 return f"User action: {action.name}."
-        elif action.requestor == "assistant":
+        elif action.requester == "assistant":
             if include_function_args:
                 return f"Perform the following action: {action.get_func_format()}."
             else:
                 return f"Assistant action: {action.name}."
         else:
-            raise ValueError(f"Unknown action requestor: {action.requestor}")
+            raise ValueError(f"Unknown action requester: {action.requester}")
 
 
 AGENT_SOLO_INSTRUCTION = """

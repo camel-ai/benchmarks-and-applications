@@ -143,31 +143,31 @@ class Environment:
     def make_tool_call(
         self,
         tool_name: str,
-        requestor: Literal["user", "assistant"] = "assistant",
+        requester: Literal["user", "assistant"] = "assistant",
         **kwargs,
     ) -> Any:
         """
-        Make a tool call based on the requestor.
+        Make a tool call based on the requester.
         Args:
             tool_name: The name of the tool to call.
-            requestor: The requestor of the tool call.
+            requester: The requester of the tool call.
             kwargs: The arguments to pass to the tool.
         Returns:
             The response of the tool call.
 
         Note: This does not call sync_tools.
         """
-        if requestor == "user":
+        if requester == "user":
             if self.solo_mode:
                 raise ValueError("User tool calls are not allowed in solo mode")
             return self.use_user_tool(tool_name=tool_name, **kwargs)
-        elif requestor == "assistant":
+        elif requester == "assistant":
             if self.solo_mode and self.user_tools is not None:
                 if self.user_tools.has_tool(tool_name):
                     return self.use_user_tool(tool_name=tool_name, **kwargs)
             return self.use_tool(tool_name=tool_name, **kwargs)
         else:
-            raise ValueError(f"Invalid requestor: {requestor}")
+            raise ValueError(f"Invalid requester: {requester}")
 
     def sync_tools(self):
         """
@@ -413,7 +413,7 @@ class Environment:
         error = False
         try:
             resp = self.make_tool_call(
-                message.name, requestor=message.requestor, **message.arguments
+                message.name, requester=message.requester, **message.arguments
             )
             self.sync_tools()
         except Exception as e:
@@ -424,7 +424,7 @@ class Environment:
         return ToolMessage(
             id=message.id,
             content=resp,
-            requestor=message.requestor,
+            requester=message.requester,
             role="tool",
             error=error,
         )

@@ -46,7 +46,7 @@ def is_valid_user_history_message(message: Message) -> bool:
     return (
         isinstance(message, UserMessage)
         or (isinstance(message, AssistantMessage) and not message.is_tool_call())
-        or (isinstance(message, ToolMessage) and message.requestor == "user")
+        or (isinstance(message, ToolMessage) and message.requester == "user")
     )
 
 
@@ -90,7 +90,7 @@ class UserState(BaseModel):
                         f"Tool calls are not supported in the flipped messages: {message}"
                     )
             elif isinstance(message, ToolMessage):
-                if message.requestor == "user":
+                if message.requester == "user":
                     # Only add tool messages for the user
                     flipped_messages.append(
                         ToolMessage(

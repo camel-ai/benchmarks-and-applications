@@ -251,7 +251,7 @@ class Orchestrator:
             # Last message is a tool message
             elif isinstance(last_message, ToolMessage):
                 self.from_role = Role.ENV
-                if last_message.requestor == "assistant":
+                if last_message.requester == "assistant":
                     self.to_role = Role.AGENT
                     self.agent_state = self.agent.get_init_state(
                         message_history=[
@@ -589,10 +589,10 @@ class Orchestrator:
         Validate a message history.
             - Should only contain AssistantMessage, UserMessage, ToolMessage
             - All assistant/user messages should be either to user or tool call, not both.
-            - If n tool calls are made by a participant, exactly n tool messages should follow with requestor matching the participant.
+            - If n tool calls are made by a participant, exactly n tool messages should follow with requester matching the participant.
         """
         num_expected_tool_messages = 0
-        requestor = None
+        requester = None
         for msg in message_history:
             if isinstance(msg, AssistantMessage) or isinstance(msg, UserMessage):
                 msg.validate()
@@ -602,16 +602,16 @@ class Orchestrator:
                             f"{num_expected_tool_messages} tool messages are missing. Got {msg.role} message."
                         )
                     num_expected_tool_messages = len(msg.tool_calls)
-                    requestor = msg.role
+                    requester = msg.role
                 else:
                     num_expected_tool_messages == 0
-                    requestor = None
+                    requester = None
             elif isinstance(msg, ToolMessage):
-                if num_expected_tool_messages == 0 or requestor is None:
+                if num_expected_tool_messages == 0 or requester is None:
                     raise ValueError("No tool messages expected.")
-                if requestor != msg.requestor:
+                if requester != msg.requester:
                     raise ValueError(
-                        f"Got tool message from {msg.requestor}, expected {requestor}."
+                        f"Got tool message from {msg.requester}, expected {requester}."
                     )
                 num_expected_tool_messages -= 1
             else:

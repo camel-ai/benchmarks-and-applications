@@ -188,7 +188,7 @@ class UserSimulator(BaseUser):
             raw_data=assistant_message.raw_data,
         )
 
-        # flip the requestor of the tool calls
+        # flip the requester of the tool calls
         if assistant_message.tool_calls is not None:
             user_message.tool_calls = []
             for tool_call in assistant_message.tool_calls:
@@ -197,7 +197,7 @@ class UserSimulator(BaseUser):
                         id=tool_call.id,
                         name=tool_call.name,
                         arguments=tool_call.arguments,
-                        requestor="user",
+                        requester="user",
                     )
                 )
 
