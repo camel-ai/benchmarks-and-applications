@@ -292,7 +292,7 @@ def fix_airplane_mode_on(env: TelecomEnvironment) -> list[ToolCall]:
     """
     return [
         ToolCall(
-            requestor="user",
+            requester="user",
             name="toggle_airplane_mode",
             arguments={},
         )
@@ -305,7 +305,7 @@ def fix_unseat_sim_card(env: TelecomEnvironment) -> list[ToolCall]:
     """
     return [
         ToolCall(
-            requestor="user",
+            requester="user",
             name="reseat_sim_card",
             arguments={},
         )
@@ -318,12 +318,12 @@ def fix_broken_apn_settings(env: TelecomEnvironment) -> list[ToolCall]:
     """
     return [
         ToolCall(
-            requestor="user",
+            requester="user",
             name="reset_apn_settings",
             arguments={},
         ),
         ToolCall(
-            requestor="user",
+            requester="user",
             name="reboot_device",
             arguments={},
         ),
@@ -344,17 +344,17 @@ def fix_suspend_line_for_overdue_bill(env: TelecomEnvironment) -> list[ToolCall]
         raise ValueError("No overdue bill found")
     return [
         ToolCall(
-            requestor="assistant",
+            requester="assistant",
             name="send_payment_request",
             arguments={"customer_id": user.customer_id, "bill_id": bill.bill_id},
         ),
         ToolCall(
-            requestor="user",
+            requester="user",
             name="make_payment",
             arguments={},
         ),
         ToolCall(
-            requestor="assistant",
+            requester="assistant",
             name="resume_line",
             arguments={
                 "customer_id": user.customer_id,
@@ -362,7 +362,7 @@ def fix_suspend_line_for_overdue_bill(env: TelecomEnvironment) -> list[ToolCall]
             },
         ),
         ToolCall(
-            requestor="user",
+            requester="user",
             name="reboot_device",
             arguments={},
         ),

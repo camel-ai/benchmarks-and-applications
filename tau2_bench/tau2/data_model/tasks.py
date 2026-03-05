@@ -132,7 +132,7 @@ class Action(BaseModel):
     Example:
       {
       "action_id": "get_user_details_1",
-      "requestor": "assistant",
+      "requester": "assistant",
       "name": "get_user_details",
       "arguments": { "user_id": "sophia_silva_7557", "note": "I need to get the user details for user_id: sophia_silva_7557" },
       "compare_args": ["user_id"]
@@ -144,8 +144,8 @@ class Action(BaseModel):
     action_id: str = Field(
         description="The unique identifier for the action within a scenario."
     )
-    requestor: ToolRequestor = Field(
-        description="The requestor of the action.",
+    requester: ToolRequestor = Field(
+        description="The requester of the action.",
         default="assistant",
     )
     name: str = Field(description="The name of the action.")
@@ -161,7 +161,7 @@ class Action(BaseModel):
     def __str__(self) -> str:
         lines = []
         lines.append(f"Action ID: {self.action_id}")
-        lines.append(f"Requestor: {self.requestor}")
+        lines.append(f"Requester: {self.requester}")
         lines.append(f"Name: {self.name}")
         lines.append(f"Arguments:\n{json.dumps(self.arguments, indent=2)}")
         if self.info is not None:
@@ -317,12 +317,12 @@ class EvaluationCriteria(BaseModel):
 
     def info(self) -> dict:
         num_agent_actions = (
-            len([action for action in self.actions if action.requestor == "assistant"])
+            len([action for action in self.actions if action.requester == "assistant"])
             if self.actions is not None
             else 0
         )
         num_user_actions = (
-            len([action for action in self.actions if action.requestor == "user"])
+            len([action for action in self.actions if action.requester == "user"])
             if self.actions is not None
             else 0
         )

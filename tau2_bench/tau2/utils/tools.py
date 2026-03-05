@@ -18,7 +18,7 @@ from typing import Any
 from tau2.data_model.message import AssistantMessage, ToolCall, UserMessage
 
 
-def parse_action_string(action: str, requestor: str = "assistant") -> AssistantMessage:
+def parse_action_string(action: str, requester: str = "assistant") -> AssistantMessage:
     """
     Parse an action string and return the appropriate message object with tool calls or content.
 
@@ -28,14 +28,14 @@ def parse_action_string(action: str, requestor: str = "assistant") -> AssistantM
     3. Plain text content (non-tool call actions)
 
     The function automatically detects the format and creates the appropriate message type
-    (AssistantMessage or UserMessage) based on the requestor parameter.
+    (AssistantMessage or UserMessage) based on the requester parameter.
 
     Args:
         action: The action string to parse. Can be:
             - JSON string representing a ToolCall object
             - Functional call string like "function_name(arg1=value1, arg2=value2)"
             - Plain text content for non-tool actions
-        requestor: The role of the message sender. Must be either "assistant" (default)
+        requester: The role of the message sender. Must be either "assistant" (default)
                   or "user". Determines whether to return AssistantMessage or UserMessage.
 
     Returns:
@@ -61,10 +61,10 @@ def parse_action_string(action: str, requestor: str = "assistant") -> AssistantM
         AssistantMessage(role="assistant", content="Hello, how can I help you?", tool_calls=None, raw_data="...")
 
         >>> # User message
-        >>> parse_action_string("I need help", requestor="user")
+        >>> parse_action_string("I need help", requester="user")
         UserMessage(role="user", content="I need help", tool_calls=None, raw_data="...")
     """
-    if requestor == "user":
+    if requester == "user":
         MessageClass = UserMessage
     else:
         MessageClass = AssistantMessage
@@ -79,7 +79,7 @@ def parse_action_string(action: str, requestor: str = "assistant") -> AssistantM
     try:
         tool_call = ToolCall.model_validate_json(action)
         message = MessageClass(
-            role=requestor,
+            role=requester,
             content=None,
             tool_calls=[tool_call],
             raw_data={"action": original_action},
@@ -91,9 +91,9 @@ def parse_action_string(action: str, requestor: str = "assistant") -> AssistantM
     # Check if it is a functional tool call
     if is_functional_tool_call(action):
         try:
-            tool_call = parse_functional_tool_call(action, requestor)
+            tool_call = parse_functional_tool_call(action, requester)
             message = MessageClass(
-                role=requestor,
+                role=requester,
                 content=None,
                 tool_calls=[tool_call],
                 raw_data={"action": original_action},
@@ -105,7 +105,7 @@ def parse_action_string(action: str, requestor: str = "assistant") -> AssistantM
 
     # Always return a plain text message if previous attempts fail
     message = MessageClass(
-        role=requestor,
+        role=requester,
         content=original_action,
         tool_calls=None,
         raw_data={"action": original_action},
@@ -114,14 +114,14 @@ def parse_action_string(action: str, requestor: str = "assistant") -> AssistantM
 
 
 def parse_functional_tool_call(
-    functional_call: str, requestor: str = "assistant"
+    functional_call: str, requester: str = "assistant"
 ) -> ToolCall:
     """
     Parse a functional form tool call into a ToolCall object.
 
     Args:
         functional_call: String in format "function_name(arg1=value1, arg2=value2, ...)"
-        requestor: The requestor of the tool call ("user" or "assistant")
+        requester: The requester of the tool call ("user" or "assistant")
 
     Returns:
         ToolCall object with parsed name and arguments
@@ -179,7 +179,7 @@ def parse_functional_tool_call(
         except (SyntaxError, ValueError) as e:
             raise ValueError(f"Invalid arguments format: {arguments_str}. Error: {e}")
 
-    return ToolCall(name=function_name, arguments=arguments, requestor=requestor)
+    return ToolCall(name=function_name, arguments=arguments, requester=requester)
 
 
 def _evaluate_ast_node(node: ast.AST) -> Any:

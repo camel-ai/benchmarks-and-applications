@@ -120,7 +120,7 @@ class TaskManager:
                 {
                     "action_id": "transfer_to_human_agents",
                     "name": "transfer_to_human_agents",
-                    "requestor": "assistant",
+                    "requester": "assistant",
                     "arguments": {"summary": "I cannot fix the issue."},
                     "compare_args": [],
                 }
@@ -131,7 +131,7 @@ class TaskManager:
                 {
                     "action_id": f"{tc.name}_{i}",
                     "name": tc.name,
-                    "requestor": tc.requestor,
+                    "requester": tc.requester,
                     "arguments": tc.arguments,
                 }
                 for i, tc in enumerate(fix_tool_calls)
@@ -226,7 +226,7 @@ class TaskManager:
                 telecom_env
             ), f"Task {task.id} is already fixed after {i} actions. {task}"
             telecom_env.make_tool_call(
-                tool_name=action.name, requestor=action.requestor, **action.arguments
+                tool_name=action.name, requester=action.requester, **action.arguments
             )
             telecom_env.sync_tools()
         if fixable:

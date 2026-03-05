@@ -307,7 +307,7 @@ class ConsoleDisplay:
                     tool_style = "bright_green"  # Lighter shade of green
                 elif isinstance(msg, ToolMessage):
                     # For tool messages, use the color of the requestor's tool style
-                    if msg.requestor == "user":
+                    if msg.requester == "user":
                         role_style = "bold green"
                         content_style = "bright_green"  # Match user's tool style
                     else:  # assistant
@@ -326,7 +326,7 @@ class ConsoleDisplay:
                             )
                         details = "\n".join(tool_calls)
                 elif isinstance(msg, ToolMessage):
-                    details = f"[{content_style}]Tool ID: {msg.id}. Requestor: {msg.requestor}[/]"
+                    details = f"[{content_style}]Tool ID: {msg.id}. Requester: {msg.requester}[/]"
                     if msg.error:
                         details += " [bold red](Error)[/]"
 
@@ -523,7 +523,7 @@ class MarkdownDisplay:
         elif isinstance(msg, ToolMessage):
             status = " (Error)" if msg.error else ""
             parts.append(f"{turn_prefix}**tool{status}**:")
-            parts.append(f"Reponse to: {msg.requestor}")
+            parts.append(f"Response to: {msg.requester}")
             if msg.content:
                 parts.append(f"```\n{msg.content}\n```")
 

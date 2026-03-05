@@ -67,13 +67,13 @@ class ToolCall(BaseModel):
     id: str = Field(default="", description="The unique identifier for the tool call.")
     name: str = Field(description="The name of the tool.")
     arguments: dict = Field(description="The arguments of the tool.")
-    requestor: ToolRequestor = Field(
+    requester: ToolRequestor = Field(
         "assistant",
-        description="The requestor of the tool call.",
+        description="The requester of the tool call.",
     )
 
     def __str__(self) -> str:
-        lines = [f"ToolCall (from {self.requestor})"]
+        lines = [f"ToolCall (from {self.requester})"]
         if self.id:
             lines.append(f"id: {self.id}")
         lines.append(f"name: {self.name}")
@@ -87,7 +87,7 @@ class ToolCall(BaseModel):
             self.id == other.id
             and self.name == other.name
             and self.arguments == other.arguments
-            and self.requestor == other.requestor
+            and self.requester == other.requester
         )
 
 
@@ -195,9 +195,9 @@ class ToolMessage(BaseModel):
     id: str = Field(description="The unique identifier for the tool call.")
     role: ToolRole = Field(description="The role of the message sender.")
     content: Optional[str] = Field(description="The output of the tool.", default=None)
-    requestor: Literal["user", "assistant"] = Field(
+    requester: Literal["user", "assistant"] = Field(
         "assistant",
-        description="The requestor of the tool call.",
+        description="The requester of the tool call.",
     )
     error: bool = Field(description="Whether the tool call failed.", default=False)
     turn_idx: Optional[int] = Field(
@@ -208,7 +208,7 @@ class ToolMessage(BaseModel):
     )
 
     def __str__(self) -> str:
-        lines = [f"ToolMessage (responding to {self.requestor})"]
+        lines = [f"ToolMessage (responding to {self.requester})"]
         if self.turn_idx is not None:
             lines.append(f"turn_idx: {self.turn_idx}")
         if self.timestamp is not None:
@@ -226,7 +226,7 @@ class ToolMessage(BaseModel):
             self.id == other.id
             and self.role == other.role
             and self.content == other.content
-            and self.requestor == other.requestor
+            and self.requester == other.requester
             and self.error == other.error
         )
 

@@ -147,7 +147,7 @@ class TokenTracker:
 
 
 def _convert_request_to_tool_call(
-    request: ToolCallRequest, registry: ToolCallRegistry, requestor: str
+    request: ToolCallRequest, registry: ToolCallRegistry, requester: str
 ) -> ToolCall:
     call_id = request.tool_call_id or f"call_{uuid.uuid4().hex}"
     registry.register(call_id, request.tool_name, request.args or {})
@@ -155,7 +155,7 @@ def _convert_request_to_tool_call(
         id=call_id,
         name=request.tool_name,
         arguments=request.args or {},
-        requestor=requestor,
+        requester=requester,
     )
 
 
@@ -491,7 +491,7 @@ class CamelTau2Agent(BaseAgent[CamelChatAgentState]):
                         id=tc.id,
                         name=tc.function.name,
                         arguments=json.loads(tc.function.arguments),
-                        requestor="assistant",
+                        requester="assistant",
                     )
                 )
             return AssistantMessage(
@@ -598,7 +598,7 @@ class CamelTau2User(BaseUser):
         This mirrors the original tau2 UserSimulator behavior exactly:
         - UserMessage → AssistantMessage (preserving tool_calls)
         - AssistantMessage (no tool_calls) → UserMessage
-        - ToolMessage (requestor=user) → ToolMessage
+        - ToolMessage (requester=user) → ToolMessage
         """
         openai_messages: List[Dict[str, Any]] = []
 
@@ -646,8 +646,8 @@ class CamelTau2User(BaseUser):
                     }
                 )
             elif isinstance(message, ToolMessage):
-                # Only include tool messages for user (requestor=user)
-                if message.requestor == "user":
+                # Only include tool messages for user (requester=user)
+                if message.requester == "user":
                     openai_messages.append(
                         {
                             "role": "tool",
@@ -715,7 +715,7 @@ class CamelTau2User(BaseUser):
                     id=tc.id,
                     name=tc.function.name,
                     arguments=json.loads(tc.function.arguments),
-                    requestor="user",
+                    requester="user",
                 )
                 for tc in tool_calls_raw
             ]

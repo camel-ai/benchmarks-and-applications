@@ -294,7 +294,7 @@ def fix_airplane_mode_on(env: TelecomEnvironment):
     """
     return [
         ToolCall(
-            requestor="user",
+            requester="user",
             name="toggle_airplane_mode",
             arguments={},
         )
@@ -307,7 +307,7 @@ def fix_data_mode_off(env: TelecomEnvironment):
     """
     return [
         ToolCall(
-            requestor="user",
+            requester="user",
             name="toggle_data",
             arguments={},
         )
@@ -320,7 +320,7 @@ def fix_data_roaming_off(env: TelecomEnvironment):
     """
     return [
         ToolCall(
-            requestor="user",
+            requester="user",
             name="toggle_roaming",
             arguments={},
         )
@@ -333,7 +333,7 @@ def fix_data_saver_mode_on(env: TelecomEnvironment):
     """
     return [
         ToolCall(
-            requestor="user",
+            requester="user",
             name="toggle_data_saver_mode",
             arguments={},
         )
@@ -346,7 +346,7 @@ def fix_set_bad_network_preference_slow_speed(env: TelecomEnvironment):
     """
     return [
         ToolCall(
-            requestor="user",
+            requester="user",
             name="set_network_mode_preference",
             arguments={"mode": NetworkModePreference.FOUR_G_5G_PREFERRED.value},
         )
@@ -359,7 +359,7 @@ def fix_set_vpn_slow_speed(env: TelecomEnvironment):
     """
     return [
         ToolCall(
-            requestor="user",
+            requester="user",
             name="disconnect_vpn",
             arguments={},
         )
@@ -369,7 +369,7 @@ def fix_set_vpn_slow_speed(env: TelecomEnvironment):
 def fix_data_usage_exceeded(env: TelecomEnvironment):
     return [
         ToolCall(
-            requestor="assistant",
+            requester="assistant",
             name="refuel_data",
             arguments={"customer_id": "C1001", "line_id": "L1002", "gb_amount": 2.0},
         )
@@ -384,7 +384,7 @@ def fix_disallow_roaming(env: TelecomEnvironment):
     line = env.tools._get_line_by_phone(env.user_tools.db.surroundings.phone_number)
     return [
         ToolCall(
-            requestor="assistant",
+            requester="assistant",
             name="enable_roaming",
             arguments={"customer_id": user.customer_id, "line_id": line.line_id},
         )

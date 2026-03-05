@@ -77,7 +77,7 @@ def analyze_reward(
     write_checks = []
     if reward_info.action_checks is not None:
         for action_check in reward_info.action_checks:
-            if action_check.action.requestor == "assistant":
+            if action_check.action.requester == "assistant":
                 if action_check.action.name in agent_write_tools:
                     write_checks.append(action_check)
             else:
@@ -109,7 +109,7 @@ def analyze_reward_actions(reward_info: RewardInfo) -> pd.DataFrame:
         return None
     for action_check in reward_info.action_checks:
         row = {
-            "requestor": action_check.action.requestor,
+            "requester": action_check.action.requester,
             "action_name": action_check.action.name,
             "action": action_check.action.get_func_format(),
             "action_match": action_check.action_match,
