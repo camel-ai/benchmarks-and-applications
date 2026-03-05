@@ -151,13 +151,3 @@ If you find this work useful, please cite:
       primaryClass={cs.CV}
 }
 ```
-
----
-
-# Acknowledgements
-
-We thank the following projects for their open-source contributions:
-
-- CAMEL
-- Hallo2
-- Paper2Poster
