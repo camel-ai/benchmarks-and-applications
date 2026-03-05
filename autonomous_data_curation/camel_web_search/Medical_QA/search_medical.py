@@ -1,46 +1,79 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+
 import asyncio
 import os
 
 from camel.agents import ChatAgent
 from camel.models import ModelFactory
 from camel.types import ModelPlatformType, ModelType
-from camel.toolkits import SearchToolkit  # 来自 camel-ai[web_tools] :contentReference[oaicite:3]{index=3}
+from camel.toolkits import SearchToolkit  
 
 
 PROMPT = """
-你的目标是为【医疗类 benchmark】（如 MedQA、MMLU-Med、PubMedQA）
-收集【可直接下载的医学专业书籍】作为高质量领域数据源。
+Your task is to collect medical textbooks that can serve as high-quality domain data sources for medical benchmarks such as MedQA, MMLU-Med, and PubMedQA.
 
-⚠️ 硬性要求（必须全部满足）：
-1. 只返回【医学专业书籍】（textbooks / handbooks / reference books）
-2. 书籍必须【提供可直接下载的链接】（如 PDF / EPUB / MOBI）
-3. 【无法直接下载的资源一律不要返回】
-4. 返回数量【严格为 5 本】
+⚠️ Hard Requirements (all must be satisfied):
 
-书籍内容必须能够直接支持以下 benchmark 常见问题类型：
-- 医学事实型问题（疾病定义、机制、症状、检查指标）
-- 临床流程与多段落推理（诊断流程、治疗选择）
-- 条件约束型临床决策（if-then clinical reasoning）
+Only return medical professional books (textbooks / handbooks / reference books).
 
-优先选择：
-- 临床医学核心教材（internal medicine / surgery / pathology / pharmacology）
-- 医学诊断与临床思维相关书籍
-- 覆盖 USMLE / MedQA 风格知识体系的经典教材
+Each book must provide a direct downloadable link (PDF / EPUB / MOBI).
 
-允许的下载来源示例（不限于）：
-- Internet Archive
-- 公共教育机构或出版社的开放下载页面
-- HuggingFace（如书籍型数据集）
-- 其他合法公开可下载来源
+Resources that cannot be directly downloaded must NOT be returned.
 
-请返回【严格 JSON 数组】，不要任何额外说明，每一项包含：
-- resource_name：书籍名称
-- domain_tag：medical
-- benchmark_relevance：high / medium / low
-- url：可直接下载的文件链接（必须是真实可下载链接）
-- short_reason：一句话说明该书如何覆盖 MedQA / MMLU-Med / PubMedQA 的考点
+The total number of returned books must be exactly 5.
 
-⚠️ 如果你无法确认链接可直接下载，请不要返回该书。
+The book content must be able to directly support common question types in these benchmarks, including:
+
+Medical factual questions (disease definitions, mechanisms, symptoms, diagnostic indicators)
+
+Clinical workflow and multi-paragraph reasoning (diagnostic procedures, treatment selection)
+
+Conditional clinical decision making (if-then clinical reasoning)
+
+Preferred book types:
+
+Core clinical medicine textbooks (internal medicine / surgery / pathology / pharmacology)
+
+Books related to medical diagnosis and clinical reasoning
+
+Classic textbooks covering USMLE / MedQA-style medical knowledge systems
+
+Allowed download sources include (but are not limited to):
+
+Internet Archive
+
+Open download pages from public educational institutions or publishers
+
+HuggingFace (e.g., book-style datasets)
+
+Other legally accessible public download sources
+
+Please return a strict JSON array, with no additional explanation.
+Each item must contain the following fields:
+
+resource_name: name of the book
+
+domain_tag: medical
+
+benchmark_relevance: high / medium / low
+
+url: direct downloadable file link (must be a real downloadable link)
+
+short_reason: one sentence explaining how the book covers knowledge required for MedQA / MMLU-Med / PubMedQA
+
+⚠️ If you cannot confirm that the link is directly downloadable, do not include that book.
 """
 
 async def main():

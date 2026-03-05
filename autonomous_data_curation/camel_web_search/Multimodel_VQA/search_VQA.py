@@ -1,58 +1,82 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+
 import asyncio
 import os
 
 from camel.agents import ChatAgent
 from camel.models import ModelFactory
 from camel.types import ModelPlatformType, ModelType
-from camel.toolkits import SearchToolkit  # 来自 camel-ai[web_tools] :contentReference[oaicite:3]{index=3}
+from camel.toolkits import SearchToolkit  
 
 
 PROMPT = """
-帮我找5条好的大模型SFT阶段数学类的教学书籍，比如几何书籍，需要经典的训练能提点的
+Help me find **5 high-quality mathematics textbooks** suitable for the **SFT stage of large language model training**, especially **geometry textbooks** that are classic and effective for improving reasoning ability.
 
-⚠️ **强制要求：仅返回“可直接下载”的链接**  
-- 仅接受 **可合法下载的 PDF / 电子书 / 扫描版**  
-- 来源可以包括：  
-  - 大学官网（course notes / lecture notes）  
-  - 作者个人主页  
-  - Internet Archive  
-  - Open Library  
-  - Project Gutenberg（如适用）  
-- **不能下载的页面（如仅 Amazon / 豆瓣 / Goodreads 介绍页）一律不要返回**
+⚠️ **Mandatory Requirement: Only return resources with DIRECT downloadable links**
 
----
+* Only accept **legally downloadable PDF / eBook / scanned versions**
 
-### 📌 书籍要求：
-1. 数学类教材，优先涵盖：
-   - **几何（欧几里得几何 / 解析几何 / 初等几何证明）**
-   - 数学证明方法
-   - 数学竞赛或严格训练体系
-2. 内容应：
-   - 逻辑严谨、结构清晰
-   - 具有大量经典例题或证明
-   - 适合训练模型的**逐步推理（chain-of-thought）能力**
-3. 书籍应具有**长期教学或学术影响力（经典性）**
+* Allowed sources include:
+
+  * **University websites** (course notes / lecture notes)
+  * **Author personal webpages**
+  * **Internet Archive**
+  * **Open Library**
+  * **Project Gutenberg** (if applicable)
+
+* **Any page that cannot directly download the book (e.g., Amazon / Douban / Goodreads description pages) must NOT be returned**
 
 ---
 
-### 📌 输出格式（Markdown，严格遵守）：
-	1	书名 — 作者 — 出版年份 🔗 可下载链接：<直接下载链接> 📄 内容简介：1–2 句话概述内容 💡 训练价值说明：说明该书如何帮助提升数学推理 / 几何证明能力
+## 📌 Book Requirements
+
+1. The books must be **mathematics textbooks**, preferably covering:
+
+   * **Geometry** (Euclidean geometry / analytic geometry / elementary geometric proofs)
+   * Methods of **mathematical proof**
+   * **Mathematical competition training** or rigorous problem-solving systems
+
+2. The content should:
+
+   * Be **logically rigorous and well-structured**
+   * Contain **many classical examples or proofs**
+   * Be suitable for training **step-by-step reasoning (Chain-of-Thought)**
+
+3. The books should have **long-term educational or academic influence (classic status)**
+
 ---
 
-### 📌 额外约束（必须遵守）：
-- **如果找不到可下载链接，请不要返回该书**
-- 链接必须是：
-  - 直接指向 PDF / EPUB / DJVU  
-  - 或点击后无需登录即可下载
-- 仅输出 **5 本书**，不多不少
+## 📌 Output Format (Markdown — strictly follow)
+
+1. **Book Title — Author — Publication Year**
+   🔗 **Download Link:** <direct download link>
+   📄 **Content Summary:** 1–2 sentences describing the book content
+   💡 **Training Value:** Explain how this book helps improve mathematical reasoning or geometric proof ability
 
 ---
 
-请严格按照以上要求输出结果。
-如果你愿意，我也可以直接帮你 跑一版结果（5 本 + 可下载链接），而且可以按：
-* 几何为主
-* IMO / 竞赛导向
-* 适合 CoT 数据合成
+## 📌 Additional Constraints (Must Follow)
+
+* **If a downloadable link cannot be found, do NOT return the book**
+
+* The link must be:
+
+  * A **direct link to PDF / EPUB / DJVU**, or
+  * A page where the file can be **downloaded without login**
+
+* Return **exactly 5 books**, **no more and no fewer**
 """
 
 async def main():

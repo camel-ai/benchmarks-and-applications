@@ -1,5 +1,18 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+
 import asyncio
-import os
 
 from camel.agents import ChatAgent
 from camel.models import ModelFactory
@@ -8,23 +21,26 @@ from camel.toolkits import SearchToolkit  # 来自 camel-ai[web_tools] :contentR
 
 
 PROMPT = """
-帮我找5条好的大模型SFT阶段数学类的文本数据集，需要经典的训练能提点的
+Help me find **high-quality mathematics text datasets** suitable for the **SFT stage of large language model training**. These datasets should be **classic and effective for improving mathematical reasoning ability**.
 
-硬性要求：
-1. 只返回 HuggingFace datasets 页面链接
-2. 数据集必须与【数学问题或数学推理】直接相关
-3. 排除仅包含数学符号解析或纯公式渲染的数据
-4. 返回数量控制在 5–10 个
+**Hard Requirements:**
 
-请返回【严格 JSON 数组】，每一项包含：
-- resource_name：数据集名称
-- domain_tag：math
-- benchmark_relevance：high / medium / low  
-  （基于其对 GSM8K / MATH / MMLU-Math 等 benchmark 的帮助程度）
-- url：HuggingFace datasets 页面链接
-- short_reason：一句话说明该数据集覆盖哪些数学能力或题型
+1. Only return **HuggingFace datasets page links**.
+2. The dataset must be **directly related to mathematical problems or mathematical reasoning**.
+3. Exclude datasets that **only contain mathematical symbol parsing or pure formula rendering without problem-solving context**.
+4. Return **between 5 and 10 datasets**.
 
-不要返回任何解释性文字，只输出 JSON。
+Please return a **strict JSON array**, with each item containing:
+
+* **resource_name**: dataset name
+* **domain_tag**: math
+* **benchmark_relevance**: high / medium / low
+  (based on how helpful the dataset is for benchmarks such as **GSM8K / MATH / MMLU-Math**)
+* **url**: HuggingFace datasets page link
+* **short_reason**: one sentence explaining what mathematical abilities or problem types the dataset covers
+
+Do **not** include any explanatory text.
+Only output the **JSON array**.
 """
 
 async def main():
