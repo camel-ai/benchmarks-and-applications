@@ -121,7 +121,7 @@ def get_slide_content(doc_json: dict, slide_title: str, slide: dict):
                 try:
                     if edit_distance(key, subsection["title"]) > 0.9:
                         slide_content += f"# {key} \n{subsection['content']}\n"
-                except:
+                except Exception:
                     pass
     return slide_content
 
@@ -133,12 +133,12 @@ def tenacity_log(retry_state: RetryCallState):
 
 def get_json_from_response(raw_response: str):
     response = raw_response.strip()
-    l, r = response.rfind("```json"), response.rfind("```")
+    line, r = response.rfind("```json"), response.rfind("```")
     try:
-        if l == -1 or r == -1:
+        if line == -1 or r == -1:
             response = json_repair.loads(response)
         else:
-            response = json_repair.loads(response[l + 7 : r].strip())
+            response = json_repair.loads(response[line + 7 : r].strip())
         return response
     except Exception as e:
         raise RuntimeError("Failed to parse JSON from response", e)
@@ -284,7 +284,7 @@ def object_to_dict(obj, result=None, exclude=None):
 
                 if is_primitive(attr_value):
                     result[attr] = attr_value
-        except:
+        except Exception:
             pass
     return result
 

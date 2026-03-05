@@ -11,7 +11,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
-from utils.poster_eval_utils import *
+from utils.poster_eval_utils import (
+    get_answers_and_remove_answers,
+    get_poster_text,
+    get_questions,
+)
+from camel.types import ModelType
 import argparse
 import os
 import json

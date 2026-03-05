@@ -88,14 +88,14 @@ def latex_code_gen_upgrade(
             templete_prompt,
             "This is the latex code for paper:",
             tex_content,
-            "The file pathes in the project are: \n{}".format(str(all_relative_paths)),
+            "The file paths in the project are: \n{}".format(str(all_relative_paths)),
         ]
     else:
         main_inference_prompt = [
             templete_prompt,
             "This is the latex code for paper:",
             tex_content,
-            "The file pathes in the project are: \n{}".format(str(all_relative_paths)),
+            "The file paths in the project are: \n{}".format(str(all_relative_paths)),
             "Use Beamer Theme: {}".format(beamer_temp_name),
         ]
 
@@ -333,7 +333,7 @@ def make_2x2_grid_with_labels(
     font_size: Optional[int] = None,
 ) -> Path:
     if len(img_paths) != 4:
-        raise ValueError("img_paths must contain 4 img pathes")
+        raise ValueError("img_paths must contain 4 img paths")
 
     cw, ch = cell_size
     canvas_w = cw * 2 + gap
@@ -683,7 +683,7 @@ def compute_frame_spans(code: str):
     return frames
 
 
-## fix the grammar error with complie error
+## fix the grammar error with compile error
 correct_prompt_path = "./prompts/slide_beamer_correct.txt"
 
 

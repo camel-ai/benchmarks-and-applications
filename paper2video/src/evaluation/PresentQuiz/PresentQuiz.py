@@ -243,6 +243,7 @@ if __name__ == "__main__":
     parser.add_argument("-r", "--result_dir", default="/path/to/result")
     parser.add_argument("-g", "--data_dir", default="/path/to/data")
     parser.add_argument("-s", "--save_dir", default="/path/to/data")
+    parser.add_argument("-p", "--without_presenter_flag", type=bool)
     args = parser.parse_args()
     ## mkdirs
     save_dir = args.save_dir
@@ -273,7 +274,7 @@ if __name__ == "__main__":
 
         ## paper2video
         if path.basename(args.result_dir) == "paper2video":
-            if without_presenter_flag is False:
+            if args.without_presenter_flag is False:
                 test_video_path = path.join(result_list[index], "3_merage.mp4")
             else:
                 test_video_path = path.join(result_list[index], "1_merage.mp4")

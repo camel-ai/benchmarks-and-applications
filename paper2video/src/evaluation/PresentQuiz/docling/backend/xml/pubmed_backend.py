@@ -242,7 +242,7 @@ class PubMedDocumentBackend(DeclarativeDocumentBackend):
                 table_content_node = table_node.xpath("alternatives/table")[0]
             else:
                 table_content_node = None
-            if table_content_node != None:
+            if table_content_node is not None:
                 table["content"] = etree.tostring(table_content_node).decode("utf-8")
 
             # Caption
@@ -252,7 +252,7 @@ class PubMedDocumentBackend(DeclarativeDocumentBackend):
                 caption_node = table_node.xpath("caption/title")[0]
             else:
                 caption_node = None
-            if caption_node != None:
+            if caption_node is not None:
                 table["caption"] = "".join(
                     [t.replace("\n", "") for t in caption_node.itertext()]
                 )
@@ -328,7 +328,11 @@ class PubMedDocumentBackend(DeclarativeDocumentBackend):
             if len(reference_node.xpath("name")) > 0:
                 for name_node in reference_node.xpath("name"):
                     name_str = " ".join(
-                        [t.text for t in name_node.getchildren() if (t.text != None)]
+                        [
+                            t.text
+                            for t in name_node.getchildren()
+                            if (t.text is not None)
+                        ]
                     )
                     names.append(name_str)
             elif len(reference_node.xpath("person-group")) > 0:
@@ -578,7 +582,7 @@ class PubMedDocumentBackend(DeclarativeDocumentBackend):
                 col_span = int(html_cell.get("colspan", 1))
                 row_span = int(html_cell.get("rowspan", 1))
 
-                while grid[row_idx][col_idx] != None:
+                while grid[row_idx][col_idx] is not None:
                     col_idx += 1
                 for r in range(row_span):
                     for c in range(col_span):

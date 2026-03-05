@@ -42,8 +42,8 @@ def create_file_hash(path_or_stream: Union[BytesIO, Path]) -> str:
             buf = binary_stream.read(block_size)
 
     if isinstance(path_or_stream, Path):
-        with path_or_stream.open("rb") as afile:
-            _hash_buf(afile)
+        with path_or_stream.open("rb") as a_file:
+            _hash_buf(a_file)
     elif isinstance(path_or_stream, BytesIO):
         _hash_buf(path_or_stream)
 

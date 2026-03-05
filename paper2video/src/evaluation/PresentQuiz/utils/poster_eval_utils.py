@@ -57,6 +57,8 @@ import pickle as pkl
 import numpy as np
 from transformers import AltCLIPProcessor, AltCLIPModel
 
+import tiktoken
+
 
 def pil_to_data_uri(img: Image.Image, fmt: str = "PNG") -> str:
     """
@@ -158,7 +160,7 @@ def compute_interleaved_ppl(paper_name, poster_method):
     while True:
         try:
             return compute_vlm_ppl(parts)
-        except:
+        except Exception:
             parts = parts[:-1]
             continue
 
@@ -666,9 +668,6 @@ def extract_text_from_image(image_path):
     return text
 
 
-import tiktoken
-
-
 def count_tokens(text: str, model: str = "gpt-4o") -> int:
     """
     Count the number of tokens in `text` according to OpenAI's tokenizer.
@@ -1137,7 +1136,7 @@ def gen_eval_markdown(paper_name, poster_method, poster_path, figure_count_only=
     raw_source = poster_path
     converter = DocumentConverter()
     raw_result = converter.convert(raw_source)
-    raw_markdown = raw_result.document.export_to_markdown()
+    raw_result.document.export_to_markdown()
 
     output_dir = Path(f"eval_poster_markdown/{paper_name}/{poster_method}")
     output_dir.mkdir(parents=True, exist_ok=True)

@@ -131,7 +131,6 @@ def eval_ip(
                 elif test_type == "aduio":
                     query = query[1]
 
-                answer = idx
                 ori_idxs = [0, 1, 2, 3]
                 shuffled_idx = ori_idxs.copy()
                 random.shuffle(shuffled_idx)

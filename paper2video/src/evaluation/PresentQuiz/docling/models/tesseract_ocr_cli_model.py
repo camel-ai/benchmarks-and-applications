@@ -59,7 +59,7 @@ class TesseractOcrCliModel(BaseOcrModel):
                 )
 
     def _get_name_and_version(self) -> Tuple[str, str]:
-        if self._name != None and self._version != None:
+        if self._name is not None and self._version is not None:
             return self._name, self._version  # type: ignore
 
         cmd = [self.options.tesseract_cmd, "--version"]
@@ -180,7 +180,7 @@ class TesseractOcrCliModel(BaseOcrModel):
         self._tesseract_languages = df[0].tolist()[1:]
 
         # Decide the script prefix
-        if any([l.startswith("script/") for l in self._tesseract_languages]):
+        if any([line.startswith("script/") for line in self._tesseract_languages]):
             script_prefix = "script/"
         else:
             script_prefix = ""
@@ -229,13 +229,13 @@ class TesseractOcrCliModel(BaseOcrModel):
                             text = row["text"]
                             conf = row["conf"]
 
-                            l = float(row["left"])
+                            left = float(row["left"])
                             b = float(row["top"])
                             w = float(row["width"])
                             h = float(row["height"])
 
                             t = b + h
-                            r = l + w
+                            r = left + w
 
                             cell = OcrCell(
                                 id=ix,
@@ -243,7 +243,7 @@ class TesseractOcrCliModel(BaseOcrModel):
                                 confidence=conf / 100.0,
                                 bbox=BoundingBox.from_tuple(
                                     coord=(
-                                        (l / self.scale) + ocr_rect.l,
+                                        (left / self.scale) + ocr_rect.l,
                                         (b / self.scale) + ocr_rect.t,
                                         (r / self.scale) + ocr_rect.l,
                                         (t / self.scale) + ocr_rect.t,

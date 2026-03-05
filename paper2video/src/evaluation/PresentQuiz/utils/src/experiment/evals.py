@@ -179,7 +179,7 @@ def pres_score(prs_source: str):
     if pexists(eval_file):
         try:
             evals |= json.load(open(eval_file))
-        except:
+        except Exception:
             pass
     evals.pop("logic", None)  # ? debug
 

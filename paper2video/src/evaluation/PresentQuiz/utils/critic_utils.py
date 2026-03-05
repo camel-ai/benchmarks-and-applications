@@ -150,7 +150,7 @@ def convert_pptx_bboxes_json_to_image_json(
         return float(inch_str.replace(" Inches", "").strip())
 
     # 1) Parse the incoming JSON string to a Python dict
-    if type(bbox_json_str) == str:
+    if isinstance(bbox_json_str, str):
         bbox_dict = json.loads(bbox_json_str)
     else:
         bbox_dict = bbox_json_str

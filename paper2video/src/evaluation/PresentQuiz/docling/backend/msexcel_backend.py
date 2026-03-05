@@ -33,12 +33,11 @@ from docling.backend.abstract_backend import DeclarativeDocumentBackend
 from docling.datamodel.base_models import InputFormat
 from docling.datamodel.document import InputDocument
 
-_log = logging.getLogger(__name__)
-
 from typing import Any, List
-
 from PIL import Image as PILImage
 from pydantic import BaseModel
+
+_log = logging.getLogger(__name__)
 
 
 class ExcelCell(BaseModel):
@@ -337,7 +336,7 @@ class MsExcelDocumentBackend(DeclarativeDocumentBackend):
                     image=ImageRef.from_pil(image=pil_image, dpi=72),
                     caption=None,
                 )
-            except:
+            except Exception:
                 _log.error("could not extract the image from excel sheets")
 
         """

@@ -126,7 +126,7 @@ def pdf_validate(filename: str):
     try:
         with open(filename, "rb") as f:
             num_pages = len(PyPDF2.PdfReader(f).pages)
-    except:
+    except Exception:
         return False
     if num_pages > 16:
         return False
@@ -208,7 +208,7 @@ async def download_links(jsonl_file: str) -> None:
                 filepath = dirname + basename
                 try:
                     open("/tmp/" + basename, "wb").close()
-                except:
+                except Exception:
                     filepath = dirname + basename[:240] + ".pptx"
                 if os.path.exists(filepath):
                     progress_bar.update(1)
@@ -265,7 +265,7 @@ async def gather_files(topics: list[str], num_results: int) -> None:
                 else:
                     try:
                         await download_file(session, dst, file["links"]["self"])
-                    except:
+                    except Exception:
                         continue
                 if (filetype == "pptx" and not ppt_validate(dst)) or (
                     filetype == "pdf" and not pdf_validate(dst)

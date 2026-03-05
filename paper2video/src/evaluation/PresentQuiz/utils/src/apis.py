@@ -139,7 +139,7 @@ class CodeExecutor:
                 if func.startswith("clone") or func.startswith("del"):
                     tag = func.split("_")[0]
                     if (
-                        self.command_history[-1][-1] == None
+                        self.command_history[-1][-1] is None
                         or self.command_history[-1][-1] == tag
                     ):
                         self.command_history[-1][-1] = tag
@@ -152,7 +152,7 @@ class CodeExecutor:
                 partial_func = partial(self.registered_functions[func], edit_slide)
                 eval(line, {}, {func: partial_func})
                 self.code_history[-1][0] = HistoryMark.CODE_RUN_CORRECT
-            except:
+            except Exception:
                 trace_msg = traceback.format_exc()
                 if len(self.code_history) != 0:
                     self.code_history[-1][-1] = trace_msg

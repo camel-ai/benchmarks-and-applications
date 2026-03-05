@@ -79,7 +79,6 @@ def download(
     ] = False,
 ):
     if not quiet:
-        FORMAT = "%(message)s"
         logging.basicConfig(
             level=logging.INFO,
             format="[blue]%(message)s[/blue]",

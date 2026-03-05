@@ -19,15 +19,8 @@ from functools import partial
 from glob import glob
 from time import sleep
 from typing import Type
-
-os.environ["OPENAI_API_KEY"] = "Your key here"
-
-root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
-sys.path.insert(0, root_dir)
-
 import func_argparse
 import torch
-
 import src.llms as llms
 from src.experiment.ablation import (
     PPTCrew_wo_Decoupling,
@@ -42,6 +35,11 @@ from src.multimodal import ImageLabler
 from src.pptgen import PPTCrew
 from src.presentation import Presentation
 from src.utils import Config, older_than, pbasename, pexists, pjoin, ppt_to_images
+
+os.environ["OPENAI_API_KEY"] = "Your key here"
+
+root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+sys.path.insert(0, root_dir)
 
 # language_model vision_model
 EVAL_MODELS = [
@@ -125,7 +123,7 @@ def do_generate(
         pptgen: PPTCrew = genclass(text_model).set_reference(
             presentation, slide_induction
         )
-    except:
+    except Exception:
         print("set_reference failed")
         pptgen: PPTCrew = genclass(text_model).set_reference(
             presentation, slide_induction
@@ -187,7 +185,7 @@ def pptx2images(settings: str = "*"):
                 continue
             try:
                 ppt_to_images(pptx, dst)
-            except:
+            except Exception:
                 print("pptx to images failed")
         sleep(60)
         print("keep scanning for new pptx")

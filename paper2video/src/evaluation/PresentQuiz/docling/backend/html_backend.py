@@ -170,9 +170,9 @@ class HTMLDocumentBackend(DeclarativeDocumentBackend):
                     try:
                         # Recursively get the child's text content
                         result.extend(self.extract_text_recursively(child))
-                    except:
+                    except Exception:
                         pass
-            except:
+            except Exception:
                 _log.warn("item has no children")
                 pass
 
@@ -181,9 +181,8 @@ class HTMLDocumentBackend(DeclarativeDocumentBackend):
     def handle_header(self, element: Tag, idx: int, doc: DoclingDocument):
         """Handles header tags (h1, h2, etc.)."""
         hlevel = int(element.name.replace("h", ""))
-        slevel = hlevel - 1
+        hlevel - 1
 
-        label = DocItemLabel.SECTION_HEADER
         text = element.text.strip()
 
         if hlevel == 1:
@@ -223,7 +222,6 @@ class HTMLDocumentBackend(DeclarativeDocumentBackend):
         if element.text is None:
             return
         text = element.text.strip()
-        label = DocItemLabel.CODE
         if len(text) == 0:
             return
         doc.add_code(parent=self.parents[self.level], text=text)
@@ -268,7 +266,6 @@ class HTMLDocumentBackend(DeclarativeDocumentBackend):
         index_in_list = len(self.parents[self.level].children) + 1
 
         if nested_lists:
-            name = element.name
             # Text in list item can be hidden within hierarchy, hence
             # we need to extract it recursively
             text = self.extract_text_recursively(element)

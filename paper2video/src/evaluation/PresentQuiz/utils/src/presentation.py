@@ -644,8 +644,8 @@ class FreeformShape(ShapeElement):
         # Retrieve your geometry data
         left = self.data["left"]
         top = self.data["top"]
-        width = self.data["width"]
-        height = self.data["height"]
+        # width = self.data["width"]
+        # height = self.data["height"]
         points = self.data["points"]
         closed = self.data["closed"]
 
@@ -1038,7 +1038,7 @@ class SlidePage:
                         slide_idx, i, shape, config, slide_width * slide_height
                     )
                     shapes.append(shape_element)
-            except:
+            except Exception:
                 shape_element = ShapeElement.from_shape(
                     slide_idx, i, shape, config, slide_width * slide_height
                 )
@@ -1074,7 +1074,7 @@ class SlidePage:
             for closure in shape.closures:
                 try:
                     closure.apply(build_shape)
-                except:
+                except Exception:
                     raise ValueError("Failed to apply closures to slides")
         return slide
 
