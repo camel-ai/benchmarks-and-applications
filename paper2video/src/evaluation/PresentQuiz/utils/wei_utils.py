@@ -1382,43 +1382,43 @@ def get_img_ratio_in_section(content_json):
     return res
 
 
-def get_snapshot_from_section(
-    leaf_section,
-    section_name,
-    name_to_hierarchy,
-    leaf_name,
-    section_code,
-    empty_poster_path="poster.pptx",
-):
-    hierarchy = name_to_hierarchy[leaf_name]
-    hierarchy_overflow_name = (
-        f"tmp/overflow_check_<{section_name}>_<{leaf_section}>_hierarchy_{hierarchy}"
-    )
-    run_code_with_utils(section_code, utils_functions)
-    poster = Presentation(empty_poster_path)
-    # add border regardless of the hierarchy
-    curr_location = add_border_hierarchy(
-        poster,
-        name_to_hierarchy,
-        hierarchy,
-        border_width=10,
-        # regardless=True
-    )
-    if leaf_section not in curr_location:
-        leaf_section = section_name
-    save_presentation(poster, file_name=f"{hierarchy_overflow_name}.pptx")
-    ppt_to_images(f"{hierarchy_overflow_name}.pptx", hierarchy_overflow_name, dpi=200)
-    poster_image_path = os.path.join(f"{hierarchy_overflow_name}", "slide_0001.jpg")
-    poster_image = Image.open(poster_image_path)
+# def get_snapshot_from_section(
+#     leaf_section,
+#     section_name,
+#     name_to_hierarchy,
+#     leaf_name,
+#     section_code,
+#     empty_poster_path="poster.pptx",
+# ):
+#     hierarchy = name_to_hierarchy[leaf_name]
+#     hierarchy_overflow_name = (
+#         f"tmp/overflow_check_<{section_name}>_<{leaf_section}>_hierarchy_{hierarchy}"
+#     )
+#     run_code_with_utils(section_code, utils_functions)
+#     poster = Presentation(empty_poster_path)
+#     # add border regardless of the hierarchy
+#     curr_location = add_border_hierarchy(
+#         poster,
+#         name_to_hierarchy,
+#         hierarchy,
+#         border_width=10,
+#         # regardless=True
+#     )
+#     if leaf_section not in curr_location:
+#         leaf_section = section_name
+#     save_presentation(poster, file_name=f"{hierarchy_overflow_name}.pptx")
+#     ppt_to_images(f"{hierarchy_overflow_name}.pptx", hierarchy_overflow_name, dpi=200)
+#     poster_image_path = os.path.join(f"{hierarchy_overflow_name}", "slide_0001.jpg")
+#     poster_image = Image.open(poster_image_path)
 
-    poster_width = emu_to_inches(poster.slide_width)
-    poster_height = emu_to_inches(poster.slide_height)
-    locations = convert_pptx_bboxes_json_to_image_json(
-        curr_location, poster_width, poster_height
-    )
-    zoomed_in_img = zoom_in_image_by_bbox(
-        poster_image, locations[leaf_name], padding=0.01
-    )
-    # save the zoomed_in_img
-    zoomed_in_img.save(f"{hierarchy_overflow_name}_zoomed_in.jpg")
-    return curr_location, zoomed_in_img, f"{hierarchy_overflow_name}_zoomed_in.jpg"
+#     poster_width = emu_to_inches(poster.slide_width)
+#     poster_height = emu_to_inches(poster.slide_height)
+#     locations = convert_pptx_bboxes_json_to_image_json(
+#         curr_location, poster_width, poster_height
+#     )
+#     zoomed_in_img = zoom_in_image_by_bbox(
+#         poster_image, locations[leaf_name], padding=0.01
+#     )
+#     # save the zoomed_in_img
+#     zoomed_in_img.save(f"{hierarchy_overflow_name}_zoomed_in.jpg")
+#     return curr_location, zoomed_in_img, f"{hierarchy_overflow_name}_zoomed_in.jpg"

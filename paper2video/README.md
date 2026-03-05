@@ -28,6 +28,8 @@ Prepare the environment:
 
 ```bash
 cd src
+git clone https://github.com/camel-ai/benchmarks_and_applications.git
+cd paper2video
 
 conda create -n p2v python=3.10
 conda activate p2v

@@ -18,7 +18,7 @@ Step-by-Step Instructions:
 
 8. The "meta" key contains the meta information of the poster, where the title should be the raw title of the paper and is not summarized.
 
-9. Ther **must** be a section for the poster title.
+9. There **must** be a section for the poster title.
 
 Example Output:
 {
