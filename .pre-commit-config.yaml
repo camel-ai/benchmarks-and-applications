@@ -4,14 +4,14 @@ repos:
     hooks:
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix, --show-fixes]
-        exclude: ^tau2_bench/(tau2|data)/
+        exclude: ^(tau2_bench/(tau2|data)/|chatdev_reproduction/(camel|chatdev|ecl|CompanyConfig)/|chatdev_reproduction/run\.py$)
       - id: ruff-format
-        exclude: ^tau2_bench/(tau2|data)/
+        exclude: ^(tau2_bench/(tau2|data)/|chatdev_reproduction/(camel|chatdev|ecl|CompanyConfig)/|chatdev_reproduction/run\.py$)
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.1
     hooks:
       - id: codespell
-        exclude: ^(docs/|paper2poster/(assets|logo_store|requirements\.txt)/|tau2_bench/(tau2|data)/|interactive_medical_consultation/data/)
+        exclude: ^(docs/|paper2poster/(assets|logo_store|requirements\.txt)/|tau2_bench/(tau2|data)/|interactive_medical_consultation/data/|chatdev_reproduction/(camel|chatdev|ecl|CompanyConfig)/|chatdev_reproduction/run\.py$)
         args: ["-L", "ABD,ajust,ths,experimint,rouge,requestor"]
         additional_dependencies:
           - tomli  # for python_version < '3.11'
@@ -22,7 +22,7 @@ repos:
         entry: python licenses/update_license.py . licenses/license_template.txt
         language: system
         types: [python]
-        exclude: ^(docs/|examples/usecases/|tau2_bench/(tau2|data)/)
+        exclude: ^(docs/|examples/usecases/|tau2_bench/(tau2|data)/|chatdev_reproduction/(camel|chatdev|ecl)/|chatdev_reproduction/run\.py$)
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.16.3
     hooks:
@@ -32,6 +32,6 @@ repos:
     rev: v4.4.0
     hooks:
       - id: end-of-file-fixer
-        exclude: ^(docs/|tau2_bench/(tau2|data)/)
+        exclude: ^(docs/|tau2_bench/(tau2|data)/|chatdev_reproduction/(camel|chatdev|ecl|CompanyConfig)/|chatdev_reproduction/run\.py$)
       - id: trailing-whitespace
-        exclude: ^(docs/|tau2_bench/(tau2|data)/)
+        exclude: ^(docs/|tau2_bench/(tau2|data)/|chatdev_reproduction/(camel|chatdev|ecl|CompanyConfig)/|chatdev_reproduction/run\.py$)
