@@ -61,8 +61,9 @@ uv run python chatdev/eval_quality.py --warehouse-root "<path_to_warehouse>"
 
 ## Dataset notes
 
-No dataset is required for the basic reproduction flow in this folder.
-If you run additional evaluations that depend on external datasets, please download them separately and provide links in your own experiment notes.
+SRDD is not bundled in this folder.
+The SRDD dataset and related resources are available in the upstream ChatDev repository:
+- https://github.com/OpenBMB/ChatDev/tree/chatdev1.0
 
 ## Citation
 
