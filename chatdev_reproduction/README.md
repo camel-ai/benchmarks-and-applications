@@ -52,13 +52,6 @@ python main.py
 
 ### Optional utilities
 
-- Run the visualizer service:
-
-```bash
-cd chatdev_reproduction
-uv run python visualizer/app.py
-```
-
 - Evaluate generated projects:
 
 ```bash
@@ -68,7 +61,8 @@ uv run python chatdev/eval_quality.py --warehouse-root "<path_to_warehouse>"
 
 ## Dataset notes
 
-`chatdev_reproduction/SRDD` is already included in this folder. No additional dataset download is required for basic reproduction.
+No dataset is required for the basic reproduction flow in this folder.
+If you run additional evaluations that depend on external datasets, please download them separately and provide links in your own experiment notes.
 
 ## Citation
 
