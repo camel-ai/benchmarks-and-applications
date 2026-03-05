@@ -27,9 +27,8 @@ Paper2Video introduces a benchmark to evaluate presentation quality using specia
 Prepare the environment:
 
 ```bash
-cd src
 git clone https://github.com/camel-ai/benchmarks_and_applications.git
-cd paper2video
+cd paper2video/src
 
 conda create -n p2v python=3.10
 conda activate p2v
