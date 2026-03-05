@@ -15,7 +15,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import List
+from typing import Iterable, List
 
 
 # The license template file is hard-coded with specific start and end lines
@@ -39,8 +39,12 @@ def update_license_in_file(
     start_line_start_with: str,
     end_line_start_with: str,
 ) -> bool:
-    with open(file_path, "r", encoding="utf-8") as f:  # for windows compatibility
-        content = f.read()
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:  # for windows compatibility
+            content = f.read()
+    except UnicodeDecodeError:
+        print(f"Skipped non-UTF8 file: {file_path}")
+        return False
 
     with open(license_template_path, "r", encoding="utf-8") as f:
         new_license = f.read().strip()
@@ -60,17 +64,42 @@ def update_license_in_file(
         maybe_old_licenses = "\n".join(maybe_existing_licenses)
         if maybe_old_licenses.strip() != new_license.strip():
             replaced_content = content.replace(maybe_old_licenses, new_license)
-            with open(file_path, "w") as f:
+            with open(file_path, "w", encoding="utf-8") as f:
                 f.write(replaced_content)
             print(f"Replaced license in {file_path}")
             return True
         else:
             return False
     else:
-        with open(file_path, "w") as f:
+        with open(file_path, "w", encoding="utf-8") as f:
             f.write(new_license + "\n" + content)
         print(f"Added license to {file_path}")
         return True
+
+
+def update_license_in_paths(
+    file_paths: Iterable[str],
+    license_template_path: str,
+    start_line_start_with: str,
+    end_line_start_with: str,
+) -> None:
+    file_count = 0
+    for file_path in file_paths:
+        path_obj = Path(file_path)
+        if not path_obj.exists() or path_obj.suffix != ".py":
+            continue
+        if path_obj.name.startswith("."):
+            continue
+        if any(part.startswith(".") for part in path_obj.parts):
+            continue
+        if update_license_in_file(
+            str(path_obj),
+            license_template_path,
+            start_line_start_with,
+            end_line_start_with,
+        ):
+            file_count += 1
+    print(f"License updated in {file_count} files")
 
 
 def update_license_in_directory(
@@ -115,12 +144,21 @@ if __name__ == "__main__":
     else:
         directory_path = sys.argv[1]
         license_template_path = sys.argv[2]
+        candidate_files = sys.argv[3:]
 
     start_line_start_with = "# ========= Copyright"
     end_line_start_with = "# ========= Copyright"
-    update_license_in_directory(
-        directory_path,
-        license_template_path,
-        start_line_start_with,
-        end_line_start_with,
-    )
+    if "candidate_files" in locals() and candidate_files:
+        update_license_in_paths(
+            candidate_files,
+            license_template_path,
+            start_line_start_with,
+            end_line_start_with,
+        )
+    else:
+        update_license_in_directory(
+            directory_path,
+            license_template_path,
+            start_line_start_with,
+            end_line_start_with,
+        )
