@@ -12,8 +12,8 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-LLM Judge评估系统
-使用LLM作为评委，对AIME题目进行多维度质量评分
+LLM Judge Evaluation System
+Use LLM as judge to evaluate AIME problem quality in multiple dimensions
 """
 
 import json

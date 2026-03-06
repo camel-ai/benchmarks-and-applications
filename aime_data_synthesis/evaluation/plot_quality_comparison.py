@@ -12,8 +12,8 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-生成AIME题目质量对比柱状图
-用于论文插图 - 学术风格
+Generate AIME problem quality comparison bar chart
+For paper figures - academic style
 """
 
 import json
@@ -22,7 +22,7 @@ import numpy as np
 from pathlib import Path
 import seaborn as sns
 
-# 设置学术论文风格
+# Set academic paper style
 plt.style.use("seaborn-v0_8-paper")
 sns.set_palette("Set2")
 plt.rcParams.update(
@@ -51,7 +51,7 @@ plt.rcParams.update(
 
 
 def load_evaluation_results():
-    """加载评估结果：优先加载完整版，否则回退旧版"""
+    """Load evaluation results: prioritize loading complete version, otherwise fallback to old version"""
     base = Path(__file__).parent
     complete = base / "llm_judge_all_results_complete.json"
     legacy = base / "llm_judge_all_results.json"
@@ -63,8 +63,8 @@ def load_evaluation_results():
 
 
 def plot_overall_quality_comparison(data, output_dir):
-    """绘制总体质量对比柱状图 - 学术风格"""
-    # 提取数据
+    """Plot overall quality comparison bar chart - academic style"""
+    # Extract data
     datasets = ["Generated", "AIME 2024", "AIME 2025"]
     scores = [
         data["generated"]["statistics"]["total"]["mean"],
@@ -77,22 +77,26 @@ def plot_overall_quality_comparison(data, output_dir):
         data["aime_2025"]["statistics"]["total"]["std"],
     ]
 
-    # 样本数
+    # Sample count
     n_samples = [
         len(data["generated"]["results"]),
         len(data["aime_2024"]["results"]),
         len(data["aime_2025"]["results"]),
     ]
 
-    # 学术风格颜色（柔和但专业）
-    colors = ["#E74C3C", "#3498DB", "#2ECC71"]  # 红、蓝、绿的专业配色
+    # Academic style colors (soft but professional)
+    colors = [
+        "#E74C3C",
+        "#3498DB",
+        "#2ECC71",
+    ]  # Professional color scheme: red, blue, green
 
-    # 创建图表
+    # Create chart
     fig, ax = plt.subplots(figsize=(8, 5))
     x = np.arange(len(datasets))
     width = 0.55
 
-    # 绘制柱状图
+    # Plot bar chart
     bars = ax.bar(
         x,
         scores,
@@ -106,10 +110,10 @@ def plot_overall_quality_comparison(data, output_dir):
         error_kw={"linewidth": 2, "ecolor": "black", "alpha": 0.6},
     )
 
-    # 在柱子上方显示数值和样本数
+    # Display values and sample counts above bars
     for i, (bar, score, std, n) in enumerate(zip(bars, scores, stds, n_samples)):
         height = bar.get_height()
-        # 显示分数±标准差
+        # Display score ± standard deviation
         ax.text(
             bar.get_x() + bar.get_width() / 2.0,
             height + std + 0.25,
@@ -119,7 +123,7 @@ def plot_overall_quality_comparison(data, output_dir):
             fontsize=10,
             fontweight="bold",
         )
-        # 显示样本数
+        # Display sample count
         ax.text(
             bar.get_x() + bar.get_width() / 2.0,
             height / 2,
@@ -131,20 +135,18 @@ def plot_overall_quality_comparison(data, output_dir):
             fontweight="bold",
         )
 
-    # 设置标签和标题
+    # Set labels and title
     ax.set_xlabel("Dataset", fontsize=13, fontweight="bold")
     ax.set_ylabel("Overall Quality Score", fontsize=13, fontweight="bold")
-    # ax.set_title('Quality Comparison: Generated vs. AIME Benchmarks',
-    #  fontsize=14, fontweight='bold', pad=15)
     ax.set_xticks(x)
     ax.set_xticklabels(datasets, fontsize=12)
     ax.set_ylim(0, 11.5)
 
-    # 添加网格线（更细致）
+    # Add grid lines (more refined)
     ax.yaxis.grid(True, linestyle="--", alpha=0.4, linewidth=0.8)
     ax.set_axisbelow(True)
 
-    # 添加参考线（目标分数线）
+    # Add reference line (target score line)
     ax.axhline(
         y=7.5,
         color="gray",
@@ -156,19 +158,19 @@ def plot_overall_quality_comparison(data, output_dir):
     )
     ax.legend(fontsize=10, loc="lower right", framealpha=0.95, edgecolor="black")
 
-    # 添加边框
+    # Add border
     for spine in ax.spines.values():
         spine.set_linewidth(1.2)
 
     plt.tight_layout()
     output_path = output_dir / "quality_comparison_overall.png"
     plt.savefig(output_path, dpi=300, bbox_inches="tight", facecolor="white")
-    print(f"✅ 总体质量对比图已保存: {output_path}")
+    print(f"Overall quality comparison chart saved: {output_path}")
 
-    # 同时保存PDF版本（学术论文常用）
+    # Also save PDF version (commonly used in academic papers)
     output_path_pdf = output_dir / "quality_comparison_overall.pdf"
     plt.savefig(output_path_pdf, dpi=300, bbox_inches="tight", facecolor="white")
-    print(f"✅ PDF版本已保存: {output_path_pdf}")
+    print(f"PDF version saved: {output_path_pdf}")
     plt.close()
 
 

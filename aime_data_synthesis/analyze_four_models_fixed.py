@@ -12,10 +12,10 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-修复并优化四模型分析脚本
-1. 去掉 (ModelScope) 后缀
-2. 不区分有解/无解题目
-3. 使用准确的Pass@k统计
+Fixed and optimized four-model analysis script
+1. Remove (ModelScope) suffix
+2. Do not distinguish between solvable/unsolvable problems
+3. Use accurate Pass@k statistics
 """
 
 import json
@@ -24,39 +24,39 @@ import matplotlib
 import numpy as np
 from pathlib import Path
 
-# 设置论文级别的图表样式 - 超大字体版
+# Set paper-level chart style - extra large font version
 matplotlib.rcParams["font.family"] = "serif"
-matplotlib.rcParams["font.size"] = 18  # 基础字体 14 -> 18
-matplotlib.rcParams["axes.labelsize"] = 20  # 轴标签 16 -> 20
-matplotlib.rcParams["axes.titlesize"] = 22  # 标题 18 -> 22
-matplotlib.rcParams["xtick.labelsize"] = 18  # X轴刻度 14 -> 18
-matplotlib.rcParams["ytick.labelsize"] = 18  # Y轴刻度 14 -> 18
-matplotlib.rcParams["legend.fontsize"] = 18  # 图例 14 -> 18
-matplotlib.rcParams["figure.titlesize"] = 24  # 图表标题 18 -> 24
+matplotlib.rcParams["font.size"] = 18  # Base font 14 -> 18
+matplotlib.rcParams["axes.labelsize"] = 20  # Axis labels 16 -> 20
+matplotlib.rcParams["axes.titlesize"] = 22  # Title 18 -> 22
+matplotlib.rcParams["xtick.labelsize"] = 18  # X-axis ticks 14 -> 18
+matplotlib.rcParams["ytick.labelsize"] = 18  # Y-axis ticks 14 -> 18
+matplotlib.rcParams["legend.fontsize"] = 18  # Legend 14 -> 18
+matplotlib.rcParams["figure.titlesize"] = 24  # Figure title 18 -> 24
 
 
 def load_results(file_path: str) -> dict:
-    """加载评估结果JSON文件"""
+    """Load evaluation results from JSON file"""
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def extract_model_stats(data: dict, clean_name: str = None) -> dict:
-    """提取模型统计信息"""
+    """Extract model statistics information"""
     metadata = data.get("metadata", {})
     results = data.get("results", [])
 
-    # 清理模型名称
+    # Clean model name
     if clean_name:
         model_name = clean_name
     else:
         model_name = metadata.get(
             "model_display_name", metadata.get("model", "Unknown")
         )
-        # 去掉 (ModelScope) 后缀
+        # Remove (ModelScope) suffix
         model_name = model_name.replace(" (ModelScope)", "").replace("(ModelScope)", "")
 
-    # 直接从results统计Pass@k
+    # Calculate Pass@k directly from results
     total_problems = len(results)
     pass_at_1_count = sum(1 for r in results if r.get("pass@1"))
     pass_at_3_count = sum(1 for r in results if r.get("pass@3"))
@@ -94,7 +94,7 @@ def extract_model_stats(data: dict, clean_name: str = None) -> dict:
 #     bars3 = ax.bar(x + width, pass10, width, label='Pass@10',
 #                    color='#e74c3c', edgecolor='black', linewidth=0.5)
 
-#     # 添加数值标签
+#     # Add value labels
 #     for bars in [bars1, bars2, bars3]:
 #         for bar in bars:
 #             height = bar.get_height()
@@ -115,30 +115,30 @@ def extract_model_stats(data: dict, clean_name: str = None) -> dict:
 
 #     plt.tight_layout()
 #     plt.savefig(output_path, dpi=300, bbox_inches='tight')
-#     print(f"✓ 图表已保存: {output_path}")
+#     print(f"Chart saved: {output_path}")
 #     plt.close()
 
 
 def plot_models_comparison(
     stats_list: list, output_path: str = "four_models_comparison.pdf"
 ):
-    """生成模型对比图（论文版）- 超大字体 + 新配色"""
-    # 调整画布大小以容纳更大的字体
+    """Generate model comparison chart (paper version) - extra large font + new color scheme"""
+    # Adjust canvas size to accommodate larger fonts
     fig, ax = plt.subplots(1, 1, figsize=(14, 7))
 
     models = [s["model_name"] for s in stats_list]
     x = np.arange(len(models))
-    width = 0.18  # 更细的柱形图
+    width = 0.18  # Thinner bar chart
 
-    # Pass@k对比
+    # Pass@k comparison
     pass1 = [s["pass@1"] for s in stats_list]
     pass3 = [s["pass@3"] for s in stats_list]
     pass10 = [s["pass@10"] for s in stats_list]
 
-    # --- 浅色配色方案 ---
-    color_blue = "#7EB6FF"  # Pass@1 浅蓝
-    color_green = "#6FD68E"  # Pass@3 浅绿
-    color_red = "#FF8B8B"  # Pass@10 浅红
+    # Light color scheme
+    color_blue = "#7EB6FF"  # Pass@1 light blue
+    color_green = "#6FD68E"  # Pass@3 light green
+    color_red = "#FF8B8B"  # Pass@10 light red
 
     bars1 = ax.bar(
         x - width,
@@ -168,7 +168,7 @@ def plot_models_comparison(
         linewidth=0.5,
     )
 
-    # 添加数值标签 (字体放大到 16, 加粗)
+    # Add value labels (font size enlarged to 16, bold)
     for bars in [bars1, bars2, bars3]:
         for bar in bars:
             height = bar.get_height()
@@ -183,32 +183,32 @@ def plot_models_comparison(
                     fontweight="bold",
                 )
 
-    # 标签字体进一步放大
+    # Label font further enlarged
     ax.set_ylabel("Pass Rate", fontweight="bold", fontsize=22)
 
     ax.set_xticks(x)
-    # X轴模型名称字体
+    # X-axis model name font
     ax.set_xticklabels(models, fontsize=18)
 
-    # 图例字体放大
+    # Legend font enlarged
     ax.legend(loc="upper left", frameon=True, fontsize=18)
 
     ax.set_ylim(0, max(max(pass1), max(pass3), max(pass10)) * 1.25)
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda y, _: f"{y:.0%}"))
 
-    # Y轴刻度字体大小控制（虽然全局设置了，这里双重保险）
+    # Y-axis tick font size control (double insurance)
     ax.tick_params(axis="y", labelsize=18)
 
     ax.grid(axis="y", alpha=0.3, linestyle="--", linewidth=0.5)
 
     plt.tight_layout()
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
-    print(f"✓ 图表已保存: {output_path}")
+    print(f"Chart saved: {output_path}")
     plt.close()
 
 
 def generate_latex_table(stats_list: list, output_path: str = "four_models_table.tex"):
-    """生成LaTeX表格（不区分题目类型）"""
+    """Generate LaTeX table (do not distinguish problem types)"""
     latex = r"""\begin{table}[htbp]
 \centering
 \caption{Pass@k Performance on Generated AIME-Style Problems}
@@ -231,15 +231,15 @@ def generate_latex_table(stats_list: list, output_path: str = "four_models_table
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(latex)
 
-    print(f"✓ LaTeX表格已保存: {output_path}")
-    print("\n可以直接复制到论文中:")
+    print(f"LaTeX table saved: {output_path}")
+    print("\nCan be directly copied into the paper:")
     print(latex)
 
 
 def print_summary_statistics(stats_list: list):
-    """打印摘要统计"""
+    """Print summary statistics"""
     print("\n" + "=" * 80)
-    print("四模型Pass@k评估结果摘要（修正版）")
+    print("Four-Model Pass@k Evaluation Results Summary (Corrected Version)")
     print("=" * 80)
     print(f"\n{'Model':<25} {'Total':>7} {'Pass@1':>12} {'Pass@3':>12} {'Pass@10':>12}")
     print("-" * 80)
@@ -250,7 +250,7 @@ def print_summary_statistics(stats_list: list):
         )
 
     print("\n" + "=" * 80)
-    print("详细计数")
+    print("Detailed Counts")
     print("=" * 80)
     print(f"\n{'Model':<25} {'Pass@1':>15} {'Pass@3':>15} {'Pass@10':>15}")
     print("-" * 80)
@@ -264,8 +264,8 @@ def print_summary_statistics(stats_list: list):
 
 
 def main():
-    """主函数"""
-    # 四个模型的结果文件和清理后的名称
+    """Main function"""
+    # Result files for four models and cleaned names
     result_files = [
         ("GPT-4o_pass_at_k_results_20251212_011758.json", "GPT-4o"),
         ("qwen2.5-32b_pass_at_k_results_20251218_022201.json", "Qwen2.5-32B-Instruct"),
@@ -273,12 +273,12 @@ def main():
         ("qwq-32b_pass_at_k_results.json", "QwQ-32B-Preview"),
     ]
 
-    print("正在加载四个模型的评估结果...")
+    print("Loading evaluation results for four models...")
     stats_list = []
 
     for file_path, clean_name in result_files:
         if not Path(file_path).exists():
-            print(f"❌ 文件不存在: {file_path}")
+            print(f"File not found: {file_path}")
             continue
 
         data = load_results(file_path)
@@ -289,24 +289,24 @@ def main():
         )
 
     if len(stats_list) < 2:
-        print("❌ 至少需要2个模型的结果文件")
+        print("At least 2 model result files are required")
         return
 
-    # 打印摘要
+    # Print summary
     print_summary_statistics(stats_list)
 
-    # 创建输出目录
+    # Create output directory
     output_dir = Path("imgs/dataGeneration")
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # 生成图表
+    # Generate chart
     plot_models_comparison(stats_list, str(output_dir / "four_models_pass_at_k.pdf"))
 
-    # 生成LaTeX表格
+    # Generate LaTeX table
     generate_latex_table(stats_list, "four_models_table.tex")
 
     print("\n" + "=" * 80)
-    print("完成！所有图表和表格已生成（修正版）")
+    print("Complete! All charts and tables have been generated (corrected version)")
     print("=" * 80)
 
 
