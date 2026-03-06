@@ -54,3 +54,69 @@ jobs:
           echo "Please upload large files (datasets, images, etc.) to your own Hugging Face account and link them in your README."
           exit 1
         fi
+
+    - name: Check required files in use case folders
+      run: |
+        SKIP_DIRS="licenses .github example_benchmark"
+        failed=0
+        for dir in */; do
+          dir_name="${dir%/}"
+          if echo "$SKIP_DIRS" | grep -qw "$dir_name"; then
+            continue
+          fi
+          # Check for README.md
+          if [ ! -f "$dir/README.md" ]; then
+            echo "::error::$dir_name is missing README.md"
+            failed=1
+          else
+            echo "$dir_name: README.md found ✓"
+          fi
+          # Check for dependency declaration file
+          if [ -f "$dir/pyproject.toml" ] || [ -f "$dir/requirements.txt" ] || [ -f "$dir/environment.yaml" ] || [ -f "$dir/environment.yml" ]; then
+            echo "$dir_name: dependency file found ✓"
+          else
+            echo "::error::$dir_name is missing a dependency file (pyproject.toml, requirements.txt, or environment.yaml)"
+            failed=1
+          fi
+        done
+        if [ "$failed" -eq 1 ]; then
+          echo ""
+          echo "One or more use case folders are missing required files."
+          echo "Each folder must contain: (1) README.md, (2) a dependency file (pyproject.toml, requirements.txt, or environment.yaml)."
+          exit 1
+        fi
+
+    - name: Check for Chinese characters in files
+      run: |
+        SKIP_DIRS="licenses .github example_benchmark"
+        failed=0
+        # Check use case folders
+        for dir in */; do
+          dir_name="${dir%/}"
+          if echo "$SKIP_DIRS" | grep -qw "$dir_name"; then
+            continue
+          fi
+          while IFS= read -r file; do
+            if grep -Pn '[\x{4e00}-\x{9fff}\x{3400}-\x{4dbf}\x{f900}-\x{faff}]' "$file" > /tmp/chinese_matches 2>/dev/null; then
+              echo "::error::Chinese characters found in $file:"
+              cat /tmp/chinese_matches
+              failed=1
+            fi
+          done < <(find "$dir" -type f \( -name "*.py" -o -name "*.sh" -o -name "*.yaml" -o -name "*.yml" -o -name "*.json" -o -name "*.md" -o -name "*.toml" -o -name "*.txt" -o -name "*.cfg" \) 2>/dev/null)
+        done
+        # Check root-level files (exclude README_ZH.md)
+        for file in README.md .github/PULL_REQUEST_TEMPLATE.md; do
+          if [ -f "$file" ]; then
+            if grep -Pn '[\x{4e00}-\x{9fff}\x{3400}-\x{4dbf}\x{f900}-\x{faff}]' "$file" > /tmp/chinese_matches 2>/dev/null; then
+              echo "::error::Chinese characters found in $file:"
+              cat /tmp/chinese_matches
+              failed=1
+            fi
+          fi
+        done
+        if [ "$failed" -eq 1 ]; then
+          echo ""
+          echo "One or more files contain Chinese characters."
+          echo "Please use English in all files (except README_ZH.md)."
+          exit 1
+        fi
