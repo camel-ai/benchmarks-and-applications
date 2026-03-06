@@ -54,23 +54,23 @@ from agents.camera_tree_orchestrator import CameraTreeOrchestrator
 
 class Script2VideoPipeline:
     """
-    0. 根据剧本，生成人物列表(character list)
+    0. Generate character list from script
 
-    1.1 根据剧本，生成镜头描述(brief description)
-    1.2 根据人物描述，生成人物肖像(character portrait)
+    1.1 Generate shot descriptions (brief description) from script
+    1.2 Generate character portraits from character descriptions
 
-    2.1 构建camera tree  [依赖 1.1]
-    2.2 根据brief description解耦decompose，得到(description)  [依赖 1.1]
+    2.1 Build camera tree  [depends on 1.1]
+    2.2 Decompose brief descriptions into detailed descriptions  [depends on 1.1]
 
-    3.1 根据camera tree，找到root camera的第一个镜头，生成第一个镜头的第一个帧(first_frame)  [依赖 2.1 2.2]
-    3.2 启动每个camera的协程，
+    3.1 Find the first shot of the root camera, generate the first frame of that shot  [depends on 2.1 2.2]
+    3.2 Start coroutines for each camera,
 
-    3.2.1 生成过渡视频(transition video)，获取该camera的第一个帧
-    3.2.2 启动该camera后续所有镜头的协程，生成每个镜头
+    3.2.1 Generate transition video, obtain the first frame of this camera
+    3.2.2 Start coroutines for all subsequent shots in this camera, generate each shot
 
-    3.2.2.1 生成该镜头的首帧（是某个camera parent的先生成）
-    3.2.2.2 生成该镜头的尾帧
-    3.2.2.3 生成该镜头的视频
+    3.2.2.1 Generate the first frame of this shot (parent camera's shot must be generated first)
+    3.2.2.2 Generate the last frame of this shot
+    3.2.2.3 Generate the video for this shot
 
     """
 
@@ -97,9 +97,9 @@ class Script2VideoPipeline:
     """
 
     # events
-    character_portrait_events = {}  # 由 0 设置，由 1.2 标记完成，character_idx -> asyncio.Event
-    shot_desc_events = {}  # 由 1.1 设置，由 2.2 标记完成，shot_idx -> asyncio.Event
-    frame_events = {}  # 由 2.2 设置，由 3.2.2.1 或 3.1 标记完成，shot_idx -> frame_type -> asyncio.Event
+    character_portrait_events = {}  # Set by step 0, marked complete by 1.2, character_idx -> asyncio.Event
+    shot_desc_events = {}  # Set by step 1.1, marked complete by 2.2, shot_idx -> asyncio.Event
+    frame_events = {}  # Set by step 2.2, marked complete by 3.2.2.1 or 3.1, shot_idx -> frame_type -> asyncio.Event
 
     def __init__(
         self,
@@ -677,11 +677,11 @@ class Script2VideoPipeline:
         Detects Chinese and English error messages for third-party content similarity.
         """
         error_lower = error_message.lower()
-        # Chinese: 此内容可能违反关于第三方内容相似性的相关规定
+        # Chinese API message: "This content may violate regulations on third-party content similarity"
         # English: content similarity, third-party similarity
         similarity_keywords = [
-            "内容相似",  # content similarity (Chinese)
-            "第三方内容相似性",  # third-party content similarity (Chinese)
+            "\u5185\u5bb9\u76f8\u4f3c",  # content similarity (Chinese API error)
+            "\u7b2c\u4e09\u65b9\u5185\u5bb9\u76f8\u4f3c\u6027",  # third-party content similarity (Chinese API error)
             "content similarity",
             "third-party similarity",
             "third party similarity",
@@ -1272,7 +1272,7 @@ class Script2VideoPipeline:
                     )
                 )
 
-            # 如果子镜头缺少信息，则需要选择参考图像生成
+            # If the sub-shot is missing information, select reference image to generate
             if camera.parent_shot_idx is None or camera.missing_info is not None:
                 ff_selector_output_path = os.path.join(
                     self.working_dir,

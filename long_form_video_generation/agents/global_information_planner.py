@@ -319,7 +319,8 @@ class GlobalInformationPlanner:
 
         return existing_characters_in_novel
 
-    # # TODO: 如果是长篇小说，事件太多，很容易报错，出场的角色会分不清在哪个事件里，也很容易漏，需要想办法解决
+    # # TODO: For long novels with too many events, errors occur easily; characters may be confused across
+    # # events and are easily missed. Need to find a solution.
     # @retry(
     #     stop=stop_after_attempt(3),
     #     after=lambda retry_state: logging.warning(f"Retrying due to {retry_state.outcome.exception()}"),
