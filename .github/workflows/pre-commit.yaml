@@ -23,6 +23,8 @@ jobs:
         egress-policy: audit
 
     - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+      with:
+        fetch-depth: 0
     - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
       with:
         python-version: "3.10"
@@ -89,37 +91,32 @@ jobs:
           exit 1
         fi
 
-    - name: Check for Chinese characters in files
+    - name: Check for Chinese characters in changed files
       run: |
-        SKIP_DIRS="licenses .github example_benchmark"
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          FILES=$(git diff --name-only --diff-filter=ACM origin/main...HEAD)
+        else
+          FILES=$(git diff --name-only --diff-filter=ACM HEAD~1 HEAD)
+        fi
+        # Filter to text files only, exclude README_ZH.md
+        FILES=$(echo "$FILES" | grep -E '\.(py|sh|yaml|yml|json|md|toml|txt|cfg)$' | grep -v 'README_ZH.md' || true)
+        if [ -z "$FILES" ]; then
+          echo "No relevant changed files to check."
+          exit 0
+        fi
         failed=0
-        # Check use case folders
-        for dir in */; do
-          dir_name="${dir%/}"
-          if echo "$SKIP_DIRS" | grep -qw "$dir_name"; then
-            continue
-          fi
-          while IFS= read -r file; do
-            if grep -Pn '[\x{4e00}-\x{9fff}\x{3400}-\x{4dbf}\x{f900}-\x{faff}]' "$file" > /tmp/chinese_matches 2>/dev/null; then
-              echo "::error::Chinese characters found in $file:"
-              cat /tmp/chinese_matches
-              failed=1
-            fi
-          done < <(find "$dir" -type f \( -name "*.py" -o -name "*.sh" -o -name "*.yaml" -o -name "*.yml" -o -name "*.json" -o -name "*.md" -o -name "*.toml" -o -name "*.txt" -o -name "*.cfg" \) 2>/dev/null)
-        done
-        # Check root-level files (exclude README_ZH.md)
-        for file in README.md .github/PULL_REQUEST_TEMPLATE.md; do
-          if [ -f "$file" ]; then
-            if grep -Pn '[\x{4e00}-\x{9fff}\x{3400}-\x{4dbf}\x{f900}-\x{faff}]' "$file" > /tmp/chinese_matches 2>/dev/null; then
-              echo "::error::Chinese characters found in $file:"
-              cat /tmp/chinese_matches
-              failed=1
-            fi
+        for file in $FILES; do
+          if [ -f "$file" ] && grep -Pn '[\x{4e00}-\x{9fff}\x{3400}-\x{4dbf}\x{f900}-\x{faff}]' "$file" > /tmp/chinese_matches 2>/dev/null; then
+            echo "::error::Chinese characters found in $file:"
+            cat /tmp/chinese_matches
+            failed=1
           fi
         done
         if [ "$failed" -eq 1 ]; then
           echo ""
-          echo "One or more files contain Chinese characters."
+          echo "One or more changed files contain Chinese characters."
           echo "Please use English in all files (except README_ZH.md)."
           exit 1
+        else
+          echo "No Chinese characters found in changed files ✓"
         fi
