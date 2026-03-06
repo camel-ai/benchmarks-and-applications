@@ -1,0 +1,123 @@
+{
+  "shots": [
+    {
+      "idx": 0,
+      "visual_desc": "Zhen Huan sits at the dressing table, lost in thought, holding a jade hairpin in her hand, her gaze fixed outside the window.\nSetting: Early morning, in Zhen Huan's boudoir, the window slightly ajar, sunlight streaming into the room. The bed is neat, and simple jewelry is placed on the dressing table. A landscape painting hangs on the wall, creating a peaceful and warm atmosphere.\nCamera: Medium shot, eye level shot",
+      "audio_desc": "",
+      "scene": "Early morning, in Zhen Huan's boudoir, the window slightly ajar, sunlight streaming into the room. The bed is neat, and simple jewelry is placed on the dressing table. A landscape painting hangs on the wall, creating a peaceful and warm atmosphere.",
+      "cam_idx": 0
+    },
+    {
+      "idx": 1,
+      "visual_desc": "The candidates stand in small groups, dressed in ornate attire, sunlight casting dappled shadows on them.\nSetting: Daytime, outside the Forbidden City square. The sky is clear blue, the sun is bright, and the red walls and yellow-tiled palace appear especially magnificent under the sunlight. The square is filled with candidates, creating a tense and solemn atmosphere.\nCamera: Wide shot, high-angle shot",
+      "audio_desc": "",
+      "scene": "Daytime, outside the Forbidden City square. The sky is clear blue, the sun is bright, and the red walls and yellow-tiled palace appear especially magnificent under the sunlight. The square is filled with candidates, creating a tense and solemn atmosphere.",
+      "cam_idx": 1
+    },
+    {
+      "idx": 2,
+      "visual_desc": "Zhen Huan and Shen Meizhuang stand beneath the red walls. Zhen Huan wears a light green palace dress, her expression calm, while Shen Meizhuang is dressed in ornate attire, looking slightly nervous.\nSetting: Daytime, beneath the red walls of the Forbidden City. Sunlight filters through the leaves, casting dappled shadows. The red walls appear towering and majestic. The candidates stand in a row, their expressions tense.\nCamera: Full shot, eye level shot",
+      "audio_desc": "",
+      "scene": "Daytime, beneath the red walls of the Forbidden City. Sunlight filters through the leaves, casting dappled shadows. The red walls appear towering and majestic. The candidates stand in a row, their expressions tense.",
+      "cam_idx": 2
+    },
+    {
+      "idx": 3,
+      "visual_desc": "Zhen Huan stands among the candidates, dressed in a light green palace dress with a white hibiscus and jade hairpin, her expression calm, contrasting sharply with the lavishly dressed candidates around her.\nSetting: Daytime, the square of the Forbidden City. The sunlight is bright, and the candidates in their opulent attire, glittering with jewels, form a stark contrast to Zhen Huan's plain appearance.\nCamera: Medium shot, side angle shot",
+      "audio_desc": "",
+      "scene": "Daytime, the square of the Forbidden City. The sunlight is bright, and the candidates in their opulent attire, glittering with jewels, form a stark contrast to Zhen Huan's plain appearance.",
+      "cam_idx": 3
+    },
+    {
+      "idx": 4,
+      "visual_desc": "Zhen Huan lowers her head slightly, her expression serene, her hands clasped in front of her, her gaze fixed on the ground, filled with anticipation.\nSetting: Daytime, the square of the Forbidden City. Sunlight filters through the leaves, casting dappled shadows. The candidates look tense as they await their audience with the Emperor.\nCamera: Medium close up, eye level shot",
+      "audio_desc": "",
+      "scene": "Daytime, the square of the Forbidden City. Sunlight filters through the leaves, casting dappled shadows. The candidates look tense as they await their audience with the Emperor.",
+      "cam_idx": 4
+    },
+    {
+      "idx": 5,
+      "visual_desc": "Zhen Huan and Shen Meizhuang stand outside the hall, looking slightly nervous as they await their turn to enter and meet the Emperor.\nSetting: Daytime, outside the Yunyi Hall of the Changchun Palace. The palace is resplendent, and the candidates are divided into groups, waiting to enter the hall.\nCamera: Medium long shot, high-angle shot",
+      "audio_desc": "",
+      "scene": "Daytime, outside the Yunyi Hall of the Changchun Palace. The palace is resplendent, and the candidates are divided into groups, waiting to enter the hall.",
+      "cam_idx": 5
+    },
+    {
+      "idx": 6,
+      "visual_desc": "Zhen Huan and Shen Meizhuang stand side by side. Shen Meizhuang wears an ornate palace dress with a gold phoenix headpiece, exuding confidence. Zhen Huan, dressed in a light green palace dress, appears calm, the two forming a striking contrast.\nSetting: Daytime, outside the Yunyi Hall of the Changchun Palace. The palace's shadows fall on the ground, creating a cool shade.\nCamera: Medium shot, eye level shot",
+      "audio_desc": "",
+      "scene": "Daytime, outside the Yunyi Hall of the Changchun Palace. The palace's shadows fall on the ground, creating a cool shade.",
+      "cam_idx": 6
+    },
+    {
+      "idx": 7,
+      "visual_desc": "Zhen Huan and Shen Meizhuang stand facing each other, speaking softly. Shen Meizhuang looks slightly nervous, while Zhen Huan appears calm, trying to comfort her.\nSetting: Daytime, outside the Yunyi Hall of the Changchun Palace. The palace's shadows fall on the ground, creating a cool shade. Other candidates wait nearby.\nCamera: Medium close up, eye level shot",
+      "audio_desc": "",
+      "scene": "Daytime, outside the Yunyi Hall of the Changchun Palace. The palace's shadows fall on the ground, creating a cool shade. Other candidates wait nearby.",
+      "cam_idx": 7
+    },
+    {
+      "idx": 8,
+      "visual_desc": "Xia Yuejing, adorned with lavish jewelry, looks furious as she points at An Lingrong. An Lingrong, dressed in plain palace attire, appears aggrieved, her eyes brimming with tears.\nSetting: Daytime, outside the Yunyi Hall of the Changchun Palace. Porcelain shards are scattered on the ground. The surrounding candidates look on in surprise, watching the altercation.\nCamera: Full shot, eye level shot",
+      "audio_desc": "",
+      "scene": "Daytime, outside the Yunyi Hall of the Changchun Palace. Porcelain shards are scattered on the ground. The surrounding candidates look on in surprise, watching the altercation.",
+      "cam_idx": 8
+    },
+    {
+      "idx": 9,
+      "visual_desc": "An Lingrong wears a plain palace dress with a simple silver hairpin, looking aggrieved, her eyes red and on the verge of tears.\nSetting: Daytime, outside the Yunyi Hall of the Changchun Palace. Porcelain shards are scattered on the ground. The surrounding candidates watch with mixed expressions.\nCamera: Medium close up, eye level shot",
+      "audio_desc": "",
+      "scene": "Daytime, outside the Yunyi Hall of the Changchun Palace. Porcelain shards are scattered on the ground. The surrounding candidates watch with mixed expressions.",
+      "cam_idx": 9
+    },
+    {
+      "idx": 10,
+      "visual_desc": "Zhen Huan walks up to An Lingrong, looking concerned as she removes a pair of earrings from her own ears and hands them to An Lingrong, who looks surprised, tears in her eyes.\nSetting: Daytime, outside the Yunyi Hall of the Changchun Palace. Porcelain shards are scattered on the ground. The surrounding candidates watch with mixed expressions as Zhen Huan and An Lingrong interact.\nCamera: Medium shot, eye level shot",
+      "audio_desc": "",
+      "scene": "Daytime, outside the Yunyi Hall of the Changchun Palace. Porcelain shards are scattered on the ground. The surrounding candidates watch with mixed expressions as Zhen Huan and An Lingrong interact.",
+      "cam_idx": 10
+    },
+    {
+      "idx": 11,
+      "visual_desc": "The Emperor sits on the dragon throne, his face hidden behind the beaded curtain. Zhen Huan and Shen Meizhuang kneel before him, looking tense.\nSetting: Daytime, inside the Yunyi Hall of the Changchun Palace. The hall is resplendent, with the Emperor seated on the dragon throne, a beaded curtain obscuring his face. The atmosphere is solemn.\nCamera: Full shot, low-angle shot",
+      "audio_desc": "",
+      "scene": "Daytime, inside the Yunyi Hall of the Changchun Palace. The hall is resplendent, with the Emperor seated on the dragon throne, a beaded curtain obscuring his face. The atmosphere is solemn.",
+      "cam_idx": 11
+    },
+    {
+      "idx": 12,
+      "visual_desc": "Shen Meizhuang kneels before the Emperor, answering his questions with composure. The Emperor nods slightly, showing satisfaction.\nSetting: Daytime, inside the Yunyi Hall of the Changchun Palace. The hall is resplendent, with the Emperor seated on the dragon throne, a beaded curtain obscuring his face.\nCamera: Medium close up, eye level shot",
+      "audio_desc": "",
+      "scene": "Daytime, inside the Yunyi Hall of the Changchun Palace. The hall is resplendent, with the Emperor seated on the dragon throne, a beaded curtain obscuring his face.",
+      "cam_idx": 12
+    },
+    {
+      "idx": 13,
+      "visual_desc": "Zhen Huan kneels before the Emperor, reciting poetry with a calm expression. The Emperor looks up slightly, his gaze fixed on her.\nSetting: Daytime, inside the Yunyi Hall of the Changchun Palace. The hall is resplendent, with the Emperor seated on the dragon throne, a beaded curtain obscuring his face.\nCamera: Medium close up, eye level shot",
+      "audio_desc": "",
+      "scene": "Daytime, inside the Yunyi Hall of the Changchun Palace. The hall is resplendent, with the Emperor seated on the dragon throne, a beaded curtain obscuring his face.",
+      "cam_idx": 13
+    },
+    {
+      "idx": 14,
+      "visual_desc": "Zhen Huan lifts her head, her expression calm. The Emperor nods slightly.\nSetting: Daytime, inside the Yunyi Hall of the Changchun Palace. The hall is resplendent, with the Emperor seated on the dragon throne, a beaded curtain obscuring his face.\nCamera: Close up, eye level shot",
+      "audio_desc": "",
+      "scene": "Daytime, inside the Yunyi Hall of the Changchun Palace. The hall is resplendent, with the Emperor seated on the dragon throne, a beaded curtain obscuring his face.",
+      "cam_idx": 14
+    },
+    {
+      "idx": 15,
+      "visual_desc": "Zhen Huan and Shen Meizhuang walk out of the palace. Zhen Huan's expression is complex, while Shen Meizhuang holds her hand, looking concerned as she comforts her softly.\nSetting: Daytime, outside the Yunyi Hall of the Changchun Palace. The sunlight is bright, and the palace's shadows fall on the ground, creating a cool shade.\nCamera: Medium shot, eye level shot",
+      "audio_desc": "",
+      "scene": "Daytime, outside the Yunyi Hall of the Changchun Palace. The sunlight is bright, and the palace's shadows fall on the ground, creating a cool shade.",
+      "cam_idx": 15
+    },
+    {
+      "idx": 16,
+      "visual_desc": "Zhen Huan stands in the square, looking back at the Forbidden City, her expression complex, her heart filled with mixed emotions.\nSetting: Daytime, the square of the Forbidden City. The sunlight is bright, and the red walls and yellow-tiled palace appear especially magnificent under the sunlight.\nCamera: Wide shot, reverse shot",
+      "audio_desc": "",
+      "scene": "Daytime, the square of the Forbidden City. The sunlight is bright, and the red walls and yellow-tiled palace appear especially magnificent under the sunlight.",
+      "cam_idx": 16
+    }
+  ]
+}

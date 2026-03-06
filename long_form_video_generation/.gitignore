@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.jsonl
+.working_dir/
+venv/
+.venv/
+__MACOSX/
+*.zip

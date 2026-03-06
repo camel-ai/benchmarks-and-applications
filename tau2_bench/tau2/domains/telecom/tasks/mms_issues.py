@@ -151,7 +151,7 @@ def fix_set_wifi_calling_on(*args, **kwargs) -> list[ToolCall]:
     """
     return [
         ToolCall(
-            requestor="user",
+            requester="user",
             name="toggle_wifi_calling",
             arguments={},
         )
@@ -164,12 +164,12 @@ def fix_break_apn_mms_setting(*args, **kwargs) -> list[ToolCall]:
     """
     return [
         ToolCall(
-            requestor="user",
+            requester="user",
             name="reset_apn_settings",
             arguments={},
         ),
         ToolCall(
-            requestor="user",
+            requester="user",
             name="reboot_device",
             arguments={},
         ),
@@ -183,7 +183,7 @@ def _get_grant_app_permission_actions(
     Get the grant app permission actions for the mms issue task.
     """
     return ToolCall(
-        requestor="user",
+        requester="user",
         name="grant_app_permission",
         arguments={"app_name": app_name, "permission": permission},
     )

@@ -273,22 +273,22 @@ Format your response as JSON:
 # ============================================================================
 
 
-# 配置日志 - 修复Windows编码问题
+# Configure logging - fix Windows encoding issues
 class SafeStreamHandler(logging.StreamHandler):
-    """安全的StreamHandler，避免编码错误"""
+    """Safe StreamHandler to avoid encoding errors"""
 
     def emit(self, record):
         try:
             msg = self.format(record)
             stream = self.stream
-            # 在Windows上使用errors='replace'避免编码错误
+            # Use errors='replace' on Windows to avoid encoding errors
             stream.write(msg + self.terminator)
             self.flush()
         except UnicodeEncodeError:
-            # 如果遇到编码错误，移除特殊字符后重试
+            # If encoding error occurs, remove special characters and retry
             try:
                 msg = self.format(record)
-                # 移除emoji和特殊字符
+                # Remove emoji and special characters
                 msg = msg.encode("ascii", "ignore").decode("ascii")
                 stream = self.stream
                 stream.write(msg + self.terminator)
