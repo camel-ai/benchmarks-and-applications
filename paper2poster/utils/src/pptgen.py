@@ -309,7 +309,6 @@ class PPTGen(ABC):
             print(self.config.RUN_DIR)
 
 
-# 价格scale factor
 class PPTCrew(PPTGen):
     """
     A class to generate PowerPoint presentations with a crew of agents.
