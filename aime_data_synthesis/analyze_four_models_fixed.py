@@ -75,14 +75,14 @@ def extract_model_stats(data: dict, clean_name: str = None) -> dict:
 
 
 # def plot_models_comparison(stats_list: list, output_path: str = 'four_models_comparison.pdf'):
-#     """生成模型对比图（论文版）- 不区分题目类型"""
+#     """Generate model comparison chart (paper version) - no distinction between problem types"""
 #     fig, ax = plt.subplots(1, 1, figsize=(10, 5))
 
 #     models = [s['model_name'] for s in stats_list]
 #     x = np.arange(len(models))
 #     width = 0.25
 
-#     # Pass@k对比
+#     # Pass@k comparison
 #     pass1 = [s['pass@1'] for s in stats_list]
 #     pass3 = [s['pass@3'] for s in stats_list]
 #     pass10 = [s['pass@10'] for s in stats_list]

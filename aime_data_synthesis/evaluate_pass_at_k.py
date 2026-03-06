@@ -162,7 +162,7 @@ def extract_boxed_answer(solution_text: str) -> str | None:
     """Extract answer from solution process in \\boxed{} format"""
     # Match \boxed{...} format, support more content types
     patterns = [
-        r"\\boxed\{([^{}]+)\}",  # 通用匹配
+        r"\\boxed\{([^{}]+)\}",  # Generic matching
         r"boxed\{([^{}]+)\}",
     ]
 
@@ -564,7 +564,7 @@ def run_evaluation(
     if output_file is None:
         output_file = f"{model_name}_pass_at_k_results.json"
 
-    # 读取 ground truth
+    # Load ground truth
     with open(ground_truth_file, "r", encoding="utf-8") as f:
         data = json.load(f)
 
@@ -628,7 +628,7 @@ def run_evaluation(
         with open(output_file, "w", encoding="utf-8") as f:
             json.dump(final_output, f, ensure_ascii=False, indent=2)
 
-        print("\n📊 最终结果已保存至:")
+        print("\n📊 Final results saved to:")
         print(f"  - {output_file}")
         print(f"  - {timestamped_output}")
         return final_output

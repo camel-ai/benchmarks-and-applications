@@ -175,7 +175,7 @@ def plot_overall_quality_comparison(data, output_dir):
 
 
 def plot_dimension_comparison(data, output_dir):
-    """绘制各维度对比柱状图 - 学术风格"""
+    """Plot dimension comparison bar chart - Academic style"""
     dimensions = [
         "clarity",
         "correctness",
@@ -191,7 +191,7 @@ def plot_dimension_comparison(data, output_dir):
         "Completeness",
     ]
 
-    # 提取数据
+    # Extract data
     generated_scores = [
         data["generated"]["statistics"][dim]["mean"] for dim in dimensions
     ]
@@ -202,15 +202,15 @@ def plot_dimension_comparison(data, output_dir):
         data["aime_2025"]["statistics"][dim]["mean"] for dim in dimensions
     ]
 
-    # 学术风格颜色
+    # Academic style colors
     colors = ["#E74C3C", "#3498DB", "#2ECC71"]
 
-    # 创建图表
+    # Create chart
     fig, ax = plt.subplots(figsize=(12, 5.5))
     x = np.arange(len(dimensions))
     width = 0.26
 
-    # 绘制柱状图
+    # Plot bar chart
     bars1 = ax.bar(
         x - width,
         generated_scores,
@@ -242,7 +242,7 @@ def plot_dimension_comparison(data, output_dir):
         linewidth=1.3,
     )
 
-    # 在柱子上方显示数值
+    # Display values on top of bars
     for bars, color in zip([bars1, bars2, bars3], colors):
         for bar in bars:
             height = bar.get_height()
@@ -256,16 +256,14 @@ def plot_dimension_comparison(data, output_dir):
                 fontweight="bold",
             )
 
-    # 设置标签和标题
+    # Set labels and title
     ax.set_xlabel("Quality Dimension", fontsize=13, fontweight="bold")
     ax.set_ylabel("Score (1-10 scale)", fontsize=13, fontweight="bold")
-    # ax.set_title('Dimension-wise Quality Comparison',
-    #  fontsize=14, fontweight='bold', pad=15)
     ax.set_xticks(x)
     ax.set_xticklabels(dimension_names, fontsize=11)
     ax.set_ylim(0, 11.5)
 
-    # 添加图例
+    # Add legend
     ax.legend(
         fontsize=11,
         loc="upper right",
@@ -275,45 +273,45 @@ def plot_dimension_comparison(data, output_dir):
         columnspacing=1.5,
     )
 
-    # 添加网格线
+    # Add grid lines
     ax.yaxis.grid(True, linestyle="--", alpha=0.4, linewidth=0.8)
     ax.set_axisbelow(True)
 
-    # 添加边框
+    # Add border
     for spine in ax.spines.values():
         spine.set_linewidth(1.2)
 
     plt.tight_layout()
     output_path = output_dir / "quality_comparison_dimensions.png"
     plt.savefig(output_path, dpi=300, bbox_inches="tight", facecolor="white")
-    print(f"✅ 维度对比图已保存: {output_path}")
+    print(f"✅ Dimension comparison chart saved: {output_path}")
 
-    # 保存PDF版本
+    # Save PDF version
     output_path_pdf = output_dir / "quality_comparison_dimensions.pdf"
     plt.savefig(output_path_pdf, dpi=300, bbox_inches="tight", facecolor="white")
-    print(f"✅ PDF版本已保存: {output_path_pdf}")
+    print(f"✅ PDF version saved: {output_path_pdf}")
     plt.close()
 
 
 def main():
-    """主函数"""
-    print("\n📊 生成AIME质量对比图表...")
+    """Main function"""
+    print("\n📊 Generating AIME quality comparison charts...")
     print("=" * 60)
 
-    # 加载数据
+    # Load data
     data = load_evaluation_results()
 
-    # 输出目录
+    # Output directory
     output_dir = Path(__file__).parent / "figures"
     output_dir.mkdir(exist_ok=True)
 
-    # 生成图表
+    # Generate charts
     plot_overall_quality_comparison(data, output_dir)
     plot_dimension_comparison(data, output_dir)
 
     print("=" * 60)
-    print(f"✅ 所有图表已生成！保存在: {output_dir}")
-    print("\n📝 可在LaTeX中使用以下代码插入图片：")
+    print(f"✅ All charts generated! Saved in: {output_dir}")
+    print("\n📝 Use the following code in LaTeX to insert images:")
     print("\\begin{figure}[htbp]")
     print("  \\centering")
     print(
