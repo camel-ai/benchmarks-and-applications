@@ -47,8 +47,8 @@ class CamelNanoBananaImageGenerator(BaseImageGenerator):
     interface, allowing it to be used in ViMax pipelines.
 
     Environment Variables:
-        - 官方模式（默认）：GOOGLE_API_KEY
-        - 网关模式（OpenAI兼容）：NANOBANANA_BASE_URL, NANOBANANA_API_KEY, NANOBANANA_MODEL
+        - Official mode (default): GOOGLE_API_KEY
+        - Gateway mode (OpenAI-compatible): NANOBANANA_BASE_URL, NANOBANANA_API_KEY, NANOBANANA_MODEL
     """
 
     def __init__(
@@ -73,7 +73,7 @@ class CamelNanoBananaImageGenerator(BaseImageGenerator):
             working_directory: Directory to save generated images
             api_key: Google API key (will use GOOGLE_API_KEY env var if not provided)
             base_url: Optional base URL (kept for compatibility; use gateway_base_url for OpenAI-compatible mode)
-            gateway_base_url: OpenAI-compatible base URL for third-party nano-banana gateway (enables网关模式)
+            gateway_base_url: OpenAI-compatible base URL for third-party nano-banana gateway (enables gateway mode)
             gateway_api_key: API key for the gateway
             gateway_model: Model name for gateway (default: nano-banana)
         """
