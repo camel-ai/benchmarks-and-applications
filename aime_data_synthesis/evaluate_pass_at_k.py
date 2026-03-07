@@ -12,9 +12,9 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-AIME 数学题 Pass@k 评估脚本
-使用 CAMEL ChatAgent 对每道题生成多次解答，计算 Pass@3 和 Pass@10
-支持多模型：GPT-4o (Azure), DeepSeek-R1-Distill-Qwen-32B, QwQ-32B (ModelScope)
+AIME Math Problem Pass@k Evaluation Script
+Generate multiple solutions for each problem using CAMEL ChatAgent, calculate Pass@3 and Pass@10
+Support multiple models: GPT-4o (Azure), DeepSeek-R1-Distill-Qwen-32B, QwQ-32B (ModelScope)
 """
 
 import json
@@ -30,11 +30,11 @@ from camel.types import ModelPlatformType
 
 from dotenv import load_dotenv
 
-# 加载环境变量
+# Load environment variables
 load_dotenv(dotenv_path=".env")
 
-# ==================== 模型配置 ====================
-# Azure GPT-4o 配置
+# ==================== Model Configuration ====================
+# Azure GPT-4o Configuration
 AZURE_API_KEY = os.getenv(
     "AZURE_API_KEY",
     "9uKNtiZhmZ4sv7zLnSlotomFZKm7duybxVE1chhsPS9TQC3pVmoAJQQJ99BKACYeBjFXJ3w3AAABACOG1TNH",
@@ -42,13 +42,13 @@ AZURE_API_KEY = os.getenv(
 AZURE_API_URL = "https://eigentairesource.openai.azure.com/"
 AZURE_API_VERSION = "2024-12-01-preview"
 
-# ModelScope API 配置
+# ModelScope API Configuration
 MODELSCOPE_API_KEY = os.getenv(
     "MODELSCOPE_SDK_TOKEN", "ms-df6198ff-8eb1-4487-a4a7-df5a576f2aab"
 )
 MODELSCOPE_API_URL = "https://api-inference.modelscope.cn/v1/"
 
-# 支持的模型配置
+# Supported model configurations
 MODEL_CONFIGS = {
     "gpt-4o": {
         "platform": ModelPlatformType.AZURE,
@@ -82,7 +82,7 @@ MODEL_CONFIGS = {
         "model_config_dict": {
             "max_tokens": 16384,
             "temperature": 0.7,
-            "extra_body": {"enable_thinking": False},  # Qwen3 需要此参数
+            "extra_body": {"enable_thinking": False},  # Qwen3 requires this parameter
         },
     },
     "qwq-32b": {
@@ -92,7 +92,7 @@ MODEL_CONFIGS = {
         "url": MODELSCOPE_API_URL,
         "display_name": "QwQ-32B-Preview (ModelScope)",
         "model_config_dict": {
-            "max_tokens": 8192,  # QwQ是推理模型，可能需要较长输出
+            "max_tokens": 8192,  # QwQ is a reasoning model, may need longer output
             "temperature": 0.7,
         },
     },
@@ -100,15 +100,15 @@ MODEL_CONFIGS = {
 
 
 def create_model(model_name: str):
-    """根据模型名称创建对应的模型实例"""
+    """Create corresponding model instance based on model name"""
     if model_name not in MODEL_CONFIGS:
         raise ValueError(
-            f"不支持的模型: {model_name}，可选: {list(MODEL_CONFIGS.keys())}"
+            f"Unsupported model: {model_name}, options: {list(MODEL_CONFIGS.keys())}"
         )
 
     config = MODEL_CONFIGS[model_name]
 
-    # 构建参数
+    # Build parameters
     kwargs = {
         "model_platform": config["platform"],
         "model_type": config["model_type"],
@@ -117,7 +117,7 @@ def create_model(model_name: str):
         "model_config_dict": config["model_config_dict"],
     }
 
-    # Azure 需要额外的 api_version
+    # Azure requires additional api_version
     if "api_version" in config:
         kwargs["api_version"] = config["api_version"]
 
@@ -125,7 +125,7 @@ def create_model(model_name: str):
 
 
 def create_judge_model():
-    """创建用于 Judge 的模型（始终使用 GPT-4o）"""
+    """Create model for Judge (always use GPT-4o)"""
     config = MODEL_CONFIGS["gpt-4o"]
     return ModelFactory.create(
         model_platform=config["platform"],
@@ -135,12 +135,12 @@ def create_judge_model():
         api_version=config["api_version"],
         model_config_dict={
             "max_tokens": 2048,
-            "temperature": 0.0,  # Judge 使用确定性输出
+            "temperature": 0.0,  # Judge uses deterministic output
         },
     )
 
 
-# 系统提示词 - 增加无解题目的处理
+# System prompt - enhanced handling for unsolvable problems
 SYSTEM_PROMPT = """You are an expert mathematician specializing in competition mathematics, particularly AIME (American Invitational Mathematics Examination) problems.
 
 Your task is to solve the given math problem with a detailed, step-by-step solution.
@@ -159,17 +159,17 @@ Please solve the problem carefully and accurately."""
 
 
 def extract_boxed_answer(solution_text: str) -> str | None:
-    """从解题过程中提取 \\boxed{} 中的答案"""
-    # 匹配 \boxed{...} 格式，支持更多内容类型
+    """Extract answer from solution process in \\boxed{} format"""
+    # Match \boxed{...} format, support more content types
     patterns = [
-        r"\\boxed\{([^{}]+)\}",  # 通用匹配
+        r"\\boxed\{([^{}]+)\}",  # Generic matching
         r"boxed\{([^{}]+)\}",
     ]
 
     for pattern in patterns:
         matches = re.findall(pattern, solution_text)
         if matches:
-            # 取最后一个匹配的答案
+            # Get the last matched answer
             answer = matches[-1].strip()
             return answer
 
@@ -177,19 +177,19 @@ def extract_boxed_answer(solution_text: str) -> str | None:
 
 
 def normalize_answer(answer: str) -> str:
-    """标准化答案格式以便比较"""
+    """Normalize answer format for comparison"""
     if answer is None:
         return ""
 
     answer = str(answer).strip().upper()
 
-    # 处理无解标记
+    # Handle unsolvable markers
     no_solution_variants = [
         "NO_SOLUTION",
         "NO SOLUTION",
         "NOSOLUTION",
-        "无解",
-        "此题无解",
+        "no solution",
+        "unsolvable",
         "IMPOSSIBLE",
         "UNDEFINED",
     ]
@@ -197,30 +197,30 @@ def normalize_answer(answer: str) -> str:
         if variant in answer:
             return "NO_SOLUTION"
 
-    # 移除多余空格
+    # Remove extra spaces
     answer = re.sub(r"\s+", "", answer)
 
     return answer
 
 
 def compare_answers(generated: str, correct: str) -> bool:
-    """比较生成的答案与正确答案是否匹配"""
+    """Compare whether generated answer matches correct answer"""
     gen_norm = normalize_answer(generated)
     correct_norm = normalize_answer(correct)
 
     if gen_norm == correct_norm:
         return True
 
-    # 尝试数值比较（支持分数形式）
+    # Try numeric comparison (support fraction format)
     try:
-        # 处理分数形式（如 24/5）
+        # Handle fraction format (e.g., 24/5)
         def eval_number(s: str) -> float:
             s = (
                 s.replace("*", "")
                 .replace("π", str(3.141592653589793))
                 .replace("PI", str(3.141592653589793))
             )
-            # 如果包含除法，直接求值
+            # If contains division, evaluate directly
             if "/" in s:
                 parts = s.split("/")
                 if len(parts) == 2:
@@ -234,17 +234,17 @@ def compare_answers(generated: str, correct: str) -> bool:
     except (ValueError, TypeError, ZeroDivisionError):
         pass
 
-    # 对于数学表达式，进行简单的字符串匹配
+    # For math expressions, perform simple string matching
     gen_simplified = re.sub(r"[^a-zA-Z0-9+\-*/()]", "", gen_norm.lower())
     correct_simplified = re.sub(r"[^a-zA-Z0-9+\-*/()]", "", correct_norm.lower())
 
     return gen_simplified == correct_simplified
 
 
-# 无解题目的ID列表
+# List of unsolvable problem IDs
 NO_SOLUTION_PROBLEM_IDS = {8, 10, 12, 13, 27}
 
-# Judge 系统提示词
+# Judge system prompt
 JUDGE_SYSTEM_PROMPT = """You are an expert mathematics competition judge. Your task is to evaluate whether a solution correctly identifies that a problem has NO SOLUTION.
 
 You must carefully analyze:
@@ -265,7 +265,7 @@ Be strict but fair. The solver must demonstrate clear understanding of why the p
 def solve_problem_once(
     problem_text: str, model, max_retries: int = 3
 ) -> tuple[str, str | None]:
-    """使用 ChatAgent 解决数学问题一次，返回 (solution_text, extracted_answer)"""
+    """Use ChatAgent to solve a math problem once, return (solution_text, extracted_answer)"""
     for attempt in range(max_retries):
         try:
             agent = ChatAgent(
@@ -285,10 +285,10 @@ def solve_problem_once(
             return solution_text, extracted_answer
 
         except Exception as e:
-            print(f"    尝试 {attempt + 1}/{max_retries} 失败: {e}")
+            print(f"    Attempt {attempt + 1}/{max_retries} failed: {e}")
             if attempt < max_retries - 1:
                 wait_time = (attempt + 1) * 5
-                print(f"    等待 {wait_time} 秒后重试...")
+                print(f"    Waiting {wait_time} seconds before retry...")
                 time.sleep(wait_time)
             else:
                 return "", None
@@ -299,7 +299,7 @@ def solve_problem_once(
 def judge_no_solution(
     problem_text: str, solution_text: str, judge_model, max_retries: int = 3
 ) -> dict:
-    """使用 LLM 评判无解题目的解答是否正确（始终使用 GPT-4o 作为 Judge）"""
+    """Use LLM to judge whether solution for unsolvable problem is correct (always use GPT-4o as Judge)"""
     judge_prompt = f"""Please evaluate the following solution to a mathematics problem that has NO SOLUTION.
 
 【Problem】
@@ -327,13 +327,13 @@ Please evaluate whether the solver correctly identified that this problem has no
             response = agent.step(user_message)
             judge_response = response.msgs[0].content if response.msgs else ""
 
-            # 尝试解析 JSON 响应
+            # Try to parse JSON response
             result = parse_judge_response(judge_response)
             result["raw_response"] = judge_response
             return result
 
         except Exception as e:
-            print(f"    Judge 尝试 {attempt + 1}/{max_retries} 失败: {e}")
+            print(f"    Judge attempt {attempt + 1}/{max_retries} failed: {e}")
             if attempt < max_retries - 1:
                 time.sleep(5)
             else:
@@ -353,8 +353,8 @@ Please evaluate whether the solver correctly identified that this problem has no
 
 
 def parse_judge_response(response: str) -> dict:
-    """解析 Judge 的 JSON 响应"""
-    # 方法1：尝试找到完整的 JSON 对象（从第一个 { 到最后一个 }）
+    """Parse Judge's JSON response"""
+    # Method 1: Try to find complete JSON object (from first { to last })
     start_idx = response.find("{")
     end_idx = response.rfind("}")
 
@@ -370,24 +370,24 @@ def parse_judge_response(response: str) -> dict:
         except json.JSONDecodeError:
             pass
 
-    # 方法2：尝试用正则表达式提取各个字段
+    # Method 2: Try to extract each field with regex
     is_correct = False
     process_quality = "unknown"
     reasoning = ""
 
-    # 提取 is_correct
+    # Extract is_correct
     is_correct_match = re.search(
         r'"is_correct"\s*:\s*(true|false)', response, re.IGNORECASE
     )
     if is_correct_match:
         is_correct = is_correct_match.group(1).lower() == "true"
 
-    # 提取 process_quality
+    # Extract process_quality
     quality_match = re.search(r'"process_quality"\s*:\s*"([^"]*)"', response)
     if quality_match:
         process_quality = quality_match.group(1)
 
-    # 提取 reasoning
+    # Extract reasoning
     reasoning_match = re.search(r'"reasoning"\s*:\s*"([^"]*(?:\\.[^"]*)*)"', response)
     if reasoning_match:
         reasoning = reasoning_match.group(1)
@@ -402,29 +402,29 @@ def parse_judge_response(response: str) -> dict:
 def evaluate_single_problem(
     problem: dict, model, judge_model, num_samples: int = 10, delay: float = 2.0
 ) -> dict:
-    """对单个问题进行多次采样评估"""
+    """Evaluate multiple samples for a single problem"""
     problem_id = problem["id"]
     problem_text = problem["problem"]
     correct_answer = problem["correct_answer"]
     is_no_solution_problem = problem_id in NO_SOLUTION_PROBLEM_IDS
 
-    print(f"\n[ID {problem_id}] 正在评估...")
-    print(f"  题目: {problem_text[:80]}...")
-    print(f"  正确答案: {correct_answer}")
+    print(f"\n[ID {problem_id}] Evaluating...")
+    print(f"  Problem: {problem_text[:80]}...")
+    print(f"  Correct answer: {correct_answer}")
     if is_no_solution_problem:
-        print("  ⚠️ 这是无解题目，将使用 Judge 评审")
+        print("  This is an unsolvable problem, will use Judge for review")
 
     samples = []
     correct_count = 0
 
     for i in range(num_samples):
-        print(f"  采样 {i+1}/{num_samples}...", end=" ")
+        print(f"  Sample {i+1}/{num_samples}...", end=" ")
 
         solution, answer = solve_problem_once(problem_text, model)
 
-        # 检查是否生成失败（空solution）
+        # Check if generation failed (empty solution)
         if not solution or len(solution.strip()) == 0:
-            print("✗ 生成失败（空内容）")
+            print("Failed (empty content)")
             samples.append(
                 {
                     "sample_index": i + 1,
@@ -435,23 +435,27 @@ def evaluate_single_problem(
                     "generation_failed": True,
                 }
             )
-            # 失败后稍微等一下再继续
+            # Wait a bit after failure before continuing
             if i < num_samples - 1:
                 time.sleep(delay * 2)
             continue
 
-        # 根据题目类型决定评判方式
+        # Decide evaluation method based on problem type
         if is_no_solution_problem:
-            # 无解题目：使用 Judge 评审
-            print(f"答案: {answer}, 调用Judge评审...", end=" ")
+            # Unsolvable problem: use Judge for review
+            print(f"Answer: {answer}, calling Judge for review...", end=" ")
             judge_result = judge_no_solution(problem_text, solution, judge_model)
             is_correct = judge_result.get("is_correct", False)
 
             if is_correct:
                 correct_count += 1
-                print(f"✓ Judge判定正确 ({judge_result.get('process_quality', 'N/A')})")
+                print(
+                    f"Judge confirmed correct ({judge_result.get('process_quality', 'N/A')})"
+                )
             else:
-                print(f"✗ Judge判定错误: {judge_result.get('reasoning', '')[:50]}...")
+                print(
+                    f"Judge confirmed incorrect: {judge_result.get('reasoning', '')[:50]}..."
+                )
 
             samples.append(
                 {
@@ -459,20 +463,20 @@ def evaluate_single_problem(
                     "extracted_answer": answer,
                     "is_correct": is_correct,
                     "solution_length": len(solution),
-                    "solution_text": solution,  # 保存完整解答用于审核
+                    "solution_text": solution,  # Save complete solution for review
                     "judge_result": judge_result,
                     "generation_failed": False,
                 }
             )
         else:
-            # 有确定答案的题目：直接比较答案
+            # Problem with definite answer: compare answers directly
             is_correct = compare_answers(answer or "", correct_answer)
 
             if is_correct:
                 correct_count += 1
                 print(f"✓ {answer}")
             else:
-                print(f"✗ {answer} (预期: {correct_answer})")
+                print(f"✗ {answer} (expected: {correct_answer})")
 
             samples.append(
                 {
@@ -486,8 +490,8 @@ def evaluate_single_problem(
         if i < num_samples - 1:
             time.sleep(delay)
 
-    # 计算 pass@k
-    # 只有当采样数 >= k 时才计算 pass@k，否则标记为 None
+    # Calculate pass@k
+    # Only calculate pass@k when sample count >= k, otherwise mark as None
     pass_at_1 = samples[0]["is_correct"] if len(samples) >= 1 else None
     pass_at_3 = any(s["is_correct"] for s in samples[:3]) if len(samples) >= 3 else None
     pass_at_10 = (
@@ -506,11 +510,13 @@ def evaluate_single_problem(
         "samples": samples,
     }
 
-    # 打印结果
-    pass3_str = str(pass_at_3) if pass_at_3 is not None else "N/A (需要>=3次采样)"
-    pass10_str = str(pass_at_10) if pass_at_10 is not None else "N/A (需要>=10次采样)"
+    # Print results
+    pass3_str = str(pass_at_3) if pass_at_3 is not None else "N/A (need >=3 samples)"
+    pass10_str = (
+        str(pass_at_10) if pass_at_10 is not None else "N/A (need >=10 samples)"
+    )
     print(
-        f"  结果: {correct_count}/{num_samples} 正确, pass@3={pass3_str}, pass@10={pass10_str}"
+        f"  Result: {correct_count}/{num_samples} correct, pass@3={pass3_str}, pass@10={pass10_str}"
     )
 
     return result
@@ -525,71 +531,73 @@ def run_evaluation(
     problem_ids: list[int] | None = None,
     resume: bool = False,
 ):
-    """运行完整的 Pass@k 评估
+    """Run complete Pass@k evaluation
 
     Args:
-        model_name: 模型名称
-        ground_truth_file: 题目文件路径
-        output_file: 输出文件路径
-        num_samples: 每题采样次数
-        delay: API调用间隔（秒）
-        problem_ids: 指定评估的题目ID列表
-        resume: 是否从已有结果文件中断点续传（默认：False）
+        model_name: Model name
+        ground_truth_file: Problem file path
+        output_file: Output file path
+        num_samples: Number of samples per problem
+        delay: API call interval (seconds)
+        problem_ids: List of specific problem IDs to evaluate
+        resume: Whether to resume from existing results file (default: False)
     """
 
-    # 获取模型配置
+    # Get model configuration
     if model_name not in MODEL_CONFIGS:
         raise ValueError(
-            f"不支持的模型: {model_name}，可选: {list(MODEL_CONFIGS.keys())}"
+            f"Unsupported model: {model_name}, options: {list(MODEL_CONFIGS.keys())}"
         )
 
     model_config = MODEL_CONFIGS[model_name]
     model_display_name = model_config["display_name"]
 
-    # 创建模型实例
-    print(f"正在初始化模型: {model_display_name}...")
+    # Create model instance
+    print(f"Initializing model: {model_display_name}...")
     model = create_model(model_name)
 
-    # 创建 Judge 模型（始终使用 GPT-4o）
-    print("正在初始化 Judge 模型: GPT-4o (Azure)...")
+    # Create Judge model (always use GPT-4o)
+    print("Initializing Judge model: GPT-4o (Azure)...")
     judge_model = create_judge_model()
 
-    # 默认输出文件名按模型命名
+    # Default output filename based on model name
     if output_file is None:
         output_file = f"{model_name}_pass_at_k_results.json"
 
-    # 读取 ground truth
+    # Load ground truth
     with open(ground_truth_file, "r", encoding="utf-8") as f:
         data = json.load(f)
 
     problems = data.get("ground_truth", [])
 
-    # 如果指定了特定问题ID，则只评估这些问题
+    # If specific problem IDs specified, only evaluate those problems
     if problem_ids:
         problems = [p for p in problems if p["id"] in problem_ids]
 
-    # 断点续传：加载已完成的结果
+    # Resume mode: load completed results
     completed_ids = set()
     total_problems = len(problems)
     if resume:
         results, completed_ids = load_existing_results(output_file)
-        print(f"\n🔄 断点续传模式：已加载 {len(results)} 个已完成题目")
+        print(f"\nResume mode: loaded {len(results)} completed problems")
         if completed_ids:
-            print(f"   已完成的题目ID: {sorted(completed_ids)}")
+            print(f"   Completed problem IDs: {sorted(completed_ids)}")
     else:
         results = []
-        print("\n🆕 全新开始模式")
+        print("\nNew start mode")
 
-    # 跳过已完成的题目
+    # Skip completed problems
     if completed_ids:
         problems_to_evaluate = [p for p in problems if p["id"] not in completed_ids]
         skipped_count = len(problems) - len(problems_to_evaluate)
-        print(f"⏭️  跳过 {skipped_count} 个已完成题目")
+        print(f"Skipping {skipped_count} completed problems")
         problems = problems_to_evaluate
 
     if not problems:
-        print("\n✅ 所有题目已完成！跳过评估，直接生成最终报告...")
-        # 即使所有题目已完成，也要计算汇总并保存最终结果
+        print(
+            "\nAll problems completed! Skipping evaluation, generating final report..."
+        )
+        # Even if all problems completed, calculate summary and save final results
         summary = calculate_summary(results)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         timestamped_output = output_file.replace(".json", f"_{timestamp}.json")
@@ -620,43 +628,43 @@ def run_evaluation(
         with open(output_file, "w", encoding="utf-8") as f:
             json.dump(final_output, f, ensure_ascii=False, indent=2)
 
-        print("\n📊 最终结果已保存至:")
+        print("\n📊 Final results saved to:")
         print(f"  - {output_file}")
         print(f"  - {timestamped_output}")
         return final_output
 
     print("=" * 60)
-    print("AIME Pass@k 评估")
+    print("AIME Pass@k Evaluation")
     print("=" * 60)
-    print(f"模型: {model_display_name}")
+    print(f"Model: {model_display_name}")
     print("Judge: GPT-4o (Azure)")
-    print(f"总题目数量: {total_problems}")
-    print(f"已完成: {len(completed_ids)}")
-    print(f"还需评估: {len(problems)}")
-    print(f"每题采样次数: {num_samples}")
-    print(f"开始时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"Total problems: {total_problems}")
+    print(f"Completed: {len(completed_ids)}")
+    print(f"Still need to evaluate: {len(problems)}")
+    print(f"Samples per problem: {num_samples}")
+    print(f"Start time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 60)
 
     for i, problem in enumerate(problems):
         print(
-            f"\n进度: {i+1}/{len(problems)} (总进度: {len(results)+1}/{total_problems})"
+            f"\nProgress: {i+1}/{len(problems)} (total progress: {len(results)+1}/{total_problems})"
         )
         result = evaluate_single_problem(
             problem, model, judge_model, num_samples, delay
         )
         results.append(result)
 
-        # 每完成一个问题就保存一次（防止中途失败丢失数据）
+        # Save after each problem completes (prevent data loss if interrupted)
         save_intermediate_results(results, output_file)
 
-    # 计算总体统计
+    # Calculate overall statistics
     summary = calculate_summary(results)
 
-    # 生成带时间戳的输出文件名
+    # Generate output filename with timestamp
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     timestamped_output = output_file.replace(".json", f"_{timestamp}.json")
 
-    # 保存最终结果
+    # Save final results
     final_output = {
         "metadata": {
             "evaluation_time": datetime.now().isoformat(),
@@ -677,49 +685,49 @@ def run_evaluation(
         "results": results,
     }
 
-    # 保存到带时间戳的文件
+    # Save to timestamped file
     with open(timestamped_output, "w", encoding="utf-8") as f:
         json.dump(final_output, f, ensure_ascii=False, indent=2)
 
-    # 同时保存到默认文件名（覆盖）
+    # Also save to default filename (overwrite)
     with open(output_file, "w", encoding="utf-8") as f:
         json.dump(final_output, f, ensure_ascii=False, indent=2)
 
     print("\n" + "=" * 60)
-    print("评估完成！")
+    print("Evaluation complete!")
     print("=" * 60)
-    print("结果已保存到:")
-    print(f"  - {output_file} (最新结果)")
-    print(f"  - {timestamped_output} (带时间戳)")
-    print("\n总体统计:")
+    print("Results saved to:")
+    print(f"  - {output_file} (latest results)")
+    print(f"  - {timestamped_output} (with timestamp)")
+    print("\nOverall statistics:")
 
-    # 处理可能为 None 的情况
+    # Handle possible None values
     if summary["pass@1"] is not None:
         print(
             f"  Pass@1:  {summary['pass@1']:.2%} ({summary['pass@1_count']}/{summary['pass@1_valid']})"
         )
     else:
-        print("  Pass@1:  N/A (采样数不足)")
+        print("  Pass@1:  N/A (insufficient samples)")
 
     if summary["pass@3"] is not None:
         print(
             f"  Pass@3:  {summary['pass@3']:.2%} ({summary['pass@3_count']}/{summary['pass@3_valid']})"
         )
     else:
-        print("  Pass@3:  N/A (需要每题至少3次采样)")
+        print("  Pass@3:  N/A (need at least 3 samples per problem)")
 
     if summary["pass@10"] is not None:
         print(
             f"  Pass@10: {summary['pass@10']:.2%} ({summary['pass@10_count']}/{summary['pass@10_valid']})"
         )
     else:
-        print("  Pass@10: N/A (需要每题至少10次采样)")
+        print("  Pass@10: N/A (need at least 10 samples per problem)")
 
     return final_output
 
 
 def load_existing_results(output_file: str) -> tuple[list, set]:
-    """加载已有的结果文件，返回 (已完成的结果列表, 已完成的题目ID集合)"""
+    """Load existing results file, return (completed results list, completed problem IDs set)"""
     if not os.path.exists(output_file):
         return [], set()
 
@@ -727,7 +735,7 @@ def load_existing_results(output_file: str) -> tuple[list, set]:
         with open(output_file, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        # 兼容两种格式：{'results': [...]} 或 直接 [...]
+        # Compatible with two formats: {'results': [...]} or directly [...]
         if isinstance(data, dict):
             results = data.get("results", [])
         elif isinstance(data, list):
@@ -736,26 +744,26 @@ def load_existing_results(output_file: str) -> tuple[list, set]:
             return [], set()
 
         completed_ids = {r["id"] for r in results if "id" in r}
-        print(f"📂 从 {output_file} 加载了 {len(results)} 个已完成的结果")
-        print(f"   已完成的题目ID: {sorted(completed_ids)}")
+        print(f"Loaded {len(results)} completed results from {output_file}")
+        print(f"   Completed problem IDs: {sorted(completed_ids)}")
 
         return results, completed_ids
 
     except Exception as e:
-        print(f"⚠️ 加载结果文件失败: {e}，将从头开始")
+        print(f"Failed to load results file: {e}, will start from beginning")
         return [], set()
 
 
 def save_intermediate_results(results: list, output_file: str):
-    """保存中间结果"""
+    """Save intermediate results"""
     intermediate = {"status": "in_progress", "results": results}
     with open(output_file, "w", encoding="utf-8") as f:
         json.dump(intermediate, f, ensure_ascii=False, indent=2)
 
 
 def calculate_summary(results: list) -> dict:
-    """计算总体统计，只统计有效的 pass@k 值（非 None）"""
-    # 过滤掉 None 值，只统计有效结果
+    """Calculate overall statistics, only count valid pass@k values (non-None)"""
+    # Filter out None values, only count valid results
     valid_pass1 = [r for r in results if r.get("pass@1") is not None]
     valid_pass3 = [r for r in results if r.get("pass@3") is not None]
     valid_pass10 = [r for r in results if r.get("pass@10") is not None]
@@ -783,43 +791,53 @@ def calculate_summary(results: list) -> dict:
 if __name__ == "__main__":
     import argparse
 
-    # 显示支持的模型列表
+    # Display supported model list
     model_choices = list(MODEL_CONFIGS.keys())
-    model_help = "选择模型: " + ", ".join(
+    model_help = "Select model: " + ", ".join(
         [f"{k} ({v['display_name']})" for k, v in MODEL_CONFIGS.items()]
     )
 
-    parser = argparse.ArgumentParser(description="AIME Pass@k 评估 - 支持多模型")
+    parser = argparse.ArgumentParser(
+        description="AIME Pass@k Evaluation - Support multiple models"
+    )
     parser.add_argument(
         "--model", type=str, default="gpt-4o", choices=model_choices, help=model_help
     )
-    parser.add_argument("--samples", type=int, default=10, help="每题采样次数")
-    parser.add_argument("--delay", type=float, default=2.0, help="API调用间隔(秒)")
-    parser.add_argument("--ids", type=int, nargs="+", help="指定评估的题目ID")
+    parser.add_argument(
+        "--samples", type=int, default=10, help="Number of samples per problem"
+    )
+    parser.add_argument(
+        "--delay", type=float, default=2.0, help="API call interval (seconds)"
+    )
+    parser.add_argument(
+        "--ids", type=int, nargs="+", help="Specify problem IDs to evaluate"
+    )
     parser.add_argument(
         "--output",
         type=str,
         default=None,
-        help="输出文件 (默认: {model}_pass_at_k_results.json)",
+        help="Output file (default: {model}_pass_at_k_results.json)",
     )
     parser.add_argument(
         "--resume",
         action="store_true",
-        help="断点续传：从已有结果文件继续评估（跳过已完成题目）",
+        help="Resume mode: continue evaluation from existing results file (skip completed problems)",
     )
-    parser.add_argument("--list-models", action="store_true", help="列出所有支持的模型")
+    parser.add_argument(
+        "--list-models", action="store_true", help="List all supported models"
+    )
 
     args = parser.parse_args()
 
-    # 如果只是列出模型
+    # If only listing models
     if args.list_models:
-        print("\n支持的模型:")
+        print("\nSupported models:")
         print("=" * 60)
         for name, config in MODEL_CONFIGS.items():
             print(f"  {name:<20} - {config['display_name']}")
             print(f"                       Model Type: {config['model_type']}")
         print("=" * 60)
-        print("\n用法示例:")
+        print("\nUsage examples:")
         print("  python evaluate_pass_at_k.py --model gpt-4o --samples 3")
         print("  python evaluate_pass_at_k.py --model qwen2.5-32b --samples 10")
         print(
@@ -827,7 +845,7 @@ if __name__ == "__main__":
         )
         print("  python evaluate_pass_at_k.py --model qwq-32b --samples 10")
         print(
-            "  python evaluate_pass_at_k.py --model qwen2.5-32b --samples 10 --resume  # 断点续传"
+            "  python evaluate_pass_at_k.py --model qwen2.5-32b --samples 10 --resume  # Resume mode"
         )
     else:
         run_evaluation(

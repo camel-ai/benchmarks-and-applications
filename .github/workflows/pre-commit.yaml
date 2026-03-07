@@ -23,6 +23,8 @@ jobs:
         egress-policy: audit
 
     - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+      with:
+        fetch-depth: 0
     - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
       with:
         python-version: "3.10"
@@ -53,4 +55,68 @@ jobs:
           echo "One or more use case folders exceed 10 MB."
           echo "Please upload large files (datasets, images, etc.) to your own Hugging Face account and link them in your README."
           exit 1
+        fi
+
+    - name: Check required files in use case folders
+      run: |
+        SKIP_DIRS="licenses .github example_benchmark"
+        SKIP_DEP_CHECK="web_search paper2video"
+        failed=0
+        for dir in */; do
+          dir_name="${dir%/}"
+          if echo "$SKIP_DIRS" | grep -qw "$dir_name"; then
+            continue
+          fi
+          # Check for README.md
+          if [ ! -f "$dir/README.md" ]; then
+            echo "::error::$dir_name is missing README.md"
+            failed=1
+          else
+            echo "$dir_name: README.md found ✓"
+          fi
+          # Check for dependency declaration file (skip certain folders)
+          if echo "$SKIP_DEP_CHECK" | grep -qw "$dir_name"; then
+            echo "$dir_name: dependency file check skipped"
+          elif [ -f "$dir/pyproject.toml" ] || [ -f "$dir/requirements.txt" ] || [ -f "$dir/environment.yaml" ] || [ -f "$dir/environment.yml" ]; then
+            echo "$dir_name: dependency file found ✓"
+          else
+            echo "::error::$dir_name is missing a dependency file (pyproject.toml, requirements.txt, or environment.yaml)"
+            failed=1
+          fi
+        done
+        if [ "$failed" -eq 1 ]; then
+          echo ""
+          echo "One or more use case folders are missing required files."
+          echo "Each folder must contain: (1) README.md, (2) a dependency file (pyproject.toml, requirements.txt, or environment.yaml)."
+          exit 1
+        fi
+
+    - name: Check for Chinese characters in changed files
+      run: |
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          FILES=$(git diff --name-only --diff-filter=ACM origin/main...HEAD)
+        else
+          FILES=$(git diff --name-only --diff-filter=ACM HEAD~1 HEAD)
+        fi
+        # Filter to text files only, exclude README_ZH.md
+        FILES=$(echo "$FILES" | grep -E '\.(py|sh|yaml|yml|json|md|toml|txt|cfg)$' | grep -v 'README_ZH.md' || true)
+        if [ -z "$FILES" ]; then
+          echo "No relevant changed files to check."
+          exit 0
+        fi
+        failed=0
+        for file in $FILES; do
+          if [ -f "$file" ] && grep -Pn '[\x{4e00}-\x{9fff}\x{3400}-\x{4dbf}\x{f900}-\x{faff}]' "$file" > /tmp/chinese_matches 2>/dev/null; then
+            echo "::error::Chinese characters found in $file:"
+            cat /tmp/chinese_matches
+            failed=1
+          fi
+        done
+        if [ "$failed" -eq 1 ]; then
+          echo ""
+          echo "One or more changed files contain Chinese characters."
+          echo "Please use English in all files (except README_ZH.md)."
+          exit 1
+        else
+          echo "No Chinese characters found in changed files ✓"
         fi
