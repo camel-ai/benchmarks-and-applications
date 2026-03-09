@@ -28,6 +28,7 @@ import argparse
 import logging
 import os
 import sys
+from importlib import import_module
 
 from dotenv import load_dotenv
 
@@ -43,8 +44,8 @@ if hasattr(sys.stderr, "reconfigure"):
 
 load_dotenv(os.path.join(root, ".env"))
 
-from camel.types import ModelType
-from chatdev.chat_chain import ChatChain
+ModelType = import_module("camel.types").ModelType
+ChatChain = import_module("chatdev.chat_chain").ChatChain
 
 try:
     import openai
