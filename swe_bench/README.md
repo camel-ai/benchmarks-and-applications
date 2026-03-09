@@ -12,6 +12,15 @@ Our integration replaces the original model invocation stack with CAMEL's
 `ChatAgent` and `ModelFactory`, while remaining fully compatible with the
 official evaluation harness.
 
+## File Structure
+
+| File | Description |
+|---|---|
+| `run_swebench.py` | CLI entry point with `inference`, `inference_tools`, and `evaluate` sub-commands |
+| `swebench_benchmark.py` | Core benchmark class (`SWEbenchBenchmark`) for text-based inference mode |
+| `pyproject.toml` | Dependency specification |
+| `.env.example` | Template for required environment variables |
+
 ## Prerequisites
 
 - **Docker** – required for the tool-driven inference mode and evaluation.
@@ -33,7 +42,7 @@ Install dependencies:
 
 ```bash
 pip install camel-ai[all]
-pip install swebench docker tqdm
+pip install "swebench>=2.1.0" docker tqdm
 ```
 
 ## Configuration
@@ -43,10 +52,6 @@ Copy `.env.example` to `.env` and set the required variables:
 ```bash
 cp .env.example .env
 ```
-
-If running from source (instead of pip-installed packages), set
-`CAMEL_SRC_PATH` and `SWE_BENCH_PATH` in the `.env` file to point to
-the respective local source roots.
 
 Load the environment variables before running:
 

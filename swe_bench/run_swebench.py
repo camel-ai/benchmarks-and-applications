@@ -47,7 +47,6 @@ if SWE_BENCH_PATH:
     sys.path.insert(0, str(Path(SWE_BENCH_PATH).resolve()))
 
 from camel.agents import ChatAgent  # noqa: E402
-from camel.benchmarks import SWEbenchBenchmark  # noqa: E402
 from camel.models import ModelFactory  # noqa: E402
 from camel.toolkits import FunctionTool  # noqa: E402
 from camel.toolkits.terminal_toolkit import TerminalToolkit  # noqa: E402
@@ -66,6 +65,8 @@ from swebench.harness.utils import get_modified_files, load_swebench_dataset  # 
 
 import docker  # noqa: E402
 from tqdm.auto import tqdm  # noqa: E402
+
+from swebench_benchmark import SWEbenchBenchmark  # noqa: E402
 
 logger = logging.getLogger(__name__)
 

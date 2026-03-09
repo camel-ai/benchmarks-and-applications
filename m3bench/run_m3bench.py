@@ -24,9 +24,10 @@ import argparse
 import os
 
 from camel.agents import ChatAgent
-from camel.benchmarks import M3BenchBenchmark
 from camel.models import ModelFactory
 from camel.types import ModelPlatformType
+
+from m3bench_benchmark import M3BenchBenchmark
 
 
 SYSTEM_PROMPT = (

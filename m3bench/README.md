@@ -11,6 +11,15 @@ CAMEL's `ChatAgent`, `ModelFactory`, and `MCPClient`, while preserving
 the multi-round *planning–acting–checking* execution paradigm defined by
 the reference pipeline.
 
+## File Structure
+
+| File | Description |
+|---|---|
+| `run_m3bench.py` | CLI entry point for running the benchmark |
+| `m3bench_benchmark.py` | Core benchmark implementation (`M3BenchBenchmark`, `M3BenchAgent`, `CamelMCPHost`) |
+| `pyproject.toml` | Dependency specification |
+| `.env.example` | Template for required environment variables |
+
 ## Installation
 
 Clone only this benchmark folder via sparse checkout:
