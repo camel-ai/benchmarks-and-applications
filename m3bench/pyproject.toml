@@ -1,0 +1,22 @@
+[tool.poetry]
+name = "m3bench"
+version = "0.1.0"
+description = "M3-Bench evaluation with the CAMEL multi-agent framework"
+authors = ["CAMEL-AI.org"]
+readme = "README.md"
+license = "Apache License 2.0"
+keywords = [
+    "multi-agent-systems",
+    "benchmark",
+    "mcp",
+    "tool-use",
+]
+repository = "https://github.com/camel-ai/benchmarks_and_applications.git"
+
+[tool.poetry.dependencies]
+python = ">=3.10.0,<3.13"
+camel-ai = {version = ">=0.2.0", extras = ["all"]}
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
