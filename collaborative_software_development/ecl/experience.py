@@ -1,24 +1,46 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import time
-from graph import Graph, Node, Edge
+from graph import Graph, Node
 import sys
-import openai
 import numpy as np
 from codes import Codes
-from utils import get_easyDict_from_filepath,OpenAIModel,log_and_print_online
+from utils import get_easyDict_from_filepath, OpenAIModel, log_and_print_online
 from embedding import OpenAIEmbedding
-sys.path.append(os.path.join(os.getcwd(),"ecl"))
+
+sys.path.append(os.path.join(os.getcwd(), "ecl"))
+
+
 class Shortcut:
-    def __init__(self, sourceMID, targetMID, valueGain,instructionStar,edgeIDPath):
+    def __init__(self, sourceMID, targetMID, valueGain, instructionStar, edgeIDPath):
         self.sourceMID = sourceMID
         self.targetMID = targetMID
         self.valueGain = valueGain
-        self.embedding  = None
+        self.embedding = None
         self.instructionStar = instructionStar
         self.edgeIDPath = edgeIDPath
 
     def __str__(self):
-        return "{} -> {}  valueGain={:.6f} len(instructionPath)={} instructionStar={}".format(self.sourceMID, self.targetMID, self.valueGain, len(self.edgeIDPath), self.instructionStar[:100].replace("\n", ""))
+        return "{} -> {}  valueGain={:.6f} len(instructionPath)={} instructionStar={}".format(
+            self.sourceMID,
+            self.targetMID,
+            self.valueGain,
+            len(self.edgeIDPath),
+            self.instructionStar[:100].replace("\n", ""),
+        )
+
 
 class Experience:
     def __init__(self, graph: Graph, directory: str):
@@ -35,23 +57,30 @@ class Experience:
         for edge in self.graph.edges:
             node = self.graph.nodes[edge.targetMID]
             node.degree += 1
-        assert len(self.graph.edges) * 1 == sum([self.graph.nodes[mid].degree for mid in self.graph.nodes.keys()]) # unidirectional
+        assert len(self.graph.edges) * 1 == sum(
+            [self.graph.nodes[mid].degree for mid in self.graph.nodes.keys()]
+        )  # unidirectional
 
         for mid in self.graph.nodes.keys():
             node = self.graph.nodes[mid]
             node.value = 1.0
 
     def reap_zombie(self):
-
         pathNodes, pathEdges = self.graph.find_shortest_path()
 
         zombieEdges = [edge for edge in self.graph.edges if edge not in pathEdges]
-        zombieNodes = [self.graph.nodes[mid] for mid in self.graph.nodes.keys() if mid not in pathNodes]
+        zombieNodes = [
+            self.graph.nodes[mid]
+            for mid in self.graph.nodes.keys()
+            if mid not in pathNodes
+        ]
         log_zombieedges = "ZOMBIE EDGES: \n"
         log_zombienodes = "ZOMBIE NODES: \n"
         for edge in zombieEdges:
             self.graph.edges.remove(edge)
-            log_zombieedges += "Zombie Edge {} -> {} Removed\n".format(edge.sourceMID, edge.targetMID)
+            log_zombieedges += "Zombie Edge {} -> {} Removed\n".format(
+                edge.sourceMID, edge.targetMID
+            )
         log_and_print_online(log_zombieedges)
 
         for node in zombieNodes:
@@ -78,16 +107,22 @@ class Experience:
             vi = self.graph.nodes[mid]
             vi.value = self._pairwise_estimate(vi, vn)
 
-        log_and_print_online("Init value:"+ str({mid: self.graph.nodes[mid].value for mid in self.graph.nodes.keys()})+"\n\nEstimated value:"+str({mid: self.graph.nodes[mid].value for mid in self.graph.nodes.keys()}))
+        log_and_print_online(
+            "Init value:"
+            + str({mid: self.graph.nodes[mid].value for mid in self.graph.nodes.keys()})
+            + "\n\nEstimated value:"
+            + str({mid: self.graph.nodes[mid].value for mid in self.graph.nodes.keys()})
+        )
 
     def get_cosine_similarity(self, embeddingi, embeddingj):
         embeddingi = np.array(embeddingi)
         embeddingj = np.array(embeddingj)
-        cos_sim = embeddingi.dot(embeddingj) / (np.linalg.norm(embeddingi) * np.linalg.norm(embeddingj))
+        cos_sim = embeddingi.dot(embeddingj) / (
+            np.linalg.norm(embeddingi) * np.linalg.norm(embeddingj)
+        )
         return cos_sim
 
     def _pairwise_estimate(self, vi: Node, vj: Node):
-
         if vi.value == 0.0:
             return 0.0
 
@@ -102,24 +137,38 @@ class Experience:
         if compile_weight == 0.0:
             return 0.0
 
-        maximum_degree = max([self.graph.nodes[mid].degree for mid in self.graph.nodes.keys()])
+        maximum_degree = max(
+            [self.graph.nodes[mid].degree for mid in self.graph.nodes.keys()]
+        )
         degree_weight = vi.degree * 1.0 / maximum_degree
 
         if degree_weight == 0.0:
             return 0.0
 
         start_time = time.time()
-        vi_code_emb = self.embedding_method.get_code_embedding(vi.code) if vi.embedding is None else vi.embedding
+        vi_code_emb = (
+            self.embedding_method.get_code_embedding(vi.code)
+            if vi.embedding is None
+            else vi.embedding
+        )
         if vi.embedding is None:
-            end_time =time.time()
-            log_and_print_online("DONE:get node embedding\ntime cost:{}\n".format(end_time-start_time))
+            end_time = time.time()
+            log_and_print_online(
+                "DONE:get node embedding\ntime cost:{}\n".format(end_time - start_time)
+            )
         vi.embedding = vi_code_emb
-        
+
         start_time = time.time()
-        vj_code_emb = self.embedding_method.get_code_embedding(vj.code) if vj.embedding is None else vj.embedding
+        vj_code_emb = (
+            self.embedding_method.get_code_embedding(vj.code)
+            if vj.embedding is None
+            else vj.embedding
+        )
         if vj.embedding is None:
-            end_time =time.time()
-            log_and_print_online("DONE:get node embedding\ntime cost:{}\n".format(end_time-start_time))
+            end_time = time.time()
+            log_and_print_online(
+                "DONE:get node embedding\ntime cost:{}\n".format(end_time - start_time)
+            )
         vj.embedding = vj_code_emb
         code_code_cos_sim = self.get_cosine_similarity(vi_code_emb, vj_code_emb)
 
@@ -127,13 +176,23 @@ class Experience:
             return 0.0
 
         filenames = os.listdir(self.directory)
-        filename = [filename for filename in filenames if filename.endswith(".prompt")][0]
+        filename = [filename for filename in filenames if filename.endswith(".prompt")][
+            0
+        ]
         task_prompt = open(os.path.join(self.directory, filename), "r").read().strip()
         start_time = time.time()
-        task_emb = self.embedding_method.get_text_embedding(task_prompt) if self.graph.task_embedding is None else self.graph.task_embedding
+        task_emb = (
+            self.embedding_method.get_text_embedding(task_prompt)
+            if self.graph.task_embedding is None
+            else self.graph.task_embedding
+        )
         if self.graph.task_embedding is None:
-            end_time =time.time()
-            log_and_print_online("DONE:get task prompt embedding\ntime cost:{}\n".format(end_time-start_time))
+            end_time = time.time()
+            log_and_print_online(
+                "DONE:get task prompt embedding\ntime cost:{}\n".format(
+                    end_time - start_time
+                )
+            )
         self.graph.task = task_prompt
         self.graph.task_embedding = task_emb
         code_text_cos_sim = self.get_cosine_similarity(vi_code_emb, task_emb)
@@ -150,8 +209,15 @@ class Experience:
         if distance == 0:
             return 1
         else:
-            return code_code_cos_sim * 1.0 / distance * code_text_cos_sim * compile_weight * degree_weight
-        #return distance_weight * compile_weight * degree_weight
+            return (
+                code_code_cos_sim
+                * 1.0
+                / distance
+                * code_text_cos_sim
+                * compile_weight
+                * degree_weight
+            )
+        # return distance_weight * compile_weight * degree_weight
 
     def get_transitive_closure(self):
         def print_matrix(matrix):
@@ -179,7 +245,9 @@ class Experience:
         for nodek in matrix.keys():
             for nodei in matrix.keys():
                 for nodej in matrix.keys():
-                    if matrix[nodei][nodej] == 1 or (matrix[nodei][nodek] == 1 and matrix[nodek][nodej] == 1):
+                    if matrix[nodei][nodej] == 1 or (
+                        matrix[nodei][nodek] == 1 and matrix[nodek][nodej] == 1
+                    ):
                         matrix[nodei][nodej] = 1
         print("Transitive Closure:")
         print_matrix(matrix)
@@ -193,33 +261,46 @@ class Experience:
             return []
         assert len(self.graph.nodes.keys()) >= 2
         matrix = self.get_transitive_closure()
-        
+
         experiences = []
         pathNodes, _ = self.graph.find_shortest_path()
         for id1 in pathNodes:
             for id2 in pathNodes:
                 valueGain = self.graph.nodes[id2].value - self.graph.nodes[id1].value
                 flag0 = id1 != id2
-                flag1 = self.graph.exists_edge(id1, id2) == False
+                flag1 = not self.graph.exists_edge(id1, id2)
                 flag2 = matrix[id1][id2] == 1
                 flag3 = valueGain >= self.threshold
 
-                code_lines = [line.lower().strip() for line in self.graph.nodes[id2].code.split("\n")]
-                flag4 = not ("pass".lower() in code_lines or "TODO".lower() in code_lines)
+                code_lines = [
+                    line.lower().strip()
+                    for line in self.graph.nodes[id2].code.split("\n")
+                ]
+                flag4 = not (
+                    "pass".lower() in code_lines or "TODO".lower() in code_lines
+                )
 
                 if flag0 and flag1 and flag2 and flag3 and flag4:
                     _, edges = self.graph.find_shortest_path(uMID=id1, vMID=id2)
                     edgeIDPath = [edge.edgeId for edge in edges]
-                    sourcecode=self.graph.nodes[id1].code
-                    targetcode=self.graph.nodes[id2].code
-                    shortcut = Shortcut(sourceMID=id1, targetMID=id2, valueGain=valueGain,instructionStar="", edgeIDPath=edgeIDPath)
+                    sourcecode = self.graph.nodes[id1].code
+                    targetcode = self.graph.nodes[id2].code
+                    shortcut = Shortcut(
+                        sourceMID=id1,
+                        targetMID=id2,
+                        valueGain=valueGain,
+                        instructionStar="",
+                        edgeIDPath=edgeIDPath,
+                    )
                     experiences.append(shortcut)
 
-        experiences = sorted(experiences, key=lambda item: item.valueGain, reverse = True)
+        experiences = sorted(experiences, key=lambda item: item.valueGain, reverse=True)
 
         if len(experiences) > self.upperLimit:
-            log_and_print_online("{} experieces truncated.".format(len(experiences) - self.upperLimit))
-            experiences = experiences[:self.upperLimit]
+            log_and_print_online(
+                "{} experiences truncated.".format(len(experiences) - self.upperLimit)
+            )
+            experiences = experiences[: self.upperLimit]
 
         prompt_template0 = """Provide detailed instructions to generate the following code:
 {targetcode}
@@ -274,17 +355,22 @@ Exception Handling: Provide guidance on managing potential discrepancies or exce
 
 External Libraries and Dependencies: If the implementation requires external libraries or dependencies, specify their names, versions, and their respective purposes explicitly."""
 
-
         for shortcut in experiences:
             sourcecode = self.graph.nodes[shortcut.sourceMID].code
             targetcode = self.graph.nodes[shortcut.targetMID].code
             if sourcecode == "":
                 prompt = prompt_template0.replace("{targetcode}", targetcode)
-                response = self.model.run(messages=[{"role": "system", "content": prompt}])
+                response = self.model.run(
+                    messages=[{"role": "system", "content": prompt}]
+                )
                 print("instructionstar generated")
             else:
-                prompt = prompt_template1.replace("{sourcecode}", sourcecode).replace("{targetcode}", targetcode)
-                response = self.model.run(messages=[{"role": "system", "content": prompt}])
+                prompt = prompt_template1.replace("{sourcecode}", sourcecode).replace(
+                    "{targetcode}", targetcode
+                )
+                response = self.model.run(
+                    messages=[{"role": "system", "content": prompt}]
+                )
                 print("instructionstar generated")
             shortcut.instructionStar = response["choices"][0]["message"]["content"]
         output = "Sorted-and-Truncated Experiences (with instructionStar):"
@@ -293,17 +379,26 @@ External Libraries and Dependencies: If the implementation requires external lib
         for experience in experiences:
             output += str(experience)
         log_and_print_online(output)
-        log_and_print_online("[Conclusion]:\nprompt_tokens:{}, completion_tokens:{}, total_tokens:{}".format(self.model.prompt_tokens,self.model.completion_tokens,self.model.total_tokens))
-        log_and_print_online("[Conclusion]:\ntext_prompt_tokens:{}, text_total_tokens:{}\ncode_prompt_tokens:{}, code_total_tokens:{}\nprompt_tokens:{}, total_tokens:{}".format(self.embedding_method.text_prompt_tokens,
-                                                                                                                                                                                self.embedding_method.text_total_tokens,
-                                                                                                                                                                                self.embedding_method.code_prompt_tokens,
-                                                                                                                                                                                self.embedding_method.code_total_tokens,
-                                                                                                                                                                                self.embedding_method.prompt_tokens,
-                                                                                                                                                                                self.embedding_method.total_tokens))
-           
-
+        log_and_print_online(
+            "[Conclusion]:\nprompt_tokens:{}, completion_tokens:{}, total_tokens:{}".format(
+                self.model.prompt_tokens,
+                self.model.completion_tokens,
+                self.model.total_tokens,
+            )
+        )
+        log_and_print_online(
+            "[Conclusion]:\ntext_prompt_tokens:{}, text_total_tokens:{}\ncode_prompt_tokens:{}, code_total_tokens:{}\nprompt_tokens:{}, total_tokens:{}".format(
+                self.embedding_method.text_prompt_tokens,
+                self.embedding_method.text_total_tokens,
+                self.embedding_method.code_prompt_tokens,
+                self.embedding_method.code_total_tokens,
+                self.embedding_method.prompt_tokens,
+                self.embedding_method.total_tokens,
+            )
+        )
 
         return experiences
+
     def to_dict(self):
         merged_data = []
         for index, ex in enumerate(self.experiences):

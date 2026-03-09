@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # =========
 
 import time
@@ -190,9 +190,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         self._network_idle_timeout = browser_config.network_idle_timeout
         self._screenshot_timeout = browser_config.screenshot_timeout
         self._page_stability_timeout = browser_config.page_stability_timeout
-        self._dom_content_loaded_timeout = (
-            browser_config.dom_content_loaded_timeout
-        )
+        self._dom_content_loaded_timeout = browser_config.dom_content_loaded_timeout
 
         # Configure enabled tools
         if enabled_tools is None:
@@ -295,11 +293,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -359,11 +353,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -405,11 +395,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -451,11 +437,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -499,7 +481,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             logger.error(f"Failed to get page snapshot: {e}")
             return f"Error capturing snapshot: {e}"
 
-    @dependencies_required('PIL')
+    @dependencies_required("PIL")
     async def browser_get_som_screenshot(
         self,
         read_image: bool = True,
@@ -552,32 +534,30 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                     # Try to get the current page URL from the wrapper
                     page_info = await ws_wrapper.get_tab_info()
                     current_tab = next(
-                        (tab for tab in page_info if tab.get('is_current')),
+                        (tab for tab in page_info if tab.get("is_current")),
                         None,
                     )
-                    url = current_tab['url'] if current_tab else 'unknown'
+                    url = current_tab["url"] if current_tab else "unknown"
                 except Exception:
-                    url = 'unknown'
+                    url = "unknown"
 
                 # Generate filename
                 parsed_url = urllib.parse.urlparse(url)
                 url_name = sanitize_filename(
-                    str(parsed_url.path) or 'homepage', max_length=241
+                    str(parsed_url.path) or "homepage", max_length=241
                 )
                 timestamp = datetime.datetime.now().strftime("%m%d%H%M%S")
-                file_path = os.path.join(
-                    cache_dir, f"{url_name}_{timestamp}_som.png"
-                )
+                file_path = os.path.join(cache_dir, f"{url_name}_{timestamp}_som.png")
 
                 # Extract base64 data and save to file
                 for _, image_data in enumerate(result.images):
-                    if image_data.startswith('data:image/png;base64,'):
+                    if image_data.startswith("data:image/png;base64,"):
                         # Remove data URL prefix
-                        base64_data = image_data.split(',', 1)[1]
+                        base64_data = image_data.split(",", 1)[1]
 
                         # Decode and save
                         image_bytes = base64.b64decode(base64_data)
-                        with open(file_path, 'wb') as f:
+                        with open(file_path, "wb") as f:
                             f.write(image_bytes)
 
                         logger.info(f"Screenshot saved to: {file_path}")
@@ -652,11 +632,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -730,11 +706,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -779,11 +751,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -828,11 +796,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -876,11 +840,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -928,11 +888,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -950,9 +906,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 "total_tabs": 0,
             }
 
-    async def browser_mouse_drag(
-        self, *, from_ref: str, to_ref: str
-    ) -> Dict[str, Any]:
+    async def browser_mouse_drag(self, *, from_ref: str, to_ref: str) -> Dict[str, Any]:
         r"""Control the mouse to drag and drop in the browser using ref IDs.
 
         Args:
@@ -977,11 +931,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -1026,11 +976,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -1075,11 +1021,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -1125,11 +1067,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -1170,11 +1108,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             return {
                 "tabs": tab_info,
                 "current_tab": next(
-                    (
-                        i
-                        for i, tab in enumerate(tab_info)
-                        if tab.get("is_current")
-                    ),
+                    (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                     0,
                 ),
                 "total_tabs": len(tab_info),
@@ -1230,11 +1164,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 {
                     "tabs": tab_info,
                     "current_tab": next(
-                        (
-                            i
-                            for i, tab in enumerate(tab_info)
-                            if tab.get("is_current")
-                        ),
+                        (i for i, tab in enumerate(tab_info) if tab.get("is_current")),
                         0,
                     ),
                     "total_tabs": len(tab_info),
@@ -1284,18 +1214,14 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
 
         async def _await_enter():
             try:
-                await asyncio.to_thread(
-                    input, ">>> Press Enter to resume <<<\n"
-                )
+                await asyncio.to_thread(input, ">>> Press Enter to resume <<<\n")
             except (asyncio.CancelledError, Exception):
                 # Handle cancellation gracefully
                 pass
 
         try:
             if timeout_sec is not None:
-                logger.info(
-                    f"Waiting for user input with timeout: {timeout_sec}s"
-                )
+                logger.info(f"Waiting for user input with timeout: {timeout_sec}s")
                 start_time = time.time()
                 task = asyncio.create_task(_await_enter())
                 try:
@@ -1321,8 +1247,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         except asyncio.TimeoutError:
             wait_time = timeout_sec or 0.0
             logger.info(
-                f"User input timeout reached after {wait_time}s, "
-                f"auto-resuming"
+                f"User input timeout reached after {wait_time}s, " f"auto-resuming"
             )
             result_msg = f"Timeout {timeout_sec}s reached, auto-resumed."
 
@@ -1364,8 +1289,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             user_data_dir=self._user_data_dir,
             stealth=self._stealth,
             web_agent_model=self._web_agent_model,
-            cache_dir=f"{self._cache_dir.rstrip('/')}_clone_"
-            f"{new_session_id}/",
+            cache_dir=f"{self._cache_dir.rstrip('/')}_clone_" f"{new_session_id}/",
             enabled_tools=self.enabled_tools.copy(),
             browser_log_to_file=self._browser_log_to_file,
             session_id=new_session_id,
@@ -1410,10 +1334,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         enabled_tools = []
 
         for tool_name in self.enabled_tools:
-            if (
-                tool_name == "browser_solve_task"
-                and self._web_agent_model is None
-            ):
+            if tool_name == "browser_solve_task" and self._web_agent_model is None:
                 logger.warning(
                     f"Tool '{tool_name}' is enabled but web_agent_model "
                     f"is not provided. Skipping this tool."
@@ -1421,9 +1342,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 continue
 
             if tool_name in tool_map:
-                tool = FunctionTool(
-                    cast(Callable[..., Any], tool_map[tool_name])
-                )
+                tool = FunctionTool(cast(Callable[..., Any], tool_map[tool_name]))
                 enabled_tools.append(tool)
             else:
                 logger.warning(f"Unknown tool name: {tool_name}")

@@ -1,3 +1,16 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import difflib
 import os
 import re
@@ -46,7 +59,12 @@ class Codes:
                 if filename == "":  # post-processing
                     filename = extract_filename_from_code(code)
                 assert filename != ""
-                if filename is not None and code is not None and len(filename) > 0 and len(code) > 0:
+                if (
+                    filename is not None
+                    and code is not None
+                    and len(filename) > 0
+                    and len(code) > 0
+                ):
                     self.codebooks[filename] = self._format_code(code)
 
     def _format_code(self, code):
@@ -55,23 +73,35 @@ class Codes:
 
     def _update_codes(self, generated_content):
         new_codes = Codes(generated_content)
-        differ = difflib.Differ()
         for key in new_codes.codebooks.keys():
-            if key not in self.codebooks.keys() or self.codebooks[key] != new_codes.codebooks[key]:
+            if (
+                key not in self.codebooks.keys()
+                or self.codebooks[key] != new_codes.codebooks[key]
+            ):
                 update_codes_content = "**[Update Codes]**\n\n"
                 update_codes_content += "{} updated.\n".format(key)
-                old_codes_content = self.codebooks[key] if key in self.codebooks.keys() else "# None"
+                old_codes_content = (
+                    self.codebooks[key] if key in self.codebooks.keys() else "# None"
+                )
                 new_codes_content = new_codes.codebooks[key]
 
                 lines_old = old_codes_content.splitlines()
                 lines_new = new_codes_content.splitlines()
 
-                unified_diff = difflib.unified_diff(lines_old, lines_new, lineterm='', fromfile='Old', tofile='New')
-                unified_diff = '\n'.join(unified_diff)
-                update_codes_content = update_codes_content + "\n\n" + """```
+                unified_diff = difflib.unified_diff(
+                    lines_old, lines_new, lineterm="", fromfile="Old", tofile="New"
+                )
+                unified_diff = "\n".join(unified_diff)
+                update_codes_content = (
+                    update_codes_content
+                    + "\n\n"
+                    + """```
 '''
 
-'''\n""" + unified_diff + "\n```"
+'''\n"""
+                    + unified_diff
+                    + "\n```"
+                )
 
                 self.codebooks[key] = new_codes.codebooks[key]
 
@@ -100,23 +130,28 @@ class Codes:
 
         try:
             # check if we are on windows or linux
-            if os.name == 'nt':
-                command = "cd {} && dir && python {}".format(directory, self.main_script)
+            if os.name == "nt":
+                command = "cd {} && dir && python {}".format(
+                    directory, self.main_script
+                )
                 process = subprocess.Popen(
                     command,
                     shell=True,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
-                    creationflags=subprocess.CREATE_NEW_PROCESS_GROUP
+                    creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
                 )
             else:
-                command = "cd {}; ls -l; python3 {};".format(directory, self.main_script)
-                process = subprocess.Popen(command,
-                                           shell=True,
-                                           preexec_fn=os.setsid,
-                                           stdout=subprocess.PIPE,
-                                           stderr=subprocess.PIPE
-                                           )
+                command = "cd {}; ls -l; python3 {};".format(
+                    directory, self.main_script
+                )
+                process = subprocess.Popen(
+                    command,
+                    shell=True,
+                    preexec_fn=os.setsid,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                )
             time.sleep(3)
             return_code = process.returncode
             # Check if the software is still running
@@ -131,7 +166,7 @@ class Codes:
             if return_code == 0:
                 return False, success_info
             else:
-                error_output = process.stderr.read().decode('utf-8')
+                error_output = process.stderr.read().decode("utf-8")
                 if error_output:
                     if "Traceback".lower() in error_output.lower():
                         errs = error_output.replace(directory + "/", "")
@@ -148,16 +183,29 @@ class Codes:
     def _get_codes(self) -> str:
         content = ""
         for filename in self.codebooks.keys():
-            content += "{}\n```{}\n{}\n```\n\n".format(filename,
-                                                       "python" if filename.endswith(".py") else filename.split(".")[
-                                                           -1], self.codebooks[filename])
+            content += "{}\n```{}\n{}\n```\n\n".format(
+                filename,
+                "python" if filename.endswith(".py") else filename.split(".")[-1],
+                self.codebooks[filename],
+            )
         return content
 
     def _load_from_hardware(self, directory) -> None:
-        assert len([filename for filename in os.listdir(directory) if filename.endswith(".py")]) > 0
+        assert (
+            len(
+                [
+                    filename
+                    for filename in os.listdir(directory)
+                    if filename.endswith(".py")
+                ]
+            )
+            > 0
+        )
         for root, directories, filenames in os.walk(directory):
             for filename in filenames:
                 if filename.endswith(".py"):
-                    code = open(os.path.join(directory, filename), "r", encoding="utf-8").read()
+                    code = open(
+                        os.path.join(directory, filename), "r", encoding="utf-8"
+                    ).read()
                     self.codebooks[filename] = self._format_code(code)
         print("{} files read from {}".format(len(self.codebooks.keys()), directory))

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import platform
 from enum import Enum, auto
@@ -50,7 +50,7 @@ class BaseMCPRegistryConfig(BaseModel):
         """
         return {}
 
-    @model_validator(mode='before')
+    @model_validator(mode="before")
     @classmethod
     def set_default_os(cls, values: Dict) -> Dict:
         r"""Set the default OS based on the current platform if not provided.
@@ -64,17 +64,15 @@ class BaseMCPRegistryConfig(BaseModel):
         Raises:
             ValueError: If the current system is not supported.
         """
-        if 'os' not in values or values['os'] is None:
+        if "os" not in values or values["os"] is None:
             system = platform.system().lower()
-            if system in ('darwin', 'linux', 'windows'):
-                values['os'] = system
+            if system in ("darwin", "linux", "windows"):
+                values["os"] = system
             else:
                 raise ValueError(f"Unsupported system: {system}")
         return values
 
-    def _prepare_command_args(
-        self, command: str, args: List[str]
-    ) -> Dict[str, Any]:
+    def _prepare_command_args(self, command: str, args: List[str]) -> Dict[str, Any]:
         r"""Prepare command and arguments based on OS.
 
         Args:
@@ -94,9 +92,7 @@ class SmitheryRegistryConfig(BaseMCPRegistryConfig):
     r"""Configuration for Smithery registry."""
 
     type: MCPRegistryType = MCPRegistryType.SMITHERY
-    profile: str = Field(
-        ..., description="The profile to use for the registry."
-    )
+    profile: str = Field(..., description="The profile to use for the registry.")
 
     def get_config(self) -> Dict[str, Any]:
         r"""Generate configuration for Smithery registry.

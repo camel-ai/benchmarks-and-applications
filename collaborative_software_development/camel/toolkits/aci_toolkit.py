@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 from typing import TYPE_CHECKING, Dict, List, Optional, Union
@@ -30,13 +30,13 @@ logger = get_logger(__name__)
 
 @api_keys_required(
     [
-        (None, 'ACI_API_KEY'),
+        (None, "ACI_API_KEY"),
     ]
 )
 class ACIToolkit(BaseToolkit):
     r"""A toolkit for interacting with the ACI API."""
 
-    @dependencies_required('aci')
+    @dependencies_required("aci")
     def __init__(
         self,
         api_key: Optional[str] = None,
@@ -168,9 +168,7 @@ class ACIToolkit(BaseToolkit):
             logger.error(f"Error: {e}")
             return str(e)
 
-    def get_app_configuration(
-        self, app_name: str
-    ) -> Union["AppConfiguration", str]:
+    def get_app_configuration(self, app_name: str) -> Union["AppConfiguration", str]:
         r"""Get app configuration by app name.
 
         Args:
@@ -252,9 +250,7 @@ class ACIToolkit(BaseToolkit):
         app = self.client.apps.get(app_name=app_name)
         return app
 
-    def get_linked_accounts(
-        self, app_name: str
-    ) -> Union[List["LinkedAccount"], str]:
+    def get_linked_accounts(self, app_name: str) -> Union[List["LinkedAccount"], str]:
         r"""List all linked accounts for a specific app.
 
         Args:
@@ -323,12 +319,8 @@ class ACIToolkit(BaseToolkit):
             str: Success message if successful, error message otherwise.
         """
         try:
-            self.client.linked_accounts.delete(
-                linked_account_id=linked_account_id
-            )
-            return (
-                f"linked_account_id: {linked_account_id} deleted successfully"
-            )
+            self.client.linked_accounts.delete(linked_account_id=linked_account_id)
+            return f"linked_account_id: {linked_account_id} deleted successfully"
         except Exception as e:
             logger.error(f"Error: {e}")
             return str(e)
@@ -437,13 +429,11 @@ class ACIToolkit(BaseToolkit):
         ]
 
         for function in _all_function:
-            schema = self.client.functions.get_definition(
-                function['function']['name']
-            )
+            schema = self.client.functions.get_definition(function["function"]["name"])
 
             def dummy_func(*, schema=schema, **kwargs):
                 return self.execute_function(
-                    function_name=schema['function']['name'],
+                    function_name=schema["function"]["name"],
                     function_arguments=kwargs,
                     linked_account_owner_id=self.linked_account_owner_id,
                 )

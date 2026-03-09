@@ -1,8 +1,20 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import argparse
 import os
 import re
 import sys
-import signal
 import subprocess
 import time
 import numpy as np
@@ -27,6 +39,7 @@ def get_openai_client():
     _OPENAI_CLIENT = OpenAI(**kwargs)
     return _OPENAI_CLIENT
 
+
 def getFilesFromType(sourceDir, filetype):
     files = []
     for root, directories, filenames in os.walk(sourceDir):
@@ -34,6 +47,7 @@ def getFilesFromType(sourceDir, filetype):
             if filename.endswith(filetype):
                 files.append(os.path.join(root, filename))
     return files
+
 
 def get_code(directory):
     def _format_code(code):
@@ -55,12 +69,19 @@ def get_code(directory):
 
     return code.strip()
 
+
 def get_completeness(directory):
     assert os.path.isdir(directory)
     vn = get_code(directory)
     lines = vn.split("\n")
-    lines = [line for line in lines if
-             "password" not in line.lower() and "passenger" not in line.lower() and "passed" not in line.lower() and "passes" not in line.lower()]
+    lines = [
+        line
+        for line in lines
+        if "password" not in line.lower()
+        and "passenger" not in line.lower()
+        and "passed" not in line.lower()
+        and "passes" not in line.lower()
+    ]
     lines = [line for line in lines if "pass" in line.lower() or "todo" in line.lower()]
     if len(lines) > 0:
         return 0.0
@@ -92,7 +113,7 @@ def get_executability(directory, warmup_seconds=5, kill_grace=3):
     env.setdefault("PYTHONUNBUFFERED", "1")  # 行缓冲打印更及时
 
     # 3) 启动（Windows：开新进程组，便于 taskkill /T）
-    creationflags = subprocess.CREATE_NEW_PROCESS_GROUP 
+    creationflags = subprocess.CREATE_NEW_PROCESS_GROUP
     proc = subprocess.Popen(
         cmd,
         cwd=run_dir,
@@ -116,8 +137,9 @@ def get_executability(directory, warmup_seconds=5, kill_grace=3):
                 out, err = "", ""
             if rc == 0:
                 return 1.0
-            if re.search(r"Traceback \(most recent call last\):", (err or ""), re.I) or \
-               re.search(r"\b\w+Error:", (err or "")):
+            if re.search(
+                r"Traceback \(most recent call last\):", (err or ""), re.I
+            ) or re.search(r"\b\w+Error:", (err or "")):
                 return 0.0
             return 0.0
         time.sleep(0.15)
@@ -127,7 +149,7 @@ def get_executability(directory, warmup_seconds=5, kill_grace=3):
         ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
-        timeout=3
+        timeout=3,
     )
 
     # 6) 给个宽限，收尾读取（如果子进程还占管道，避免死等）
@@ -143,14 +165,15 @@ def get_executability(directory, warmup_seconds=5, kill_grace=3):
             proc.stderr.close()
         except Exception:
             pass
-        out, err = "", ""
+        err = ""
 
     # 7) 最终判定：只要没有致命回溯，视为通过
-    if re.search(r"Traceback \(most recent call last\):", (err or ""), re.I) or \
-       re.search(r"\b\w+Error:", (err or "")):
+    if re.search(
+        r"Traceback \(most recent call last\):", (err or ""), re.I
+    ) or re.search(r"\b\w+Error:", (err or "")):
         return 0.0
     return 1.0
-        
+
 
 def get_consistency(directory):
     def remove_comments(string):
@@ -175,20 +198,26 @@ def get_consistency(directory):
         if text == "":
             text = "None"
         client = get_openai_client()
-        ada_embedding = client.embeddings.create(input=text, model="text-embedding-ada-002").model_dump()['data'][0]['embedding']
+        ada_embedding = client.embeddings.create(
+            input=text, model="text-embedding-ada-002"
+        ).model_dump()["data"][0]["embedding"]
         return ada_embedding
 
     def get_code_embedding(code: str):
         if code == "":
             code = "#"
         client = get_openai_client()
-        ada_embedding = client.embeddings.create(input=code, model="text-embedding-ada-002").model_dump()['data'][0]['embedding']
+        ada_embedding = client.embeddings.create(
+            input=code, model="text-embedding-ada-002"
+        ).model_dump()["data"][0]["embedding"]
         return ada_embedding
 
     def get_cosine_similarity(embeddingi, embeddingj):
         embeddingi = np.array(embeddingi)
         embeddingj = np.array(embeddingj)
-        cos_sim = embeddingi.dot(embeddingj) / (np.linalg.norm(embeddingi) * np.linalg.norm(embeddingj))
+        cos_sim = embeddingi.dot(embeddingj) / (
+            np.linalg.norm(embeddingi) * np.linalg.norm(embeddingj)
+        )
         return cos_sim
 
     assert os.path.isdir(directory)
@@ -205,6 +234,7 @@ def get_consistency(directory):
     task_code_alignment = get_cosine_similarity(text_embedding, code_embedding)
 
     return task_code_alignment
+
 
 def main(warehouse_root):
     def write_string(writer, string):
@@ -225,21 +255,26 @@ def main(warehouse_root):
 
     # --- 修复开始 ---
     # 将路径中的非法字符（反斜杠、冒号）替换为下划线
-    suffix = warehouse_root.replace("\\", "_").replace("/", "_").replace(":", "").replace("-", "_")
-    
+    suffix = (
+        warehouse_root.replace("\\", "_")
+        .replace("/", "_")
+        .replace(":", "")
+        .replace("-", "_")
+    )
+
     tsv_file = __file__.replace(".py", ".{}.tsv".format(suffix))
-    
+
     # 确保 tsv 文件所在的父目录存在，而不是把 tsv 文件创建成一个文件夹
     tsv_dir = os.path.dirname(tsv_file)
     if not os.path.exists(tsv_dir):
         os.makedirs(tsv_dir, exist_ok=True)
     # --- 修复结束 ---
-    
+
     print("tsv_file:", tsv_file)
 
     counter = 0
     completeness_list, executability_list, consistency_list = [], [], []
-    
+
     # 确保文件可以写入
     try:
         with open(tsv_file, "a", encoding="utf-8") as writer:
@@ -255,19 +290,23 @@ def main(warehouse_root):
                 consistency_list.append(consistency)
 
                 counter += 1
-                write_string(writer, 
+                write_string(
+                    writer,
                     "{}\t{:.4f}\t{:.4f}\t{:.4f}\n".format(
                         directory_basename,
                         completeness,
                         executability,
                         consistency,
-                    )
+                    ),
                 )
     except IOError as e:
         print(f"无法写入文件 {tsv_file}: {e}")
 
+
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Evaluate code quality metrics for generated projects.")
+    parser = argparse.ArgumentParser(
+        description="Evaluate code quality metrics for generated projects."
+    )
     parser.add_argument(
         "--warehouse-root",
         required=True,

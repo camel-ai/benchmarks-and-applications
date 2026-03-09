@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import datetime
 import io
@@ -220,10 +220,8 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         self._page_stability_timeout = ConfigLoader.get_page_stability_timeout(
             page_stability_timeout
         )
-        self._dom_content_loaded_timeout = (
-            ConfigLoader.get_dom_content_loaded_timeout(
-                dom_content_loaded_timeout
-            )
+        self._dom_content_loaded_timeout = ConfigLoader.get_dom_content_loaded_timeout(
+            dom_content_loaded_timeout
         )
 
         # Logging configuration - fixed values for simplicity
@@ -269,9 +267,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
 
         # Log initialization if file logging is enabled
         if self.log_to_file:
-            logger.info(
-                "HybridBrowserToolkit initialized with file logging enabled"
-            )
+            logger.info("HybridBrowserToolkit initialized with file logging enabled")
             logger.info(f"Log file path: {self.log_file_path}")
 
         # Core components
@@ -336,17 +332,13 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         )
 
         try:
-            with open(
-                script_path, "r", encoding='utf-8', errors='replace'
-            ) as f:
+            with open(script_path, "r", encoding="utf-8", errors="replace") as f:
                 script_content = f.read()
 
             if not script_content.strip():
                 raise ValueError(f"Script is empty: {script_path}")
 
-            logger.debug(
-                f"Loaded unified analyzer ({len(script_content)} chars)"
-            )
+            logger.debug(f"Loaded unified analyzer ({len(script_content)} chars)")
             return script_content
         except FileNotFoundError:
             raise FileNotFoundError(f"Script not found: {script_path}")
@@ -354,17 +346,12 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
     def _validate_ref(self, ref: str, method_name: str) -> None:
         r"""Validate ref parameter."""
         if not ref or not isinstance(ref, str):
-            raise ValueError(
-                f"{method_name}: 'ref' must be a non-empty string"
-            )
+            raise ValueError(f"{method_name}: 'ref' must be a non-empty string")
 
     def _truncate_if_needed(self, content: Any) -> str:
         r"""Truncate content if max_log_length is set."""
         content_str = str(content)
-        if (
-            self.max_log_length is not None
-            and len(content_str) > self.max_log_length
-        ):
+        if self.max_log_length is not None and len(content_str) > self.max_log_length:
             return content_str[: self.max_log_length] + "... [TRUNCATED]"
         return content_str
 
@@ -422,13 +409,9 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         if self.log_to_console:
             log_msg = f"[BROWSER ACTION] {action_name}"
             if self.enable_timing_logging:
-                log_msg += (
-                    f" | Execution: " f"{log_entry['execution_time_ms']}ms"
-                )
+                log_msg += f" | Execution: " f"{log_entry['execution_time_ms']}ms"
             if page_load_time is not None and self.enable_page_loading_logging:
-                log_msg += (
-                    f" | Page Load: " f"{log_entry['page_load_time_ms']}ms"
-                )
+                log_msg += f" | Page Load: " f"{log_entry['page_load_time_ms']}ms"
             if error:
                 log_msg += f" | ERROR: {error}"
 
@@ -440,23 +423,17 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                     if isinstance(outputs, dict):
                         for key, value in outputs.items():
                             logger.info(
-                                f"  - {key}: "
-                                f"{self._truncate_if_needed(value)}"
+                                f"  - {key}: " f"{self._truncate_if_needed(value)}"
                             )
                     else:
-                        logger.info(
-                            f"  Outputs: {self._truncate_if_needed(outputs)}"
-                        )
+                        logger.info(f"  Outputs: {self._truncate_if_needed(outputs)}")
 
         # File logging
         if self.log_to_file and self.log_file_path:
             try:
-                with open(self.log_file_path, 'a', encoding='utf-8') as f:
+                with open(self.log_file_path, "a", encoding="utf-8") as f:
                     # Write full log entry to file without truncation
-                    f.write(
-                        json.dumps(log_entry, ensure_ascii=False, indent=2)
-                        + '\n'
-                    )
+                    f.write(json.dumps(log_entry, ensure_ascii=False, indent=2) + "\n")
             except Exception as e:
                 logger.error(f"Failed to write to log file: {e}")
 
@@ -509,9 +486,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
 
     async def _get_session(self) -> "HybridBrowserSession":
         """Get the correct singleton session instance."""
-        singleton = await HybridBrowserSession._get_or_create_instance(
-            self._session
-        )
+        singleton = await HybridBrowserSession._get_or_create_instance(self._session)
         if singleton is not self._session:
             logger.debug("Updating to singleton session instance")
             self._session = singleton
@@ -538,14 +513,14 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         try:
             # Wait for DOM content to be loaded (reduced timeout)
             await page.wait_for_load_state(
-                'domcontentloaded', timeout=self._page_stability_timeout
+                "domcontentloaded", timeout=self._page_stability_timeout
             )
             logger.debug("DOM content loaded")
 
             # Try to wait for network idle with shorter timeout
             try:
                 await page.wait_for_load_state(
-                    'networkidle', timeout=self._network_idle_timeout
+                    "networkidle", timeout=self._network_idle_timeout
                 )
                 logger.debug("Network idle achieved")
             except Exception:
@@ -556,9 +531,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             logger.debug("Page stability wait completed")
 
         except Exception as e:
-            logger.debug(
-                f"Page stability wait failed: {e} - continuing anyway"
-            )
+            logger.debug(f"Page stability wait failed: {e} - continuing anyway")
 
     async def _get_unified_analysis(
         self, max_retries: int = 3, viewport_limit: Optional[bool] = None
@@ -577,7 +550,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 # timeout)
                 try:
                     await page.wait_for_load_state(
-                        'domcontentloaded',
+                        "domcontentloaded",
                         timeout=self._dom_content_loaded_timeout,
                     )
                 except Exception:
@@ -590,9 +563,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                     if viewport_limit is not None
                     else self._viewport_limit
                 )
-                result = await page.evaluate(
-                    self._unified_script, use_viewport_limit
-                )
+                result = await page.evaluate(self._unified_script, use_viewport_limit)
 
                 if not isinstance(result, dict):
                     logger.warning(f"Invalid result type: {type(result)}")
@@ -601,8 +572,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 # Success - return result
                 if attempt > 0:
                     logger.debug(
-                        f"Unified analysis succeeded on attempt "
-                        f"{attempt + 1}"
+                        f"Unified analysis succeeded on attempt " f"{attempt + 1}"
                     )
                 return result
 
@@ -613,8 +583,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 is_navigation_error = (
                     "Execution context was destroyed" in error_msg
                     or "Most likely because of a navigation" in error_msg
-                    or "Target page, context or browser has been closed"
-                    in error_msg
+                    or "Target page, context or browser has been closed" in error_msg
                 )
 
                 if is_navigation_error and attempt < max_retries - 1:
@@ -627,7 +596,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                     # optimized)
                     try:
                         await page.wait_for_load_state(
-                            'domcontentloaded',
+                            "domcontentloaded",
                             timeout=self._page_stability_timeout,
                         )
                         # Reduced delay for JS context to stabilize
@@ -648,9 +617,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                         f"attempts: {e}"
                     )
                 else:
-                    logger.warning(
-                        f"Non-retryable error in unified analysis: {e}"
-                    )
+                    logger.warning(f"Non-retryable error in unified analysis: {e}")
 
                 return {"elements": {}, "metadata": {"elementCount": 0}}
 
@@ -715,9 +682,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 width, height = rect.get("width", 0), rect.get("height", 0)
 
                 # Draw rectangle outline
-                draw.rectangle(
-                    [x, y, x + width, y + height], outline=color, width=2
-                )
+                draw.rectangle([x, y, x + width, y + height], outline=color, width=2)
 
                 # Draw reference label
                 label_text = ref
@@ -751,9 +716,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
 
         return marked_image
 
-    def _format_snapshot_from_analysis(
-        self, analysis_data: Dict[str, Any]
-    ) -> str:
+    def _format_snapshot_from_analysis(self, analysis_data: Dict[str, Any]) -> str:
         r"""Format analysis data into snapshot string."""
         lines = []
         elements = analysis_data.get("elements", {})
@@ -807,8 +770,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             }
         except Exception as e:
             logger.warning(
-                f"Failed to get tab info from session: {type(e).__name__}: "
-                f"{e}"
+                f"Failed to get tab info from session: {type(e).__name__}: " f"{e}"
             )
 
             # Try to get actual tab count from session pages directly
@@ -819,23 +781,18 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 # Check browser session state
                 session_state = {
                     "has_session": fallback_session is not None,
-                    "has_pages_attr": hasattr(fallback_session, '_pages'),
+                    "has_pages_attr": hasattr(fallback_session, "_pages"),
                     "pages_count": len(fallback_session._pages)
-                    if hasattr(fallback_session, '_pages')
+                    if hasattr(fallback_session, "_pages")
                     else "unknown",
-                    "has_page": hasattr(fallback_session, '_page')
+                    "has_page": hasattr(fallback_session, "_page")
                     and fallback_session._page is not None,
-                    "session_id": getattr(
-                        fallback_session, '_session_id', 'unknown'
-                    ),
+                    "session_id": getattr(fallback_session, "_session_id", "unknown"),
                 }
                 logger.debug(f"Browser session state: {session_state}")
 
                 actual_tab_count = 0
-                if (
-                    hasattr(fallback_session, '_pages')
-                    and fallback_session._pages
-                ):
+                if hasattr(fallback_session, "_pages") and fallback_session._pages:
                     actual_tab_count = len(fallback_session._pages)
                     # Also try to filter out closed pages
                     try:
@@ -857,7 +814,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 if actual_tab_count == 0:
                     # If no pages, check if browser is even initialized
                     if (
-                        hasattr(fallback_session, '_page')
+                        hasattr(fallback_session, "_page")
                         and fallback_session._page is not None
                     ):
                         actual_tab_count = 1
@@ -908,8 +865,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             )
             before_snapshot_time = time.time() - snapshot_start_before
             logger.info(
-                f"Pre-action snapshot captured in "
-                f"{before_snapshot_time:.2f}s"
+                f"Pre-action snapshot captured in " f"{before_snapshot_time:.2f}s"
             )
 
             # Execute action
@@ -933,16 +889,12 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             # click)
             stability_time: float = 0.0
             if action_type in ["click", "type", "select", "enter"]:
-                logger.info(
-                    f"Waiting for page stability " f"after {action_type}..."
-                )
+                logger.info(f"Waiting for page stability " f"after {action_type}...")
                 stability_start = time.time()
                 await self._wait_for_page_stability()
                 stability_time = time.time() - stability_start
                 logger.info(
-                    f"Page stability wait "
-                    f"completed in "
-                    f"{stability_time:.2f}s"
+                    f"Page stability wait " f"completed in " f"{stability_time:.2f}s"
                 )
                 page_load_time = stability_time
 
@@ -961,8 +913,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             )
             after_snapshot_time = time.time() - snapshot_start_after
             logger.info(
-                f"Post-action snapshot "
-                f"captured in {after_snapshot_time:.2f}s"
+                f"Post-action snapshot " f"captured in {after_snapshot_time:.2f}s"
             )
 
             # Check for snapshot quality and log warnings
@@ -1021,18 +972,11 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 and element_details
             ):
                 logger.debug(
-                    "Snapshot unchanged after click. "
-                    "Adding element details to log."
+                    "Snapshot unchanged after click. " "Adding element details to log."
                 )
-                outputs["clicked_element_tag"] = element_details.get(
-                    "tagName", "N/A"
-                )
-                outputs["clicked_element_content"] = element_details.get(
-                    "name", ""
-                )
-                outputs["clicked_element_type"] = element_details.get(
-                    "role", "generic"
-                )
+                outputs["clicked_element_tag"] = element_details.get("tagName", "N/A")
+                outputs["clicked_element_content"] = element_details.get("name", "")
+                outputs["clicked_element_type"] = element_details.get("role", "generic")
 
             # Log the action with all details
             await self._log_action(
@@ -1069,12 +1013,10 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
 
         found_links = []
         ref_set = set(refs)
-        lines = snapshot.split('\n')
+        lines = snapshot.split("\n")
 
         for line in lines:
-            link_match = re.search(
-                r'- link\s+"([^"]+)"\s+\[ref=([^\]]+)\]', line
-            )
+            link_match = re.search(r'- link\s+"([^"]+)"\s+\[ref=([^\]]+)\]', line)
             if link_match and link_match.group(2) in ref_set:
                 text, found_ref = link_match.groups()
                 try:
@@ -1083,12 +1025,8 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                         {"text": text, "ref": found_ref, "url": url or ""}
                     )
                 except Exception as e:
-                    logger.warning(
-                        f"Failed to get URL for ref {found_ref}: {e}"
-                    )
-                    found_links.append(
-                        {"text": text, "ref": found_ref, "url": ""}
-                    )
+                    logger.warning(f"Failed to get URL for ref {found_ref}: {e}")
+                    found_links.append({"text": text, "ref": found_ref, "url": ""})
 
         return found_links
 
@@ -1097,7 +1035,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         try:
             element = await page.query_selector(f'[aria-ref="{ref}"]')
             if element:
-                href = await element.get_attribute('href')
+                href = await element.get_attribute("href")
                 if href:
                     from urllib.parse import urljoin
 
@@ -1110,9 +1048,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
     def _ensure_agent(self) -> PlaywrightLLMAgent:
         r"""Create PlaywrightLLMAgent on first use."""
         if self._web_agent_model is None:
-            raise RuntimeError(
-                "web_agent_model required for high-level task planning"
-            )
+            raise RuntimeError("web_agent_model required for high-level task planning")
 
         if self._playwright_agent is None:
             self._playwright_agent = PlaywrightLLMAgent(
@@ -1166,8 +1102,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                     action_name="browser_open",
                     inputs=inputs,
                     outputs={
-                        "result": "Browser opened and navigated to "
-                        "default page."
+                        "result": "Browser opened and navigated to " "default page."
                     },
                     execution_time=execution_time,
                 )
@@ -1231,8 +1166,8 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 "total_tabs": 1,
             }
 
-        if '://' not in url:
-            url = f'https://{url}'
+        if "://" not in url:
+            url = f"https://{url}"
 
         await self._ensure_browser()
         session = await self._get_session()
@@ -1274,9 +1209,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         # Get snapshot
         snapshot = ""
         try:
-            snapshot = await session.get_snapshot(
-                force_refresh=True, diff_only=False
-            )
+            snapshot = await session.get_snapshot(force_refresh=True, diff_only=False)
         except Exception as e:
             logger.warning(f"Failed to capture snapshot: {e}")
 
@@ -1324,9 +1257,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 force_refresh=True, diff_only=False
             )
             snapshot_time = time.time() - snapshot_start
-            logger.info(
-                f"Back navigation snapshot captured in {snapshot_time:.2f}s"
-            )
+            logger.info(f"Back navigation snapshot captured in {snapshot_time:.2f}s")
 
             # Get tab information
             tab_info = await self._get_tab_info_for_output()
@@ -1390,8 +1321,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             )
             snapshot_time = time.time() - snapshot_start
             logger.info(
-                f"Forward navigation snapshot captured in "
-                f"{snapshot_time:.2f}s"
+                f"Forward navigation snapshot captured in " f"{snapshot_time:.2f}s"
             )
 
             # Get tab information
@@ -1437,9 +1367,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         analysis_start = time.time()
         analysis_data = await self._get_unified_analysis()
         analysis_time = time.time() - analysis_start
-        logger.info(
-            f"Page snapshot analysis " f"completed in {analysis_time:.2f}s"
-        )
+        logger.info(f"Page snapshot analysis " f"completed in {analysis_time:.2f}s")
 
         snapshot_text = analysis_data.get("snapshotText", "")
         return (
@@ -1448,7 +1376,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             else self._format_snapshot_from_analysis(analysis_data)
         )
 
-    @dependencies_required('PIL')
+    @dependencies_required("PIL")
     @action_logger
     async def browser_get_som_screenshot(
         self,
@@ -1486,8 +1414,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
 
         # Log screenshot timeout start
         logger.info(
-            f"Starting screenshot capture"
-            f"with timeout: {self._screenshot_timeout}ms"
+            f"Starting screenshot capture" f"with timeout: {self._screenshot_timeout}ms"
         )
 
         start_time = time.time()
@@ -1516,9 +1443,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         parsed_url = urllib.parse.urlparse(page.url)
         url_name = sanitize_filename(str(parsed_url.path), max_length=241)
         timestamp = datetime.datetime.now().strftime("%m%d%H%M%S")
-        file_path = os.path.join(
-            self._cache_dir, f"{url_name}_{timestamp}_som.png"
-        )
+        file_path = os.path.join(self._cache_dir, f"{url_name}_{timestamp}_som.png")
         marked_image.save(file_path, "PNG")
 
         text_result = (
@@ -1594,9 +1519,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
 
         element_details = elements.get(ref)
         action = {"type": "click", "ref": ref}
-        result = await self._exec_with_snapshot(
-            action, element_details=element_details
-        )
+        result = await self._exec_with_snapshot(action, element_details=element_details)
 
         # Add tab information to the result
         tab_info = await self._get_tab_info_for_output()
@@ -1661,9 +1584,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
 
         return result
 
-    async def browser_scroll(
-        self, *, direction: str, amount: int
-    ) -> Dict[str, Any]:
+    async def browser_scroll(self, *, direction: str, amount: int) -> Dict[str, Any]:
         r"""Scrolls the current page window.
 
         Args:
@@ -1762,9 +1683,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         return result
 
     @action_logger
-    async def browser_mouse_drag(
-        self, *, from_ref: str, to_ref: str
-    ) -> Dict[str, Any]:
+    async def browser_mouse_drag(self, *, from_ref: str, to_ref: str) -> Dict[str, Any]:
         r"""Control the mouse to drag and drop in the browser using ref IDs.
 
         Args:
@@ -1788,29 +1707,21 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         elements = analysis.get("elements", {})
 
         if from_ref not in elements:
-            logger.error(
-                f"Error: Source element reference '{from_ref}' not found."
-            )
+            logger.error(f"Error: Source element reference '{from_ref}' not found.")
             snapshot = self._format_snapshot_from_analysis(analysis)
             tab_info = await self._get_tab_info_for_output()
             return {
-                "result": (
-                    f"Error: Source element reference '{from_ref}' not found."
-                ),
+                "result": (f"Error: Source element reference '{from_ref}' not found."),
                 "snapshot": snapshot,
                 **tab_info,
             }
 
         if to_ref not in elements:
-            logger.error(
-                f"Error: Target element reference '{to_ref}' not found."
-            )
+            logger.error(f"Error: Target element reference '{to_ref}' not found.")
             snapshot = self._format_snapshot_from_analysis(analysis)
             tab_info = await self._get_tab_info_for_output()
             return {
-                "result": (
-                    f"Error: Target element reference '{to_ref}' not found."
-                ),
+                "result": (f"Error: Target element reference '{to_ref}' not found."),
                 "snapshot": snapshot,
                 **tab_info,
             }
@@ -1900,9 +1811,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
 
         try:
             if timeout_sec is not None:
-                logger.info(
-                    f"Waiting for user input with timeout: {timeout_sec}s"
-                )
+                logger.info(f"Waiting for user input with timeout: {timeout_sec}s")
                 start_time = time.time()
                 await asyncio.wait_for(_await_enter(), timeout=timeout_sec)
                 wait_time = time.time() - start_time
@@ -1918,22 +1827,17 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         except asyncio.TimeoutError:
             wait_time = timeout_sec or 0.0
             logger.info(
-                f"User input timeout reached "
-                f"after {wait_time}s, auto-resuming"
+                f"User input timeout reached " f"after {wait_time}s, auto-resuming"
             )
             result_msg = f"Timeout {timeout_sec}s reached, auto-resumed."
 
-        snapshot = await self._session.get_snapshot(
-            force_refresh=True, diff_only=False
-        )
+        snapshot = await self._session.get_snapshot(force_refresh=True, diff_only=False)
         tab_info = await self._get_tab_info_for_output()
 
         return {"result": result_msg, "snapshot": snapshot, **tab_info}
 
     @action_logger
-    async def browser_get_page_links(
-        self, *, ref: List[str]
-    ) -> Dict[str, Any]:
+    async def browser_get_page_links(self, *, ref: List[str]) -> Dict[str, Any]:
         r"""Gets the destination URLs for a list of link elements.
 
         This is useful to know where a link goes before clicking it.
@@ -1955,9 +1859,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 return {"links": []}
 
         page = await self._require_page()
-        snapshot = await self._session.get_snapshot(
-            force_refresh=True, diff_only=False
-        )
+        snapshot = await self._session.get_snapshot(force_refresh=True, diff_only=False)
         links = await self._extract_links_by_refs(snapshot, page, ref)
 
         return {"links": links}
@@ -2050,7 +1952,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                         }).join(' '));
                         originalLog.apply(console, args);
                     };
-                    
+
                     let result;
                     try {
                         // First try to evaluate as an expression
@@ -2069,7 +1971,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                             throw error;
                         }
                     }
-                    
+
                     console.log = originalLog;
                     return { result, logs: _logs };
                 })()
@@ -2077,8 +1979,8 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             )
 
             eval_result = await page.evaluate(wrapped_code)
-            result = eval_result.get('result')
-            console_logs = eval_result.get('logs', [])
+            result = eval_result.get("result")
+            console_logs = eval_result.get("logs", [])
 
             exec_time = time.time() - exec_start
             logger.info(f"Code execution completed in {exec_time:.2f}s.")
@@ -2095,9 +1997,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 force_refresh=True, diff_only=False
             )
             snapshot_time = time.time() - snapshot_start
-            logger.info(
-                f"Code execution snapshot captured in " f"{snapshot_time:.2f}s"
-            )
+            logger.info(f"Code execution snapshot captured in " f"{snapshot_time:.2f}s")
 
             # Get tab information
             tab_info = await self._get_tab_info_for_output()
@@ -2200,8 +2100,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
             user_data_dir=self._user_data_dir,
             stealth=self._stealth,
             web_agent_model=self._web_agent_model,
-            cache_dir=f"{self._cache_dir.rstrip('/')}_clone_"
-            f"{new_session_id}/",
+            cache_dir=f"{self._cache_dir.rstrip('/')}_clone_" f"{new_session_id}/",
             enabled_tools=self.enabled_tools.copy(),
             browser_log_to_file=self._browser_log_to_file,
             session_id=new_session_id,
@@ -2239,9 +2138,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         success = await session.switch_to_tab(tab_id)
 
         if success:
-            snapshot = await session.get_snapshot(
-                force_refresh=True, diff_only=False
-            )
+            snapshot = await session.get_snapshot(force_refresh=True, diff_only=False)
             tab_info = await self._get_tab_info_for_output()
 
             result = {
@@ -2252,8 +2149,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         else:
             tab_info = await self._get_tab_info_for_output()
             result = {
-                "result": f"Failed to switch to tab {tab_id}. Tab may not "
-                f"exist.",
+                "result": f"Failed to switch to tab {tab_id}. Tab may not " f"exist.",
                 "snapshot": "",
                 **tab_info,
             }
@@ -2303,8 +2199,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         else:
             tab_info = await self._get_tab_info_for_output()
             result = {
-                "result": f"Failed to close tab {tab_id}. Tab may not "
-                f"exist.",
+                "result": f"Failed to close tab {tab_id}. Tab may not " f"exist.",
                 "snapshot": "",
                 **tab_info,
             }
@@ -2364,10 +2259,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
         enabled_tools = []
 
         for tool_name in self.enabled_tools:
-            if (
-                tool_name == "browser_solve_task"
-                and self._web_agent_model is None
-            ):
+            if tool_name == "browser_solve_task" and self._web_agent_model is None:
                 logger.warning(
                     f"Tool '{tool_name}' is enabled but web_agent_model "
                     f"is not provided. Skipping this tool."
@@ -2375,9 +2267,7 @@ class HybridBrowserToolkit(BaseToolkit, RegisteredAgentToolkit):
                 continue
 
             if tool_name in tool_map:
-                tool = FunctionTool(
-                    cast(Callable[..., Any], tool_map[tool_name])
-                )
+                tool = FunctionTool(cast(Callable[..., Any], tool_map[tool_name]))
                 enabled_tools.append(tool)
             else:
                 logger.warning(f"Unknown tool name: {tool_name}")
