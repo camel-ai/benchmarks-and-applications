@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import re
 from abc import abstractmethod
@@ -97,7 +97,7 @@ class RLCardsEnv(MultiStepEnv):
         self.num_players = num_players
         self.rlcard_env = None
         self.current_player_id = None
-        self.agents: Optional[List[Optional['RandomAgent']]] = None
+        self.agents: Optional[List[Optional["RandomAgent"]]] = None
 
     async def _setup(self) -> None:
         r"""Set up the RLCard environment.
@@ -112,9 +112,9 @@ class RLCardsEnv(MultiStepEnv):
             self.rlcard_env = rlcard.make(
                 self.game_name,
                 config={
-                    'game_num_players': self.num_players,
-                    'allow_step_back': True,
-                    **self._metadata.get('rlcard_config', {}),
+                    "game_num_players": self.num_players,
+                    "allow_step_back": True,
+                    **self._metadata.get("rlcard_config", {}),
                 },
             )
 
@@ -125,13 +125,10 @@ class RLCardsEnv(MultiStepEnv):
             assert self.rlcard_env is not None
 
             for i in range(1, self.num_players):  # Skip player 0 (LLM agent)
-                self.agents[i] = RandomAgent(
-                    num_actions=self.rlcard_env.num_actions
-                )
+                self.agents[i] = RandomAgent(num_actions=self.rlcard_env.num_actions)
 
             logger.info(
-                f"RLCard environment for {self.game_name} initialized "
-                f"successfully"
+                f"RLCard environment for {self.game_name} initialized " f"successfully"
             )
         except Exception as e:
             logger.error(f"Failed to initialize RLCard environment: {e}")
@@ -179,17 +176,12 @@ class RLCardsEnv(MultiStepEnv):
         extraction_result = await self.extractor.extract(action.llm_response)
         if not extraction_result:
             self._state["last_action_illegal"] = True
-            self._state["extraction_error"] = (
-                "Could not extract a valid action"
-            )
+            self._state["extraction_error"] = "Could not extract a valid action"
             return
 
         # Convert extracted action to RLCard action format
         rlcard_action = self._convert_to_rlcard_action(extraction_result)
-        if (
-            rlcard_action is None
-            or rlcard_action not in self._state["legal_actions"]
-        ):
+        if rlcard_action is None or rlcard_action not in self._state["legal_actions"]:
             self._state["last_action_illegal"] = True
             self._state["extraction_error"] = (
                 f"'{extraction_result}' is not a valid action"
@@ -202,13 +194,11 @@ class RLCardsEnv(MultiStepEnv):
         self._state["last_action"] = extraction_result
 
         # Take the action in the environment
-        next_state, self.current_player_id = self.rlcard_env.step(
-            rlcard_action
-        )
+        next_state, self.current_player_id = self.rlcard_env.step(rlcard_action)
 
         # Update state with new information
         self._state["rlcard_state"] = next_state
-        self._state["legal_actions"] = next_state['legal_actions'][
+        self._state["legal_actions"] = next_state["legal_actions"][
             self.current_player_id
         ]
 
@@ -229,18 +219,14 @@ class RLCardsEnv(MultiStepEnv):
         # If next player is not the LLM agent (player 0), let opponents play
         while self.current_player_id != 0 and not self._state["game_over"]:
             # Get action from the corresponding agent
-            agent_action = self.agents[self.current_player_id].eval_step(
-                next_state
-            )
+            agent_action = self.agents[self.current_player_id].eval_step(next_state)
             # Take the action
-            next_state, self.current_player_id = self.rlcard_env.step(
-                agent_action
-            )
+            next_state, self.current_player_id = self.rlcard_env.step(agent_action)
 
             # Update state
             self._state["rlcard_state"] = next_state
             if self.current_player_id == 0:  # Back to LLM agent
-                self._state["legal_actions"] = next_state['legal_actions'][0]
+                self._state["legal_actions"] = next_state["legal_actions"][0]
 
             # Check if game is over after opponent's move
             if self.rlcard_env.is_over():
@@ -273,14 +259,10 @@ class RLCardsEnv(MultiStepEnv):
             self._state["rlcard_state"] = state
             # Safely get legal actions, default to empty list if key
             # is missing or value is None
-            legal_actions_dict = state.get('legal_actions', {})
-            player_legal_actions = legal_actions_dict.get(
-                self.current_player_id
-            )
+            legal_actions_dict = state.get("legal_actions", {})
+            player_legal_actions = legal_actions_dict.get(self.current_player_id)
             self._state["legal_actions"] = (
-                player_legal_actions
-                if player_legal_actions is not None
-                else []
+                player_legal_actions if player_legal_actions is not None else []
             )
 
         # Generate observation text
@@ -290,10 +272,10 @@ class RLCardsEnv(MultiStepEnv):
             error_msg = self._state.get("extraction_error", "Unknown error")
 
             inter_state_space = self._format_state_for_observation(
-                self._state['rlcard_state']
+                self._state["rlcard_state"]
             )
             inter_action_space = self._format_legal_actions(
-                self._state['legal_actions']
+                self._state["legal_actions"]
             )
             obs_text = (
                 f"You are playing {self.game_name}.\n"
@@ -307,10 +289,10 @@ class RLCardsEnv(MultiStepEnv):
             )
         else:
             inter_state_space = self._format_state_for_observation(
-                self._state['rlcard_state']
+                self._state["rlcard_state"]
             )
             inter_action_space = self._format_legal_actions(
-                self._state['legal_actions']
+                self._state["legal_actions"]
             )
             obs_text = (
                 f"You are playing {self.game_name}.\n"
@@ -351,9 +333,7 @@ class RLCardsEnv(MultiStepEnv):
 
         # Safely handle errors to prevent errors caused by None type
         payoffs = self._state.get("payoffs", [])
-        payoffs_str = (
-            ", ".join([f"{p:.2f}" for p in payoffs]) if payoffs else "N/A"
-        )
+        payoffs_str = ", ".join([f"{p:.2f}" for p in payoffs]) if payoffs else "N/A"
 
         obs_text = (
             f"Game Over. {result_message}\n"
@@ -477,9 +457,7 @@ class BlackjackEnv(RLCardsEnv):
                 (default: :obj:`None`)
             **kwargs: Additional environment parameters.
         """
-        super().__init__(
-            "blackjack", extractor, max_steps, num_players=1, **kwargs
-        )
+        super().__init__("blackjack", extractor, max_steps, num_players=1, **kwargs)
 
     def _convert_to_rlcard_action(self, action_str: str) -> int:
         r"""Convert a string action to the format expected by RLCard Blackjack.
@@ -511,11 +489,11 @@ class BlackjackEnv(RLCardsEnv):
             return "Game not started yet."
 
         # Extract state information safely
-        raw_obs = state.get('raw_obs', {})
+        raw_obs = state.get("raw_obs", {})
         if raw_obs is None:
             raw_obs = {}
-        player_hand = raw_obs.get('player', [])
-        dealer_hand = raw_obs.get('dealer', [])
+        player_hand = raw_obs.get("player", [])
+        dealer_hand = raw_obs.get("dealer", [])
 
         # 确保player_hand和dealer_hand是列表
         if player_hand is None:
@@ -577,10 +555,10 @@ class BlackjackEnv(RLCardsEnv):
         for card in cards:
             # Extract the rank (first character(s) before the suit)
             rank = card[:1]
-            if rank == 'A':
+            if rank == "A":
                 num_aces += 1
                 value += 11
-            elif rank in ['J', 'Q', 'K', 'T']:
+            elif rank in ["J", "Q", "K", "T"]:
                 value += 10
             else:
                 value += int(rank)
@@ -660,16 +638,16 @@ class LeducHoldemEnv(RLCardsEnv):
         if state is None:
             return "Game not started yet."
 
-        raw_obs = state.get('raw_obs', {})
+        raw_obs = state.get("raw_obs", {})
         if raw_obs is None:
             raw_obs = {}
 
-        hand = raw_obs.get('hand', [])
-        public_card = raw_obs.get('public_card', None)
-        all_chips = raw_obs.get('all_chips', [])
+        hand = raw_obs.get("hand", [])
+        public_card = raw_obs.get("public_card", None)
+        all_chips = raw_obs.get("all_chips", [])
         my_chips = all_chips[0] if all_chips else 0
         opponent_chips = all_chips[1:] if len(all_chips) > 1 else []
-        stage = raw_obs.get('stage', 0)
+        stage = raw_obs.get("stage", 0)
         current_round = "pre-flop" if stage == 0 else "flop"
 
         # Format the observation
@@ -722,9 +700,7 @@ class DoudizhuEnv(RLCardsEnv):
                 (default: :obj:`None`)
             **kwargs: Additional environment parameters.
         """
-        super().__init__(
-            "doudizhu", extractor, max_steps, num_players=3, **kwargs
-        )
+        super().__init__("doudizhu", extractor, max_steps, num_players=3, **kwargs)
 
     def _convert_to_rlcard_action(self, action_str: str) -> Any:
         r"""Convert a string action to the format expected by RLCard Doudizhu.
@@ -766,15 +742,15 @@ class DoudizhuEnv(RLCardsEnv):
             return "Game not started yet."
 
         # Extract state information
-        raw_obs = state['raw_obs']
-        current_hand = raw_obs['current_hand']
+        raw_obs = state["raw_obs"]
+        current_hand = raw_obs["current_hand"]
         # potentially useful for debugging
         # played_cards = raw_obs['played_cards']
-        landlord = raw_obs['landlord']
-        landlord_up_played_cards = raw_obs['landlord_up_played_cards']
-        landlord_down_played_cards = raw_obs['landlord_down_played_cards']
-        landlord_played_cards = raw_obs['landlord_played_cards']
-        bomb_num = raw_obs['bomb_num']
+        landlord = raw_obs["landlord"]
+        landlord_up_played_cards = raw_obs["landlord_up_played_cards"]
+        landlord_down_played_cards = raw_obs["landlord_down_played_cards"]
+        landlord_played_cards = raw_obs["landlord_played_cards"]
+        bomb_num = raw_obs["bomb_num"]
 
         # Format the observation
         obs_text = ""
@@ -783,9 +759,7 @@ class DoudizhuEnv(RLCardsEnv):
         if landlord == 0:
             obs_text += "You are the Landlord.\n"
         else:
-            obs_text += (
-                f"You are a Peasant. Player {landlord} is the Landlord.\n"
-            )
+            obs_text += f"You are a Peasant. Player {landlord} is the Landlord.\n"
 
         # Current hand
         obs_text += f"Your hand: {self._format_cards(current_hand)}\n"
@@ -800,22 +774,14 @@ class DoudizhuEnv(RLCardsEnv):
             inter_text = self._format_cards(landlord_down_played_cards)
             obs_text += f"  Peasant 2: {inter_text}\n"
         elif landlord == 1:
-            obs_text += (
-                f"  You: {self._format_cards(landlord_up_played_cards)}\n"
-            )
-            obs_text += (
-                f"  Landlord: {self._format_cards(landlord_played_cards)}\n"
-            )
+            obs_text += f"  You: {self._format_cards(landlord_up_played_cards)}\n"
+            obs_text += f"  Landlord: {self._format_cards(landlord_played_cards)}\n"
 
             inter_text = self._format_cards(landlord_down_played_cards)
             obs_text += f"  Other Peasant: {inter_text}\n"
         else:  # landlord == 2
-            obs_text += (
-                f"  You: {self._format_cards(landlord_down_played_cards)}\n"
-            )
-            obs_text += (
-                f"  Landlord: {self._format_cards(landlord_played_cards)}\n"
-            )
+            obs_text += f"  You: {self._format_cards(landlord_down_played_cards)}\n"
+            obs_text += f"  Landlord: {self._format_cards(landlord_played_cards)}\n"
 
             inter_text = self._format_cards(landlord_up_played_cards)
             obs_text += f"  Other Peasant: {inter_text}\n"

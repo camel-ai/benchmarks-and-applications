@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from typing import TYPE_CHECKING, List, Optional
 
@@ -120,9 +120,7 @@ class Apify:
         try:
             return self.client.dataset(dataset_id)
         except Exception as e:
-            raise RuntimeError(
-                f"Failed to get dataset {dataset_id}: {e}"
-            ) from e
+            raise RuntimeError(f"Failed to get dataset {dataset_id}: {e}") from e
 
     def get_dataset(
         self,
@@ -142,9 +140,7 @@ class Apify:
         try:
             return self.get_dataset_client(dataset_id).get()
         except Exception as e:
-            raise RuntimeError(
-                f"Failed to get dataset {dataset_id}: {e}"
-            ) from e
+            raise RuntimeError(f"Failed to get dataset {dataset_id}: {e}") from e
 
     def update_dataset(
         self,
@@ -166,9 +162,7 @@ class Apify:
         try:
             return self.get_dataset_client(dataset_id).update(name=name)
         except Exception as e:
-            raise RuntimeError(
-                f"Failed to update dataset {dataset_id}: {e}"
-            ) from e
+            raise RuntimeError(f"Failed to update dataset {dataset_id}: {e}") from e
 
     def get_dataset_items(
         self,
@@ -189,9 +183,7 @@ class Apify:
             items = self.get_dataset_client(dataset_id).list_items().items
             return items
         except Exception as e:
-            raise RuntimeError(
-                f"Failed to get dataset items {dataset_id}: {e}"
-            ) from e
+            raise RuntimeError(f"Failed to get dataset items {dataset_id}: {e}") from e
 
     def get_datasets(
         self,

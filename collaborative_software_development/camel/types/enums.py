@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from enum import Enum, EnumMeta
 from typing import Union, cast
@@ -119,9 +119,7 @@ class ModelType(UnifiedModelType, Enum):
     TOGETHER_LLAMA_3_3_70B = "meta-llama/Llama-3.3-70B-Instruct-Turbo"
     TOGETHER_MIXTRAL_8_7B = "mistralai/Mixtral-8x7B-Instruct-v0.1"
     TOGETHER_MISTRAL_7B = "mistralai/Mistral-7B-Instruct-v0.1"
-    TOGETHER_LLAMA_4_MAVERICK = (
-        "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8"
-    )
+    TOGETHER_LLAMA_4_MAVERICK = "meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8"
     TOGETHER_LLAMA_4_SCOUT = "meta-llama/Llama-4-Scout-17B-16E-Instruct"
 
     # PPIO platform models support tool calling
@@ -177,9 +175,7 @@ class ModelType(UnifiedModelType, Enum):
     NETMIND_LLAMA_4_MAVERICK_17B_128E_INSTRUCT = (
         "meta-llama/Llama-4-Maverick-17B-128E-Instruct"
     )
-    NETMIND_LLAMA_4_SCOUT_17B_16E_INSTRUCT = (
-        "meta-llama/Llama-4-Scout-17B-16E-Instruct"
-    )
+    NETMIND_LLAMA_4_SCOUT_17B_16E_INSTRUCT = "meta-llama/Llama-4-Scout-17B-16E-Instruct"
     NETMIND_DEEPSEEK_R1 = "deepseek-ai/DeepSeek-R1"
     NETMIND_DEEPSEEK_V3 = "deepseek-ai/DeepSeek-V3-0324"
     NETMIND_DOUBAO_1_5_PRO = "doubao/Doubao-1.5-pro"
@@ -306,9 +302,7 @@ class ModelType(UnifiedModelType, Enum):
     AIML_MISTRAL_7B_INSTRUCT = "mistralai/Mistral-7B-Instruct-v0.1"
 
     # Novita platform models support tool calling
-    NOVITA_LLAMA_4_MAVERICK_17B = (
-        "meta-llama/llama-4-maverick-17b-128e-instruct-fp8"
-    )
+    NOVITA_LLAMA_4_MAVERICK_17B = "meta-llama/llama-4-maverick-17b-128e-instruct-fp8"
     NOVITA_LLAMA_4_SCOUT_17B = "meta-llama/llama-4-scout-17b-16e-instruct"
     NOVITA_DEEPSEEK_V3_0324 = "deepseek/deepseek-v3-0324"
     NOVITA_QWEN_2_5_V1_72B = "qwen/qwen2.5-vl-72b-instruct"
@@ -318,25 +312,17 @@ class ModelType(UnifiedModelType, Enum):
     NOVITA_QWEN_32B = "qwen/qwq-32b"
     NOVITA_L3_8B_STHENO_V3_2 = "Sao10K/L3-8B-Stheno-v3.2"
     NOVITA_MYTHOMAX_L2_13B = "gryphe/mythomax-l2-13b"
-    NOVITA_DEEPSEEK_R1_DISTILL_LLAMA_8B = (
-        "deepseek/deepseek-r1-distill-llama-8b"
-    )
+    NOVITA_DEEPSEEK_R1_DISTILL_LLAMA_8B = "deepseek/deepseek-r1-distill-llama-8b"
     NOVITA_DEEPSEEK_V3 = "deepseek/deepseek_v3"
     NOVITA_LLAMA_3_1_8B = "meta-llama/llama-3.1-8b-instruct"
-    NOVITA_DEEPSEEK_R1_DISTILL_QWEN_14B = (
-        "deepseek/deepseek-r1-distill-qwen-14b"
-    )
+    NOVITA_DEEPSEEK_R1_DISTILL_QWEN_14B = "deepseek/deepseek-r1-distill-qwen-14b"
     NOVITA_LLAMA_3_3_70B = "meta-llama/llama-3.3-70b-instruct"
     NOVITA_QWEN_2_5_72B = "qwen/qwen-2.5-72b-instruct"
     NOVITA_MISTRAL_NEMO = "mistralai/mistral-nemo"
-    NOVITA_DEEPSEEK_R1_DISTILL_QWEN_32B = (
-        "deepseek/deepseek-r1-distill-qwen-32b"
-    )
+    NOVITA_DEEPSEEK_R1_DISTILL_QWEN_32B = "deepseek/deepseek-r1-distill-qwen-32b"
     NOVITA_LLAMA_3_8B = "meta-llama/llama-3-8b-instruct"
     NOVITA_WIZARDLM_2_8X22B = "microsoft/wizardlm-2-8x22b"
-    NOVITA_DEEPSEEK_R1_DISTILL_LLAMA_70B = (
-        "deepseek/deepseek-r1-distill-llama-70b"
-    )
+    NOVITA_DEEPSEEK_R1_DISTILL_LLAMA_70B = "deepseek/deepseek-r1-distill-llama-70b"
     NOVITA_LLAMA_3_1_70B = "meta-llama/llama-3.1-70b-instruct"
     NOVITA_GEMMA_2_9B_IT = "google/gemma-2-9b-it"
     NOVITA_MISTRAL_7B = "mistralai/mistral-7b-instruct"
@@ -344,9 +330,7 @@ class ModelType(UnifiedModelType, Enum):
     NOVITA_DEEPSEEK_R1 = "deepseek/deepseek-r1"
     NOVITA_HERMES_2_PRO_LLAMA_3_8B = "nousresearch/hermes-2-pro-llama-3-8b"
     NOVITA_L3_70B_EURYALE_V2_1 = "sao10k/l3-70b-euryale-v2.1"
-    NOVITA_DOLPHIN_MIXTRAL_8X22B = (
-        "cognitivecomputations/dolphin-mixtral-8x22b"
-    )
+    NOVITA_DOLPHIN_MIXTRAL_8X22B = "cognitivecomputations/dolphin-mixtral-8x22b"
     NOVITA_AIROBOROS_L2_70B = "jondurbin/airoboros-l2-70b"
     NOVITA_MIDNIGHT_ROSE_70B = "sophosympatheia/midnight-rose-70b"
     NOVITA_L3_8B_LUNARIS = "sao10k/l3-8b-lunaris"
@@ -374,15 +358,9 @@ class ModelType(UnifiedModelType, Enum):
     MODELSCOPE_QWEN_3_32B = "Qwen/Qwen3-32B"
     MODELSCOPE_QWQ_32B = "Qwen/QwQ-32B"
     MODELSCOPE_QWQ_32B_PREVIEW = "Qwen/QwQ-32B-Preview"
-    MODELSCOPE_LLAMA_3_1_8B_INSTRUCT = (
-        "LLM-Research/Meta-Llama-3.1-8B-Instruct"
-    )
-    MODELSCOPE_LLAMA_3_1_70B_INSTRUCT = (
-        "LLM-Research/Meta-Llama-3.1-70B-Instruct"
-    )
-    MODELSCOPE_LLAMA_3_1_405B_INSTRUCT = (
-        "LLM-Research/Meta-Llama-3.1-405B-Instruct"
-    )
+    MODELSCOPE_LLAMA_3_1_8B_INSTRUCT = "LLM-Research/Meta-Llama-3.1-8B-Instruct"
+    MODELSCOPE_LLAMA_3_1_70B_INSTRUCT = "LLM-Research/Meta-Llama-3.1-70B-Instruct"
+    MODELSCOPE_LLAMA_3_1_405B_INSTRUCT = "LLM-Research/Meta-Llama-3.1-405B-Instruct"
     MODELSCOPE_LLAMA_3_3_70B_INSTRUCT = "LLM-Research/Llama-3.3-70B-Instruct"
     MODELSCOPE_MINISTRAL_8B_INSTRUCT = "mistralai/Ministral-8B-Instruct-2410"
     MODELSCOPE_DEEPSEEK_V3_0324 = "deepseek-ai/DeepSeek-V3-0324"
@@ -392,12 +370,8 @@ class ModelType(UnifiedModelType, Enum):
     WATSONX_LLAMA_3_3_70B_INSTRUCT = "meta-llama/llama-3-3-70b-instruct"
     WATSONX_LLAMA_3_2_1B_INSTRUCT = "meta-llama/llama-3-2-1b-instruct"
     WATSONX_LLAMA_3_2_3B_INSTRUCT = "meta-llama/llama-3-2-3b-instruct"
-    WATSONX_LLAMA_3_2_11B_VISION_INSTRUCT = (
-        "meta-llama/llama-3-2-11b-vision-instruct"
-    )
-    WATSONX_LLAMA_3_2_90B_VISION_INSTRUCT = (
-        "meta-llama/llama-3-2-90b-vision-instruct"
-    )
+    WATSONX_LLAMA_3_2_11B_VISION_INSTRUCT = "meta-llama/llama-3-2-11b-vision-instruct"
+    WATSONX_LLAMA_3_2_90B_VISION_INSTRUCT = "meta-llama/llama-3-2-90b-vision-instruct"
     WATSONX_LLAMA_GUARD_3_11B_VISION_INSTRUCT = (
         "meta-llama/llama-guard-3-11b-vision-instruct"
     )
@@ -414,15 +388,9 @@ class ModelType(UnifiedModelType, Enum):
     QWEN3_235B_A22B = "qwen3-235b-a22b"
 
     # Crynux models
-    CRYNUX_DEEPSEEK_R1_DISTILL_QWEN_1_5B = (
-        "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"
-    )
-    CRYNUX_DEEPSEEK_R1_DISTILL_QWEN_7B = (
-        "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"
-    )
-    CRYNUX_DEEPSEEK_R1_DISTILL_LLAMA_8B = (
-        "deepseek-ai/DeepSeek-R1-Distill-Llama-8B"
-    )
+    CRYNUX_DEEPSEEK_R1_DISTILL_QWEN_1_5B = "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"
+    CRYNUX_DEEPSEEK_R1_DISTILL_QWEN_7B = "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"
+    CRYNUX_DEEPSEEK_R1_DISTILL_LLAMA_8B = "deepseek-ai/DeepSeek-R1-Distill-Llama-8B"
 
     CRYNUX_QWEN_3_4_B = "Qwen/Qwen3-4B"
     CRYNUX_QWEN_3_8_B = "Qwen/Qwen3-8B"
@@ -1367,8 +1335,7 @@ class ModelType(UnifiedModelType, Enum):
 
         else:
             logger.warning(
-                f"Unknown model type {self}, set maximum token limit "
-                f"to 999_999_999"
+                f"Unknown model type {self}, set maximum token limit " f"to 999_999_999"
             )
             return 999_999_999
 

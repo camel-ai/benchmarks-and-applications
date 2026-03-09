@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import logging
 import os
 import subprocess
@@ -94,9 +94,7 @@ class SGLangModel(BaseModelBackend):
             model_config_dict = SGLangConfig().as_dict()
 
         self.server_process = None
-        self.last_run_time: Optional[float] = (
-            None  # Will be set when the server starts
-        )
+        self.last_run_time: Optional[float] = None  # Will be set when the server starts
         self._lock = threading.Lock()
         self._inactivity_thread: Optional[threading.Thread] = None
 
@@ -135,9 +133,7 @@ class SGLangModel(BaseModelBackend):
             if not self._url:
                 tool_call_flag = self.model_config_dict.get("tools")
                 tool_call_arg = (
-                    f"--tool-call-parser {self._api_key} "
-                    if tool_call_flag
-                    else ""
+                    f"--tool-call-parser {self._api_key} " if tool_call_flag else ""
                 )
                 cmd = (
                     f"python -m sglang.launch_server "
@@ -185,16 +181,12 @@ class SGLangModel(BaseModelBackend):
             # Over 10 minutes
             with self._lock:
                 # Over 10 minutes
-                if self.last_run_time and (
-                    time.time() - self.last_run_time > 600
-                ):
+                if self.last_run_time and (time.time() - self.last_run_time > 600):
                     if self.server_process:
                         _terminate_process(self.server_process)
                         self.server_process = None
                         self._client = None  # Invalidate the client
-                        logging.info(
-                            "Server process terminated due to inactivity."
-                        )
+                        logging.info("Server process terminated due to inactivity.")
                     break
 
     @property
@@ -209,7 +201,7 @@ class SGLangModel(BaseModelBackend):
             self._token_counter = OpenAITokenCounter(ModelType.GPT_4O_MINI)
         return self._token_counter
 
-    @observe(as_type='generation')
+    @observe(as_type="generation")
     async def _arun(
         self,
         messages: List[OpenAIMessage],
@@ -276,7 +268,7 @@ class SGLangModel(BaseModelBackend):
         )
         return response
 
-    @observe(as_type='generation')
+    @observe(as_type="generation")
     def _run(
         self,
         messages: List[OpenAIMessage],
@@ -351,7 +343,7 @@ class SGLangModel(BaseModelBackend):
         Returns:
             bool: Whether the model is in stream mode.
         """
-        return self.model_config_dict.get('stream', False)
+        return self.model_config_dict.get("stream", False)
 
     def __del__(self):
         r"""Properly clean up resources when the model is destroyed."""
@@ -456,10 +448,10 @@ def _wait_for_server(base_url: str, timeout: Optional[float] = 30) -> None:
                 print(
                     """\n
                     NOTE: Typically, the server runs in a separate terminal.
-                    In this notebook, we run the server and notebook code 
+                    In this notebook, we run the server and notebook code
                     together, so their outputs are combined.
-                    To improve clarity, the server logs are displayed in the 
-                    original black color, while the notebook outputs are 
+                    To improve clarity, the server logs are displayed in the
+                    original black color, while the notebook outputs are
                     highlighted in blue.
                     """
                 )
@@ -467,8 +459,7 @@ def _wait_for_server(base_url: str, timeout: Optional[float] = 30) -> None:
 
             if time.time() - start_time > actual_timeout:
                 raise TimeoutError(
-                    f"Server did not become ready within "
-                    f"{actual_timeout} seconds"
+                    f"Server did not become ready within " f"{actual_timeout} seconds"
                 )
         except (requests.exceptions.RequestException, TimeoutError) as e:
             if time.time() - start_time > actual_timeout:

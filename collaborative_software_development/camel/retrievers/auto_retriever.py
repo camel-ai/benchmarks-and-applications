@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import re
 import uuid
 from typing import (
@@ -82,8 +82,7 @@ class AutoRetriever:
         if self.storage_type == StorageType.MILVUS:
             if self.url_and_api_key is None:
                 raise ValueError(
-                    "URL and API key required for Milvus storage are not"
-                    "provided."
+                    "URL and API key required for Milvus storage are not" "provided."
                 )
             return MilvusStorage(
                 vector_dim=self.embedding_model.get_output_dim(),
@@ -112,13 +111,9 @@ class AutoRetriever:
                 url_and_api_key=self.url_and_api_key,
             )
 
-        raise ValueError(
-            f"Unsupported vector storage type: {self.storage_type}"
-        )
+        raise ValueError(f"Unsupported vector storage type: {self.storage_type}")
 
-    def _collection_name_generator(
-        self, content: Union[str, "Element"]
-    ) -> str:
+    def _collection_name_generator(self, content: Union[str, "Element"]) -> str:
         r"""Generates a valid collection name from a given file path or URL.
 
         Args:
@@ -145,21 +140,18 @@ class AutoRetriever:
             dir_hash = hashlib.md5(directory.encode()).hexdigest()[:6]
             # Get filename without extension and remove special chars
             base_name = os.path.splitext(filename)[0]
-            clean_name = re.sub(r'[^a-zA-Z0-9]', '', base_name)[:10]
+            clean_name = re.sub(r"[^a-zA-Z0-9]", "", base_name)[:10]
             # Combine for a unique name
             collection_name = f"{clean_name}_{dir_hash}"
         else:
             # For URL content
             content_hash = hashlib.md5(content.encode()).hexdigest()[:6]
-            clean_content = re.sub(r'[^a-zA-Z0-9]', '', content)[-10:]
+            clean_content = re.sub(r"[^a-zA-Z0-9]", "", content)[-10:]
             collection_name = f"{clean_content}_{content_hash}"
 
         # Ensure the first character is either an underscore or a letter for
         # Milvus
-        if (
-            self.storage_type == StorageType.MILVUS
-            and not collection_name[0].isalpha()
-        ):
+        if self.storage_type == StorageType.MILVUS and not collection_name[0].isalpha():
             collection_name = f"_{collection_name}"
 
         return collection_name
@@ -215,9 +207,7 @@ class AutoRetriever:
         elif isinstance(contents, Element):
             contents = [contents]
         elif not isinstance(contents, list):
-            raise ValueError(
-                "contents must be a string, Element, or a list of them."
-            )
+            raise ValueError("contents must be a string, Element, or a list of them.")
 
         all_retrieved_info = []
         for content in contents:
@@ -253,24 +243,20 @@ class AutoRetriever:
         # Split records into those with and without a 'similarity_score'
         # Records with 'similarity_score' lower than 'similarity_threshold'
         # will not have a 'similarity_score' in the output content
-        with_score = [
-            info for info in all_retrieved_info if 'similarity score' in info
-        ]
+        with_score = [info for info in all_retrieved_info if "similarity score" in info]
         without_score = [
-            info
-            for info in all_retrieved_info
-            if 'similarity score' not in info
+            info for info in all_retrieved_info if "similarity score" not in info
         ]
         # Sort only the list with scores
         with_score_sorted = sorted(
-            with_score, key=lambda x: x['similarity score'], reverse=True
+            with_score, key=lambda x: x["similarity score"], reverse=True
         )
         # Merge back the sorted scored items with the non-scored items
         all_retrieved_info_sorted = with_score_sorted + without_score
         # Select the 'top_k' results
         all_retrieved_info = all_retrieved_info_sorted[:top_k]
 
-        text_retrieved_info = [item['text'] for item in all_retrieved_info]
+        text_retrieved_info = [item["text"] for item in all_retrieved_info]
 
         detailed_info = {
             "Original Query": query,

@@ -12,7 +12,7 @@ export class HybridBrowserSession {
   private configLoader: ConfigLoader;
   private scrollPosition: { x: number; y: number } = {x: 0, y: 0};
   private hasNavigatedBefore = false; //  Track if we've navigated before
-  private logLimit: number; 
+  private logLimit: number;
 
   constructor(config: BrowserToolkitConfig = {}) {
     // Use ConfigLoader's fromPythonConfig to handle conversion properly
@@ -42,19 +42,19 @@ export class HybridBrowserSession {
     });
   }
 
-  async ensureBrowser(): Promise<void> {  
+  async ensureBrowser(): Promise<void> {
     if (this.browser) {
       return;
     }
 
     const browserConfig = this.configLoader.getBrowserConfig();
     const stealthConfig = this.configLoader.getStealthConfig();
-    
+
     // Check if CDP connection is requested
     if (browserConfig.connectOverCdp && browserConfig.cdpUrl) {
       // Connect to existing browser via CDP
       this.browser = await chromium.connectOverCDP(browserConfig.cdpUrl);
-      
+
       // Get existing contexts or create new one
       const contexts = this.browser.contexts();
       if (contexts.length > 0) {
@@ -63,15 +63,15 @@ export class HybridBrowserSession {
         const contextOptions: any = {
           viewport: browserConfig.viewport
         };
-        
+
         // Apply stealth headers if configured
         if (stealthConfig.enabled && stealthConfig.extraHTTPHeaders) {
           contextOptions.extraHTTPHeaders = stealthConfig.extraHTTPHeaders;
         }
-        
+
         this.context = await this.browser.newContext(contextOptions);
       }
-      
+
       const pages = this.context.pages();
       if (pages.length > 0) {
         // Map existing pages - for CDP, find ONE available blank page
@@ -87,7 +87,7 @@ export class HybridBrowserSession {
             break;  // Only register ONE page initially
           }
         }
-        
+
         // If no available blank pages found in CDP mode, we cannot create new ones
         if (!availablePageFound) {
           throw new Error('No available blank tabs found in CDP mode. The frontend should have pre-created blank tabs.');
@@ -104,7 +104,7 @@ export class HybridBrowserSession {
 
       if (stealthConfig.enabled) {
         launchOptions.args = stealthConfig.args || [];
-        
+
         // Apply stealth user agent if configured
         if (stealthConfig.userAgent) {
           launchOptions.userAgent = stealthConfig.userAgent;
@@ -116,7 +116,7 @@ export class HybridBrowserSession {
           browserConfig.userDataDir,
           launchOptions
         );
-        
+
         const pages = this.context.pages();
         if (pages.length > 0) {
           const initialTabId = this.generateTabId();
@@ -128,14 +128,14 @@ export class HybridBrowserSession {
         const contextOptions: any = {
           viewport: browserConfig.viewport
         };
-        
+
         // Apply stealth headers if configured
         if (stealthConfig.enabled && stealthConfig.extraHTTPHeaders) {
           contextOptions.extraHTTPHeaders = stealthConfig.extraHTTPHeaders;
         }
-        
+
         this.context = await this.browser.newContext(contextOptions);
-        
+
         const initialPage = await this.context.newPage();
         const initialTabId = this.generateTabId();
         this.registerNewPage(initialTabId, initialPage);
@@ -160,7 +160,7 @@ export class HybridBrowserSession {
     const browserConfig = this.configLoader.getBrowserConfig();
     return (
       // Standard about:blank variations (prefix match for query params)
-      url === 'about:blank' || 
+      url === 'about:blank' ||
       url.startsWith('about:blank?') ||
       // Configured blank page URLs (exact match for compatibility)
       browserConfig.blankPageUrls.includes(url) ||
@@ -182,11 +182,11 @@ export class HybridBrowserSession {
           const newTabId = this.generateTabId();
           this.registerNewPage(newTabId, newPage);
           this.currentTabId = newTabId;
-          
+
           // Set page timeouts
           newPage.setDefaultNavigationTimeout(browserConfig.navigationTimeout);
           newPage.setDefaultTimeout(browserConfig.navigationTimeout);
-          
+
           console.log(`[CDP] Created new page with tab ID: ${newTabId}`);
           return newPage;
         } catch (error) {
@@ -220,7 +220,7 @@ export class HybridBrowserSession {
           zoomLevel: window.outerWidth / window.innerWidth || 1
         };
       }) as { x: number; y: number; devicePixelRatio: number; zoomLevel: number };
-      
+
       // Store scroll position
       this.scrollPosition = { x: scrollInfo.x, y: scrollInfo.y };
       return this.scrollPosition;
@@ -238,13 +238,13 @@ export class HybridBrowserSession {
   private async getSnapshotForAINative(includeCoordinates = false, viewportLimit = false): Promise<SnapshotResult & { timing: DetailedTiming }> {
     const startTime = Date.now();
     const page = await this.getCurrentPage();
-    
+
     try {
       //  Use _snapshotForAI() to properly update _lastAriaSnapshot
       const snapshotStart = Date.now();
       const snapshotText = await (page as any)._snapshotForAI();
       const snapshotTime = Date.now() - snapshotStart;
-      
+
       // Extract refs from the snapshot text
       const refPattern = /\[ref=([^\]]+)\]/g;
       const refs: string[] = [];
@@ -252,11 +252,11 @@ export class HybridBrowserSession {
       while ((match = refPattern.exec(snapshotText)) !== null) {
         refs.push(match[1]);
       }
-      
+
       // Get element information including coordinates if needed
       const mappingStart = Date.now();
       const playwrightMapping: Record<string, any> = {};
-      
+
       if (includeCoordinates) {
         // Get coordinates for each ref using aria-ref selector
         for (const ref of refs) {
@@ -264,11 +264,11 @@ export class HybridBrowserSession {
             const selector = `aria-ref=${ref}`;
             const element = await page.locator(selector).first();
             const exists = await element.count() > 0;
-            
+
             if (exists) {
               // Get bounding box
               const boundingBox = await element.boundingBox();
-              
+
               if (boundingBox) {
                 playwrightMapping[ref] = {
                   ref,
@@ -286,22 +286,22 @@ export class HybridBrowserSession {
           }
         }
       }
-      
+
       const mappingTime = Date.now() - mappingStart;
-      
+
       // Apply viewport filtering if requested
       let finalElements = playwrightMapping;
       let finalSnapshot = snapshotText;
-      
+
       if (viewportLimit) {
         const viewport = page.viewportSize() || { width: 1280, height: 720 };
         const scrollPos = await this.getCurrentScrollPosition();
         finalElements = this.filterElementsInViewport(playwrightMapping, viewport, scrollPos);
         finalSnapshot = this.rebuildSnapshotText(snapshotText, finalElements);
       }
-      
+
       const totalTime = Date.now() - startTime;
-      
+
       return {
         snapshot: finalSnapshot,
         elements: finalElements,
@@ -320,7 +320,7 @@ export class HybridBrowserSession {
     } catch (error) {
       console.error('Failed to get AI snapshot with native mapping:', error);
       const totalTime = Date.now() - startTime;
-      
+
       return {
         snapshot: 'Error: Unable to capture page snapshot',
         elements: {},
@@ -345,50 +345,50 @@ export class HybridBrowserSession {
    *  Enhanced click implementation with new tab detection and scroll fix
    */
   private async performClick(page: Page, ref: string): Promise<{ success: boolean; method?: string; error?: string; newTabId?: string }> {
-    
+
     try {
       //  Ensure we have the latest snapshot and mapping
       await (page as any)._snapshotForAI();
-      
+
       //  Use Playwright's aria-ref selector engine
       const selector = `aria-ref=${ref}`;
-      
+
       // Check if element exists
       const element = await page.locator(selector).first();
       const exists = await element.count() > 0;
-      
+
       if (!exists) {
         return { success: false, error: `Element with ref ${ref} not found` };
       }
-      
+
       //  Check element properties
       const browserConfig = this.configLoader.getBrowserConfig();
       const target = await element.getAttribute(browserConfig.targetAttribute);
       const href = await element.getAttribute(browserConfig.hrefAttribute);
       const onclick = await element.getAttribute(browserConfig.onclickAttribute);
       const tagName = await element.evaluate(el => el.tagName.toLowerCase());
-      
+
       // Check if element naturally opens new tab
       const naturallyOpensNewTab = (
-        target === browserConfig.blankTarget || 
+        target === browserConfig.blankTarget ||
         (onclick && onclick.includes(browserConfig.windowOpenString)) ||
         (tagName === 'a' && href && (href.includes(`javascript:${browserConfig.windowOpenString}`) || href.includes(browserConfig.blankTarget)))
       );
-      
+
       //  Open ALL links in new tabs
       // Check if this is a navigable link
-      const isNavigableLink = tagName === 'a' && href && 
+      const isNavigableLink = tagName === 'a' && href &&
         !href.startsWith(browserConfig.anchorOnly) &&  // Not an anchor link
         !href.startsWith(browserConfig.javascriptVoidPrefix) && // Not a void javascript
         href !== browserConfig.javascriptVoidEmpty && // Not empty javascript
         href !== browserConfig.anchorOnly; // Not just #
-      
+
       const shouldOpenNewTab = naturallyOpensNewTab || isNavigableLink;
-      
-      
+
+
       if (shouldOpenNewTab) {
         //  Handle new tab opening
-        
+
         // If it's a link that doesn't naturally open in new tab, force it
         if (isNavigableLink && !naturallyOpensNewTab) {
           await element.evaluate((el, blankTarget) => {
@@ -397,34 +397,34 @@ export class HybridBrowserSession {
             }
           }, browserConfig.blankTarget);
         }
-        
+
         // Set up popup listener before clicking
         const popupPromise = page.context().waitForEvent('page', { timeout: browserConfig.popupTimeout });
-        
+
         // Click with force to avoid scrolling issues
         await element.click({ force: browserConfig.forceClick });
-        
+
         try {
           // Wait for new page to open
           const newPage = await popupPromise;
-          
+
           // Generate tab ID for the new page
           const newTabId = this.generateTabId();
           this.registerNewPage(newTabId, newPage);
-          
+
           // Set up page properties
           const browserConfig = this.configLoader.getBrowserConfig();
           newPage.setDefaultNavigationTimeout(browserConfig.navigationTimeout);
           newPage.setDefaultTimeout(browserConfig.navigationTimeout);
-          
-          
+
+
           //  Automatically switch to the new tab
           this.currentTabId = newTabId;
           await newPage.bringToFront();
-          
+
           // Wait for new page to be ready
           await newPage.waitForLoadState('domcontentloaded', { timeout: browserConfig.popupTimeout }).catch(() => {});
-          
+
           return { success: true, method: 'playwright-aria-ref-newtab', newTabId };
         } catch (popupError) {
           return { success: true, method: 'playwright-aria-ref' };
@@ -439,10 +439,10 @@ export class HybridBrowserSession {
           // If normal click fails due to scrolling, try force click
           await element.click({ force: browserConfig.forceClick });
         }
-        
+
         return { success: true, method: 'playwright-aria-ref' };
       }
-      
+
     } catch (error) {
       console.error('[performClick] Exception during click for ref: %s', ref, error);
       return { success: false, error: `Click failed with exception: ${error}` };
@@ -457,21 +457,21 @@ export class HybridBrowserSession {
     try {
       // Ensure we have the latest snapshot
       await (page as any)._snapshotForAI();
-      
+
       // Handle multiple inputs if provided
       if (inputs && inputs.length > 0) {
         const results: Record<string, { success: boolean; error?: string }> = {};
-        
+
         for (const input of inputs) {
           const selector = `aria-ref=${input.ref}`;
           const element = await page.locator(selector).first();
-          
+
           const exists = await element.count() > 0;
           if (!exists) {
             results[input.ref] = { success: false, error: `Element with ref ${input.ref} not found` };
             continue;
           }
-          
+
           try {
             // Type text using Playwright's built-in fill method
             await element.fill(input.text);
@@ -480,37 +480,37 @@ export class HybridBrowserSession {
             results[input.ref] = { success: false, error: `Type failed: ${error}` };
           }
         }
-        
+
         // Check if all inputs were successful
         const allSuccess = Object.values(results).every(r => r.success);
         const errors = Object.entries(results)
           .filter(([_, r]) => !r.success)
           .map(([ref, r]) => `${ref}: ${r.error}`)
           .join('; ');
-        
+
         return {
           success: allSuccess,
           error: allSuccess ? undefined : `Some inputs failed: ${errors}`,
           details: results
         };
       }
-      
+
       // Handle single input (backward compatibility)
       if (ref && text !== undefined) {
         const selector = `aria-ref=${ref}`;
         const element = await page.locator(selector).first();
-        
+
         const exists = await element.count() > 0;
         if (!exists) {
           return { success: false, error: `Element with ref ${ref} not found` };
         }
-        
+
         // Type text using Playwright's built-in fill method
         await element.fill(text);
-        
+
         return { success: true };
       }
-      
+
       return { success: false, error: 'No valid input provided' };
     } catch (error) {
       return { success: false, error: `Type failed: ${error}` };
@@ -524,19 +524,19 @@ export class HybridBrowserSession {
     try {
       // Ensure we have the latest snapshot
       await (page as any)._snapshotForAI();
-      
+
       // Use Playwright's aria-ref selector
       const selector = `aria-ref=${ref}`;
       const element = await page.locator(selector).first();
-      
+
       const exists = await element.count() > 0;
       if (!exists) {
         return { success: false, error: `Element with ref ${ref} not found` };
       }
-      
+
       // Select value using Playwright's built-in selectOption method
       await element.selectOption(value);
-      
+
       return { success: true };
     } catch (error) {
       return { success: false, error: `Select failed: ${error}` };
@@ -571,7 +571,7 @@ export class HybridBrowserSession {
         default:
           return { success: false, error: `Invalid control action: ${control}` };
       }
-      
+
       return { success: true };
     } catch (error) {
       return { success: false, error: `Mouse action failed: ${error}` };
@@ -585,38 +585,38 @@ export class HybridBrowserSession {
     try {
       // Ensure we have the latest snapshot
       await (page as any)._snapshotForAI();
-      
+
       // Get elements using Playwright's aria-ref selector
       const fromSelector = `aria-ref=${fromRef}`;
       const toSelector = `aria-ref=${toRef}`;
-      
+
       const fromElement = await page.locator(fromSelector).first();
       const toElement = await page.locator(toSelector).first();
-      
+
       // Check if elements exist
       const fromExists = await fromElement.count() > 0;
       const toExists = await toElement.count() > 0;
-      
+
       if (!fromExists) {
         return { success: false, error: `Source element with ref ${fromRef} not found` };
       }
-      
+
       if (!toExists) {
         return { success: false, error: `Target element with ref ${toRef} not found` };
       }
-      
+
       // Get the center coordinates of both elements
       const fromBox = await fromElement.boundingBox();
       const toBox = await toElement.boundingBox();
-      
+
       if (!fromBox) {
         return { success: false, error: `Could not get bounding box for source element with ref ${fromRef}` };
       }
-      
+
       if (!toBox) {
         return { success: false, error: `Could not get bounding box for target element with ref ${toRef}` };
       }
-      
+
       const fromX = fromBox.x + fromBox.width / 2;
       const fromY = fromBox.y + fromBox.height / 2;
       const toX = toBox.x + toBox.width / 2;
@@ -638,49 +638,49 @@ export class HybridBrowserSession {
   async executeAction(action: BrowserAction): Promise<ActionResult> {
     const startTime = Date.now();
     const page = await this.getCurrentPage();
-    
+
     let elementSearchTime = 0;
     let actionExecutionTime = 0;
     let stabilityWaitTime = 0;
-    
+
     try {
       const elementSearchStart = Date.now();
-      
+
       //  No need to pre-fetch snapshot - each action method handles this
-      
+
       let newTabId: string | undefined;
       let customMessage: string | undefined;
       let actionDetails: Record<string, any> | undefined;
-      
+
       switch (action.type) {
         case 'click': {
           elementSearchTime = Date.now() - elementSearchStart;
           const clickStart = Date.now();
-          
+
           //  Use simplified click logic
           const clickResult = await this.performClick(page, action.ref);
-          
+
           if (!clickResult.success) {
             throw new Error(`Click failed: ${clickResult.error}`);
           }
-          
+
           //  Capture new tab ID if present
           newTabId = clickResult.newTabId;
-          
+
           actionExecutionTime = Date.now() - clickStart;
           break;
         }
-          
+
         case 'type': {
           elementSearchTime = Date.now() - elementSearchStart;
           const typeStart = Date.now();
 
           const typeResult = await this.performType(page, action.ref, action.text, action.inputs);
-          
+
           if (!typeResult.success) {
             throw new Error(`Type failed: ${typeResult.error}`);
           }
-          
+
           // Set custom message and details if multiple inputs were used
           if (typeResult.details) {
             const successCount = Object.values(typeResult.details).filter((r: any) => r.success).length;
@@ -688,25 +688,25 @@ export class HybridBrowserSession {
             customMessage = `Typed text into ${successCount}/${totalCount} elements`;
             actionDetails = typeResult.details;
           }
-          
+
           actionExecutionTime = Date.now() - typeStart;
           break;
         }
-          
+
         case 'select': {
           elementSearchTime = Date.now() - elementSearchStart;
           const selectStart = Date.now();
-          
+
           const selectResult = await this.performSelect(page, action.ref, action.value);
 
           if (!selectResult.success) {
             throw new Error(`Select failed: ${selectResult.error}`);
           }
-          
+
           actionExecutionTime = Date.now() - selectStart;
           break;
         }
-          
+
         case 'scroll': {
           elementSearchTime = Date.now() - elementSearchStart;
           const scrollStart = Date.now();
@@ -719,7 +719,7 @@ export class HybridBrowserSession {
           actionExecutionTime = Date.now() - scrollStart;
           break;
         }
-          
+
         case 'enter': {
           elementSearchTime = Date.now() - elementSearchStart;
           const enterStart = Date.now();
@@ -762,7 +762,7 @@ export class HybridBrowserSession {
           actionExecutionTime = Date.now() - keyPressStart;
           break;
         }
-          
+
         default:
           throw new Error(`Unknown action type: ${(action as any).type}`);
       }
@@ -771,9 +771,9 @@ export class HybridBrowserSession {
       const stabilityStart = Date.now();
       const stabilityResult = await this.waitForPageStability(page);
       stabilityWaitTime = Date.now() - stabilityStart;
-      
+
       const totalTime = Date.now() - startTime;
-      
+
       return {
         success: true,
         message: customMessage || `Action ${action.type} executed successfully`,
@@ -806,31 +806,31 @@ export class HybridBrowserSession {
   private async waitForPageStability(page: Page): Promise<{ domContentLoadedTime: number; networkIdleTime: number }> {
     let domContentLoadedTime = 0;
     let networkIdleTime = 0;
-    
+
     try {
       const domStart = Date.now();
       const browserConfig = this.configLoader.getBrowserConfig();
       await page.waitForLoadState(browserConfig.domContentLoadedState as any, { timeout: browserConfig.pageStabilityTimeout });
       domContentLoadedTime = Date.now() - domStart;
-      
+
       const networkStart = Date.now();
       await page.waitForLoadState(browserConfig.networkIdleState as any, { timeout: browserConfig.networkIdleTimeout });
       networkIdleTime = Date.now() - networkStart;
     } catch (error) {
       // Continue even if stability wait fails
     }
-    
+
     return { domContentLoadedTime, networkIdleTime };
   }
 
   async visitPage(url: string): Promise<ActionResult & { newTabId?: string }> {
     const startTime = Date.now();
-    
+
     try {
       // Get current page to check if it's blank
       let currentPage: Page;
       let currentUrl: string;
-      
+
       try {
         currentPage = await this.getCurrentPage();
         currentUrl = currentPage.url();
@@ -839,36 +839,36 @@ export class HybridBrowserSession {
         console.log('[visitPage] Failed to get current page:', error);
         throw new Error(`No active page available: ${error?.message || error}`);
       }
-      
+
       //  Check if current page is blank or if this is the first navigation
       const browserConfig = this.configLoader.getBrowserConfig();
-      
+
       // Use unified blank page detection
       const isBlankPage = this.isBlankPageUrl(currentUrl) || currentUrl === browserConfig.defaultStartUrl;
-      
+
       const shouldUseCurrentTab = isBlankPage || !this.hasNavigatedBefore;
-      
-      
+
+
       if (shouldUseCurrentTab) {
         // Navigate in current tab if it's blank
-        
+
         const navigationStart = Date.now();
         const browserConfig = this.configLoader.getBrowserConfig();
-        await currentPage.goto(url, { 
+        await currentPage.goto(url, {
           timeout: browserConfig.navigationTimeout,
           waitUntil: browserConfig.domContentLoadedState as any
         });
-        
+
         // Reset scroll position after navigation
         this.scrollPosition = { x: 0, y: 0 };
-        
+
         //  Mark that we've navigated
         this.hasNavigatedBefore = true;
-        
+
         const navigationTime = Date.now() - navigationStart;
         const stabilityResult = await this.waitForPageStability(currentPage);
         const totalTime = Date.now() - startTime;
-        
+
         return {
           success: true,
           message: `Navigated to ${url}`,
@@ -884,13 +884,13 @@ export class HybridBrowserSession {
         if (!this.context) {
           throw new Error('Browser context not initialized');
         }
-        
+
         const navigationStart = Date.now();
-        
+
         // In CDP mode, find an available blank tab instead of creating new page
         let newPage: Page | null = null;
         let newTabId: string | null = null;
-        
+
         const browserConfig = this.configLoader.getBrowserConfig();
         if (browserConfig.connectOverCdp) {
           // CDP mode: find an available blank tab
@@ -906,7 +906,7 @@ export class HybridBrowserSession {
               break;
             }
           }
-          
+
           if (!newPage || !newTabId) {
             throw new Error('No available blank tabs in CDP mode. Frontend should create more blank tabs when half are used.');
           }
@@ -916,31 +916,31 @@ export class HybridBrowserSession {
           newTabId = this.generateTabId();
           this.registerNewPage(newTabId, newPage);
         }
-        
+
         // Set up page properties
         newPage.setDefaultNavigationTimeout(browserConfig.navigationTimeout);
         newPage.setDefaultTimeout(browserConfig.navigationTimeout);
-        
+
         // Navigate to the URL
-        await newPage.goto(url, { 
+        await newPage.goto(url, {
           timeout: browserConfig.navigationTimeout,
           waitUntil: browserConfig.domContentLoadedState as any
         });
-        
+
         //  Automatically switch to the new tab
         this.currentTabId = newTabId;
         await newPage.bringToFront();
-        
+
         // Reset scroll position for the new page
         this.scrollPosition = { x: 0, y: 0 };
-        
+
         //  Mark that we've navigated
         this.hasNavigatedBefore = true;
-        
+
         const navigationTime = Date.now() - navigationStart;
         const stabilityResult = await this.waitForPageStability(newPage);
         const totalTime = Date.now() - startTime;
-        
+
         return {
           success: true,
           message: `Opened ${url} in new tab`,
@@ -972,20 +972,20 @@ export class HybridBrowserSession {
     if (!this.pages.has(tabId)) {
       return false;
     }
-    
+
     const page = this.pages.get(tabId)!;
-    
+
     if (page.isClosed()) {
       this.pages.delete(tabId);
       return false;
     }
-    
+
     try {
       console.log(`Switching to tab ${tabId}`);
-      
+
       // Update internal state first
       this.currentTabId = tabId;
-      
+
       // Try to activate the tab using a gentler approach
       // Instead of bringToFront, we'll use a combination of methods
       try {
@@ -996,7 +996,7 @@ export class HybridBrowserSession {
           // Dispatch a focus event
           window.dispatchEvent(new Event('focus'));
         }).catch(() => {});
-        
+
         // Method 2: For non-headless mode, schedule bringToFront asynchronously
         // This prevents WebSocket disruption by not blocking the current operation
         if (!this.configLoader.getBrowserConfig().headless) {
@@ -1017,7 +1017,7 @@ export class HybridBrowserSession {
         // Log but don't fail - internal state is still updated
         console.warn(`Tab focus warning for ${tabId}:`, error);
       }
-      
+
       console.log(`Successfully switched to tab ${tabId}`);
       return true;
     } catch (error) {
@@ -1030,15 +1030,15 @@ export class HybridBrowserSession {
     if (!this.pages.has(tabId)) {
       return false;
     }
-    
+
     const page = this.pages.get(tabId)!;
-    
+
     if (!page.isClosed()) {
       await page.close();
     }
-    
+
     this.pages.delete(tabId);
-    
+
     if (tabId === this.currentTabId) {
       const remainingTabs = Array.from(this.pages.keys());
       if (remainingTabs.length > 0) {
@@ -1047,19 +1047,19 @@ export class HybridBrowserSession {
         this.currentTabId = null;
       }
     }
-    
+
     return true;
   }
 
   async getTabInfo(): Promise<TabInfo[]> {
     const tabInfo: TabInfo[] = [];
-    
+
     for (const [tabId, page] of this.pages) {
       if (!page.isClosed()) {
         try {
           const title = await page.title();
           const url = page.url();
-          
+
           tabInfo.push({
             tab_id: tabId,
             title,
@@ -1071,22 +1071,22 @@ export class HybridBrowserSession {
         }
       }
     }
-    
+
     return tabInfo;
   }
 
   async takeScreenshot(): Promise<{ buffer: Buffer; timing: { screenshot_time_ms: number } }> {
     const startTime = Date.now();
     const page = await this.getCurrentPage();
-    
+
     const browserConfig = this.configLoader.getBrowserConfig();
-    const buffer = await page.screenshot({ 
+    const buffer = await page.screenshot({
       timeout: browserConfig.screenshotTimeout,
       fullPage: browserConfig.fullPageScreenshot
     });
-    
+
     const screenshotTime = Date.now() - startTime;
-    
+
     return {
       buffer,
       timing: {
@@ -1097,21 +1097,21 @@ export class HybridBrowserSession {
 
   async close(): Promise<void> {
     const browserConfig = this.configLoader.getBrowserConfig();
-    
+
     for (const page of this.pages.values()) {
       if (!page.isClosed()) {
         await page.close();
       }
     }
-    
+
     this.pages.clear();
     this.currentTabId = null;
-    
+
     if (this.context) {
       await this.context.close();
       this.context = null;
     }
-    
+
     if (this.browser) {
       if (browserConfig.connectOverCdp) {
         // For CDP connections, just disconnect without closing the browser
@@ -1125,59 +1125,59 @@ export class HybridBrowserSession {
   }
 
   private filterElementsInViewport(
-    elements: Record<string, SnapshotElement>, 
-    viewport: { width: number, height: number }, 
+    elements: Record<string, SnapshotElement>,
+    viewport: { width: number, height: number },
     scrollPos: { x: number, y: number }
   ): Record<string, SnapshotElement> {
     const filtered: Record<string, SnapshotElement> = {};
-    
-    
+
+
     // Apply viewport filtering with scroll position adjustment
     const browserConfig = this.configLoader.getBrowserConfig();
     const adjustedScrollPos = {
       x: scrollPos.x * browserConfig.scrollPositionScale,
       y: scrollPos.y * browserConfig.scrollPositionScale
     };
-    
+
     for (const [ref, element] of Object.entries(elements)) {
       // If element has no coordinates, include it (fallback)
       if (!element.coordinates) {
         filtered[ref] = element;
         continue;
       }
-      
+
       const { x, y, width, height } = element.coordinates;
-      
+
       // Calculate viewport bounds using adjusted scroll position
       const viewportLeft = adjustedScrollPos.x;
       const viewportTop = adjustedScrollPos.y;
       const viewportRight = adjustedScrollPos.x + viewport.width;
       const viewportBottom = adjustedScrollPos.y + viewport.height;
-      
+
       // Check if element is visible in current viewport
       // Element is visible if it overlaps with viewport bounds
       const isVisible = (
         x < viewportRight &&              // Left edge is before viewport right
-        y < viewportBottom &&             // Top edge is before viewport bottom  
+        y < viewportBottom &&             // Top edge is before viewport bottom
         x + width > viewportLeft &&       // Right edge is after viewport left
         y + height > viewportTop          // Bottom edge is after viewport top
       );
-      
+
       if (isVisible) {
         filtered[ref] = element;
       }
     }
-    
+
     return filtered;
   }
 
   private rebuildSnapshotText(originalSnapshot: string, filteredElements: Record<string, SnapshotElement>): string {
     const lines = originalSnapshot.split('\n');
     const filteredLines: string[] = [];
-    
+
     for (const line of lines) {
       const refMatch = line.match(/\[ref=([^\]]+)\]/);
-      
+
       if (refMatch) {
         const ref = refMatch[1];
         // Only include lines for elements that passed viewport filtering
@@ -1189,7 +1189,7 @@ export class HybridBrowserSession {
         filteredLines.push(line);
       }
     }
-    
+
     return filteredLines.join('\n');
   }
 

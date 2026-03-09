@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import ast
 import inspect
 import logging
@@ -206,10 +206,7 @@ def sanitize_and_enforce_required(parameters_dict):
     def _add_additional_properties_false(obj):
         r"""Recursively add additionalProperties: false to all objects."""
         if isinstance(obj, dict):
-            if (
-                obj.get("type") == "object"
-                and "additionalProperties" not in obj
-            ):
+            if obj.get("type") == "object" and "additionalProperties" not in obj:
                 obj["additionalProperties"] = False
 
             # Process nested structures
@@ -233,13 +230,10 @@ def sanitize_and_enforce_required(parameters_dict):
                         _add_additional_properties_false(def_value)
 
     # Check if 'function' and 'parameters' exist
-    if (
-        'function' in parameters_dict
-        and 'parameters' in parameters_dict['function']
-    ):
+    if "function" in parameters_dict and "parameters" in parameters_dict["function"]:
         # Access the 'parameters' section
-        parameters = parameters_dict['function']['parameters']
-        properties = parameters.get('properties', {})
+        parameters = parameters_dict["function"]["parameters"]
+        properties = parameters.get("properties", {})
 
         # Track which fields should be required vs optional
         required_fields = []
@@ -247,16 +241,16 @@ def sanitize_and_enforce_required(parameters_dict):
         # Process each property
         for field_name, field_schema in properties.items():
             # Check if this field had a default value (making it optional)
-            had_default = 'default' in field_schema
+            had_default = "default" in field_schema
 
             # Remove 'default' key from field schema as required by OpenAI
-            field_schema.pop('default', None)
+            field_schema.pop("default", None)
 
             if had_default:
                 # This field is optional - add null to its type
-                current_type = field_schema.get('type')
-                has_ref = '$ref' in field_schema
-                has_any_of = 'anyOf' in field_schema
+                current_type = field_schema.get("type")
+                has_ref = "$ref" in field_schema
+                has_any_of = "anyOf" in field_schema
 
                 if has_ref:
                     # Fields with $ref shouldn't have additional type field
@@ -264,29 +258,26 @@ def sanitize_and_enforce_required(parameters_dict):
                     pass
                 elif has_any_of:
                     # Field already has anyOf
-                    any_of_types = field_schema['anyOf']
+                    any_of_types = field_schema["anyOf"]
                     has_null_type = any(
-                        item.get('type') == 'null' for item in any_of_types
+                        item.get("type") == "null" for item in any_of_types
                     )
                     if not has_null_type:
                         # Add null type to anyOf
-                        field_schema['anyOf'].append({'type': 'null'})
+                        field_schema["anyOf"].append({"type": "null"})
                     # Remove conflicting type field if it exists
-                    if 'type' in field_schema:
-                        del field_schema['type']
+                    if "type" in field_schema:
+                        del field_schema["type"]
                 elif current_type:
                     if isinstance(current_type, str):
                         # Single type - convert to array with null
-                        field_schema['type'] = [current_type, 'null']
-                    elif (
-                        isinstance(current_type, list)
-                        and 'null' not in current_type
-                    ):
+                        field_schema["type"] = [current_type, "null"]
+                    elif isinstance(current_type, list) and "null" not in current_type:
                         # Array of types - add null if not present
-                        field_schema['type'] = [*current_type, 'null']
+                        field_schema["type"] = [*current_type, "null"]
                 else:
                     # No type specified, add null type
-                    field_schema['type'] = ['null']
+                    field_schema["type"] = ["null"]
 
                 # Optional fields are still marked as required in strict mode
                 # but with null type to indicate they can be omitted
@@ -296,7 +287,7 @@ def sanitize_and_enforce_required(parameters_dict):
                 required_fields.append(field_name)
 
         # Set all fields as required (strict mode requirement)
-        parameters['required'] = required_fields
+        parameters["required"] = required_fields
 
         # Recursively add additionalProperties: false to all objects
         _add_additional_properties_false(parameters)
@@ -417,9 +408,7 @@ class FunctionTool:
         synthesize_output_format: Optional[Type[BaseModel]] = None,
     ) -> None:
         self.func = func
-        self.openai_tool_schema = openai_tool_schema or get_openai_tool_schema(
-            func
-        )
+        self.openai_tool_schema = openai_tool_schema or get_openai_tool_schema(func)
         self.synthesize_output = synthesize_output
         self.synthesize_output_model = synthesize_output_model
         if synthesize_output and synthesize_output_model is None:
@@ -456,15 +445,12 @@ class FunctionTool:
                     f"Use `{self.synthesize_schema_model.model_type}` to "
                     "synthesize the schema."
                 )
-            schema = self.synthesize_openai_tool_schema(
-                synthesize_schema_max_retries
-            )
+            schema = self.synthesize_openai_tool_schema(synthesize_schema_max_retries)
             if schema:
                 self.openai_tool_schema = schema
             else:
                 raise ValueError(
-                    f"Failed to synthesize a valid schema for "
-                    f"{self.func.__name__}."
+                    f"Failed to synthesize a valid schema for " f"{self.func.__name__}."
                 )
 
     def __call__(self, *args: Any, **kwargs: Any) -> Any:
@@ -522,8 +508,8 @@ class FunctionTool:
 
         # Check the function description, if no description then raise warming
         if not openai_tool_schema["function"].get("description"):
-            warnings.warn(f"""Function description is missing for 
-                          {openai_tool_schema['function']['name']}. This may 
+            warnings.warn(f"""Function description is missing for
+                          {openai_tool_schema['function']['name']}. This may
                           affect the quality of tool calling.""")
 
         # Validate whether parameters
@@ -662,9 +648,9 @@ class FunctionTool:
                 for.
             description (str): The description for the parameter.
         """
-        self.openai_tool_schema["function"]["parameters"]["properties"][
-            param_name
-        ]["description"] = description
+        self.openai_tool_schema["function"]["parameters"]["properties"][param_name][
+            "description"
+        ] = description
 
     def get_parameter(self, param_name: str) -> Dict[str, Any]:
         r"""Gets the schema for a specific parameter from the function schema.
@@ -691,9 +677,9 @@ class FunctionTool:
             JSONValidator.check_schema(value)
         except SchemaError as e:
             raise e
-        self.openai_tool_schema["function"]["parameters"]["properties"][
-            param_name
-        ] = value
+        self.openai_tool_schema["function"]["parameters"]["properties"][param_name] = (
+            value
+        )
 
     def synthesize_openai_tool_schema(
         self,
@@ -728,9 +714,7 @@ class FunctionTool:
         while retries <= max_retries:
             try:
                 # Generate the docstring and the schema
-                docstring = generate_docstring(
-                    code, self.synthesize_schema_model
-                )
+                docstring = generate_docstring(code, self.synthesize_schema_model)
                 self.func.__doc__ = docstring
                 schema = get_openai_tool_schema(self.func)
                 # Validate the schema
@@ -778,9 +762,7 @@ class FunctionTool:
             function_string = textwrap.dedent(function_string)
             tree = ast.parse(function_string)
             func_node = (
-                tree.body[0]
-                if isinstance(tree.body[0], ast.FunctionDef)
-                else None
+                tree.body[0] if isinstance(tree.body[0], ast.FunctionDef) else None
             )
             if func_node:
                 existing_docstring = ast.get_docstring(func_node)

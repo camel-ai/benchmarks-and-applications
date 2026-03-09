@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import warnings
 from io import IOBase
@@ -64,9 +64,7 @@ class VectorRetriever(BaseRetriever):
         self.storage = (
             storage
             if storage is not None
-            else QdrantStorage(
-                vector_dim=self.embedding_model.get_output_dim()
-            )
+            else QdrantStorage(vector_dim=self.embedding_model.get_output_dim())
         )
         self.uio: UnstructuredIO = UnstructuredIO()
 
@@ -142,14 +140,10 @@ class VectorRetriever(BaseRetriever):
                 ]
 
         if not elements:
-            warnings.warn(
-                f"No elements were extracted from the content: {content}"
-            )
+            warnings.warn(f"No elements were extracted from the content: {content}")
         else:
             # Chunk the content if required
-            chunks = (
-                chunker.chunk(content=elements) if should_chunk else (elements)
-            )
+            chunks = chunker.chunk(content=elements) if should_chunk else (elements)
 
             # Process chunks in batches and store embeddings
             for i in range(0, len(chunks), embed_batch):
@@ -169,9 +163,7 @@ class VectorRetriever(BaseRetriever):
                         content_path_info = {"content path": "From file bytes"}
                     elif isinstance(content, Element):
                         content_path_info = {
-                            "content path": content.metadata.file_directory[
-                                :100
-                            ]
+                            "content path": content.metadata.file_directory[:100]
                             if content.metadata.file_directory
                             else ""
                         }
@@ -188,9 +180,7 @@ class VectorRetriever(BaseRetriever):
                         **chunk_text,
                     }
 
-                    records.append(
-                        VectorRecord(vector=vector, payload=combined_dict)
-                    )
+                    records.append(VectorRecord(vector=vector, payload=combined_dict))
                     offset += 1
 
                 self.storage.add(records=records)
@@ -234,14 +224,12 @@ class VectorRetriever(BaseRetriever):
         # If no results found, raise an error
         if not query_results:
             raise ValueError(
-                "Query result is empty, please check if "
-                "the vector storage is empty."
+                "Query result is empty, please check if " "the vector storage is empty."
             )
 
         if query_results[0].record.payload is None:
             raise ValueError(
-                "Payload of vector storage is None, please check the "
-                "collection."
+                "Payload of vector storage is None, please check the " "collection."
             )
 
         # format the results
@@ -252,22 +240,20 @@ class VectorRetriever(BaseRetriever):
                 and result.record.payload is not None
             ):
                 result_dict = {
-                    'similarity score': str(result.similarity),
-                    'content path': result.record.payload.get(
-                        'content path', ''
-                    ),
-                    'metadata': result.record.payload.get('metadata', {}),
-                    'extra_info': result.record.payload.get('extra_info', {}),
-                    'text': result.record.payload.get('text', ''),
+                    "similarity score": str(result.similarity),
+                    "content path": result.record.payload.get("content path", ""),
+                    "metadata": result.record.payload.get("metadata", {}),
+                    "extra_info": result.record.payload.get("extra_info", {}),
+                    "text": result.record.payload.get("text", ""),
                 }
                 formatted_results.append(result_dict)
 
-        content_path = query_results[0].record.payload.get('content path', '')
+        content_path = query_results[0].record.payload.get("content path", "")
 
         if not formatted_results:
             return [
                 {
-                    'text': (
+                    "text": (
                         f"No suitable information retrieved "
                         f"from {content_path} with similarity_threshold"
                         f" = {similarity_threshold}."

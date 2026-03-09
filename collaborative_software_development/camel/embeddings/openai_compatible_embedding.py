@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 import os
@@ -37,8 +37,8 @@ class OpenAICompatibleEmbedding(BaseEmbedding[str]):
 
     @api_keys_required(
         [
-            ("api_key", 'OPENAI_COMPATIBILITY_API_KEY'),
-            ("url", 'OPENAI_COMPATIBILITY_API_BASE_URL'),
+            ("api_key", "OPENAI_COMPATIBILITY_API_KEY"),
+            ("url", "OPENAI_COMPATIBILITY_API_BASE_URL"),
         ]
     )
     def __init__(
@@ -51,9 +51,7 @@ class OpenAICompatibleEmbedding(BaseEmbedding[str]):
         self.model_type = model_type
         self.output_dim: Optional[int] = output_dim
 
-        self._api_key = api_key or os.environ.get(
-            "OPENAI_COMPATIBILITY_API_KEY"
-        )
+        self._api_key = api_key or os.environ.get("OPENAI_COMPATIBILITY_API_KEY")
         self._url = url or os.environ.get("OPENAI_COMPATIBILITY_API_BASE_URL")
         self._client = OpenAI(
             timeout=180,

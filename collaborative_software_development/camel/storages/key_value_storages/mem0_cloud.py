@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import logging
 import os
@@ -176,7 +176,7 @@ class Mem0Storage(BaseKeyValueStorage):
                     role_at_backend=OpenAIBackendRole.USER,
                     extra_info=metadata,
                     timestamp=datetime.fromisoformat(
-                        result["created_at"].replace('Z', '+00:00')
+                        result["created_at"].replace("Z", "+00:00")
                     ).timestamp(),
                     agent_id=result.get("agent_id", self.agent_id or ""),
                 )
@@ -206,20 +206,16 @@ class Mem0Storage(BaseKeyValueStorage):
             # Build kwargs for delete_users method
             kwargs = {}
             if target_user_id:
-                kwargs['user_id'] = target_user_id
+                kwargs["user_id"] = target_user_id
             if target_agent_id:
-                kwargs['agent_id'] = target_agent_id
+                kwargs["agent_id"] = target_agent_id
 
             if kwargs:
                 # Use delete_users (plural) - this is the correct method name
                 self.client.delete_users(**kwargs)
-                logger.info(
-                    f"Successfully cleared memories with filters: {kwargs}"
-                )
+                logger.info(f"Successfully cleared memories with filters: {kwargs}")
             else:
-                logger.warning(
-                    "No user_id or agent_id available for clearing memories"
-                )
+                logger.warning("No user_id or agent_id available for clearing memories")
 
         except Exception as e:
             logger.error(f"Error deleting memories: {e}")

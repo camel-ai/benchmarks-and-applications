@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 from typing import Any, Dict, List, Optional
@@ -60,12 +60,12 @@ class ZapierToolkit(BaseToolkit):
                 actions.
         """
         headers = {
-            'accept': 'application/json',
-            'x-api-key': self.api_key,
+            "accept": "application/json",
+            "x-api-key": self.api_key,
         }
         response = requests.get(
             f"{self.base_url}exposed/",
-            params={'api_key': self.api_key},
+            params={"api_key": self.api_key},
             headers=headers,
         )
         response.raise_for_status()
@@ -91,9 +91,9 @@ class ZapierToolkit(BaseToolkit):
         """
         try:
             headers = {
-                'accept': 'application/json',
-                'x-api-key': self.api_key,
-                'Content-Type': 'application/json',
+                "accept": "application/json",
+                "x-api-key": self.api_key,
+                "Content-Type": "application/json",
             }
             data = {
                 "instructions": instructions,
@@ -101,7 +101,7 @@ class ZapierToolkit(BaseToolkit):
             }
             response = requests.post(
                 f"{self.base_url}exposed/{action_id}/execute/",
-                params={'api_key': self.api_key},
+                params={"api_key": self.api_key},
                 headers=headers,
                 json=data,
             )
@@ -132,9 +132,9 @@ class ZapierToolkit(BaseToolkit):
         """
         try:
             headers = {
-                'accept': 'application/json',
-                'x-api-key': self.api_key,
-                'Content-Type': 'application/json',
+                "accept": "application/json",
+                "x-api-key": self.api_key,
+                "Content-Type": "application/json",
             }
             data = {
                 "instructions": instructions,
@@ -142,7 +142,7 @@ class ZapierToolkit(BaseToolkit):
             }
             response = requests.post(
                 f"{self.base_url}exposed/{action_id}/execute/",
-                params={'api_key': self.api_key},
+                params={"api_key": self.api_key},
                 headers=headers,
                 json=data,
             )
@@ -165,12 +165,12 @@ class ZapierToolkit(BaseToolkit):
         """
         try:
             headers = {
-                'accept': 'application/json',
-                'x-api-key': self.api_key,
+                "accept": "application/json",
+                "x-api-key": self.api_key,
             }
             response = requests.get(
                 f"{self.base_url}execution-log/{execution_id}/",
-                params={'api_key': self.api_key},
+                params={"api_key": self.api_key},
                 headers=headers,
             )
             response.raise_for_status()

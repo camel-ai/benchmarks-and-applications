@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import asyncio
 from collections import defaultdict, deque
 from enum import Enum
@@ -99,9 +99,7 @@ class TaskChannel:
 
         self._task_by_publisher: Dict[str, deque[str]] = defaultdict(deque)
 
-    def _update_task_status(
-        self, task_id: str, new_status: PacketStatus
-    ) -> None:
+    def _update_task_status(self, task_id: str, new_status: PacketStatus) -> None:
         r"""Helper method to properly update task status in all indexes."""
         if task_id not in self._task_dict:
             return
@@ -189,17 +187,13 @@ class TaskChannel:
                             and packet.assignee_id == assignee_id
                         ):
                             # Use helper method to properly update status
-                            self._update_task_status(
-                                task_id, PacketStatus.PROCESSING
-                            )
+                            self._update_task_status(task_id, PacketStatus.PROCESSING)
                             self._condition.notify_all()
                             return packet.task
 
                 await self._condition.wait()
 
-    async def post_task(
-        self, task: Task, publisher_id: str, assignee_id: str
-    ) -> None:
+    async def post_task(self, task: Task, publisher_id: str, assignee_id: str) -> None:
         r"""Send a task to the channel with specified publisher and assignee,
         along with the dependency of the task."""
         async with self._condition:
@@ -209,15 +203,11 @@ class TaskChannel:
             self._task_by_assignee[assignee_id].append(packet.task.id)
             self._condition.notify_all()
 
-    async def post_dependency(
-        self, dependency: Task, publisher_id: str
-    ) -> None:
+    async def post_dependency(self, dependency: Task, publisher_id: str) -> None:
         r"""Post a dependency to the channel. A dependency is a task that is
         archived, and will be referenced by other tasks."""
         async with self._condition:
-            packet = Packet(
-                dependency, publisher_id, status=PacketStatus.ARCHIVED
-            )
+            packet = Packet(dependency, publisher_id, status=PacketStatus.ARCHIVED)
             self._task_dict[packet.task.id] = packet
             self._task_by_status[PacketStatus.ARCHIVED].add(packet.task.id)
             self._condition.notify_all()
@@ -231,9 +221,7 @@ class TaskChannel:
                 # Only add to publisher queue if not already returned
                 if packet.status != PacketStatus.RETURNED:
                     self._update_task_status(task_id, PacketStatus.RETURNED)
-                    self._task_by_publisher[packet.publisher_id].append(
-                        packet.task.id
-                    )
+                    self._task_by_publisher[packet.publisher_id].append(packet.task.id)
             self._condition.notify_all()
 
     async def archive_task(self, task_id: str) -> None:
@@ -242,10 +230,7 @@ class TaskChannel:
             if task_id in self._task_dict:
                 packet = self._task_dict[task_id]
                 # Remove from assignee queue before archiving
-                if (
-                    packet.assignee_id
-                    and packet.assignee_id in self._task_by_assignee
-                ):
+                if packet.assignee_id and packet.assignee_id in self._task_by_assignee:
                     assignee_queue = self._task_by_assignee[packet.assignee_id]
                     self._task_by_assignee[packet.assignee_id] = deque(
                         task for task in assignee_queue if task != task_id

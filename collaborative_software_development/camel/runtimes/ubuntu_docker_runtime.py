@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import logging
 import sys
@@ -59,9 +59,7 @@ class UbuntuDockerRuntime(DockerRuntime):
         super().__init__(image=image, port=port, remove=remove, **kwargs)
 
         self.python_path = python_path
-        logger.info(
-            f"Initializing UbuntuDockerRuntime with python_path: {python_path}"
-        )
+        logger.info(f"Initializing UbuntuDockerRuntime with python_path: {python_path}")
 
         # Set default environment variables for Ubuntu
         self.docker_config.setdefault("environment", {})
@@ -73,9 +71,7 @@ class UbuntuDockerRuntime(DockerRuntime):
                 "PYTHONUNBUFFERED": "1",
             }
         )
-        logger.info(
-            f"Environment variables set: {self.docker_config['environment']}"
-        )
+        logger.info(f"Environment variables set: {self.docker_config['environment']}")
 
         # Add default working directory
         self.docker_config.setdefault("working_dir", "/app")
@@ -107,11 +103,11 @@ class UbuntuDockerRuntime(DockerRuntime):
         # Modify the code execution command to use python3
         for func in funcs:
             logger.info(f"Processing function: {func.get_function_name()}")
-            if hasattr(func, 'command'):
+            if hasattr(func, "command"):
                 logger.info(f"Original command: {func.command}")
                 if isinstance(func.command, list):
-                    if 'python' in func.command:
-                        idx = func.command.index('python')
+                    if "python" in func.command:
+                        idx = func.command.index("python")
                         func.command[idx] = self.python_path
                         logger.info(f"Modified command: {func.command}")
             else:
@@ -147,17 +143,12 @@ class UbuntuDockerRuntime(DockerRuntime):
             logger.info("Container built successfully, verifying setup...")
 
             # Verify Python installation
-            exit_code, output = self.container.exec_run(
-                [self.python_path, "--version"]
-            )
+            exit_code, output = self.container.exec_run([self.python_path, "--version"])
             logger.info(f"Python version check result: {output.decode()}")
             if exit_code != 0:
-                logger.error(
-                    f"Python version check failed with exit code {exit_code}"
-                )
+                logger.error(f"Python version check failed with exit code {exit_code}")
                 raise RuntimeError(
-                    f"Python installation verification "
-                    f"failed: {output.decode()}"
+                    f"Python installation verification " f"failed: {output.decode()}"
                 )
 
             # Install required packages
@@ -168,21 +159,15 @@ class UbuntuDockerRuntime(DockerRuntime):
                     f"apt-get update failed with "
                     f"exit code {exit_code}: {output.decode()}"
                 )
-                raise RuntimeError(
-                    f"Failed to update package lists: {output.decode()}"
-                )
+                raise RuntimeError(f"Failed to update package lists: {output.decode()}")
 
-            exit_code, output = self.container.exec_run(
-                "apt-get install -y curl"
-            )
+            exit_code, output = self.container.exec_run("apt-get install -y curl")
             if exit_code != 0:
                 logger.error(
                     f"apt-get install curl failed with "
                     f"exit code {exit_code}: {output.decode()}"
                 )
-                raise RuntimeError(
-                    f"Failed to install curl: {output.decode()}"
-                )
+                raise RuntimeError(f"Failed to install curl: {output.decode()}")
 
             # Start API server with explicit Python path
             logger.info("Starting API server...")
@@ -191,8 +176,7 @@ class UbuntuDockerRuntime(DockerRuntime):
                 detach=True,
                 environment={
                     "PYTHONPATH": str(
-                        Path(self.python_path).parent
-                        / "lib/python3.10/site-packages"
+                        Path(self.python_path).parent / "lib/python3.10/site-packages"
                     ),
                     "PYTHON_EXECUTABLE": self.python_path,
                 },
@@ -207,10 +191,9 @@ class UbuntuDockerRuntime(DockerRuntime):
                         "curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/docs"
                     )
                     status_code = curl_result.decode().strip()
-                    if exit_code == 0 and status_code.startswith('2'):
+                    if exit_code == 0 and status_code.startswith("2"):
                         logger.info(
-                            f"API server is running "
-                            f"(status code: {status_code})"
+                            f"API server is running " f"(status code: {status_code})"
                         )
                         break
                     else:
@@ -259,9 +242,7 @@ class UbuntuDockerRuntime(DockerRuntime):
         if container_path is None:
             container_path = f"/tmp/{local_path.name}"
 
-        logger.info(
-            f"Copying {local_file_path} to container at {container_path}"
-        )
+        logger.info(f"Copying {local_file_path} to container at {container_path}")
 
         # Copy the file to the container
         self.container.put_archive(
@@ -299,18 +280,18 @@ class UbuntuDockerRuntime(DockerRuntime):
         try:
             for stdout, stderr in exec_result[1]:
                 if stdout:
-                    output = stdout.decode('utf-8')
+                    output = stdout.decode("utf-8")
                     if callback:
                         callback(output)
                     else:
-                        print(output, end='')
+                        print(output, end="")
 
                 if stderr:
-                    error = stderr.decode('utf-8')
+                    error = stderr.decode("utf-8")
                     if callback:
                         callback(f"ERROR: {error}")
                     else:
-                        print(f"ERROR: {error}", end='', file=sys.stderr)
+                        print(f"ERROR: {error}", end="", file=sys.stderr)
         except KeyboardInterrupt:
             logger.info("Execution interrupted by user")
             # Could add logic to stop container processes here
@@ -333,7 +314,7 @@ class UbuntuDockerRuntime(DockerRuntime):
         file_path = Path(file_path)
         tar_stream = io.BytesIO()
 
-        with tarfile.open(fileobj=tar_stream, mode='w') as tar:
+        with tarfile.open(fileobj=tar_stream, mode="w") as tar:
             tar.add(file_path, arcname=file_path.name)
 
         tar_stream.seek(0)

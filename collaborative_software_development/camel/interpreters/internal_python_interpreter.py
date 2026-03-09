@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import ast
 import difflib
 import importlib
@@ -108,42 +108,42 @@ class InternalPythonInterpreter(BaseInterpreter):
     def _add_safe_builtins(self):
         r"""Add safe built-in functions to the action space."""
         safe_builtins = {
-            'print': print,
-            'len': len,
-            'str': str,
-            'int': int,
-            'float': float,
-            'bool': bool,
-            'list': list,
-            'dict': dict,
-            'tuple': tuple,
-            'set': set,
-            'abs': abs,
-            'min': min,
-            'max': max,
-            'sum': sum,
-            'sorted': sorted,
-            'reversed': reversed,
-            'enumerate': enumerate,
-            'zip': zip,
-            'range': range,
-            'round': round,
-            'type': type,
-            'isinstance': isinstance,
-            'hasattr': hasattr,
-            'getattr': getattr,
-            'setattr': setattr,
-            'dir': dir,
-            'help': help,
-            'map': map,
-            'filter': filter,
-            'any': any,
-            'all': all,
-            'ord': ord,
-            'chr': chr,
-            'bin': bin,
-            'oct': oct,
-            'hex': hex,
+            "print": print,
+            "len": len,
+            "str": str,
+            "int": int,
+            "float": float,
+            "bool": bool,
+            "list": list,
+            "dict": dict,
+            "tuple": tuple,
+            "set": set,
+            "abs": abs,
+            "min": min,
+            "max": max,
+            "sum": sum,
+            "sorted": sorted,
+            "reversed": reversed,
+            "enumerate": enumerate,
+            "zip": zip,
+            "range": range,
+            "round": round,
+            "type": type,
+            "isinstance": isinstance,
+            "hasattr": hasattr,
+            "getattr": getattr,
+            "setattr": setattr,
+            "dir": dir,
+            "help": help,
+            "map": map,
+            "filter": filter,
+            "any": any,
+            "all": all,
+            "ord": ord,
+            "chr": chr,
+            "bin": bin,
+            "oct": oct,
+            "hex": hex,
         }
         self.action_space.update(safe_builtins)
         self.state.update(safe_builtins)
@@ -260,10 +260,7 @@ class InternalPythonInterpreter(BaseInterpreter):
             except InterpreterError as e:
                 if not keep_state:
                     self.clear_state()
-                msg = (
-                    f"Evaluation of the code stopped at node {idx}. "
-                    f"See:\n{e}"
-                )
+                msg = f"Evaluation of the code stopped at node {idx}. " f"See:\n{e}"
                 # More information can be provided by `ast.unparse()`,
                 # which is new in python 3.9.
                 if self.raise_error:
@@ -341,9 +338,7 @@ class InternalPythonInterpreter(BaseInterpreter):
             # cannot pass type check
             return self._execute_ast(expression.value)
         elif isinstance(expression, ast.JoinedStr):
-            return "".join(
-                [str(self._execute_ast(v)) for v in expression.values]
-            )
+            return "".join([str(self._execute_ast(v)) for v in expression.values])
         elif isinstance(expression, ast.List):
             # List -> evaluate all elements
             return [self._execute_ast(elt) for elt in expression.elts]
@@ -361,9 +356,7 @@ class InternalPythonInterpreter(BaseInterpreter):
         else:
             # For now we refuse anything else. Let's add things as we need
             # them.
-            raise InterpreterError(
-                f"{expression.__class__.__name__} is not supported."
-            )
+            raise InterpreterError(f"{expression.__class__.__name__} is not supported.")
 
     def _execute_assign(self, assign: ast.Assign) -> Any:
         targets = assign.targets
@@ -384,8 +377,7 @@ class InternalPythonInterpreter(BaseInterpreter):
                 )
             if len(target.elts) != len(value):
                 raise InterpreterError(
-                    f"Expected {len(target.elts)} values but got"
-                    f" {len(value)}."
+                    f"Expected {len(target.elts)} values but got" f" {len(value)}."
                 )
             for t, v in zip(target.elts, value):
                 self.state[self._execute_ast(t)] = v
@@ -402,8 +394,7 @@ class InternalPythonInterpreter(BaseInterpreter):
         # Todo deal with args
         args = [self._execute_ast(arg) for arg in call.args]
         kwargs = {
-            keyword.arg: self._execute_ast(keyword.value)
-            for keyword in call.keywords
+            keyword.arg: self._execute_ast(keyword.value) for keyword in call.keywords
         }
         return callable_func(*args, **kwargs)
 
@@ -412,8 +403,7 @@ class InternalPythonInterpreter(BaseInterpreter):
         value = self._execute_ast(subscript.value)
         if not isinstance(subscript.ctx, ast.Load):
             raise InterpreterError(
-                f"{subscript.ctx.__class__.__name__} is not supported for "
-                "subscript."
+                f"{subscript.ctx.__class__.__name__} is not supported for " "subscript."
             )
         if isinstance(value, (list, tuple)):
             return value[int(index)]
@@ -439,9 +429,7 @@ class InternalPythonInterpreter(BaseInterpreter):
 
     def _execute_condition(self, condition: ast.Compare):
         if len(condition.ops) > 1:
-            raise InterpreterError(
-                "Cannot evaluate conditions with multiple operators"
-            )
+            raise InterpreterError("Cannot evaluate conditions with multiple operators")
 
         left = self._execute_ast(condition.left)
         comparator = condition.ops[0]
@@ -508,7 +496,7 @@ class InternalPythonInterpreter(BaseInterpreter):
 
     def _execute_import_from(self, import_from: ast.ImportFrom):
         if import_from.module is None:
-            raise InterpreterError("\"from . import\" is not supported.")
+            raise InterpreterError('"from . import" is not supported.')
         for import_name in import_from.names:
             full_name = import_from.module + f".{import_name.name}"
             self._validate_import(full_name)

@@ -1,14 +1,14 @@
-[2025-04-09 15:12:47 INFO] [Config]:{'experience': {'reap_zombie': True, 'threshold': 0, 'upper_limit': 10}, 'codes': {'tmp_directory': 'tmp_codes', 'main_script': 'main.py'}, 'embedding_method': 'OpenAI', 'retrieval': {'top_k_code': 1, 'top_k_text': 1, 'searchcode_thresh': 0, 'searchtext_thresh': 0}}
+﻿[2025-04-09 15:12:47 INFO] [Config]:{'experience': {'reap_zombie': True, 'threshold': 0, 'upper_limit': 10}, 'codes': {'tmp_directory': 'tmp_codes', 'main_script': 'main.py'}, 'embedding_method': 'OpenAI', 'retrieval': {'top_k_code': 1, 'top_k_text': 1, 'searchcode_thresh': 0, 'searchtext_thresh': 0}}
 [2025-04-09 15:12:47 INFO] log_filename:Gomoku_HumanAgentInteraction_20230920135038.log
-[2025-04-09 15:12:47 INFO] 
+[2025-04-09 15:12:47 INFO]
 ************************************************** Graph **************************************************
 6 Nodes:
-426948cc0b708e809b2a6dc5d22311b4, 0.0, 
-381878a47a642ac9e024c903626bf16f, 1.0, 
-6cbc5cc0c3f1546937c95eb07fd7a44c, 2.0, 
-56f63ba31999b648f132bf5dd7b26a75, 3.0, 
-921e618fee0f2ee619fd40df64edeac5, 4.0, 
-3d0e7c879614d0483683c94417f6459d, 5.0, 
+426948cc0b708e809b2a6dc5d22311b4, 0.0,
+381878a47a642ac9e024c903626bf16f, 1.0,
+6cbc5cc0c3f1546937c95eb07fd7a44c, 2.0,
+56f63ba31999b648f132bf5dd7b26a75, 3.0,
+921e618fee0f2ee619fd40df64edeac5, 4.0,
+3d0e7c879614d0483683c94417f6459d, 5.0,
 5 Edges:
 6cd46e638ebc07a812c5dd558f68b8af: 426948cc0b708e809b2a6dc5d22311b4 -> 381878a47a642ac9e024c903626bf16f (chief technology officer: write one or multiple files and make sure that every detail )
 188e36dc418d7528d235201495b6fec8: 381878a47a642ac9e024c903626bf16f -> 6cbc5cc0c3f1546937c95eb07fd7a44c (code reviewer: the highest priority comment is that the `tkinter.messagebox)
@@ -16,19 +16,19 @@
 5508d1c5ac8e1c0359bbdd6ba7c87d89: 56f63ba31999b648f132bf5dd7b26a75 -> 921e618fee0f2ee619fd40df64edeac5 (code reviewer: the code is well-structured and follows good coding practice)
 754ca90350d942f934775411666deec7: 921e618fee0f2ee619fd40df64edeac5 -> 3d0e7c879614d0483683c94417f6459d (code reviewer: please add a restart button.)
 ************************************************** Graph **************************************************
-[2025-04-09 15:12:47 INFO] ZOMBIE EDGES: 
+[2025-04-09 15:12:47 INFO] ZOMBIE EDGES:
 
-[2025-04-09 15:12:47 INFO] ZOMBIE NODES: 
+[2025-04-09 15:12:47 INFO] ZOMBIE NODES:
 
-[2025-04-09 15:12:47 INFO] 
+[2025-04-09 15:12:47 INFO]
 ************************************************** Graph **************************************************
 6 Nodes:
-426948cc0b708e809b2a6dc5d22311b4, 0.0, 
-381878a47a642ac9e024c903626bf16f, 1.0, 
-6cbc5cc0c3f1546937c95eb07fd7a44c, 2.0, 
-56f63ba31999b648f132bf5dd7b26a75, 3.0, 
-921e618fee0f2ee619fd40df64edeac5, 4.0, 
-3d0e7c879614d0483683c94417f6459d, 5.0, 
+426948cc0b708e809b2a6dc5d22311b4, 0.0,
+381878a47a642ac9e024c903626bf16f, 1.0,
+6cbc5cc0c3f1546937c95eb07fd7a44c, 2.0,
+56f63ba31999b648f132bf5dd7b26a75, 3.0,
+921e618fee0f2ee619fd40df64edeac5, 4.0,
+3d0e7c879614d0483683c94417f6459d, 5.0,
 5 Edges:
 6cd46e638ebc07a812c5dd558f68b8af: 426948cc0b708e809b2a6dc5d22311b4 -> 381878a47a642ac9e024c903626bf16f (chief technology officer: write one or multiple files and make sure that every detail )
 188e36dc418d7528d235201495b6fec8: 381878a47a642ac9e024c903626bf16f -> 6cbc5cc0c3f1546937c95eb07fd7a44c (code reviewer: the highest priority comment is that the `tkinter.messagebox)
@@ -238,7 +238,7 @@ NODE embedding time cost:2.0368406772613525
 prompt_tokens: 1573
 total_tokens: 1573
 
-[2025-04-09 15:16:28 INFO] DONE: get exprience embedding
+[2025-04-09 15:16:28 INFO] DONE: get experience embedding
 time cost:2.333141803741455
 
 [2025-04-09 15:16:31 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
@@ -247,7 +247,7 @@ time cost:2.333141803741455
 prompt_tokens: 1613
 total_tokens: 1613
 
-[2025-04-09 15:16:31 INFO] DONE: get exprience embedding
+[2025-04-09 15:16:31 INFO] DONE: get experience embedding
 time cost:2.3916711807250977
 
 [2025-04-09 15:16:32 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
@@ -256,7 +256,7 @@ time cost:2.3916711807250977
 prompt_tokens: 1505
 total_tokens: 1505
 
-[2025-04-09 15:16:32 INFO] DONE: get exprience embedding
+[2025-04-09 15:16:32 INFO] DONE: get experience embedding
 time cost:1.8021948337554932
 
 [2025-04-09 15:16:35 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
@@ -265,7 +265,7 @@ time cost:1.8021948337554932
 prompt_tokens: 1740
 total_tokens: 1740
 
-[2025-04-09 15:16:35 INFO] DONE: get exprience embedding
+[2025-04-09 15:16:35 INFO] DONE: get experience embedding
 time cost:2.493680238723755
 
 [2025-04-09 15:16:37 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
@@ -274,7 +274,7 @@ time cost:2.493680238723755
 prompt_tokens: 1651
 total_tokens: 1651
 
-[2025-04-09 15:16:37 INFO] DONE: get exprience embedding
+[2025-04-09 15:16:37 INFO] DONE: get experience embedding
 time cost:1.7716999053955078
 
 [2025-04-09 15:16:39 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
@@ -283,7 +283,7 @@ time cost:1.7716999053955078
 prompt_tokens: 1528
 total_tokens: 1528
 
-[2025-04-09 15:16:39 INFO] DONE: get exprience embedding
+[2025-04-09 15:16:39 INFO] DONE: get experience embedding
 time cost:2.506622791290283
 
 [2025-04-09 15:16:41 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
@@ -292,7 +292,7 @@ time cost:2.506622791290283
 prompt_tokens: 1589
 total_tokens: 1589
 
-[2025-04-09 15:16:41 INFO] DONE: get exprience embedding
+[2025-04-09 15:16:41 INFO] DONE: get experience embedding
 time cost:2.003145694732666
 
 [2025-04-09 15:16:44 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
@@ -301,7 +301,7 @@ time cost:2.003145694732666
 prompt_tokens: 1816
 total_tokens: 1816
 
-[2025-04-09 15:16:44 INFO] DONE: get exprience embedding
+[2025-04-09 15:16:44 INFO] DONE: get experience embedding
 time cost:2.5108869075775146
 
 [2025-04-09 15:16:46 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
@@ -310,7 +310,7 @@ time cost:2.5108869075775146
 prompt_tokens: 1741
 total_tokens: 1741
 
-[2025-04-09 15:16:46 INFO] DONE: get exprience embedding
+[2025-04-09 15:16:46 INFO] DONE: get experience embedding
 time cost:2.4670798778533936
 
 [2025-04-09 15:16:48 INFO] HTTP Request: POST https://yeysai.com/v1/embeddings "HTTP/1.1 200 OK"
@@ -319,7 +319,7 @@ time cost:2.4670798778533936
 prompt_tokens: 1665
 total_tokens: 1665
 
-[2025-04-09 15:16:48 INFO] DONE: get exprience embedding
+[2025-04-09 15:16:48 INFO] DONE: get experience embedding
 time cost:1.8400890827178955
 
 [2025-04-09 15:16:48 INFO] DONE: got all EXPERIENCE embeddings

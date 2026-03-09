@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 from pathlib import Path
@@ -30,7 +30,7 @@ logger = get_logger(__name__)
 class ScreenshotToolkit(BaseToolkit, RegisteredAgentToolkit):
     r"""A toolkit for taking screenshots."""
 
-    @dependencies_required('PIL')
+    @dependencies_required("PIL")
     def __init__(
         self,
         working_directory: Optional[str] = None,
@@ -174,9 +174,7 @@ class ScreenshotToolkit(BaseToolkit, RegisteredAgentToolkit):
                 while os.path.exists(file_path):
                     name, ext = os.path.splitext(filename)
                     unique_filename = f"{name}_{counter}{ext}"
-                    file_path = os.path.join(
-                        self.screenshots_dir, unique_filename
-                    )
+                    file_path = os.path.join(self.screenshots_dir, unique_filename)
                     counter += 1
 
                 screenshot.save(file_path)
@@ -190,9 +188,7 @@ class ScreenshotToolkit(BaseToolkit, RegisteredAgentToolkit):
             # Record in agent memory if requested
             if read_image and file_path is not None:
                 inst = instruction if instruction is not None else ""
-                response = self.read_image(
-                    str(Path(file_path).absolute()), inst
-                )
+                response = self.read_image(str(Path(file_path).absolute()), inst)
                 result_text += f". Agent response: {response}"
 
             return result_text

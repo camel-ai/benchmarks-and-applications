@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from collections import defaultdict
 from typing import Dict, List, Optional, Tuple
 
@@ -58,9 +58,7 @@ class ResponseWordsTerminator(ResponseTerminator):
                     f"be larger than 0, got `{threshold}`"
                 )
 
-    def is_terminated(
-        self, messages: List[BaseMessage]
-    ) -> Tuple[bool, Optional[str]]:
+    def is_terminated(self, messages: List[BaseMessage]) -> Tuple[bool, Optional[str]]:
         r"""Whether terminate the agent by checking the occurrence
         of specified words reached to preset thresholds.
 
@@ -116,9 +114,7 @@ class ResponseWordsTerminator(ResponseTerminator):
                     self._terminated = True
                     self._termination_reason = "\n".join(all_reasons[i])
             else:
-                raise ValueError(
-                    f"Unsupported termination mode " f"`{self.mode}`"
-                )
+                raise ValueError(f"Unsupported termination mode " f"`{self.mode}`")
         return self._terminated, self._termination_reason
 
     def reset(self):

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 from pathlib import Path, PurePath
@@ -58,14 +58,9 @@ class AmazonS3Storage(BaseObjectStorage):
         self._create_if_not_exists = create_if_not_exists
 
         aws_key_id = access_key_id or os.getenv("AWS_ACCESS_KEY_ID")
-        aws_secret_key = secret_access_key or os.getenv(
-            "AWS_SECRET_ACCESS_KEY"
-        )
+        aws_secret_key = secret_access_key or os.getenv("AWS_SECRET_ACCESS_KEY")
         if not all([aws_key_id, aws_secret_key]) and not anonymous:
-            warn(
-                "AWS access key not configured. Local credentials will be "
-                "used."
-            )
+            warn("AWS access key not configured. Local credentials will be " "used.")
             # Make all the empty values None
             aws_key_id = None
             aws_secret_key = None
@@ -96,13 +91,12 @@ class AmazonS3Storage(BaseObjectStorage):
         try:
             self._client.head_bucket(Bucket=self._bucket_name)
         except ClientError as e:
-            error_code = e.response['Error']['Code']
-            if error_code == '403':
+            error_code = e.response["Error"]["Code"]
+            if error_code == "403":
                 raise PermissionError(
-                    f"Failed to access bucket {self._bucket_name}: "
-                    f"No permission."
+                    f"Failed to access bucket {self._bucket_name}: " f"No permission."
                 )
-            elif error_code == '404':
+            elif error_code == "404":
                 if self._create_if_not_exists:
                     self._client.create_bucket(Bucket=self._bucket_name)
                     warn(
@@ -111,8 +105,7 @@ class AmazonS3Storage(BaseObjectStorage):
                     )
                 else:
                     raise FileNotFoundError(
-                        f"Failed to access bucket {self._bucket_name}: Not "
-                        f"found."
+                        f"Failed to access bucket {self._bucket_name}: Not " f"found."
                     )
             else:
                 raise e
@@ -152,15 +145,11 @@ class AmazonS3Storage(BaseObjectStorage):
         Returns:
             File: The object from the S3 bucket.
         """
-        response = self._client.get_object(
-            Bucket=self._bucket_name, Key=file_key
-        )
+        response = self._client.get_object(Bucket=self._bucket_name, Key=file_key)
         raw_bytes = response["Body"].read()
         return create_file_from_raw_bytes(raw_bytes, filename)
 
-    def _upload_file(
-        self, local_file_path: Path, remote_file_key: str
-    ) -> None:
+    def _upload_file(self, local_file_path: Path, remote_file_key: str) -> None:
         r"""Upload a local file to the Amazon S3 bucket.
 
         Args:

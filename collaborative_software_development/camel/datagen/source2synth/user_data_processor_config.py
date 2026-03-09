@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import random
 
@@ -45,13 +45,9 @@ class ProcessorConfig(BaseModel):
         description="Random seed for reproducibility",
     )
 
-    min_length: int = Field(
-        default=50, description="Minimum text length", ge=0
-    )
+    min_length: int = Field(default=50, description="Minimum text length", ge=0)
 
-    max_length: int = Field(
-        default=512, description="Maximum text length", gt=0
-    )
+    max_length: int = Field(default=512, description="Maximum text length", gt=0)
 
     complexity_threshold: float = Field(
         default=0.5,

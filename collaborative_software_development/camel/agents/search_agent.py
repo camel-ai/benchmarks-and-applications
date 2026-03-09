@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from typing import Optional
 
 from camel.agents.chat_agent import ChatAgent
@@ -68,9 +68,9 @@ class SearchAgent(ChatAgent):
         self.reset()
 
         summary_prompt = TextPrompt(
-            '''Gather information from this text that relative to the
+            """Gather information from this text that relative to the
             question, but do not directly answer the question.\nquestion:
-            {query}\ntext '''
+            {query}\ntext """
         )
         summary_prompt = summary_prompt.format(query=query)
         # Max length of each chunk
@@ -89,10 +89,10 @@ class SearchAgent(ChatAgent):
 
         # Final summarization
         final_prompt = TextPrompt(
-            '''Here are some summarized texts which split from one text. Using
+            """Here are some summarized texts which split from one text. Using
             the information to answer the question. If can't find the answer,
             you must answer "I can not find the answer to the query" and
-            explain why.\n Query:\n{query}.\n\nText:\n'''
+            explain why.\n Query:\n{query}.\n\nText:\n"""
         )
         final_prompt = final_prompt.format(query=query)
         prompt = final_prompt + results

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 from enum import EnumMeta
@@ -74,9 +74,7 @@ class JsonStorage(BaseKeyValueStorage):
                 dictionary represents a unique record to be stored.
         """
         with self.json_path.open("a") as f:
-            f.writelines(
-                [json.dumps(r, cls=CamelJSONEncoder) + "\n" for r in records]
-            )
+            f.writelines([json.dumps(r, cls=CamelJSONEncoder) + "\n" for r in records])
 
     def load(self) -> List[Dict[str, Any]]:
         r"""Loads all stored records from the key-value storage system.
@@ -87,8 +85,7 @@ class JsonStorage(BaseKeyValueStorage):
         """
         with self.json_path.open("r") as f:
             return [
-                json.loads(r, object_hook=self._json_object_hook)
-                for r in f.readlines()
+                json.loads(r, object_hook=self._json_object_hook) for r in f.readlines()
             ]
 
     def clear(self) -> None:

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import time
 from pathlib import Path
@@ -94,10 +94,8 @@ class NoteTakingToolkit(BaseToolkit):
         for attempt in range(max_retries):
             try:
                 if self.registry_file.exists():
-                    content = self.registry_file.read_text(
-                        encoding='utf-8'
-                    ).strip()
-                    self.registry = content.split('\n') if content else []
+                    content = self.registry_file.read_text(encoding="utf-8").strip()
+                    self.registry = content.split("\n") if content else []
                 else:
                     self.registry = []
                 return
@@ -116,10 +114,8 @@ class NoteTakingToolkit(BaseToolkit):
         for attempt in range(max_retries):
             try:
                 # Use atomic write with temporary file for all platforms
-                temp_file = self.registry_file.with_suffix('.tmp')
-                temp_file.write_text(
-                    '\n'.join(self.registry), encoding='utf-8'
-                )
+                temp_file = self.registry_file.with_suffix(".tmp")
+                temp_file.write_text("\n".join(self.registry), encoding="utf-8")
 
                 # Atomic rename - works on all platforms
                 temp_file.replace(self.registry_file)
@@ -235,14 +231,10 @@ class NoteTakingToolkit(BaseToolkit):
 
                 all_notes = []
                 for registered_note in self.registry:
-                    note_path = (
-                        self.working_directory / f"{registered_note}.md"
-                    )
+                    note_path = self.working_directory / f"{registered_note}.md"
                     if note_path.exists():
                         content = note_path.read_text(encoding="utf-8")
-                        all_notes.append(
-                            f"=== {registered_note}.md ===\n{content}"
-                        )
+                        all_notes.append(f"=== {registered_note}.md ===\n{content}")
                     else:
                         all_notes.append(
                             f"=== {registered_note}.md ===\n[File not found]"

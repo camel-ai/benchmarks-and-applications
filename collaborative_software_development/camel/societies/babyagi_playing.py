@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from collections import deque
 from typing import Dict, List, Optional
 
@@ -205,8 +205,7 @@ class BabyAGI:
 
         self.task_creation_agent = TaskCreationAgent(
             objective=self.specified_task_prompt,
-            role_name=getattr(self.assistant_sys_msg, 'role_name', None)
-            or "assistant",
+            role_name=getattr(self.assistant_sys_msg, "role_name", None) or "assistant",
             output_language=output_language,
             message_window_size=message_window_size,
             **(task_creation_agent_kwargs or {}),
@@ -242,8 +241,7 @@ class BabyAGI:
 
         task_name = self.subtasks.popleft()
         assistant_msg_msg = BaseMessage.make_user_message(
-            role_name=getattr(self.assistant_sys_msg, 'role_name', None)
-            or "assistant",
+            role_name=getattr(self.assistant_sys_msg, "role_name", None) or "assistant",
             content=f"{task_name}",
         )
 
@@ -265,13 +263,11 @@ class BabyAGI:
             self.subtasks = deque(prioritized_subtask_list)
         else:
             logger.info("no new tasks")
-        assistant_response.info['task_name'] = task_name
-        assistant_response.info['subtasks'] = list(self.subtasks)
+        assistant_response.info["task_name"] = task_name
+        assistant_response.info["subtasks"] = list(self.subtasks)
         if not self.subtasks:
             terminated = True
-            assistant_response.info['termination_reasons'] = (
-                "All tasks are solved"
-            )
+            assistant_response.info["termination_reasons"] = "All tasks are solved"
             return ChatAgentResponse(
                 msgs=[assistant_msg],
                 terminated=terminated,

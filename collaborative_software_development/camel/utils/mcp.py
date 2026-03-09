@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import functools
 import inspect
 from typing import Any, Callable, Optional
@@ -115,12 +115,8 @@ class MCPServer:
             self.server_name = self.server_name or cls.__name__
             instance.mcp = FastMCP(self.server_name)
 
-            if not self.function_names and not isinstance(
-                instance, BaseToolkit
-            ):
-                raise ValueError(
-                    "Please specify function names or use BaseToolkit."
-                )
+            if not self.function_names and not isinstance(instance, BaseToolkit):
+                raise ValueError("Please specify function names or use BaseToolkit.")
 
             function_names = self.function_names
             if not function_names and isinstance(instance, BaseToolkit):

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, List, Optional
@@ -47,7 +47,7 @@ class DiscordApp:
         token (Optional[str]): The Discord bot token used for authentication.
     """
 
-    @dependencies_required('discord')
+    @dependencies_required("discord")
     @api_keys_required(
         [
             ("token", "DISCORD_BOT_TOKEN"),
@@ -106,9 +106,7 @@ class DiscordApp:
 
         # OAuth flow
         self.client_id = client_id or os.getenv("DISCORD_CLIENT_ID")
-        self.client_secret = client_secret or os.getenv(
-            "DISCORD_CLIENT_SECRET"
-        )
+        self.client_secret = client_secret or os.getenv("DISCORD_CLIENT_SECRET")
         self.redirect_uri = redirect_uri
 
         self.oauth_flow = bool(
@@ -137,9 +135,7 @@ class DiscordApp:
         """
         self._client.run(self.token)  # type: ignore[arg-type]
 
-    async def exchange_code_for_token_response(
-        self, code: str
-    ) -> Optional[str]:
+    async def exchange_code_for_token_response(self, code: str) -> Optional[str]:
         r"""Exchange the authorization code for an access token.
 
         Args:
@@ -169,9 +165,7 @@ class DiscordApp:
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
         try:
             async with httpx.AsyncClient() as client:
-                response = await client.post(
-                    TOKEN_URL, data=data, headers=headers
-                )
+                response = await client.post(TOKEN_URL, data=data, headers=headers)
                 if response.status_code != 200:
                     logger.error(f"Failed to exchange code: {response.text}")
                     return None
@@ -256,9 +250,7 @@ class DiscordApp:
             )
             return None
         assert self.installation_store is not None
-        installation = await self.installation_store.find_by_guild(
-            guild_id=guild_id
-        )
+        installation = await self.installation_store.find_by_guild(guild_id=guild_id)
         if not installation:
             logger.error(f"No installation found for guild: {guild_id}")
             return None
@@ -268,23 +260,18 @@ class DiscordApp:
             and datetime.now() >= installation.token_expires_at
         ):
             logger.info(
-                f"Access token expired for guild: {guild_id}, "
-                f"refreshing token..."
+                f"Access token expired for guild: {guild_id}, " f"refreshing token..."
             )
             new_access_token = await self.refresh_access_token(
                 installation.refresh_token
             )
             if new_access_token:
                 installation.access_token = new_access_token
-                installation.token_expires_at = datetime.now() + timedelta(
-                    seconds=3600
-                )
+                installation.token_expires_at = datetime.now() + timedelta(seconds=3600)
                 await self.installation_store.save(installation)
                 return new_access_token
             else:
-                logger.error(
-                    f"Failed to refresh access token for guild: {guild_id}"
-                )
+                logger.error(f"Failed to refresh access token for guild: {guild_id}")
                 return None
 
         return installation.access_token
@@ -347,9 +334,9 @@ class DiscordApp:
         When the bot is ready and logged into Discord, it prints a message
         displaying the bot's username.
         """
-        logger.info(f'We have logged in as {self._client.user}')
+        logger.info(f"We have logged in as {self._client.user}")
 
-    async def on_message(self, message: 'Message') -> None:
+    async def on_message(self, message: "Message") -> None:
         r"""Event handler for processing incoming messages.
 
         This method is called whenever a new message is received by the bot. It
@@ -372,9 +359,7 @@ class DiscordApp:
             return
 
         # Only respond to messages that mention the bot
-        if not self._client.user or not self._client.user.mentioned_in(
-            message
-        ):
+        if not self._client.user or not self._client.user.mentioned_in(message):
             return
 
         logger.info(f"Received message: {message.content}")

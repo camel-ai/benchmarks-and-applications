@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import asyncio
 import json
@@ -48,9 +48,9 @@ logger = get_logger(__name__)
 
 
 SYS_MSG_CONTENT = """
-You are a helpful assistant, and you prefer to use tools provided by the user 
+You are a helpful assistant, and you prefer to use tools provided by the user
 to solve problems.
-Using a tool, you will tell the user `server_idx`, `tool_name` and 
+Using a tool, you will tell the user `server_idx`, `tool_name` and
 `tool_args` formatted in JSON as following:
 ```json
 {
@@ -139,7 +139,7 @@ class MCPAgent(ChatAgent):
             self.registry_configs = registry_configs or []
 
         if local_config_path:
-            with open(local_config_path, 'r') as f:
+            with open(local_config_path, "r") as f:
                 local_config = json.load(f)
 
         self.local_config = local_config
@@ -253,13 +253,11 @@ class MCPAgent(ChatAgent):
         # Load additional configs from file if provided
         if config_path:
             try:
-                with open(config_path, 'r') as f:
+                with open(config_path, "r") as f:
                     config_data = json.load(f)
 
                 # Create registry configs from the loaded data
-                for _, server_config in config_data.get(
-                    "mcpServers", {}
-                ).items():
+                for _, server_config in config_data.get("mcpServers", {}).items():
                     # Create a custom registry config for each server
                     registry_config = BaseMCPRegistryConfig(
                         type=MCPRegistryType.CUSTOM,
@@ -338,17 +336,17 @@ class MCPAgent(ChatAgent):
 
             tool_calls = []
             while "```json" in content:
-                json_match = re.search(r'```json', content)
+                json_match = re.search(r"```json", content)
                 if not json_match:
                     break
                 json_start = json_match.span()[1]
 
-                end_match = re.search(r'```', content[json_start:])
+                end_match = re.search(r"```", content[json_start:])
                 if not end_match:
                     break
                 json_end = end_match.span()[0] + json_start
 
-                tool_json = content[json_start:json_end].strip('\n')
+                tool_json = content[json_start:json_end].strip("\n")
                 try:
                     tool_calls.append(json.loads(tool_json))
                 except json.JSONDecodeError:
@@ -362,15 +360,14 @@ class MCPAgent(ChatAgent):
                 tools_results = []
                 for tool_call in tool_calls:
                     try:
-                        server_idx = tool_call.get('server_idx')
-                        tool_name = tool_call.get('tool_name')
-                        tool_args = tool_call.get('tool_args', {})
+                        server_idx = tool_call.get("server_idx")
+                        tool_name = tool_call.get("tool_name")
+                        tool_args = tool_call.get("tool_args", {})
 
                         # Validate required fields
                         if server_idx is None or tool_name is None:
                             logger.warning(
-                                f"Missing required fields in tool "
-                                f"call: {tool_call}"
+                                f"Missing required fields in tool " f"call: {tool_call}"
                             )
                             continue
 
@@ -380,9 +377,7 @@ class MCPAgent(ChatAgent):
                             or server_idx < 0
                             or server_idx >= len(self.mcp_toolkit.clients)
                         ):
-                            logger.warning(
-                                f"Invalid server index: {server_idx}"
-                            )
+                            logger.warning(f"Invalid server index: {server_idx}")
                             continue
 
                         server = self.mcp_toolkit.clients[server_idx]
@@ -390,9 +385,7 @@ class MCPAgent(ChatAgent):
 
                         # Safely access content
                         if result.content and len(result.content) > 0:
-                            tools_results.append(
-                                {tool_name: result.content[0].text}
-                            )
+                            tools_results.append({tool_name: result.content[0].text})
                         else:
                             tools_results.append(
                                 {tool_name: "No result content available"}
@@ -401,9 +394,7 @@ class MCPAgent(ChatAgent):
                         logger.error(f"Error processing tool call: {e}")
                         tools_results.append({"error": str(e)})
                 results = json.dumps(tools_results)
-                final_prompt = TextPrompt(FINAL_RESPONSE_PROMPT).format(
-                    results=results
-                )
+                final_prompt = TextPrompt(FINAL_RESPONSE_PROMPT).format(results=results)
                 response = await self.astep(final_prompt)
                 return response
 

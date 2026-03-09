@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import inspect
 import json
@@ -52,8 +52,8 @@ class DaytonaRuntime(BaseRuntime):
         from daytona_sdk import Daytona, DaytonaConfig
 
         super().__init__()
-        self.api_key = api_key or os.environ.get('DAYTONA_API_KEY')
-        self.api_url = api_url or os.environ.get('DAYTONA_API_URL')
+        self.api_key = api_key or os.environ.get("DAYTONA_API_KEY")
+        self.api_url = api_url or os.environ.get("DAYTONA_API_URL")
         self.language = language
         self.config = DaytonaConfig(api_key=self.api_key, api_url=self.api_url)
         self.daytona = Daytona(self.config)
@@ -128,9 +128,7 @@ class DaytonaRuntime(BaseRuntime):
             @wraps(inner_func)
             def wrapper(*args, **kwargs):
                 if not self.sandbox:
-                    raise RuntimeError(
-                        "Sandbox not initialized. Call build() first."
-                    )
+                    raise RuntimeError("Sandbox not initialized. Call build() first.")
 
                 try:
                     for key, value in kwargs.items():
@@ -145,13 +143,9 @@ class DaytonaRuntime(BaseRuntime):
                 # Upload function code to the sandbox
                 script_path = f"/home/daytona/{func_name}.py"
                 try:
-                    self.sandbox.fs.upload_file(
-                        script_path, func_code.encode()
-                    )
+                    self.sandbox.fs.upload_file(script_path, func_code.encode())
                 except Exception as e:
-                    logger.error(
-                        f"Failed to upload function {func_name}: {e!s}"
-                    )
+                    logger.error(f"Failed to upload function {func_name}: {e!s}")
                     return {"error": f"Upload failed: {e!s}"}
 
                 exec_code = (
@@ -169,20 +163,12 @@ class DaytonaRuntime(BaseRuntime):
                 # Execute the function in the sandbox
                 try:
                     response = self.sandbox.process.code_run(exec_code)
-                    return (
-                        json.loads(response.result)
-                        if response.result
-                        else None
-                    )
+                    return json.loads(response.result) if response.result else None
                 except json.JSONDecodeError as e:
-                    logger.error(
-                        f"Failed to decode JSON response for {func_name}"
-                    )
+                    logger.error(f"Failed to decode JSON response for {func_name}")
                     return {"error": f"JSON decoding failed: {e!s}"}
                 except Exception as e:
-                    logger.error(
-                        f"Failed to execute function {func_name}: {e!s}"
-                    )
+                    logger.error(f"Failed to execute function {func_name}: {e!s}")
                     return {"error": f"Execution failed: {e!s}"}
 
             return wrapper
@@ -218,7 +204,7 @@ class DaytonaRuntime(BaseRuntime):
 
     def __del__(self):
         r"""Clean up the sandbox when the object is deleted."""
-        if hasattr(self, 'sandbox'):
+        if hasattr(self, "sandbox"):
             self._cleanup()
 
     def stop(self) -> "DaytonaRuntime":

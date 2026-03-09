@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from typing import List, Optional
 
 from pydantic import BaseModel, Field
@@ -40,9 +40,7 @@ class MessageSummary(BaseModel):
     summary: str = Field(
         description="A brief, one-sentence summary of the conversation."
     )
-    participants: List[str] = Field(
-        description="The roles of participants involved."
-    )
+    participants: List[str] = Field(description="The roles of participants involved.")
     key_topics_and_entities: List[str] = Field(
         description="Important topics, concepts, and entities discussed."
     )
@@ -122,13 +120,11 @@ class MessageSummarizer:
             raise ValueError("Cannot summarize an empty list of messages.")
 
         # Construct prompt from messages
-        message_text = "\n".join(
-            f"{msg.role_name}: {msg.content}" for msg in messages
-        )
+        message_text = "\n".join(f"{msg.role_name}: {msg.content}" for msg in messages)
         prompt = (
             "Please analyze the following chat messages and generate a "
             "structured summary.\n\n"
-            f"MESSAGES:\n\"\"\"\n{message_text}\n\"\"\"\n\n"
+            f'MESSAGES:\n"""\n{message_text}\n"""\n\n'
             "Your response must be a JSON object that strictly adheres to the "
             "required format."
         )
@@ -137,9 +133,7 @@ class MessageSummarizer:
         response = self.agent.step(prompt, response_format=MessageSummary)
 
         if response.msg is None or response.msg.parsed is None:
-            raise ValueError(
-                "Failed to get a structured summary from the model."
-            )
+            raise ValueError("Failed to get a structured summary from the model.")
 
         summary = response.msg.parsed
         if not isinstance(summary, MessageSummary):

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import re
 from abc import ABC, abstractmethod
@@ -104,7 +104,7 @@ class PunctuationFilter(FilterFunction):
         Returns:
             bool: True if the instruction does not start with punctuation.
         """
-        return not re.match(r'^[^\w\s]', instruction)
+        return not re.match(r"^[^\w\s]", instruction)
 
 
 class NonEnglishFilter(FilterFunction):
@@ -119,7 +119,7 @@ class NonEnglishFilter(FilterFunction):
         Returns:
             bool: True if the instruction starts with an English letter.
         """
-        return bool(re.match(r'^[A-Za-z]', instruction))
+        return bool(re.match(r"^[A-Za-z]", instruction))
 
 
 class RougeSimilarityFilter(FilterFunction):
@@ -133,9 +133,7 @@ class RougeSimilarityFilter(FilterFunction):
             (default::obj:`0.7`)
     """
 
-    def __init__(
-        self, existing_instructions: List[str], threshold: float = 0.7
-    ):
+    def __init__(self, existing_instructions: List[str], threshold: float = 0.7):
         self.existing_instructions = existing_instructions
         self.threshold = threshold
         self.rouge = Rouge()
@@ -155,7 +153,7 @@ class RougeSimilarityFilter(FilterFunction):
 
         for existing_instr in self.existing_instructions:
             scores = self.rouge.get_scores(instruction, existing_instr)
-            score = scores[0]['rouge-l']['f']
+            score = scores[0]["rouge-l"]["f"]
             if score > self.threshold:
                 return False
 
@@ -209,8 +207,7 @@ class RewardModelFilter(FilterFunction):
 
         if score is None:
             raise ValueError(
-                f"Score type '{score_type}' is not found in the "
-                "evaluation scores."
+                f"Score type '{score_type}' is not found in the " "evaluation scores."
             )
 
         return score >= self.threshold

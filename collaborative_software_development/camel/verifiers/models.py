@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, Optional
@@ -34,9 +34,7 @@ class VerificationOutcome(Enum):
 class VerificationResult(BaseModel):
     r"""Structured result from a verification."""
 
-    status: VerificationOutcome = Field(
-        description="Status of the verification"
-    )
+    status: VerificationOutcome = Field(description="Status of the verification")
     result: str = Field(description="Verification result")
     duration: float = Field(
         default=0.0, description="Duration of verification in seconds"
@@ -65,6 +63,4 @@ class VerifierConfig(BaseModel):
         None, description="Verification timeout in seconds"
     )
     max_retries: int = Field(3, description="Maximum number of retry attempts")
-    retry_delay: float = Field(
-        1.0, description="Delay between retries in seconds"
-    )
+    retry_delay: float = Field(1.0, description="Delay between retries in seconds")

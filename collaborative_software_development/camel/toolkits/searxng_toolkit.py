@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from typing import ClassVar, Dict, List, Optional, Union
 from urllib.parse import urlparse
@@ -78,7 +78,7 @@ class SearxNGToolkit(BaseToolkit):
         if time_range is not None:
             self._validate_time_range(time_range)
 
-        self.searxng_host = searxng_host.rstrip('/')
+        self.searxng_host = searxng_host.rstrip("/")
         self.language = language
         self.categories = categories or [self._DEFAULT_CATEGORY]
         self.time_range = time_range
@@ -102,7 +102,7 @@ class SearxNGToolkit(BaseToolkit):
             result = urlparse(url)
             is_valid = all(
                 [
-                    result.scheme in ('http', 'https'),
+                    result.scheme in ("http", "https"),
                     result.netloc,
                 ]
             )

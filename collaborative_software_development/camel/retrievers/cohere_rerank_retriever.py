@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from typing import Any, Dict, List, Optional
 
@@ -33,7 +33,7 @@ class CohereRerankRetriever(BaseRetriever):
         https://txt.cohere.com/rerank/
     """
 
-    @dependencies_required('cohere')
+    @dependencies_required("cohere")
     def __init__(
         self,
         model_name: str = "rerank-multilingual-v2.0",
@@ -100,6 +100,6 @@ class CohereRerankRetriever(BaseRetriever):
         formatted_results = []
         for result in rerank_results.results:
             selected_chunk = retrieved_result[result.index]
-            selected_chunk['similarity score'] = result.relevance_score
+            selected_chunk["similarity score"] = result.relevance_score
             formatted_results.append(selected_chunk)
         return formatted_results

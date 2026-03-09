@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 from typing import Any, Dict, List, Optional
@@ -37,7 +37,7 @@ class MeshyToolkit(BaseToolkit):
 
     @api_keys_required(
         [
-            (None, 'MESHY_API_KEY'),
+            (None, "MESHY_API_KEY"),
         ]
     )
     def __init__(self, timeout: Optional[float] = None):
@@ -45,7 +45,7 @@ class MeshyToolkit(BaseToolkit):
         environment.
         """
         super().__init__(timeout=timeout)
-        self.api_key = os.getenv('MESHY_API_KEY')
+        self.api_key = os.getenv("MESHY_API_KEY")
 
     def generate_3d_preview(
         self, prompt: str, art_style: str, negative_prompt: str
@@ -141,9 +141,7 @@ class MeshyToolkit(BaseToolkit):
 
         while True:
             if time.time() - start_time > timeout:
-                raise TimeoutError(
-                    f"Task {task_id} timed out after {timeout} seconds"
-                )
+                raise TimeoutError(f"Task {task_id} timed out after {timeout} seconds")
 
             response = self.get_task_status(task_id)
             status = response.get("status")  # Direct access to status field
@@ -176,9 +174,7 @@ class MeshyToolkit(BaseToolkit):
             Dict[str, Any]: The final refined 3D model response.
         """
         # Generate preview
-        preview_response = self.generate_3d_preview(
-            prompt, art_style, negative_prompt
-        )
+        preview_response = self.generate_3d_preview(prompt, art_style, negative_prompt)
         preview_task_id = str(preview_response.get("result"))
 
         # Wait for preview completion

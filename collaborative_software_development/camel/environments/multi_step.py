@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional, Tuple
@@ -67,9 +67,9 @@ class MultiStepEnv(ABC):
             await self.extractor.setup()
             await self._setup()
             self._is_setup = True
-            logger.info('Environment setup completed successfully')
+            logger.info("Environment setup completed successfully")
         except Exception as e:
-            logger.error(f'Failed to setup environment: {e}')
+            logger.error(f"Failed to setup environment: {e}")
             raise
 
     async def _setup(self) -> None:
@@ -93,9 +93,9 @@ class MultiStepEnv(ABC):
             await self._close()
 
             self._is_setup = False
-            logger.info('Environment teardown completed successfully')
+            logger.info("Environment teardown completed successfully")
         except Exception as e:
-            logger.error(f'Failed to teardown environment: {e}')
+            logger.error(f"Failed to teardown environment: {e}")
             raise
 
     async def _close(self) -> None:
@@ -112,9 +112,7 @@ class MultiStepEnv(ABC):
         """
 
         if not self._is_setup:
-            logger.warning(
-                "reset() called on un-setup environment. Setting up..."
-            )
+            logger.warning("reset() called on un-setup environment. Setting up...")
             await self.setup()
 
         # Reset state
@@ -184,9 +182,7 @@ class MultiStepEnv(ABC):
 
         # Get next observation based on the updated state
         next_obs = (
-            self._get_terminal_observation()
-            if done
-            else self._get_next_observation()
+            self._get_terminal_observation() if done else self._get_next_observation()
         )
 
         self._last_observation = next_obs
@@ -198,9 +194,7 @@ class MultiStepEnv(ABC):
             rewards_dict=rewards_dict,
             done=done,
             info={
-                "extraction_result": await self.extractor.extract(
-                    action.llm_response
-                ),
+                "extraction_result": await self.extractor.extract(action.llm_response),
                 "step": self._current_step,
                 "state": self._state,  # Updated state
             },

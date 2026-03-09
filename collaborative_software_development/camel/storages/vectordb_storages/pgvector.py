@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 from typing import Any, Dict, List, Optional
@@ -47,7 +47,7 @@ class PgVectorStorage(BaseVectorStorage):
             comparison. (default: :obj:`VectorDistance.COSINE`)
     """
 
-    @dependencies_required('psycopg', 'pgvector')
+    @dependencies_required("psycopg", "pgvector")
     def __init__(
         self,
         vector_dim: int,
@@ -73,7 +73,7 @@ class PgVectorStorage(BaseVectorStorage):
 
         self.vector_dim = vector_dim
         self.conn_info = conn_info
-        self.table_name = table_name or 'vectors'
+        self.table_name = table_name or "vectors"
         self.distance = distance
 
         try:
@@ -119,8 +119,8 @@ class PgVectorStorage(BaseVectorStorage):
             with self._conn.cursor() as cur:
                 index_name = f"{self.table_name}_vector_idx"
                 query = SQL("""
-                    CREATE INDEX IF NOT EXISTS {index_name} 
-                    ON {table} 
+                    CREATE INDEX IF NOT EXISTS {index_name}
+                    ON {table}
                     USING hnsw (vector vector_cosine_ops)
                 """).format(
                     index_name=Identifier(index_name),
@@ -168,8 +168,8 @@ class PgVectorStorage(BaseVectorStorage):
                 query = SQL("""
                     INSERT INTO {table} (id, vector, payload)
                     VALUES (%s, %s, %s)
-                    ON CONFLICT (id) DO UPDATE SET 
-                    vector=EXCLUDED.vector, 
+                    ON CONFLICT (id) DO UPDATE SET
+                    vector=EXCLUDED.vector,
                     payload=EXCLUDED.payload
                 """).format(table=Identifier(self.table_name))
 
@@ -203,9 +203,7 @@ class PgVectorStorage(BaseVectorStorage):
             logger.error(f"Failed to delete records: {e}")
             raise
 
-    def query(
-        self, query: VectorDBQuery, **kwargs: Any
-    ) -> List[VectorDBQueryResult]:
+    def query(self, query: VectorDBQuery, **kwargs: Any) -> List[VectorDBQueryResult]:
         r"""Query the database for the most similar vectors to the given
         query vector.
 
@@ -228,28 +226,26 @@ class PgVectorStorage(BaseVectorStorage):
             with self._conn.cursor() as cur:
                 # Fix distance metric mapping
                 metric_info = {
-                    VectorDistance.COSINE: ('<=>', 'ASC'),  # Cosine distance
+                    VectorDistance.COSINE: ("<=>", "ASC"),  # Cosine distance
                     VectorDistance.EUCLIDEAN: (
-                        '<->',
-                        'ASC',
+                        "<->",
+                        "ASC",
                     ),  # Euclidean distance
                     VectorDistance.DOT: (
-                        '<#>',
-                        'DESC',
+                        "<#>",
+                        "DESC",
                     ),  # Negative dot product (higher is better)
                 }
 
                 if self.distance not in metric_info:
-                    raise ValueError(
-                        f"Unsupported distance metric: {self.distance}"
-                    )
+                    raise ValueError(f"Unsupported distance metric: {self.distance}")
 
                 metric, order = metric_info[self.distance]
 
                 from psycopg.sql import SQL, Identifier, Literal
 
                 query_sql = SQL("""
-                    SELECT id, vector, payload, (vector {} %s::vector) 
+                    SELECT id, vector, payload, (vector {} %s::vector)
                     AS similarity
                     FROM {}
                     ORDER BY similarity {}
@@ -291,15 +287,13 @@ class PgVectorStorage(BaseVectorStorage):
             with self._conn.cursor() as cur:
                 from psycopg.sql import SQL, Identifier
 
-                query = SQL('SELECT COUNT(*) FROM {}').format(
+                query = SQL("SELECT COUNT(*) FROM {}").format(
                     Identifier(self.table_name)
                 )
                 cur.execute(query)
                 result = cur.fetchone()
                 count = result[0] if result else 0
-                return VectorDBStatus(
-                    vector_dim=self.vector_dim, vector_count=count
-                )
+                return VectorDBStatus(vector_dim=self.vector_dim, vector_count=count)
         except Exception as e:
             logger.error(f"Failed to get status: {e}")
             raise
@@ -329,7 +323,7 @@ class PgVectorStorage(BaseVectorStorage):
 
     def close(self) -> None:
         r"""Close the database connection."""
-        if hasattr(self, '_conn') and self._conn:
+        if hasattr(self, "_conn") and self._conn:
             try:
                 self._conn.close()
             except Exception as e:

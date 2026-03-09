@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 from datetime import datetime
@@ -22,7 +22,7 @@ from camel.agents import ChatAgent
 from camel.logger import get_logger
 
 # Get a logger for this module
-logger = get_logger('CoTDataGenerator')
+logger = get_logger("CoTDataGenerator")
 
 
 class AgentResponse(BaseModel):
@@ -39,7 +39,7 @@ class AgentResponse(BaseModel):
 
     score: Annotated[float, confloat(ge=0, le=1)] = Field(
         ...,
-        description="""Similarity score between 0 and 1 
+        description="""Similarity score between 0 and 1
         comparing current answer to correct answer""",
     )
 
@@ -136,9 +136,7 @@ class CoTDataGenerator:
         self.golden_answers = golden_answers
         self.search_limit = search_limit
         self.solution_tree: Dict[str, Dict[str, Union[str, int]]] = {}
-        logger.info(
-            "CoTDataGenerator initialized with search_limit=%d", search_limit
-        )
+        logger.info("CoTDataGenerator initialized with search_limit=%d", search_limit)
 
     def get_answer(self, question: str, context: str = "") -> str:
         r"""Get an answer from the chat agent for a given question.
@@ -185,9 +183,7 @@ class CoTDataGenerator:
         """
         golden_answer = self.golden_answers.get(question)
         if not golden_answer:
-            raise ValueError(
-                f"No golden answer found for question: {question}"
-            )
+            raise ValueError(f"No golden answer found for question: {question}")
 
         prompt = (
             f"Question: {question}\n"
@@ -223,9 +219,7 @@ class CoTDataGenerator:
                 partial solution is to the golden answer.
         """
         if question not in self.golden_answers:
-            raise ValueError(
-                f"No golden answer found for question: {question}"
-            )
+            raise ValueError(f"No golden answer found for question: {question}")
 
         golden_answer = self.golden_answers[question]
 
@@ -239,9 +233,7 @@ class CoTDataGenerator:
             f"a float between 0 and 1, like this: {{'score': 0.85}}\n"
         )
         self.generator_agent.reset()
-        response = self.generator_agent.step(
-            prompt, response_format=AgentResponse
-        )
+        response = self.generator_agent.step(prompt, response_format=AgentResponse)
         agent_response = response.msgs[0].parsed.score  # type: ignore [union-attr]
 
         return agent_response
@@ -263,9 +255,7 @@ class CoTDataGenerator:
         logger.info("Starting binary search for error location")
         # Split by both English period and Chinese period
         sentences = [
-            s.strip()
-            for s in solution.replace('。', '.').split('.')
-            if s.strip()
+            s.strip() for s in solution.replace("。", ".").split(".") if s.strip()
         ]
 
         # First check if the entire solution is correct
@@ -275,7 +265,7 @@ class CoTDataGenerator:
         left, right = 0, len(sentences)
         while left < right:
             mid = (left + right) // 2
-            partial_solution = '. '.join(sentences[:mid]) + '.'
+            partial_solution = ". ".join(sentences[:mid]) + "."
             logger.info("Checking solution fragment:\n%s", partial_solution)
             # Verify if the current part is correct
             is_correct = self.verify_answer(question, partial_solution)
@@ -328,9 +318,7 @@ class CoTDataGenerator:
 
             # Evaluate solution similarity score
             try:
-                score = self.evaluate_partial_solution(
-                    question, current_solution
-                )
+                score = self.evaluate_partial_solution(question, current_solution)
 
                 # Exit early if we find a very good solution (score > 0.9)
                 if score > 0.9:
@@ -365,7 +353,7 @@ class CoTDataGenerator:
             return best_solution
 
         # 4. Generate new solution based on correct part
-        correct_part = '. '.join(best_solution.split('. ')[:error_pos]) + '.'
+        correct_part = ". ".join(best_solution.split(". ")[:error_pos]) + "."
         final_solution = self.get_answer(question, correct_part)
         self.solution_tree[question] = {
             "solution": final_solution,
@@ -392,7 +380,7 @@ class CoTDataGenerator:
         try:
             if isinstance(data, str):
                 logger.info("Loading QA pairs from file: %s", data)
-                with open(data, 'r', encoding='utf-8') as f:
+                with open(data, "r", encoding="utf-8") as f:
                     qa_data = json.load(f)
             else:
                 logger.info("Loading QA pairs from provided dictionary")
@@ -412,7 +400,7 @@ class CoTDataGenerator:
             logger.error("Error importing QA data: %s", str(e))
             return False
 
-    def export_solutions(self, filepath: str = 'solutions.json') -> None:
+    def export_solutions(self, filepath: str = "solutions.json") -> None:
         r"""Export the solution process and results to a JSON file.
         Exports the solution tree, golden answers,
          and export timestamp to a JSON file.
@@ -436,7 +424,7 @@ class CoTDataGenerator:
             "export_time": datetime.now().isoformat(),
         }
         try:
-            with open(filepath, 'w', encoding='utf-8') as f:
+            with open(filepath, "w", encoding="utf-8") as f:
                 json.dump(export_data, f, ensure_ascii=False, indent=2)
             logger.info(f"Solutions exported successfully to {filepath}")
         except Exception as e:

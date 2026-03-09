@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import abc
 import threading
 from enum import Enum
@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict
 from camel.agents import ChatAgent
 from camel.messages import BaseMessage
 
-T = TypeVar('T')
+T = TypeVar("T")
 
 
 class ProgrammableAgentRequirement(Enum):
@@ -128,9 +128,7 @@ def programmable_capability(
     """
 
     @wraps(func)
-    def wrapper(
-        self, *args: Any, **kwargs: Any
-    ) -> ProgrammedAgentInstructionResult[T]:
+    def wrapper(self, *args: Any, **kwargs: Any) -> ProgrammedAgentInstructionResult[T]:
         return self.run_atomic(lambda: func(self, *args, **kwargs))
 
     return wrapper

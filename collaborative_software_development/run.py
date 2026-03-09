@@ -1,3 +1,16 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # =========== Copyright 2023 @ CAMEL-AI.org. All Rights Reserved. ===========
 # Licensed under the Apache License, Version 2.0 (the “License”);
 # you may not use this file except in compliance with the License.
@@ -14,28 +27,27 @@
 import argparse
 import logging
 import os
-import sys
 
 from camel.types import ModelType
+from chatdev.chat_chain import ChatChain
 from dotenv import load_dotenv
 
 root = os.path.dirname(__file__)
-sys.path.append(root)
 load_dotenv(os.path.join(root, ".env"))
 
-from chatdev.chat_chain import ChatChain
-
 try:
-    from openai.types.chat.chat_completion_message_tool_call import ChatCompletionMessageToolCall
-    from openai.types.chat.chat_completion_message import FunctionCall
+    import openai
 
-    openai_new_api = True  # new openai api version
+    openai_new_api = hasattr(openai, "types")
 except ImportError:
-    openai_new_api = False  # old openai api version
+    openai_new_api = False
+
+if not openai_new_api:
     print(
         "Warning: Your OpenAI version is outdated. \n "
         "Please update as specified in requirement.txt. \n "
-        "The old API interface is deprecated and will no longer be supported.")
+        "The old API interface is deprecated and will no longer be supported."
+    )
 
 
 def get_config(company):
@@ -51,11 +63,7 @@ def get_config(company):
     config_dir = os.path.join(root, "CompanyConfig", company)
     default_config_dir = os.path.join(root, "CompanyConfig", "Default")
 
-    config_files = [
-        "ChatChainConfig.json",
-        "PhaseConfig.json",
-        "RoleConfig.json"
-    ]
+    config_files = ["ChatChainConfig.json", "PhaseConfig.json", "RoleConfig.json"]
 
     config_paths = []
 
@@ -71,19 +79,43 @@ def get_config(company):
     return tuple(config_paths)
 
 
-parser = argparse.ArgumentParser(description='argparse')
-parser.add_argument('--config', type=str, default="Default",
-                    help="Name of config, which is used to load configuration under CompanyConfig/")
-parser.add_argument('--org', type=str, default="DefaultOrganization",
-                    help="Name of organization, your software will be generated in WareHouse/name_org_timestamp")
-parser.add_argument('--task', type=str, default="Develop a basic Gomoku game.",
-                    help="Prompt of software")
-parser.add_argument('--name', type=str, default="Gomoku",
-                    help="Name of software, your software will be generated in WareHouse/name_org_timestamp")
-parser.add_argument('--model', type=str, default="GPT_4O",
-                    help="GPT Model, choose from {'GPT_3_5_TURBO', 'GPT_4', 'GPT_4_TURBO', 'GPT_4O', 'GPT_4O_MINI'}")
-parser.add_argument('--path', type=str, default="",
-                    help="Your file directory, ChatDev will build upon your software in the Incremental mode")
+parser = argparse.ArgumentParser(description="argparse")
+parser.add_argument(
+    "--config",
+    type=str,
+    default="Default",
+    help="Name of config, which is used to load configuration under CompanyConfig/",
+)
+parser.add_argument(
+    "--org",
+    type=str,
+    default="DefaultOrganization",
+    help="Name of organization, your software will be generated in WareHouse/name_org_timestamp",
+)
+parser.add_argument(
+    "--task",
+    type=str,
+    default="Develop a basic Gomoku game.",
+    help="Prompt of software",
+)
+parser.add_argument(
+    "--name",
+    type=str,
+    default="Gomoku",
+    help="Name of software, your software will be generated in WareHouse/name_org_timestamp",
+)
+parser.add_argument(
+    "--model",
+    type=str,
+    default="GPT_4O",
+    help="GPT Model, choose from {'GPT_3_5_TURBO', 'GPT_4', 'GPT_4_TURBO', 'GPT_4O', 'GPT_4O_MINI'}",
+)
+parser.add_argument(
+    "--path",
+    type=str,
+    default="",
+    help="Your file directory, ChatDev will build upon your software in the Incremental mode",
+)
 args = parser.parse_args()
 
 # Start ChatDev
@@ -92,33 +124,40 @@ args = parser.parse_args()
 #          Init ChatChain
 # ----------------------------------------
 config_path, config_phase_path, config_role_path = get_config(args.config)
-args2type = {'GPT_3_5_TURBO': ModelType.GPT_3_5_TURBO,
-             'GPT_4': ModelType.GPT_4,
-            #  'GPT_4_32K': ModelType.GPT_4_32k,
-             'GPT_4_TURBO': ModelType.GPT_4_TURBO,
-            #  'GPT_4_TURBO_V': ModelType.GPT_4_TURBO_V
-            'GPT_4O': ModelType.GPT_4O,
-            'GPT_4O_MINI': ModelType.GPT_4O_MINI,
-             }
+args2type = {
+    "GPT_3_5_TURBO": ModelType.GPT_3_5_TURBO,
+    "GPT_4": ModelType.GPT_4,
+    #  'GPT_4_32K': ModelType.GPT_4_32k,
+    "GPT_4_TURBO": ModelType.GPT_4_TURBO,
+    #  'GPT_4_TURBO_V': ModelType.GPT_4_TURBO_V
+    "GPT_4O": ModelType.GPT_4O,
+    "GPT_4O_MINI": ModelType.GPT_4O_MINI,
+}
 if openai_new_api:
-    args2type['GPT_3_5_TURBO'] = ModelType.GPT_3_5_TURBO
+    args2type["GPT_3_5_TURBO"] = ModelType.GPT_3_5_TURBO
 
-chat_chain = ChatChain(config_path=config_path,
-                       config_phase_path=config_phase_path,
-                       config_role_path=config_role_path,
-                       task_prompt=args.task,
-                       project_name=args.name,
-                       org_name=args.org,
-                       model_type=args2type[args.model],
-                       code_path=args.path)
+chat_chain = ChatChain(
+    config_path=config_path,
+    config_phase_path=config_phase_path,
+    config_role_path=config_role_path,
+    task_prompt=args.task,
+    project_name=args.name,
+    org_name=args.org,
+    model_type=args2type[args.model],
+    code_path=args.path,
+)
 
 # ------------------------
 #          Init Log
 # ----------------------------------------
-logging.basicConfig(filename=chat_chain.log_filepath, level=logging.INFO,
-                    format='[%(asctime)s %(levelname)s] %(message)s',
-                    datefmt='%Y-%d-%m %H:%M:%S', encoding="utf-8", force=True)
-
+logging.basicConfig(
+    filename=chat_chain.log_filepath,
+    level=logging.INFO,
+    format="[%(asctime)s %(levelname)s] %(message)s",
+    datefmt="%Y-%d-%m %H:%M:%S",
+    encoding="utf-8",
+    force=True,
+)
 
 
 # ----------------------------------------

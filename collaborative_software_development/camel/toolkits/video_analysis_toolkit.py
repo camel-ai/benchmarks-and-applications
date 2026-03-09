@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 # Enables postponed evaluation of annotations (for string-based type hints)
 from __future__ import annotations
@@ -77,7 +77,7 @@ from the video and transcription sources.
 
     5. Important Considerations:
         - Pay close attention to subtle differences that could distinguish \
-similar-looking species or objects 
+similar-looking species or objects
           (e.g., juveniles vs. adults, closely related species).
         - Provide concise yet complete explanations to ensure clarity.
 
@@ -152,9 +152,7 @@ class VideoAnalysisToolkit(BaseToolkit):
         try:
             self._working_directory.mkdir(parents=True, exist_ok=True)
         except OSError as e:
-            raise ValueError(
-                f"Error creating directory {self._working_directory}: {e}"
-            )
+            raise ValueError(f"Error creating directory {self._working_directory}: {e}")
 
         logger.info(f"Video will be downloaded to {self._working_directory}")
 
@@ -201,22 +199,18 @@ class VideoAnalysisToolkit(BaseToolkit):
                     os.remove(temp_file)
                     logger.debug(f"Removed temporary file: {temp_file}")
                 except OSError as e:
-                    logger.warning(
-                        f"Failed to remove temporary file {temp_file}: {e}"
-                    )
+                    logger.warning(f"Failed to remove temporary file {temp_file}: {e}")
 
         # Clean up temporary directory if needed
         if self._cleanup and os.path.exists(self._working_directory):
             try:
                 import sys
 
-                if getattr(sys, 'modules', None) is not None:
+                if getattr(sys, "modules", None) is not None:
                     import shutil
 
                     shutil.rmtree(self._working_directory)
-                    logger.debug(
-                        f"Removed temp directory: {self._working_directory}"
-                    )
+                    logger.debug(f"Removed temp directory: {self._working_directory}")
             except (ImportError, AttributeError):
                 # Skip cleanup if interpreter is shutting down
                 pass
@@ -268,9 +262,9 @@ class VideoAnalysisToolkit(BaseToolkit):
             str: Cleaned and formatted text.
         """
         # Filter irrelevant characters and noise
-        text = re.sub(r'[^\w\s,.?!:;\'"()-]', '', text)
+        text = re.sub(r'[^\w\s,.?!:;\'"()-]', "", text)
         # Remove excessive whitespace
-        text = re.sub(r'\s+', ' ', text).strip()
+        text = re.sub(r"\s+", " ", text).strip()
         return text
 
     def _extract_audio_from_video(
@@ -363,9 +357,7 @@ class VideoAnalysisToolkit(BaseToolkit):
 
         # Calculate the total number of frames to extract
         if duration <= 0 or fps <= 0:
-            logger.warning(
-                "Invalid video duration or fps, using default frame count"
-            )
+            logger.warning("Invalid video duration or fps, using default frame count")
             num_frames = 10
         else:
             num_frames = max(int(duration / frame_interval), 1)
@@ -396,9 +388,7 @@ class VideoAnalysisToolkit(BaseToolkit):
             logger.info(f"Detected {len(scenes)} scene changes")
 
             if len(scenes) > num_frames:
-                scene_indices = np.linspace(
-                    0, len(scenes) - 1, num_frames, dtype=int
-                )
+                scene_indices = np.linspace(0, len(scenes) - 1, num_frames, dtype=int)
                 selected_scenes = [scenes[i] for i in scene_indices]
             else:
                 selected_scenes = scenes
@@ -441,9 +431,7 @@ class VideoAnalysisToolkit(BaseToolkit):
                         frame = _capture_screenshot(video_path, time_sec)
                         regular_frames.append(frame)
                     except Exception as e:
-                        logger.warning(
-                            f"Failed to capture frame at {time_sec}s: {e}"
-                        )
+                        logger.warning(f"Failed to capture frame at {time_sec}s: {e}")
 
             frames_needed = num_frames - len(keyframes)
             if frames_needed > 0 and regular_frames:
@@ -459,8 +447,7 @@ class VideoAnalysisToolkit(BaseToolkit):
 
         if not keyframes:
             logger.warning(
-                "No frames extracted, falling back to simple interval"
-                "extraction"
+                "No frames extracted, falling back to simple interval" "extraction"
             )
             for i in range(
                 min(num_frames, 10)
@@ -470,23 +457,17 @@ class VideoAnalysisToolkit(BaseToolkit):
                     frame = _capture_screenshot(video_path, time_sec)
                     keyframes.append(frame)
                 except Exception as e:
-                    logger.warning(
-                        f"Failed to capture frame at {time_sec}s: {e}"
-                    )
+                    logger.warning(f"Failed to capture frame at {time_sec}s: {e}")
 
         if not keyframes:
-            error_msg = (
-                f"Failed to extract any keyframes from video: {video_path}"
-            )
+            error_msg = f"Failed to extract any keyframes from video: {video_path}"
             logger.error(error_msg)
             raise ValueError(error_msg)
 
         # Normalize image sizes
         normalized_keyframes = self._normalize_frames(keyframes)
 
-        logger.info(
-            f"Extracted and normalized {len(normalized_keyframes)} keyframes"
-        )
+        logger.info(f"Extracted and normalized {len(normalized_keyframes)} keyframes")
         return normalized_keyframes
 
     def _normalize_frames(
@@ -517,12 +498,12 @@ class VideoAnalysisToolkit(BaseToolkit):
             )
 
             # Ensure the image has a proper format
-            if resized_frame.mode != 'RGB':
-                resized_frame = resized_frame.convert('RGB')
+            if resized_frame.mode != "RGB":
+                resized_frame = resized_frame.convert("RGB")
 
             # Create a new image with explicit format
             with io.BytesIO() as buffer:
-                resized_frame.save(buffer, format='JPEG')
+                resized_frame.save(buffer, format="JPEG")
                 buffer.seek(0)
                 formatted_frame = Image.open(buffer)
                 formatted_frame.load()  # Load the image data
@@ -554,15 +535,13 @@ class VideoAnalysisToolkit(BaseToolkit):
         downloaded_video_path = None
         try:
             if is_url:
-                downloaded_video_path = (
-                    self.video_downloader_toolkit.download_video(video_path)
+                downloaded_video_path = self.video_downloader_toolkit.download_video(
+                    video_path
                 )
                 if not downloaded_video_path or not os.path.exists(
                     downloaded_video_path
                 ):
-                    raise ValueError(
-                        f"Failed to download video from {video_path}"
-                    )
+                    raise ValueError(f"Failed to download video from {video_path}")
                 video_path = downloaded_video_path
 
             if not os.path.exists(video_path):

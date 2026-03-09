@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import ast
 import asyncio
@@ -73,10 +73,10 @@ class PythonVerifier(BaseVerifier):
         self.required_packages = required_packages or []
         self.float_tolerance = float_tolerance
 
-        if os.name == 'nt':  # Windows
-            self.bin_dir = 'Scripts'
+        if os.name == "nt":  # Windows
+            self.bin_dir = "Scripts"
         else:  # Unix-like systems
-            self.bin_dir = 'bin'
+            self.bin_dir = "bin"
 
     def _cleanup_venv(self) -> None:
         r"""Clean up the virtual environment if it exists."""
@@ -96,9 +96,7 @@ class PythonVerifier(BaseVerifier):
         try:
             # Use system=True to ensure that the virtual environment uses the
             # system Python libraries
-            venv.create(
-                self.venv_path, with_pip=True, system_site_packages=True
-            )
+            venv.create(self.venv_path, with_pip=True, system_site_packages=True)
             logger.info(f"Virtual environment created at {self.venv_path}")
         except Exception as e:
             logger.error(f"Failed to create virtual environment: {e}")
@@ -129,8 +127,7 @@ class PythonVerifier(BaseVerifier):
                 raise
             except subprocess.TimeoutExpired:
                 logger.error(
-                    f"Package installation timed out "
-                    f"after {self._timeout} seconds"
+                    f"Package installation timed out " f"after {self._timeout} seconds"
                 )
                 self._cleanup_venv()
                 raise
@@ -149,9 +146,7 @@ class PythonVerifier(BaseVerifier):
                 capture_output=True,
                 timeout=self._timeout,
             )
-            logger.info(
-                f"[UV] Virtual environment created at {self.venv_path}"
-            )
+            logger.info(f"[UV] Virtual environment created at {self.venv_path}")
         except subprocess.CalledProcessError as e:
             logger.error(
                 "[UV] Failed to create virtual environment:\n"
@@ -171,7 +166,7 @@ class PythonVerifier(BaseVerifier):
             venv_python = os.path.join(
                 self.venv_path,
                 self.bin_dir,
-                "python.exe" if os.name == 'nt' else "python",
+                "python.exe" if os.name == "nt" else "python",
             )
             try:
                 subprocess.run(
@@ -279,8 +274,7 @@ class PythonVerifier(BaseVerifier):
                         error_message=(
                             "Values not equal"
                             + (
-                                " (with float tolerance "
-                                f"{self.float_tolerance})"
+                                " (with float tolerance " f"{self.float_tolerance})"
                                 if self.float_tolerance is not None
                                 else ""
                             )
@@ -299,7 +293,7 @@ class PythonVerifier(BaseVerifier):
         venv_python = os.path.join(
             self.venv_path,
             self.bin_dir,
-            "python.exe" if os.name == 'nt' else "python",
+            "python.exe" if os.name == "nt" else "python",
         )
         if not os.path.exists(venv_python):
             return VerificationResult(
@@ -334,8 +328,7 @@ class PythonVerifier(BaseVerifier):
                         return VerificationResult(
                             status=VerificationOutcome.ERROR,
                             result="",
-                            error_message="Ground truth evaluation error:"
-                            f"{e}",
+                            error_message="Ground truth evaluation error:" f"{e}",
                         )
                     if self.float_tolerance is not None:
                         equal = self._is_equal_with_tolerance(sol_val, gt_val)
@@ -350,8 +343,7 @@ class PythonVerifier(BaseVerifier):
                         return VerificationResult(
                             status=VerificationOutcome.FAILURE,
                             result=sol_out,
-                            error_message=f"Output mismatch: {sol_val} "
-                            f"!= {gt_val}",
+                            error_message=f"Output mismatch: {sol_val} " f"!= {gt_val}",
                         )
                 else:
                     # Fallback: string comparison
@@ -385,9 +377,7 @@ class PythonVerifier(BaseVerifier):
                 error_message=f"Unexpected error: {e}",
             )
 
-    async def _run_code_block(
-        self, code: str, venv_path: str
-    ) -> Tuple[str, str, int]:
+    async def _run_code_block(self, code: str, venv_path: str) -> Tuple[str, str, int]:
         r"""Executes a block of Python code in the virtual environment.
 
         The code is written to a temporary file, executed using the Python
@@ -404,9 +394,7 @@ class PythonVerifier(BaseVerifier):
             stderr output, and return code from the executed script.
         """
         # No longer checking for expressions since they're handled separately
-        with tempfile.NamedTemporaryFile(
-            "w+", suffix=".py", delete=False
-        ) as tmp:
+        with tempfile.NamedTemporaryFile("w+", suffix=".py", delete=False) as tmp:
             tmp.write(code)
             tmp_path = tmp.name
 
@@ -445,7 +433,7 @@ class PythonVerifier(BaseVerifier):
         try:
             # First try parsing as an expression - this is more reliable than
             # starting with literal_eval
-            tree = ast.parse(code.strip(), mode='eval')
+            tree = ast.parse(code.strip(), mode="eval")
             # Check if it's a function call (like print()) - these should not
             # be treated as expressions
             if isinstance(tree.body, ast.Call):
@@ -486,9 +474,7 @@ class PythonVerifier(BaseVerifier):
             RuntimeError: If float tolerance is not set (i.e., None).
         """
         if self.float_tolerance is None:
-            raise RuntimeError(
-                "Can't compare with tolerance if tolerance is None."
-            )
+            raise RuntimeError("Can't compare with tolerance if tolerance is None.")
         if isinstance(a, (int, float)) and isinstance(b, (int, float)):
             return abs(float(a) - float(b)) <= self.float_tolerance
         if isinstance(a, list) and isinstance(b, list):
@@ -521,7 +507,6 @@ class PythonVerifier(BaseVerifier):
                 return False
             return all(self._is_equal_with_tolerance(a[k], b[k]) for k in a)
         logger.warning(
-            f"Falling back to simple comparison without "
-            f"tolerance for {a} and {b}."
+            f"Falling back to simple comparison without " f"tolerance for {a} and {b}."
         )
         return a == b  # fallback

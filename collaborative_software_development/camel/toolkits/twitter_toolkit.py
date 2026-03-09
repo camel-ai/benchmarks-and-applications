@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import datetime
 import os
 from http import HTTPStatus
@@ -332,20 +332,18 @@ def _get_user_info(username: Optional[str] = None) -> str:
     for key in user_info_keys:
         if not (value := user_info.get(key)):
             continue
-        new_key = key.replace('_', ' ').capitalize()
+        new_key = key.replace("_", " ").capitalize()
         user_report_entries.append(f"{new_key}: {value}")
 
     if "created_at" in user_info:
         created_at = datetime.datetime.strptime(
             user_info["created_at"], "%Y-%m-%dT%H:%M:%S.%fZ"
         )
-        date_str = created_at.strftime('%B %d, %Y at %H:%M:%S')
+        date_str = created_at.strftime("%B %d, %Y at %H:%M:%S")
         user_report_entries.append(f"Account created at: {date_str}")
 
     protection_status = "private" if user_info["protected"] else "public"
-    user_report_entries.append(
-        f"Protected: This user's Tweets are {protection_status}"
-    )
+    user_report_entries.append(f"Protected: This user's Tweets are {protection_status}")
 
     verification_messages = {
         "blue": (
@@ -379,9 +377,7 @@ def _get_user_info(username: Optional[str] = None) -> str:
         )
 
     if "pinned_tweet_id" in user_info:
-        user_report_entries.append(
-            f"Pinned tweet ID: {user_info['pinned_tweet_id']}"
-        )
+        user_report_entries.append(f"Pinned tweet ID: {user_info['pinned_tweet_id']}")
 
     if "created_at" in pinned_tweet and "text" in pinned_tweet:
         tweet_created_at = datetime.datetime.strptime(

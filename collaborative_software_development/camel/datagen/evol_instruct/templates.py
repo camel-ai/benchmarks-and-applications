@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -108,29 +108,29 @@ class EvolInstructTemplates(BaseEvolInstructTemplates):
 
     # Sub-method instructions (following the eva paper setting)
     IN_BREADTH_KEYS = [
-        'persona',
-        'shift-in',
-        'shift-out',
-        'mix',
-        'abstract',
+        "persona",
+        "shift-in",
+        "shift-out",
+        "mix",
+        "abstract",
     ]
 
     IN_DEPTH_KEYS = [
-        'constraints',
-        'deepening',
-        'concretizing',
-        'reasoning',
-        'expansion',
+        "constraints",
+        "deepening",
+        "concretizing",
+        "reasoning",
+        "expansion",
     ]
 
     STRATEGY = {
         "IN-DEPTH": {
-            'meta_instruction': INST_IN_DEPTH,
-            'methods': IN_DEPTH_KEYS,
+            "meta_instruction": INST_IN_DEPTH,
+            "methods": IN_DEPTH_KEYS,
         },
         "IN-BREADTH": {
-            'meta_instruction': INST_IN_BREADTH,
-            'methods': IN_BREADTH_KEYS,
+            "meta_instruction": INST_IN_BREADTH,
+            "methods": IN_BREADTH_KEYS,
         },
     }
 
@@ -231,38 +231,38 @@ difficult solely because lengthy computations increase solving time.
     EVOL_METHODS = {
         "constraints": """
 Add one or more significant constraints or requirements into the
-'#Given Prompt#'. The added constraints must meaningfully alter how the model 
-would respond. For example, specify additional rules, contexts, or limitations 
-that demand creative adjustments. This method should make the problem more 
-challenging in the reasoning and the solution of it should be clever and 
+'#Given Prompt#'. The added constraints must meaningfully alter how the model
+would respond. For example, specify additional rules, contexts, or limitations
+that demand creative adjustments. This method should make the problem more
+challenging in the reasoning and the solution of it should be clever and
 elegant.
 """,
         "deepening": """
-Increase the difficulty of the #Given Prompt# by integrating additional layers 
-of reasoning and rigor. Refine the problem so that all added difficulty is 
-consolidated into a single coherent question requiring one final answer, 
+Increase the difficulty of the #Given Prompt# by integrating additional layers
+of reasoning and rigor. Refine the problem so that all added difficulty is
+consolidated into a single coherent question requiring one final answer,
 avoiding fragmentation into multiple sub-problems.
 """,
         "expansion": """
-Expand the #Given Prompt# by incorporating additional perspectives or layers 
-of complexity into the problem statement. Ensure that the revised problem 
-remains a single, unified question with one final answer, rather than a 
+Expand the #Given Prompt# by incorporating additional perspectives or layers
+of complexity into the problem statement. Ensure that the revised problem
+remains a single, unified question with one final answer, rather than a
 series of separate sub-questions.
 """,
         "condense": """
-Reformulate the given math problem into a well-structured and formally stated 
-mathematical question. Remove unnecessary instructions, explanations, or hints. 
-If the given problem contains several sub-questions, make necessary changes 
-to let the problem could be answered with one number or one expression by 
+Reformulate the given math problem into a well-structured and formally stated
+mathematical question. Remove unnecessary instructions, explanations, or hints.
+If the given problem contains several sub-questions, make necessary changes
+to let the problem could be answered with one number or one expression by
 removing the sub-questions or combining them into one.
 """,
     }
 
-    IN_DEPTH_KEYS = ['constraints', 'deepening', 'expansion']
+    IN_DEPTH_KEYS = ["constraints", "deepening", "expansion"]
 
     STRATEGY = {
         "IN-DEPTH": {
-            'meta_instruction': INST_IN_DEPTH,
-            'methods': IN_DEPTH_KEYS,
+            "meta_instruction": INST_IN_DEPTH,
+            "methods": IN_DEPTH_KEYS,
         },
     }

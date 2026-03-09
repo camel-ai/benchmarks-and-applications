@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from typing import List, Optional, cast
 
@@ -80,7 +80,7 @@ class NotionToolkit(BaseToolkit):
 
     @api_keys_required(
         [
-            ("notion_token", 'NOTION_TOKEN'),
+            ("notion_token", "NOTION_TOKEN"),
         ]
     )
     def __init__(
@@ -125,9 +125,7 @@ class NotionToolkit(BaseToolkit):
             {
                 "type": user["type"],
                 "name": user["name"],
-                "workspace": user.get(user.get("type"), {}).get(
-                    "workspace_name", ""
-                ),
+                "workspace": user.get(user.get("type"), {}).get("workspace_name", ""),
             }
             for user in all_users_info
         ]
@@ -222,9 +220,7 @@ class NotionToolkit(BaseToolkit):
         # Get rich text for supported block types
         if block.get(block.get("type"), {}).get("rich_text"):
             # Empty string if it's an empty line
-            text = get_plain_text_from_rich_text(
-                block[block["type"]]["rich_text"]
-            )
+            text = get_plain_text_from_rich_text(block[block["type"]]["rich_text"])
         else:
             # Handle block types by case
             block_type = block.get("type")
@@ -253,10 +249,7 @@ class NotionToolkit(BaseToolkit):
                         """
                     )
                 else:
-                    text = (
-                        "Source sync block that another"
-                        + "blocked is synced with."
-                    )
+                    text = "Source sync block that another" + "blocked is synced with."
             elif block_type == "table":
                 text = f"Table width: {block['table']['table_width']}"
                 # Fetch children for full table data

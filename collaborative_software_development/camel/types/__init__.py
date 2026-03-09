@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from .enums import (
     AudioModelType,
     EmbeddingModelType,
@@ -54,39 +54,39 @@ from .openai_types import (
 from .unified_model_type import UnifiedModelType
 
 __all__ = [
-    'RoleType',
-    'ModelType',
-    'TaskType',
-    'TerminationMode',
-    'OpenAIBackendRole',
-    'EmbeddingModelType',
-    'VectorDistance',
-    'StorageType',
-    'Choice',
-    'ChatCompletion',
-    'ChatCompletionChunk',
-    'ChatCompletionMessage',
-    'ChatCompletionMessageParam',
-    'ChatCompletionSystemMessageParam',
-    'ChatCompletionUserMessageParam',
-    'ChatCompletionAssistantMessageParam',
-    'ChatCompletionToolMessageParam',
-    'ChatCompletionMessageFunctionToolCall',
-    'CompletionUsage',
-    'OpenAIImageType',
-    'OpenAIVisionDetailType',
-    'OpenAPIName',
-    'ModelPlatformType',
-    'AudioModelType',
-    'VoiceType',
-    'UnifiedModelType',
-    'ParsedChatCompletion',
-    'HuggingFaceRepoType',
-    'GeminiEmbeddingTaskType',
-    'NOT_GIVEN',
-    'NotGiven',
-    'BaseMCPRegistryConfig',
-    'MCPRegistryType',
-    'SmitheryRegistryConfig',
-    'ACIRegistryConfig',
+    "RoleType",
+    "ModelType",
+    "TaskType",
+    "TerminationMode",
+    "OpenAIBackendRole",
+    "EmbeddingModelType",
+    "VectorDistance",
+    "StorageType",
+    "Choice",
+    "ChatCompletion",
+    "ChatCompletionChunk",
+    "ChatCompletionMessage",
+    "ChatCompletionMessageParam",
+    "ChatCompletionSystemMessageParam",
+    "ChatCompletionUserMessageParam",
+    "ChatCompletionAssistantMessageParam",
+    "ChatCompletionToolMessageParam",
+    "ChatCompletionMessageFunctionToolCall",
+    "CompletionUsage",
+    "OpenAIImageType",
+    "OpenAIVisionDetailType",
+    "OpenAPIName",
+    "ModelPlatformType",
+    "AudioModelType",
+    "VoiceType",
+    "UnifiedModelType",
+    "ParsedChatCompletion",
+    "HuggingFaceRepoType",
+    "GeminiEmbeddingTaskType",
+    "NOT_GIVEN",
+    "NotGiven",
+    "BaseMCPRegistryConfig",
+    "MCPRegistryType",
+    "SmitheryRegistryConfig",
+    "ACIRegistryConfig",
 ]

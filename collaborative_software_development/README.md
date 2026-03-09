@@ -1,4 +1,4 @@
-# chatdev_reproduction
+# collaborative_software_development
 
 Reproduction package for ChatDev-style multi-agent software generation workflows based on CAMEL.
 
@@ -9,20 +9,20 @@ Reproduction package for ChatDev-style multi-agent software generation workflows
 ```bash
 git clone --filter=blob:none --sparse https://github.com/camel-ai/benchmarks_and_applications.git
 cd benchmarks_and_applications
-git sparse-checkout set chatdev_reproduction
+git sparse-checkout set collaborative_software_development
 ```
 
 ### Create environment and install dependencies
 
 ```bash
-cd chatdev_reproduction
+cd collaborative_software_development
 uv venv .venv
 uv sync
 ```
 
 ### Configure environment variables
 
-Create a local `.env` file from `chatdev_reproduction/.env.example` and fill:
+Create a local `.env` file from `collaborative_software_development/.env.example` and fill:
 
 - `OPENAI_API_KEY` (required)
 - `OPENAI_API_BASE_URL` (optional, for OpenAI-compatible endpoints)
@@ -34,7 +34,7 @@ Create a local `.env` file from `chatdev_reproduction/.env.example` and fill:
 Use the following command to initiate generation, replacing placeholders:
 
 ```bash
-cd chatdev_reproduction
+cd collaborative_software_development
 uv run python run.py --task "[description_of_your_idea]" --name "[project_name]"
 ```
 
@@ -55,7 +55,7 @@ python main.py
 - Evaluate generated projects:
 
 ```bash
-cd chatdev_reproduction
+cd collaborative_software_development
 uv run python chatdev/eval_quality.py --warehouse-root "<path_to_warehouse>"
 ```
 

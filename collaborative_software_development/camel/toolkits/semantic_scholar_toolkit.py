@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 from typing import List, Optional
@@ -239,7 +239,7 @@ class SemanticScholarToolkit(BaseToolkit):
             response.raise_for_status()
             papers = response.json()
             if save_to_file:
-                with open('recommended_papers.json', 'w') as output:
+                with open("recommended_papers.json", "w") as output:
                     json.dump(papers, output, ensure_ascii=False)
             return papers
         except requests.exceptions.RequestException as e:
@@ -283,7 +283,7 @@ class SemanticScholarToolkit(BaseToolkit):
             response.raise_for_status()
             response_data = response.json()
             if save_to_file:
-                with open('author_information.json', 'w') as output:
+                with open("author_information.json", "w") as output:
                     json.dump(response_data, output, ensure_ascii=False)
             return response_data
         except requests.exceptions.RequestException as e:

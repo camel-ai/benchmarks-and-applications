@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 import io
@@ -134,7 +134,7 @@ Please find the final answer, or give valuable insights and founds (e.g. if prev
 
 TASK_PLANNING_PROMPT_TEMPLATE = """
 <task>{task_prompt}</task>
-According to the problem above, if we use browser interaction, what is the general process of the interaction after visiting the webpage `{start_url}`? 
+According to the problem above, if we use browser interaction, what is the general process of the interaction after visiting the webpage `{start_url}`?
 
 Please note that it can be viewed as Partially Observable MDP. Do not over-confident about your plan.
 Please first restate the task in detail, and then provide a detailed plan to solve the task.
@@ -156,7 +156,7 @@ Now please carefully examine the current task planning schema, and our history a
 
 Your output should be in json format, including the following fields:
 - `if_need_replan`: bool, A boolean value indicating whether the task needs to be fundamentally replanned.
-- `replanned_schema`: str, The replanned schema for the task, which should not be changed too much compared with the original one. If the task does not need to be replanned, the value should be an empty string. 
+- `replanned_schema`: str, The replanned schema for the task, which should not be changed too much compared with the original one. If the task does not need to be replanned, the value should be an empty string.
 """  # noqa: E501
 
 AVAILABLE_ACTIONS_PROMPT = """
@@ -195,9 +195,9 @@ current webpage which contains video, e.g. youtube websites.
 """
 
 ACTION_WITH_FEEDBACK_LIST = [
-    'ask_question_about_video',
-    'download_file_id',
-    'find_text_on_page',
+    "ask_question_about_video",
+    "download_file_id",
+    "find_text_on_page",
 ]
 
 
@@ -243,9 +243,7 @@ def _get_str(d: Any, k: str) -> str:
     val = d[k]
     if isinstance(val, str):
         return val
-    raise TypeError(
-        f"Expected a string for key '{k}', but got {type(val).__name__}"
-    )
+    raise TypeError(f"Expected a string for key '{k}', but got {type(val).__name__}")
 
 
 def _get_number(d: Any, k: str) -> Union[int, float]:
@@ -254,8 +252,7 @@ def _get_number(d: Any, k: str) -> Union[int, float]:
     if isinstance(val, (int, float)):
         return val
     raise TypeError(
-        f"Expected a number (int/float) for key "
-        f"'{k}', but got {type(val).__name__}"
+        f"Expected a number (int/float) for key " f"'{k}', but got {type(val).__name__}"
     )
 
 
@@ -264,9 +261,7 @@ def _get_bool(d: Any, k: str) -> bool:
     val = d[k]
     if isinstance(val, bool):
         return val
-    raise TypeError(
-        f"Expected a boolean for key '{k}', but got {type(val).__name__}"
-    )
+    raise TypeError(f"Expected a boolean for key '{k}', but got {type(val).__name__}")
 
 
 def _parse_json_output(
@@ -274,7 +269,7 @@ def _parse_json_output(
 ) -> Dict[str, Any]:  # Added logger argument
     r"""Extract JSON output from a string."""
 
-    markdown_pattern = r'```(?:json)?\\s*(.*?)\\s*```'
+    markdown_pattern = r"```(?:json)?\\s*(.*?)\\s*```"
     markdown_match = re.search(markdown_pattern, text, re.DOTALL)
     if markdown_match:
         text = markdown_match.group(1).strip()
@@ -292,17 +287,13 @@ def _parse_json_output(
             # single quotes
             # This is a simplified fix, more robust parsing might be needed
             # for complex cases
-            fixed_text = re.sub(
-                r"(\w+)(?=\s*:)", r'"\1"', text
-            )  # Add quotes to keys
+            fixed_text = re.sub(r"(\w+)(?=\s*:)", r'"\1"', text)  # Add quotes to keys
             fixed_text = fixed_text.replace("'", '"')  # Replace single quotes
             # with double
             # Handle boolean values not in lowercase
+            fixed_text = re.sub(r":\s*True", ": true", fixed_text, flags=re.IGNORECASE)
             fixed_text = re.sub(
-                r':\s*True', ': true', fixed_text, flags=re.IGNORECASE
-            )
-            fixed_text = re.sub(
-                r':\s*False', ': false', fixed_text, flags=re.IGNORECASE
+                r":\s*False", ": false", fixed_text, flags=re.IGNORECASE
             )
             # Remove trailing commas
             fixed_text = re.sub(r",\s*([\}\]])", r"\1", fixed_text)
@@ -343,8 +334,7 @@ def _parse_json_output(
                     return result
 
                 logger.warning(
-                    f"Failed to parse JSON output after multiple attempts: "
-                    f"{text}"
+                    f"Failed to parse JSON output after multiple attempts: " f"{text}"
                 )
                 return {}
             except Exception as e:
@@ -378,9 +368,7 @@ def dom_rectangle_from_dict(rect: Dict[str, Any]) -> DOMRectangle:
 def interactive_region_from_dict(region: Dict[str, Any]) -> InteractiveRegion:
     r"""Create an :class:`InteractiveRegion` object from a dictionary."""
     typed_rects: List[DOMRectangle] = []
-    for rect_data in region[
-        "rects"
-    ]:  # Renamed rect to rect_data to avoid conflict
+    for rect_data in region["rects"]:  # Renamed rect to rect_data to avoid conflict
         typed_rects.append(dom_rectangle_from_dict(rect_data))
 
     return InteractiveRegion(
@@ -420,9 +408,7 @@ def add_set_of_mark(
         screenshot = io.BytesIO(screenshot)
 
     image = Image.open(cast(BinaryIO, screenshot))
-    comp, visible_rects, rects_above, rects_below = _add_set_of_mark(
-        image, ROIs
-    )
+    comp, visible_rects, rects_above, rects_below = _add_set_of_mark(image, ROIs)
     image.close()
     return comp, visible_rects, rects_above, rects_below
 
@@ -454,11 +440,7 @@ def _add_set_of_mark(
     for r_key in ROIs:  # Renamed r to r_key
         for rect_item in ROIs[r_key]["rects"]:  # Renamed rect to rect_item
             # Empty rectangles
-            if (
-                not rect_item
-                or rect_item["width"] == 0
-                or rect_item["height"] == 0
-            ):
+            if not rect_item or rect_item["width"] == 0 or rect_item["height"] == 0:
                 continue
 
             # TODO: add scroll left and right?
@@ -509,9 +491,7 @@ def _draw_roi(
         label_location = (rect["right"], rect["bottom"])
         label_anchor = "rt"
 
-    draw.rectangle(
-        roi, outline=color, fill=(color[0], color[1], color[2], 48), width=2
-    )
+    draw.rectangle(roi, outline=color, fill=(color[0], color[1], color[2], 48), width=2)
 
     bbox = draw.textbbox(
         label_location,

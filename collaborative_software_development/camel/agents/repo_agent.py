@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import time
 from enum import Enum, auto
 from string import Template
@@ -122,9 +122,7 @@ class RepoAgent(ChatAgent):
     def __init__(
         self,
         vector_retriever: VectorRetriever,
-        system_message: Optional[
-            str
-        ] = "You are a code assistant with repo context.",
+        system_message: Optional[str] = "You are a code assistant with repo context.",
         repo_paths: Optional[List[str]] = None,
         model: Optional[BaseModelBackend] = None,
         max_context_tokens: int = 2000,
@@ -309,14 +307,11 @@ class RepoAgent(ChatAgent):
                     if isinstance(file_obj, list):
                         if not file_obj:  # Skip empty lists
                             continue
-                        file_obj = file_obj[
-                            0
-                        ]  # Take the first item if it's a list
+                        file_obj = file_obj[0]  # Take the first item if it's a list
 
                     if getattr(file_obj, "encoding", None) != "base64":
                         logger.warning(
-                            f"Skipping file with unsupported "
-                            f"encoding: {file.path}"
+                            f"Skipping file with unsupported " f"encoding: {file.path}"
                         )
                         continue
 
@@ -328,8 +323,7 @@ class RepoAgent(ChatAgent):
                         continue
                     except Exception as e:
                         logger.error(
-                            f"Failed to decode file content at "
-                            f"{file.path}: {e}"
+                            f"Failed to decode file content at " f"{file.path}: {e}"
                         )
                         continue
 
@@ -379,9 +373,7 @@ class RepoAgent(ChatAgent):
         ]
         self.full_text = self.prompt_template.safe_substitute(
             type="Repository",
-            repo="\n".join(
-                f"{repo['path']}\n{repo['content']}" for repo in repo_texts
-            ),
+            repo="\n".join(f"{repo['path']}\n{repo['content']}" for repo in repo_texts),
         )
 
     def add_repositories(self, repo_urls: List[str]):
@@ -447,10 +439,7 @@ class RepoAgent(ChatAgent):
         r"""Overrides `ChatAgent.step()` to first retrieve relevant context
         from the vector store before passing the input to the language model.
         """
-        if (
-            self.processing_mode == ProcessingMode.RAG
-            and self.vector_retriever
-        ):
+        if self.processing_mode == ProcessingMode.RAG and self.vector_retriever:
             if isinstance(input_message, BaseMessage):
                 user_query = input_message.content
             else:
@@ -471,9 +460,7 @@ class RepoAgent(ChatAgent):
                         if file_path not in paths:
                             retrieved_content.append(
                                 {
-                                    "content": self.search_by_file_path(
-                                        file_path
-                                    ),
+                                    "content": self.search_by_file_path(file_path),
                                     "similarity": record["similarity score"],
                                 }
                             )
@@ -503,9 +490,7 @@ class RepoAgent(ChatAgent):
                 except Exception:
                     if attempt < retries - 1:
                         sleep_time = 2**attempt
-                        logger.info(
-                            f"Retrying qdrant query in {sleep_time} seconds..."
-                        )
+                        logger.info(f"Retrying qdrant query in {sleep_time} seconds...")
                         time.sleep(sleep_time)
                     else:
                         logger.error(
@@ -561,9 +546,7 @@ class RepoAgent(ChatAgent):
                 with_vectors=False,
             )
         except Exception as e:
-            logger.error(
-                f"Error during database initialization or scroll: {e}"
-            )
+            logger.error(f"Error during database initialization or scroll: {e}")
             raise Exception(e)
 
         results = []

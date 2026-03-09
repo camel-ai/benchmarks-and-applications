@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from typing import Any, Dict, List, Optional, Union, cast
 
@@ -71,9 +71,7 @@ class PubMedToolkit(BaseToolkit):
                 response.raise_for_status()
 
                 if not response.text:
-                    logger.warning(
-                        f"Empty response from PubMed API: {endpoint}"
-                    )
+                    logger.warning(f"Empty response from PubMed API: {endpoint}")
                     return None
 
                 return response.json()
@@ -181,9 +179,7 @@ class PubMedToolkit(BaseToolkit):
         summary_data = self._make_request("esummary.fcgi", summary_params)
 
         if not summary_data or "result" not in summary_data:
-            logger.error(
-                f"Failed to retrieve paper details for ID: {paper_id}"
-            )
+            logger.error(f"Failed to retrieve paper details for ID: {paper_id}")
             return None
 
         paper_data = summary_data["result"][str(paper_id)]
@@ -212,13 +208,9 @@ class PubMedToolkit(BaseToolkit):
             ref_data = self._make_request("elink.fcgi", ref_params)
             if ref_data and "linksets" in ref_data:
                 try:
-                    references = ref_data["linksets"][0]["linksetdbs"][0][
-                        "links"
-                    ]
+                    references = ref_data["linksets"][0]["linksetdbs"][0]["links"]
                 except (KeyError, IndexError):
-                    logger.warning(
-                        f"No references found for paper ID: {paper_id}"
-                    )
+                    logger.warning(f"No references found for paper ID: {paper_id}")
 
         return cast(
             Dict[str, Any],
@@ -255,15 +247,11 @@ class PubMedToolkit(BaseToolkit):
         }
 
         try:
-            response = requests.get(
-                f"{self.BASE_URL}/efetch.fcgi", params=params
-            )
+            response = requests.get(f"{self.BASE_URL}/efetch.fcgi", params=params)
             response.raise_for_status()
             return response.text.strip()
         except requests.exceptions.RequestException as e:
-            logger.error(
-                f"Failed to retrieve abstract for ID {paper_id}: {e!s}"
-            )
+            logger.error(f"Failed to retrieve abstract for ID {paper_id}: {e!s}")
             return ""
 
     def get_citation_count(self, paper_id: Union[str, int]) -> int:
@@ -320,9 +308,7 @@ class PubMedToolkit(BaseToolkit):
             return []
 
         try:
-            related_ids = data["linksets"][0]["linksetdbs"][0]["links"][
-                :max_results
-            ]
+            related_ids = data["linksets"][0]["linksetdbs"][0]["links"][:max_results]
             related_papers: List[Dict[str, Any]] = []
 
             for pid in related_ids:

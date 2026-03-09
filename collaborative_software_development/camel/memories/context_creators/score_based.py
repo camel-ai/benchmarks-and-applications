@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from collections import defaultdict
 from typing import Dict, List, Optional, Tuple
 
@@ -48,9 +48,7 @@ class ScoreBasedContextCreator(BaseContextCreator):
             generated context.
     """
 
-    def __init__(
-        self, token_counter: BaseTokenCounter, token_limit: int
-    ) -> None:
+    def __init__(self, token_counter: BaseTokenCounter, token_limit: int) -> None:
         self._token_counter = token_counter
         self._token_limit = token_limit
 
@@ -113,10 +111,7 @@ class ScoreBasedContextCreator(BaseContextCreator):
 
         # Process non-system messages with deduplication
         for idx, record in enumerate(records):
-            if (
-                record.memory_record.role_at_backend
-                == OpenAIBackendRole.SYSTEM
-            ):
+            if record.memory_record.role_at_backend == OpenAIBackendRole.SYSTEM:
                 continue
             if record.memory_record.uuid in seen_uuids:
                 continue
@@ -147,9 +142,7 @@ class ScoreBasedContextCreator(BaseContextCreator):
         # 5. Early Return if Within Limit
         # ======================
         if total_tokens <= self.token_limit:
-            sorted_units = sorted(
-                regular_units, key=self._conversation_sort_key
-            )
+            sorted_units = sorted(regular_units, key=self._conversation_sort_key)
             return self._assemble_output(sorted_units, system_unit)
 
         # ======================
@@ -161,9 +154,7 @@ class ScoreBasedContextCreator(BaseContextCreator):
 
         # Log only after truncation is actually performed so that both
         # the original and the final token counts are visible.
-        tokens_after = system_tokens + sum(
-            u.num_tokens for u in remaining_units
-        )
+        tokens_after = system_tokens + sum(u.num_tokens for u in remaining_units)
         logger.warning(
             "Context truncation performed: "
             f"before={total_tokens}, after={tokens_after}, "
@@ -207,7 +198,7 @@ class ScoreBasedContextCreator(BaseContextCreator):
         for unit in units:
             # FunctionCallingMessage stores tool_call_id.
             message = unit.record.memory_record.message
-            tool_call_id = getattr(message, 'tool_call_id', None)
+            tool_call_id = getattr(message, "tool_call_id", None)
 
             if tool_call_id:
                 tool_call_groups[tool_call_id].append(unit)
@@ -321,23 +312,16 @@ class ScoreBasedContextCreator(BaseContextCreator):
                     continue
 
                 # Check if we can at least fit the request.
-                if (
-                    current_tokens + request_unit.num_tokens
-                    <= self.token_limit
-                ):
+                if current_tokens + request_unit.num_tokens <= self.token_limit:
                     units_to_add = [request_unit]
                     tokens_to_add = request_unit.num_tokens
 
                     # Sort responses by timestamp to add newest chunks first
-                    response_units.sort(
-                        key=lambda u: u.record.timestamp, reverse=True
-                    )
+                    response_units.sort(key=lambda u: u.record.timestamp, reverse=True)
 
                     for resp_unit in response_units:
                         if (
-                            current_tokens
-                            + tokens_to_add
-                            + resp_unit.num_tokens
+                            current_tokens + tokens_to_add + resp_unit.num_tokens
                             <= self.token_limit
                         ):
                             units_to_add.append(resp_unit)
@@ -370,10 +354,7 @@ class ScoreBasedContextCreator(BaseContextCreator):
             return None, []
 
         first_record = records[0]
-        if (
-            first_record.memory_record.role_at_backend
-            != OpenAIBackendRole.SYSTEM
-        ):
+        if first_record.memory_record.role_at_backend != OpenAIBackendRole.SYSTEM:
             return None, []
 
         message = first_record.memory_record.to_openai_message()
@@ -385,9 +366,7 @@ class ScoreBasedContextCreator(BaseContextCreator):
         )
         return system_message_unit, []
 
-    def _conversation_sort_key(
-        self, unit: _ContextUnit
-    ) -> Tuple[float, float]:
+    def _conversation_sort_key(self, unit: _ContextUnit) -> Tuple[float, float]:
         r"""Defines the sorting key for assembling the final output.
 
         Sorting priority:
@@ -428,9 +407,7 @@ class ScoreBasedContextCreator(BaseContextCreator):
 
         # Add system message first if present
         if system_unit:
-            messages.append(
-                system_unit.record.memory_record.to_openai_message()
-            )
+            messages.append(system_unit.record.memory_record.to_openai_message())
             total_tokens += system_unit.num_tokens
 
         # Add sorted regular messages

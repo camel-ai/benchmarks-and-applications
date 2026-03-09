@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import base64
 import os
 from typing import Any, List, Optional, Union
@@ -93,10 +93,10 @@ class OpenAIAudioModels(BaseAudioModel):
                 while input:
                     if len(input) <= max_chunk_size:
                         chunk = input
-                        input = ''
+                        input = ""
                     else:
                         # Find the nearest period before the chunk size limit
-                        while input[max_chunk_size - 1] != '.':
+                        while input[max_chunk_size - 1] != ".":
                             max_chunk_size -= 1
 
                         chunk = input[:max_chunk_size]
@@ -111,9 +111,7 @@ class OpenAIAudioModels(BaseAudioModel):
                     if storage_path:
                         try:
                             # Create a new storage path for each chunk
-                            file_name, file_extension = os.path.splitext(
-                                storage_path
-                            )
+                            file_name, file_extension = os.path.splitext(storage_path)
                             new_storage_path = (
                                 f"{file_name}_{chunk_index}{file_extension}"
                             )
@@ -122,9 +120,7 @@ class OpenAIAudioModels(BaseAudioModel):
                             response.write_to_file(new_storage_path)
                             chunk_index += 1
                         except Exception as e:
-                            raise Exception(
-                                "Error during writing the file"
-                            ) from e
+                            raise Exception("Error during writing the file") from e
 
                     audio_chunks.append(response)
                 return audio_chunks
@@ -150,9 +146,7 @@ class OpenAIAudioModels(BaseAudioModel):
         except Exception as e:
             raise Exception("Error during TTS API call") from e
 
-    def _split_audio(
-        self, audio_file_path: str, chunk_size_mb: int = 24
-    ) -> list:
+    def _split_audio(self, audio_file_path: str, chunk_size_mb: int = 24) -> list:
         r"""Split the audio file into smaller chunks. Since the Whisper API
         only supports files that are less than 25 MB.
 
@@ -249,10 +243,8 @@ class OpenAIAudioModels(BaseAudioModel):
                         )
                         texts.append(translation.text)
                     else:
-                        transcription = (
-                            self._client.audio.transcriptions.create(
-                                model="whisper-1", file=audio_data, **kwargs
-                            )
+                        transcription = self._client.audio.transcriptions.create(
+                            model="whisper-1", file=audio_data, **kwargs
                         )
                         texts.append(transcription.text)
                     os.remove(chunk_path)  # Delete temporary chunk file
@@ -302,7 +294,7 @@ class OpenAIAudioModels(BaseAudioModel):
             with open(audio_file_path, "rb") as audio_file:
                 audio_data = audio_file.read()
 
-            encoded_string = base64.b64encode(audio_data).decode('utf-8')
+            encoded_string = base64.b64encode(audio_data).decode("utf-8")
 
             # Get file format
             file_suffix = os.path.splitext(audio_file_path)[1]
@@ -341,6 +333,4 @@ class OpenAIAudioModels(BaseAudioModel):
             response = str(completion.choices[0].message.content)
             return response
         except Exception as e:
-            raise Exception(
-                "Error during audio question answering API call"
-            ) from e
+            raise Exception("Error during audio question answering API call") from e

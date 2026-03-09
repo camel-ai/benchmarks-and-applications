@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import warnings
 from typing import List, Optional
@@ -106,7 +106,7 @@ class ChatHistoryMemory(AgentMemory):
 
         # Identify indices of tool-related messages
         for i, record in enumerate(record_dicts):
-            role = record.get('role_at_backend')
+            role = record.get("role_at_backend")
 
             # Mark FUNCTION messages for removal
             if role == OpenAIBackendRole.FUNCTION.value:
@@ -116,8 +116,8 @@ class ChatHistoryMemory(AgentMemory):
                 indices_to_remove.append(i)
             # Mark ASSISTANT messages with tool_calls for removal
             elif role == OpenAIBackendRole.ASSISTANT.value:
-                meta_dict = record.get('meta_dict', {})
-                if meta_dict and 'tool_calls' in meta_dict:
+                meta_dict = record.get("meta_dict", {})
+                if meta_dict and "tool_calls" in meta_dict:
                     indices_to_remove.append(i)
 
         # Remove records in-place

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 import asyncio
@@ -128,7 +128,7 @@ SIMPLE_FORMAT_PROMPT = TextPrompt(
     textwrap.dedent(
         """\
         Please format the following content:
-        
+
         {content}
         """
     )
@@ -263,9 +263,7 @@ class AsyncStreamingChatAgentResponse:
     both awaitable and async iterable interfaces.
     """
 
-    def __init__(
-        self, async_generator: AsyncGenerator[ChatAgentResponse, None]
-    ):
+    def __init__(self, async_generator: AsyncGenerator[ChatAgentResponse, None]):
         self._async_generator = async_generator
         self._current_response: Optional[ChatAgentResponse] = None
         self._responses: List[ChatAgentResponse] = []
@@ -421,9 +419,7 @@ class ChatAgent(BaseAgent):
         token_limit: Optional[int] = None,
         output_language: Optional[str] = None,
         tools: Optional[List[Union[FunctionTool, Callable]]] = None,
-        toolkits_to_register_agent: Optional[
-            List[RegisteredAgentToolkit]
-        ] = None,
+        toolkits_to_register_agent: Optional[List[RegisteredAgentToolkit]] = None,
         external_tools: Optional[
             List[Union[FunctionTool, Callable, Dict[str, Any]]]
         ] = None,
@@ -479,9 +475,7 @@ class ChatAgent(BaseAgent):
             else system_message
         )
         self._output_language = output_language
-        self._system_message = (
-            self._generate_system_message_for_output_language()
-        )
+        self._system_message = self._generate_system_message_for_output_language()
         self.init_messages()
 
         # Set up role name and role type
@@ -489,16 +483,13 @@ class ChatAgent(BaseAgent):
             getattr(self.system_message, "role_name", None) or "assistant"
         )
         self.role_type: RoleType = (
-            getattr(self.system_message, "role_type", None)
-            or RoleType.ASSISTANT
+            getattr(self.system_message, "role_type", None) or RoleType.ASSISTANT
         )
 
         # Set up tools
         self._internal_tools = {
             tool.get_function_name(): tool
-            for tool in [
-                convert_to_function_tool(tool) for tool in (tools or [])
-            ]
+            for tool in [convert_to_function_tool(tool) for tool in (tools or [])]
         }
 
         # Register agent with toolkits that have RegisteredAgentToolkit mixin
@@ -601,9 +592,7 @@ class ChatAgent(BaseAgent):
                 model_type=model_type,
             )
         else:
-            raise TypeError(
-                f"Unsupported type for model parameter: {type(model)}"
-            )
+            raise TypeError(f"Unsupported type for model parameter: {type(model)}")
 
     def _resolve_model_list(
         self, model_list: list
@@ -622,9 +611,7 @@ class ChatAgent(BaseAgent):
             TypeError: If the list elements format is not supported.
         """
         if not model_list:  # Handle empty list
-            logger.warning(
-                "Empty list provided for model, using default model."
-            )
+            logger.warning("Empty list provided for model, using default model.")
             return ModelFactory.create(
                 model_platform=ModelPlatformType.DEFAULT,
                 model_type=ModelType.DEFAULT,
@@ -659,15 +646,12 @@ class ChatAgent(BaseAgent):
                     model_spec[1],
                 )
                 resolved_models_list.append(
-                    ModelFactory.create(
-                        model_platform=platform, model_type=type_
-                    )
+                    ModelFactory.create(model_platform=platform, model_type=type_)
                 )
             return resolved_models_list
         else:
             raise TypeError(
-                "Unsupported type for list elements in model: "
-                f"{type(model_list[0])}"
+                "Unsupported type for list elements in model: " f"{type(model_list[0])}"
             )
 
     @property
@@ -692,9 +676,7 @@ class ChatAgent(BaseAgent):
         Note that this will clear the message history.
         """
         self._output_language = value
-        self._system_message = (
-            self._generate_system_message_for_output_language()
-        )
+        self._system_message = self._generate_system_message_for_output_language()
         self.init_messages()
 
     @property
@@ -822,11 +804,7 @@ class ChatAgent(BaseAgent):
                 )
             )
 
-        base_ts = (
-            timestamp
-            if timestamp is not None
-            else time.time_ns() / 1_000_000_000
-        )
+        base_ts = timestamp if timestamp is not None else time.time_ns() / 1_000_000_000
 
         # 2. Get token handling utilities, fallback if unavailable
         try:
@@ -923,9 +901,7 @@ class ChatAgent(BaseAgent):
             prefix = f"[chunk {i + 1}/{num_chunks} of a long message]\n"
             new_body = prefix + chunk_body
 
-            if is_function_result and isinstance(
-                message, FunctionCallingMessage
-            ):
+            if is_function_result and isinstance(message, FunctionCallingMessage):
                 new_msg: BaseMessage = FunctionCallingMessage(
                     role_name=message.role_name,
                     role_type=message.role_type,
@@ -981,13 +957,11 @@ class ChatAgent(BaseAgent):
         all_records = json_store.load()
 
         if not all_records:
-            raise ValueError(
-                f"No records found for agent_id={self.agent_id} in {path}"
-            )
+            raise ValueError(f"No records found for agent_id={self.agent_id} in {path}")
 
         for record_dict in all_records:
             # Validate the record dictionary before conversion
-            required_keys = ['message', 'role_at_backend', 'agent_id']
+            required_keys = ["message", "role_at_backend", "agent_id"]
             if not all(key in record_dict for key in required_keys):
                 logger.warning(
                     f"Skipping invalid record: missing required "
@@ -997,8 +971,8 @@ class ChatAgent(BaseAgent):
 
             # Validate message structure in the record
             if (
-                not isinstance(record_dict['message'], dict)
-                or '__class__' not in record_dict['message']
+                not isinstance(record_dict["message"], dict)
+                or "__class__" not in record_dict["message"]
             ):
                 logger.warning(
                     f"Skipping invalid record: malformed message "
@@ -1109,9 +1083,7 @@ class ChatAgent(BaseAgent):
             return True
 
         try:
-            message.parsed = response_format.model_validate_json(
-                message.content
-            )
+            message.parsed = response_format.model_validate_json(message.content)
             return True
         except ValidationError:
             return False
@@ -1155,9 +1127,7 @@ class ChatAgent(BaseAgent):
                 description = field_info.get("description", "")
 
                 if field_type == "array":
-                    format_instruction += (
-                        f'    "{field_name}": ["array of values"]'
-                    )
+                    format_instruction += f'    "{field_name}": ["array of values"]'
                 elif field_type == "object":
                     format_instruction += f'    "{field_name}": {{"object"}}'
                 elif field_type == "boolean":
@@ -1168,7 +1138,7 @@ class ChatAgent(BaseAgent):
                     format_instruction += f'    "{field_name}": "string value"'
 
                 if description:
-                    format_instruction += f'  // {description}'
+                    format_instruction += f"  // {description}"
 
                 # Add comma if not the last item
                 if field_name != list(properties.keys())[-1]:
@@ -1216,9 +1186,7 @@ class ChatAgent(BaseAgent):
             "prompt-based formatting."
         )
 
-        format_prompt = self._convert_response_format_to_prompt(
-            response_format
-        )
+        format_prompt = self._convert_response_format_to_prompt(response_format)
 
         # Modify the message to include format instruction
         modified_message: Union[BaseMessage, str]
@@ -1259,26 +1227,22 @@ class ChatAgent(BaseAgent):
                     # Try direct parsing first
                     try:
                         parsed_json = json.loads(content)
-                        message.parsed = (
-                            original_response_format.model_validate(
-                                parsed_json
-                            )
+                        message.parsed = original_response_format.model_validate(
+                            parsed_json
                         )
                         continue
                     except (json.JSONDecodeError, ValidationError):
                         pass
 
                     # Try to extract JSON from text
-                    json_pattern = r'\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}'
+                    json_pattern = r"\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}"
                     json_matches = re.findall(json_pattern, content, re.DOTALL)
 
                     for json_str in json_matches:
                         try:
                             parsed_json = json.loads(json_str)
-                            message.parsed = (
-                                original_response_format.model_validate(
-                                    parsed_json
-                                )
+                            message.parsed = original_response_format.model_validate(
+                                parsed_json
                             )
                             # Update content to just the JSON for consistency
                             message.content = json.dumps(parsed_json)
@@ -1288,8 +1252,7 @@ class ChatAgent(BaseAgent):
 
                     if not message.parsed:
                         logger.warning(
-                            f"Failed to parse JSON from response: "
-                            f"{content}"
+                            f"Failed to parse JSON from response: " f"{content}"
                         )
 
                 except Exception as e:
@@ -1396,9 +1359,7 @@ class ChatAgent(BaseAgent):
 
         # Execute with timeout if configured
         if self.step_timeout is not None:
-            with concurrent.futures.ThreadPoolExecutor(
-                max_workers=1
-            ) as executor:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
                 future = executor.submit(
                     self._step_impl, input_message, response_format
                 )
@@ -1406,9 +1367,7 @@ class ChatAgent(BaseAgent):
                     return future.result(timeout=self.step_timeout)
                 except concurrent.futures.TimeoutError:
                     future.cancel()
-                    raise TimeoutError(
-                        f"Step timed out after {self.step_timeout}s"
-                    )
+                    raise TimeoutError(f"Step timed out after {self.step_timeout}s")
         else:
             return self._step_impl(input_message, response_format)
 
@@ -1479,21 +1438,17 @@ class ChatAgent(BaseAgent):
             prev_num_openai_messages = len(openai_messages)
             iteration_count += 1
 
-            # judge if exist <INFO> in response to record 
+            # judge if exist <INFO> in response to record
             if response.output_messages[0].content.split("\n")[-1].startswith("<INFO>"):
                 self.info = True
 
             # Accumulate API token usage
-            self._update_token_usage_tracker(
-                step_token_usage, response.usage_dict
-            )
+            self._update_token_usage_tracker(step_token_usage, response.usage_dict)
 
             # Terminate Agent if stop_event is set
             if self.stop_event and self.stop_event.is_set():
                 # Use the _step_terminate to terminate the agent with reason
-                logger.info(
-                    f"Termination triggered at iteration " f"{iteration_count}"
-                )
+                logger.info(f"Termination triggered at iteration " f"{iteration_count}")
                 return self._step_terminate(
                     accumulated_context_tokens,
                     tool_call_records,
@@ -1503,10 +1458,7 @@ class ChatAgent(BaseAgent):
             if tool_call_requests := response.tool_call_requests:
                 # Process all tool calls
                 for tool_call_request in tool_call_requests:
-                    if (
-                        tool_call_request.tool_name
-                        in self._external_tool_schemas
-                    ):
+                    if tool_call_request.tool_name in self._external_tool_schemas:
                         if external_tool_call_requests is None:
                             external_tool_call_requests = []
                         external_tool_call_requests.append(tool_call_request)
@@ -1540,9 +1492,7 @@ class ChatAgent(BaseAgent):
 
         # Apply manual parsing if we used prompt-based formatting
         if used_prompt_formatting and original_response_format:
-            self._apply_prompt_based_parsing(
-                response, original_response_format
-            )
+            self._apply_prompt_based_parsing(response, original_response_format)
 
         self._record_final_output(response.output_messages)
 
@@ -1614,9 +1564,7 @@ class ChatAgent(BaseAgent):
             if self.step_timeout is not None:
                 try:
                     return await asyncio.wait_for(
-                        self._astep_non_streaming_task(
-                            input_message, response_format
-                        ),
+                        self._astep_non_streaming_task(input_message, response_format),
                         timeout=self.step_timeout,
                     )
                 except asyncio.TimeoutError:
@@ -1690,16 +1638,12 @@ class ChatAgent(BaseAgent):
             iteration_count += 1
 
             # Accumulate API token usage
-            self._update_token_usage_tracker(
-                step_token_usage, response.usage_dict
-            )
+            self._update_token_usage_tracker(step_token_usage, response.usage_dict)
 
             # Terminate Agent if stop_event is set
             if self.stop_event and self.stop_event.is_set():
                 # Use the _step_terminate to terminate the agent with reason
-                logger.info(
-                    f"Termination triggered at iteration " f"{iteration_count}"
-                )
+                logger.info(f"Termination triggered at iteration " f"{iteration_count}")
                 return self._step_terminate(
                     accumulated_context_tokens,
                     tool_call_records,
@@ -1709,10 +1653,7 @@ class ChatAgent(BaseAgent):
             if tool_call_requests := response.tool_call_requests:
                 # Process all tool calls
                 for tool_call_request in tool_call_requests:
-                    if (
-                        tool_call_request.tool_name
-                        in self._external_tool_schemas
-                    ):
+                    if tool_call_request.tool_name in self._external_tool_schemas:
                         if external_tool_call_requests is None:
                             external_tool_call_requests = []
                         external_tool_call_requests.append(tool_call_request)
@@ -1722,9 +1663,7 @@ class ChatAgent(BaseAgent):
                             and not self.pause_event.is_set()
                         ):
                             await self.pause_event.wait()
-                        tool_call_record = await self._aexecute_tool(
-                            tool_call_request
-                        )
+                        tool_call_record = await self._aexecute_tool(tool_call_request)
                         tool_call_records.append(tool_call_record)
 
                 # If we found an external tool call, break the loop
@@ -1746,9 +1685,7 @@ class ChatAgent(BaseAgent):
 
         # Apply manual parsing if we used prompt-based formatting
         if used_prompt_formatting and original_response_format:
-            self._apply_prompt_based_parsing(
-                response, original_response_format
-            )
+            self._apply_prompt_based_parsing(response, original_response_format)
 
         self._record_final_output(response.output_messages)
 
@@ -1863,8 +1800,7 @@ class ChatAgent(BaseAgent):
                     time.sleep(delay)
                 else:
                     logger.error(
-                        f"Rate limit exhausted after "
-                        f"{self.retry_attempts} attempts"
+                        f"Rate limit exhausted after " f"{self.retry_attempts} attempts"
                     )
             except Exception:
                 logger.error(
@@ -1889,9 +1825,7 @@ class ChatAgent(BaseAgent):
         )
 
         if not isinstance(response, ChatCompletion):
-            raise TypeError(
-                f"Expected ChatCompletion, got {type(response).__name__}"
-            )
+            raise TypeError(f"Expected ChatCompletion, got {type(response).__name__}")
 
         return self._handle_batch_response(response)
 
@@ -1928,8 +1862,7 @@ class ChatAgent(BaseAgent):
                     await asyncio.sleep(delay)
                 else:
                     logger.error(
-                        f"Rate limit exhausted after "
-                        f"{self.retry_attempts} attempts"
+                        f"Rate limit exhausted after " f"{self.retry_attempts} attempts"
                     )
             except Exception:
                 logger.error(
@@ -1954,15 +1887,11 @@ class ChatAgent(BaseAgent):
         )
 
         if not isinstance(response, ChatCompletion):
-            raise TypeError(
-                f"Expected ChatCompletion, got {type(response).__name__}"
-            )
+            raise TypeError(f"Expected ChatCompletion, got {type(response).__name__}")
 
         return self._handle_batch_response(response)
 
-    def _sanitize_messages_for_logging(
-        self, messages, prev_num_openai_messages: int
-    ):
+    def _sanitize_messages_for_logging(self, messages, prev_num_openai_messages: int):
         r"""Sanitize OpenAI messages for logging by replacing base64 image
         data with a simple message and a link to view the image.
 
@@ -1986,23 +1915,16 @@ class ChatAgent(BaseAgent):
             if isinstance(msg, dict):
                 sanitized_msg = msg.copy()
                 # Check if content is a list (multimodal content with images)
-                if isinstance(sanitized_msg.get('content'), list):
+                if isinstance(sanitized_msg.get("content"), list):
                     content_list = []
-                    for item in sanitized_msg['content']:
-                        if (
-                            isinstance(item, dict)
-                            and item.get('type') == 'image_url'
-                        ):
+                    for item in sanitized_msg["content"]:
+                        if isinstance(item, dict) and item.get("type") == "image_url":
                             # Handle image URL
-                            image_url = item.get('image_url', {}).get(
-                                'url', ''
-                            )
-                            if image_url and image_url.startswith(
-                                'data:image'
-                            ):
+                            image_url = item.get("image_url", {}).get("url", "")
+                            if image_url and image_url.startswith("data:image"):
                                 # Extract image data and format
                                 match = re.match(
-                                    r'data:image/([^;]+);base64,(.+)',
+                                    r"data:image/([^;]+);base64,(.+)",
                                     image_url,
                                 )
                                 if match:
@@ -2013,27 +1935,19 @@ class ChatAgent(BaseAgent):
                                     img_hash = hashlib.md5(
                                         base64_data[:100].encode()
                                     ).hexdigest()[:10]
-                                    img_filename = (
-                                        f"image_{img_hash}.{img_format}"
-                                    )
+                                    img_filename = f"image_{img_hash}.{img_format}"
 
                                     # Save image to temp directory for viewing
                                     try:
                                         import base64
 
                                         temp_dir = tempfile.gettempdir()
-                                        img_path = os.path.join(
-                                            temp_dir, img_filename
-                                        )
+                                        img_path = os.path.join(temp_dir, img_filename)
 
                                         # Only save if file doesn't exist
                                         if not os.path.exists(img_path):
-                                            with open(img_path, 'wb') as f:
-                                                f.write(
-                                                    base64.b64decode(
-                                                        base64_data
-                                                    )
-                                                )
+                                            with open(img_path, "wb") as f:
+                                                f.write(base64.b64decode(base64_data))
 
                                         # Create a file:// URL that can be
                                         # opened
@@ -2041,12 +1955,12 @@ class ChatAgent(BaseAgent):
 
                                         content_list.append(
                                             {
-                                                'type': 'image_url',
-                                                'image_url': {
-                                                    'url': f'{file_url}',
-                                                    'detail': item.get(
-                                                        'image_url', {}
-                                                    ).get('detail', 'auto'),
+                                                "type": "image_url",
+                                                "image_url": {
+                                                    "url": f"{file_url}",
+                                                    "detail": item.get(
+                                                        "image_url", {}
+                                                    ).get("detail", "auto"),
                                                 },
                                             }
                                         )
@@ -2055,15 +1969,15 @@ class ChatAgent(BaseAgent):
                                         # message
                                         content_list.append(
                                             {
-                                                'type': 'image_url',
-                                                'image_url': {
-                                                    'url': '[base64 '
-                                                    + 'image - error saving: '
+                                                "type": "image_url",
+                                                "image_url": {
+                                                    "url": "[base64 "
+                                                    + "image - error saving: "
                                                     + str(e)
-                                                    + ']',
-                                                    'detail': item.get(
-                                                        'image_url', {}
-                                                    ).get('detail', 'auto'),
+                                                    + "]",
+                                                    "detail": item.get(
+                                                        "image_url", {}
+                                                    ).get("detail", "auto"),
                                                 },
                                             }
                                         )
@@ -2072,13 +1986,13 @@ class ChatAgent(BaseAgent):
                                     # message
                                     content_list.append(
                                         {
-                                            'type': 'image_url',
-                                            'image_url': {
-                                                'url': '[base64 '
-                                                + 'image - invalid format]',
-                                                'detail': item.get(
-                                                    'image_url', {}
-                                                ).get('detail', 'auto'),
+                                            "type": "image_url",
+                                            "image_url": {
+                                                "url": "[base64 "
+                                                + "image - invalid format]",
+                                                "detail": item.get("image_url", {}).get(
+                                                    "detail", "auto"
+                                                ),
                                             },
                                         }
                                     )
@@ -2086,7 +2000,7 @@ class ChatAgent(BaseAgent):
                                 content_list.append(item)
                         else:
                             content_list.append(item)
-                    sanitized_msg['content'] = content_list
+                    sanitized_msg["content"] = content_list
                 sanitized_messages.append(sanitized_msg)
             else:
                 sanitized_messages.append(msg)
@@ -2160,9 +2074,7 @@ class ChatAgent(BaseAgent):
             external_tool_call_requests,
         )
 
-    def _handle_batch_response(
-        self, response: ChatCompletion
-    ) -> ModelResponse:
+    def _handle_batch_response(self, response: ChatCompletion) -> ModelResponse:
         r"""Process a batch response from the model and extract the necessary
         information.
 
@@ -2176,8 +2088,7 @@ class ChatAgent(BaseAgent):
         for choice in response.choices:
             # Skip messages with no meaningful content
             if (
-                choice.message.content is None
-                or choice.message.content.strip() == ""
+                choice.message.content is None or choice.message.content.strip() == ""
             ) and not choice.message.tool_calls:
                 continue
 
@@ -2195,9 +2106,7 @@ class ChatAgent(BaseAgent):
 
             output_messages.append(chat_message)
 
-        finish_reasons = [
-            str(choice.finish_reason) for choice in response.choices
-        ]
+        finish_reasons = [str(choice.finish_reason) for choice in response.choices]
 
         usage = {}
         if response.usage is not None:
@@ -2318,17 +2227,15 @@ class ChatAgent(BaseAgent):
 
         try:
             # Try different invocation paths in order of preference
-            if hasattr(tool, 'func') and hasattr(tool.func, 'async_call'):
+            if hasattr(tool, "func") and hasattr(tool.func, "async_call"):
                 # Case: FunctionTool wrapping an MCP tool
                 result = await tool.func.async_call(**args)
 
-            elif hasattr(tool, 'async_call') and callable(tool.async_call):
+            elif hasattr(tool, "async_call") and callable(tool.async_call):
                 # Case: tool itself has async_call
                 result = await tool.async_call(**args)
 
-            elif hasattr(tool, 'func') and asyncio.iscoroutinefunction(
-                tool.func
-            ):
+            elif hasattr(tool, "func") and asyncio.iscoroutinefunction(tool.func):
                 # Case: tool wraps a direct async function
                 result = await tool.func(**args)
 
@@ -2457,13 +2364,11 @@ class ChatAgent(BaseAgent):
             return
 
         # Start streaming response
-        yield from self._stream_response(
-            openai_messages, num_tokens, response_format
-        )
+        yield from self._stream_response(openai_messages, num_tokens, response_format)
 
     def _get_token_count(self, content: str) -> int:
         r"""Get token count for content with fallback."""
-        if hasattr(self.model_backend, 'token_counter'):
+        if hasattr(self.model_backend, "token_counter"):
             return len(self.model_backend.token_counter.encode(content))
         else:
             return len(content.split())
@@ -2486,9 +2391,7 @@ class ChatAgent(BaseAgent):
         while True:
             # Check termination condition
             if self.stop_event and self.stop_event.is_set():
-                logger.info(
-                    f"Termination triggered at iteration " f"{iteration_count}"
-                )
+                logger.info(f"Termination triggered at iteration " f"{iteration_count}")
                 yield self._step_terminate(
                     num_tokens, tool_call_records, "termination_triggered"
                 )
@@ -2503,9 +2406,7 @@ class ChatAgent(BaseAgent):
                 )
                 iteration_count += 1
             except Exception as exc:
-                logger.error(
-                    f"Error in streaming model response: {exc}", exc_info=exc
-                )
+                logger.error(f"Error in streaming model response: {exc}", exc_info=exc)
                 yield self._create_error_response(str(exc), tool_call_records)
                 return
 
@@ -2535,9 +2436,7 @@ class ChatAgent(BaseAgent):
                     ):
                         # Update messages with tool results for next iteration
                         try:
-                            openai_messages, num_tokens = (
-                                self.memory.get_context()
-                            )
+                            openai_messages, num_tokens = self.memory.get_context()
                         except RuntimeError as e:
                             yield self._step_terminate(
                                 e.args[1],
@@ -2554,9 +2453,7 @@ class ChatAgent(BaseAgent):
                     # Stream completed without tool calls
                     accumulated_tool_calls.clear()
                     break
-            elif hasattr(response, '__enter__') and hasattr(
-                response, '__exit__'
-            ):
+            elif hasattr(response, "__enter__") and hasattr(response, "__exit__"):
                 # Handle structured output stream (ChatCompletionStreamManager)
                 with response as stream:
                     parsed_object = None
@@ -2565,11 +2462,13 @@ class ChatAgent(BaseAgent):
                         if event.type == "content.delta":
                             if getattr(event, "delta", None):
                                 # Use accumulator for proper content management
-                                partial_response = self._create_streaming_response_with_accumulator(  # noqa: E501
-                                    content_accumulator,
-                                    getattr(event, "delta", ""),
-                                    step_token_usage,
-                                    tool_call_records=tool_call_records.copy(),
+                                partial_response = (
+                                    self._create_streaming_response_with_accumulator(  # noqa: E501
+                                        content_accumulator,
+                                        getattr(event, "delta", ""),
+                                        step_token_usage,
+                                        tool_call_records=tool_call_records.copy(),
+                                    )
                                 )
                                 yield partial_response
 
@@ -2582,7 +2481,7 @@ class ChatAgent(BaseAgent):
                                 f"{getattr(event, 'error', '')}"
                             )
                             yield self._create_error_response(
-                                str(getattr(event, 'error', '')),
+                                str(getattr(event, "error", "")),
                                 tool_call_records,
                             )
                             return
@@ -2613,18 +2512,14 @@ class ChatAgent(BaseAgent):
                             terminated=False,
                             info={
                                 "id": final_completion.id or "",
-                                "usage": safe_model_dump(
-                                    final_completion.usage
-                                )
+                                "usage": safe_model_dump(final_completion.usage)
                                 if final_completion.usage
                                 else {},
                                 "finish_reasons": [
                                     choice.finish_reason or "stop"
                                     for choice in final_completion.choices
                                 ],
-                                "num_tokens": self._get_token_count(
-                                    final_content
-                                ),
+                                "num_tokens": self._get_token_count(final_content),
                                 "tool_calls": tool_call_records,
                                 "external_tool_requests": None,
                                 "streaming": False,
@@ -2636,9 +2531,7 @@ class ChatAgent(BaseAgent):
 
                     except Exception as e:
                         logger.error(f"Error getting final completion: {e}")
-                        yield self._create_error_response(
-                            str(e), tool_call_records
-                        )
+                        yield self._create_error_response(str(e), tool_call_records)
                         return
             else:
                 # Handle non-streaming response (fallback)
@@ -2684,14 +2577,12 @@ class ChatAgent(BaseAgent):
                 # Handle content streaming
                 if delta.content:
                     # Use accumulator for proper content management
-                    partial_response = (
-                        self._create_streaming_response_with_accumulator(
-                            content_accumulator,
-                            delta.content,
-                            step_token_usage,
-                            getattr(chunk, 'id', ''),
-                            tool_call_records.copy(),
-                        )
+                    partial_response = self._create_streaming_response_with_accumulator(
+                        content_accumulator,
+                        delta.content,
+                        step_token_usage,
+                        getattr(chunk, "id", ""),
+                        tool_call_records.copy(),
                     )
                     yield partial_response
 
@@ -2741,9 +2632,7 @@ class ChatAgent(BaseAgent):
                         )
 
                         if response_format:
-                            self._try_format_message(
-                                final_message, response_format
-                            )
+                            self._try_format_message(final_message, response_format)
 
                         self.record_message(final_message)
                     break
@@ -2769,35 +2658,30 @@ class ChatAgent(BaseAgent):
 
         for delta_tool_call in tool_call_deltas:
             index = delta_tool_call.index
-            tool_call_id = getattr(delta_tool_call, 'id', None)
+            tool_call_id = getattr(delta_tool_call, "id", None)
 
             # Initialize tool call entry if not exists
             if index not in accumulated_tool_calls:
                 accumulated_tool_calls[index] = {
-                    'id': '',
-                    'type': 'function',
-                    'function': {'name': '', 'arguments': ''},
-                    'complete': False,
+                    "id": "",
+                    "type": "function",
+                    "function": {"name": "", "arguments": ""},
+                    "complete": False,
                 }
 
             tool_call_entry = accumulated_tool_calls[index]
 
             # Accumulate tool call data
             if tool_call_id:
-                tool_call_entry['id'] = (
-                    tool_call_id  # Set full ID, don't append
-                )
+                tool_call_entry["id"] = tool_call_id  # Set full ID, don't append
 
-            if (
-                hasattr(delta_tool_call, 'function')
-                and delta_tool_call.function
-            ):
+            if hasattr(delta_tool_call, "function") and delta_tool_call.function:
                 if delta_tool_call.function.name:
-                    tool_call_entry['function']['name'] += (
+                    tool_call_entry["function"]["name"] += (
                         delta_tool_call.function.name
                     )  # Append incremental name
                 if delta_tool_call.function.arguments:
-                    tool_call_entry['function']['arguments'] += (
+                    tool_call_entry["function"]["arguments"] += (
                         delta_tool_call.function.arguments
                     )
 
@@ -2805,19 +2689,19 @@ class ChatAgent(BaseAgent):
         any_complete = False
         for _index, tool_call_entry in accumulated_tool_calls.items():
             if (
-                tool_call_entry['id']
-                and tool_call_entry['function']['name']
-                and tool_call_entry['function']['arguments']
-                and tool_call_entry['function']['name'] in self._internal_tools
+                tool_call_entry["id"]
+                and tool_call_entry["function"]["name"]
+                and tool_call_entry["function"]["arguments"]
+                and tool_call_entry["function"]["name"] in self._internal_tools
             ):
                 try:
                     # Try to parse arguments to check completeness
-                    json.loads(tool_call_entry['function']['arguments'])
-                    tool_call_entry['complete'] = True
+                    json.loads(tool_call_entry["function"]["arguments"])
+                    tool_call_entry["complete"] = True
                     any_complete = True
                 except json.JSONDecodeError:
                     # Arguments not complete yet
-                    tool_call_entry['complete'] = False
+                    tool_call_entry["complete"] = False
 
         return any_complete
 
@@ -2832,9 +2716,7 @@ class ChatAgent(BaseAgent):
 
         def tool_worker(result_queue, tool_call_data):
             try:
-                tool_call_record = self._execute_tool_from_stream_data(
-                    tool_call_data
-                )
+                tool_call_record = self._execute_tool_from_stream_data(tool_call_data)
                 result_queue.put(tool_call_record)
             except Exception as e:
                 logger.error(f"Error in threaded tool execution: {e}")
@@ -2842,19 +2724,17 @@ class ChatAgent(BaseAgent):
 
         tool_calls_to_execute = []
         for _tool_call_index, tool_call_data in accumulated_tool_calls.items():
-            if tool_call_data.get('complete', False):
+            if tool_call_data.get("complete", False):
                 tool_calls_to_execute.append(tool_call_data)
 
         # Phase 2: Execute tools in threads and yield status while waiting
         for tool_call_data in tool_calls_to_execute:
-            function_name = tool_call_data['function']['name']
+            function_name = tool_call_data["function"]["name"]
             try:
-                args = json.loads(tool_call_data['function']['arguments'])
+                args = json.loads(tool_call_data["function"]["arguments"])
             except json.JSONDecodeError:
-                args = tool_call_data['function']['arguments']
-            result_queue: queue.Queue[Optional[ToolCallingRecord]] = (
-                queue.Queue()
-            )
+                args = tool_call_data["function"]["arguments"]
+            result_queue: queue.Queue[Optional[ToolCallingRecord]] = queue.Queue()
             thread = threading.Thread(
                 target=tool_worker,
                 args=(result_queue, tool_call_data),
@@ -2862,9 +2742,7 @@ class ChatAgent(BaseAgent):
             thread.start()
 
             # Log debug info instead of adding to content
-            logger.info(
-                f"Calling function: {function_name} with arguments: {args}"
-            )
+            logger.info(f"Calling function: {function_name} with arguments: {args}")
 
             # wait for tool thread to finish with optional timeout
             thread.join(self.tool_execution_timeout)
@@ -2903,9 +2781,9 @@ class ChatAgent(BaseAgent):
         r"""Execute a tool from accumulated stream data."""
 
         try:
-            function_name = tool_call_data['function']['name']
-            args = json.loads(tool_call_data['function']['arguments'])
-            tool_call_id = tool_call_data['id']
+            function_name = tool_call_data["function"]["name"]
+            args = json.loads(tool_call_data["function"]["arguments"])
+            tool_call_id = tool_call_data["id"]
 
             if function_name in self._internal_tools:
                 tool = self._internal_tools[function_name]
@@ -2935,9 +2813,7 @@ class ChatAgent(BaseAgent):
                     )
 
                 except Exception as e:
-                    error_msg = (
-                        f"Error executing tool '{function_name}': {e!s}"
-                    )
+                    error_msg = f"Error executing tool '{function_name}': {e!s}"
                     result = {"error": error_msg}
                     logging.warning(error_msg)
 
@@ -2961,9 +2837,7 @@ class ChatAgent(BaseAgent):
                         tool_call_id=tool_call_id,
                     )
             else:
-                logger.warning(
-                    f"Tool '{function_name}' not found in internal tools"
-                )
+                logger.warning(f"Tool '{function_name}' not found in internal tools")
                 return None
 
         except Exception as e:
@@ -2976,27 +2850,23 @@ class ChatAgent(BaseAgent):
         r"""Async execute a tool from accumulated stream data."""
 
         try:
-            function_name = tool_call_data['function']['name']
-            args = json.loads(tool_call_data['function']['arguments'])
-            tool_call_id = tool_call_data['id']
+            function_name = tool_call_data["function"]["name"]
+            args = json.loads(tool_call_data["function"]["arguments"])
+            tool_call_id = tool_call_data["id"]
 
             if function_name in self._internal_tools:
                 tool = self._internal_tools[function_name]
                 try:
                     # Try different invocation paths in order of preference
-                    if hasattr(tool, 'func') and hasattr(
-                        tool.func, 'async_call'
-                    ):
+                    if hasattr(tool, "func") and hasattr(tool.func, "async_call"):
                         # Case: FunctionTool wrapping an MCP tool
                         result = await tool.func.async_call(**args)
 
-                    elif hasattr(tool, 'async_call') and callable(
-                        tool.async_call
-                    ):
+                    elif hasattr(tool, "async_call") and callable(tool.async_call):
                         # Case: tool itself has async_call
                         result = await tool.async_call(**args)
 
-                    elif hasattr(tool, 'func') and asyncio.iscoroutinefunction(
+                    elif hasattr(tool, "func") and asyncio.iscoroutinefunction(
                         tool.func
                     ):
                         # Case: tool wraps a direct async function
@@ -3033,9 +2903,7 @@ class ChatAgent(BaseAgent):
                     )
 
                 except Exception as e:
-                    error_msg = (
-                        f"Error executing async tool '{function_name}': {e!s}"
-                    )
+                    error_msg = f"Error executing async tool '{function_name}': {e!s}"
                     result = {"error": error_msg}
                     logging.warning(error_msg)
 
@@ -3059,9 +2927,7 @@ class ChatAgent(BaseAgent):
                         tool_call_id=tool_call_id,
                     )
             else:
-                logger.warning(
-                    f"Tool '{function_name}' not found in internal tools"
-                )
+                logger.warning(f"Tool '{function_name}' not found in internal tools")
                 return None
 
         except Exception as e:
@@ -3146,9 +3012,7 @@ class ChatAgent(BaseAgent):
         while True:
             # Check termination condition
             if self.stop_event and self.stop_event.is_set():
-                logger.info(
-                    f"Termination triggered at iteration " f"{iteration_count}"
-                )
+                logger.info(f"Termination triggered at iteration " f"{iteration_count}")
                 yield self._step_terminate(
                     num_tokens, tool_call_records, "termination_triggered"
                 )
@@ -3176,9 +3040,7 @@ class ChatAgent(BaseAgent):
                 tool_calls_complete = False
 
                 # Process chunks and forward them
-                async for (
-                    item
-                ) in self._aprocess_stream_chunks_with_accumulator(
+                async for item in self._aprocess_stream_chunks_with_accumulator(
                     response,
                     content_accumulator,
                     accumulated_tool_calls,
@@ -3207,9 +3069,7 @@ class ChatAgent(BaseAgent):
                     ):
                         # Update messages with tool results for next iteration
                         try:
-                            openai_messages, num_tokens = (
-                                self.memory.get_context()
-                            )
+                            openai_messages, num_tokens = self.memory.get_context()
                         except RuntimeError as e:
                             yield self._step_terminate(
                                 e.args[1],
@@ -3226,9 +3086,7 @@ class ChatAgent(BaseAgent):
                     # Stream completed without tool calls
                     accumulated_tool_calls.clear()
                     break
-            elif hasattr(response, '__aenter__') and hasattr(
-                response, '__aexit__'
-            ):
+            elif hasattr(response, "__aenter__") and hasattr(response, "__aexit__"):
                 # Handle structured output stream
                 # (AsyncChatCompletionStreamManager)
                 async with response as stream:
@@ -3238,11 +3096,13 @@ class ChatAgent(BaseAgent):
                         if event.type == "content.delta":
                             if getattr(event, "delta", None):
                                 # Use accumulator for proper content management
-                                partial_response = self._create_streaming_response_with_accumulator(  # noqa: E501
-                                    content_accumulator,
-                                    getattr(event, "delta", ""),
-                                    step_token_usage,
-                                    tool_call_records=tool_call_records.copy(),
+                                partial_response = (
+                                    self._create_streaming_response_with_accumulator(  # noqa: E501
+                                        content_accumulator,
+                                        getattr(event, "delta", ""),
+                                        step_token_usage,
+                                        tool_call_records=tool_call_records.copy(),
+                                    )
                                 )
                                 yield partial_response
 
@@ -3255,7 +3115,7 @@ class ChatAgent(BaseAgent):
                                 f"{getattr(event, 'error', '')}"
                             )
                             yield self._create_error_response(
-                                str(getattr(event, 'error', '')),
+                                str(getattr(event, "error", "")),
                                 tool_call_records,
                             )
                             return
@@ -3286,18 +3146,14 @@ class ChatAgent(BaseAgent):
                             terminated=False,
                             info={
                                 "id": final_completion.id or "",
-                                "usage": safe_model_dump(
-                                    final_completion.usage
-                                )
+                                "usage": safe_model_dump(final_completion.usage)
                                 if final_completion.usage
                                 else {},
                                 "finish_reasons": [
                                     choice.finish_reason or "stop"
                                     for choice in final_completion.choices
                                 ],
-                                "num_tokens": self._get_token_count(
-                                    final_content
-                                ),
+                                "num_tokens": self._get_token_count(final_content),
                                 "tool_calls": tool_call_records,
                                 "external_tool_requests": None,
                                 "streaming": False,
@@ -3308,12 +3164,8 @@ class ChatAgent(BaseAgent):
                         break
 
                     except Exception as e:
-                        logger.error(
-                            f"Error getting async final completion: {e}"
-                        )
-                        yield self._create_error_response(
-                            str(e), tool_call_records
-                        )
+                        logger.error(f"Error getting async final completion: {e}")
+                        yield self._create_error_response(str(e), tool_call_records)
                         return
             else:
                 # Handle non-streaming response (fallback)
@@ -3342,7 +3194,7 @@ class ChatAgent(BaseAgent):
         # This will be converted to the proper OpenAI format when needed
         tool_calls_list = []
         for tool_call_data in accumulated_tool_calls.values():
-            if tool_call_data.get('complete', False):
+            if tool_call_data.get("complete", False):
                 tool_call_dict = {
                     "id": tool_call_data["id"],
                     "type": "function",
@@ -3394,14 +3246,12 @@ class ChatAgent(BaseAgent):
                 # Handle content streaming
                 if delta.content:
                     # Use accumulator for proper content management
-                    partial_response = (
-                        self._create_streaming_response_with_accumulator(
-                            content_accumulator,
-                            delta.content,
-                            step_token_usage,
-                            getattr(chunk, 'id', ''),
-                            tool_call_records.copy(),
-                        )
+                    partial_response = self._create_streaming_response_with_accumulator(
+                        content_accumulator,
+                        delta.content,
+                        step_token_usage,
+                        getattr(chunk, "id", ""),
+                        tool_call_records.copy(),
                     )
                     yield partial_response
 
@@ -3454,9 +3304,7 @@ class ChatAgent(BaseAgent):
                         )
 
                         if response_format:
-                            self._try_format_message(
-                                final_message, response_format
-                            )
+                            self._try_format_message(final_message, response_format)
 
                         self.record_message(final_message)
                     break
@@ -3479,25 +3327,21 @@ class ChatAgent(BaseAgent):
         # statuses immediately
         tool_tasks = []
         for _tool_call_index, tool_call_data in accumulated_tool_calls.items():
-            if tool_call_data.get('complete', False):
-                function_name = tool_call_data['function']['name']
+            if tool_call_data.get("complete", False):
+                function_name = tool_call_data["function"]["name"]
                 try:
-                    args = json.loads(tool_call_data['function']['arguments'])
+                    args = json.loads(tool_call_data["function"]["arguments"])
                 except json.JSONDecodeError:
-                    args = tool_call_data['function']['arguments']
+                    args = tool_call_data["function"]["arguments"]
 
                 # Log debug info instead of adding to content
-                logger.info(
-                    f"Calling function: {function_name} with arguments: {args}"
-                )
+                logger.info(f"Calling function: {function_name} with arguments: {args}")
 
                 # Start tool execution asynchronously (non-blocking)
                 if self.tool_execution_timeout is not None:
                     task = asyncio.create_task(
                         asyncio.wait_for(
-                            self._aexecute_tool_from_stream_data(
-                                tool_call_data
-                            ),
+                            self._aexecute_tool_from_stream_data(tool_call_data),
                             timeout=self.tool_execution_timeout,
                         )
                     )
@@ -3592,8 +3436,7 @@ class ChatAgent(BaseAgent):
         """
         encoding = get_model_encoding(self.model_type.value_for_tiktoken)
         completion_tokens = sum(
-            len(encoding.encode(message.content))
-            for message in output_messages
+            len(encoding.encode(message.content)) for message in output_messages
         )
         return dict(
             completion_tokens=completion_tokens,
@@ -3639,19 +3482,13 @@ class ChatAgent(BaseAgent):
             model=self.model_backend.models,  # Pass the existing model_backend
             memory=None,  # clone memory later
             message_window_size=getattr(self.memory, "window_size", None),
-            token_limit=getattr(
-                self.memory.get_context_creator(), "token_limit", None
-            ),
+            token_limit=getattr(self.memory.get_context_creator(), "token_limit", None),
             output_language=self._output_language,
             tools=cloned_tools,
             toolkits_to_register_agent=toolkits_to_register,
-            external_tools=[
-                schema for schema in self._external_tool_schemas.values()
-            ],
+            external_tools=[schema for schema in self._external_tool_schemas.values()],
             response_terminators=self.response_terminators,
-            scheduling_strategy=(
-                self.model_backend.scheduling_strategy.__name__
-            ),
+            scheduling_strategy=(self.model_backend.scheduling_strategy.__name__),
             max_iteration=self.max_iteration,
             stop_event=self.stop_event,
             tool_execution_timeout=self.tool_execution_timeout,
@@ -3671,9 +3508,7 @@ class ChatAgent(BaseAgent):
 
     def _clone_tools(
         self,
-    ) -> Tuple[
-        List[Union[FunctionTool, Callable]], List[RegisteredAgentToolkit]
-    ]:
+    ) -> Tuple[List[Union[FunctionTool, Callable]], List[RegisteredAgentToolkit]]:
         r"""Clone tools and return toolkits that need agent registration.
 
         This method handles stateful toolkits by cloning them if they have
@@ -3692,21 +3527,19 @@ class ChatAgent(BaseAgent):
 
         for tool in self._internal_tools.values():
             # Check if this tool is a method bound to a toolkit instance
-            if hasattr(tool.func, '__self__'):
+            if hasattr(tool.func, "__self__"):
                 toolkit_instance = tool.func.__self__
                 toolkit_id = id(toolkit_instance)
 
                 if toolkit_id not in cloned_toolkits:
                     # Check if the toolkit has a clone method
-                    if hasattr(toolkit_instance, 'clone_for_new_session'):
+                    if hasattr(toolkit_instance, "clone_for_new_session"):
                         try:
                             import uuid
 
                             new_session_id = str(uuid.uuid4())[:8]
-                            new_toolkit = (
-                                toolkit_instance.clone_for_new_session(
-                                    new_session_id
-                                )
+                            new_toolkit = toolkit_instance.clone_for_new_session(
+                                new_session_id
                             )
 
                             # If this is a RegisteredAgentToolkit,
@@ -3746,9 +3579,7 @@ class ChatAgent(BaseAgent):
         Returns:
             str: The string representation of the :obj:`ChatAgent`.
         """
-        return (
-            f"ChatAgent({self.role_name}, {self.role_type}, {self.model_type})"
-        )
+        return f"ChatAgent({self.role_name}, {self.role_type}, {self.model_type})"
 
     @dependencies_required("mcp")
     def to_mcp(

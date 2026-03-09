@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 import os
@@ -43,14 +43,12 @@ class OpenAIEmbedding(BaseEmbedding[str]):
 
     @api_keys_required(
         [
-            ("api_key", 'OPENAI_API_KEY'),
+            ("api_key", "OPENAI_API_KEY"),
         ]
     )
     def __init__(
         self,
-        model_type: EmbeddingModelType = (
-            EmbeddingModelType.TEXT_EMBEDDING_3_SMALL
-        ),
+        model_type: EmbeddingModelType = (EmbeddingModelType.TEXT_EMBEDDING_3_SMALL),
         url: Optional[str] = None,
         api_key: Optional[str] = None,
         dimensions: Union[int, NotGiven] = NOT_GIVEN,

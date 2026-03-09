@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import ClassVar, Dict, List, Optional
@@ -80,9 +80,7 @@ class MarkItDownLoader:
         from markitdown import MarkItDown
 
         try:
-            self.converter = MarkItDown(
-                llm_client=llm_client, llm_model=llm_model
-            )
+            self.converter = MarkItDown(llm_client=llm_client, llm_model=llm_model)
             logger.info("MarkItDownLoader initialized successfully.")
         except Exception as e:
             logger.error(f"Failed to initialize MarkItDown Converter: {e}")
@@ -179,13 +177,9 @@ class MarkItDownLoader:
                         converted_files[path] = future.result()
                     except Exception as e:
                         if skip_failed:
-                            logger.warning(
-                                f"Skipping file '{path}' due to error: {e}"
-                            )
+                            logger.warning(f"Skipping file '{path}' due to error: {e}")
                         else:
-                            logger.error(
-                                f"Error processing file '{path}': {e}"
-                            )
+                            logger.error(f"Error processing file '{path}': {e}")
                             converted_files[path] = f"Error: {e}"
         else:
             for path in tqdm(file_paths, desc="Converting files (sequential)"):
@@ -194,9 +188,7 @@ class MarkItDownLoader:
                     converted_files[path] = self.convert_file(path)
                 except Exception as e:
                     if skip_failed:
-                        logger.warning(
-                            f"Skipping file '{path}' due to error: {e}"
-                        )
+                        logger.warning(f"Skipping file '{path}' due to error: {e}")
                     else:
                         logger.error(f"Error processing file '{path}': {e}")
                         converted_files[path] = f"Error: {e}"

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from __future__ import annotations
 
@@ -79,9 +79,7 @@ class WebDeployToolkit(BaseToolkit):
         self.tag_text = self._sanitize_text(tag_text)
         self.tag_url = self._validate_url(tag_url)
         self.remote_server_ip = (
-            self._validate_ip_or_domain(remote_server_ip)
-            if remote_server_ip
-            else None
+            self._validate_ip_or_domain(remote_server_ip) if remote_server_ip else None
         )
         self.remote_server_port = self._validate_port(remote_server_port)
         self.server_registry_file = os.path.join(
@@ -101,15 +99,13 @@ class WebDeployToolkit(BaseToolkit):
         except ValueError:
             # If not a valid IP, check if it's a valid domain name
             domain_pattern = re.compile(
-                r'^[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?'
-                r'(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*$'
+                r"^[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?"
+                r"(\.[a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?)*$"
             )
             if domain_pattern.match(address) and len(address) <= 253:
                 return address
             else:
-                raise ValueError(
-                    f"Invalid IP address or domain name: {address}"
-                )
+                raise ValueError(f"Invalid IP address or domain name: {address}")
 
     def _validate_port(self, port: int) -> int:
         r"""Validate port number."""
@@ -122,14 +118,10 @@ class WebDeployToolkit(BaseToolkit):
         if not isinstance(text, str):
             return ""
         # Remove any HTML/script tags
-        text = re.sub(r'<[^>]+>', '', text)
+        text = re.sub(r"<[^>]+>", "", text)
         # Escape special characters
-        text = (
-            text.replace('&', '&amp;')
-            .replace('<', '&lt;')
-            .replace('>', '&gt;')
-        )
-        text = text.replace('"', '&quot;').replace("'", '&#x27;')
+        text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        text = text.replace('"', "&quot;").replace("'", "&#x27;")
         return text[:100]  # Limit length
 
     def _validate_url(self, url: str) -> str:
@@ -138,34 +130,32 @@ class WebDeployToolkit(BaseToolkit):
             raise ValueError("URL must be a string")
         # Basic URL validation
         url_pattern = re.compile(
-            r'^https?://'
-            r'(?:(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+[A-Z]{2,6}\.?|'
-            r'localhost|'
-            r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})'
-            r'(?::\d+)?'
-            r'(?:/?|[/?]\S+)$',
+            r"^https?://"
+            r"(?:(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+[A-Z]{2,6}\.?|"
+            r"localhost|"
+            r"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})"
+            r"(?::\d+)?"
+            r"(?:/?|[/?]\S+)$",
             re.IGNORECASE,
         )
         if not url_pattern.match(url):
             raise ValueError(f"Invalid URL format: {url}")
         return url
 
-    def _validate_subdirectory(
-        self, subdirectory: Optional[str]
-    ) -> Optional[str]:
+    def _validate_subdirectory(self, subdirectory: Optional[str]) -> Optional[str]:
         r"""Validate subdirectory to prevent path traversal."""
         if subdirectory is None:
             return None
 
         # Remove any leading/trailing slashes
-        subdirectory = subdirectory.strip('/')
+        subdirectory = subdirectory.strip("/")
 
         # Check for path traversal attempts
-        if '..' in subdirectory or subdirectory.startswith('/'):
+        if ".." in subdirectory or subdirectory.startswith("/"):
             raise ValueError(f"Invalid subdirectory: {subdirectory}")
 
         # Only allow alphanumeric, dash, underscore, and forward slashes
-        if not re.match(r'^[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*$', subdirectory):
+        if not re.match(r"^[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*$", subdirectory):
             raise ValueError(f"Invalid subdirectory format: {subdirectory}")
 
         return subdirectory
@@ -174,7 +164,7 @@ class WebDeployToolkit(BaseToolkit):
         r"""Check if a port is available for binding."""
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             try:
-                sock.bind(('127.0.0.1', port))
+                sock.bind(("127.0.0.1", port))
                 return True
             except OSError:
                 return False
@@ -183,18 +173,18 @@ class WebDeployToolkit(BaseToolkit):
         r"""Load server registry from persistent storage."""
         try:
             if os.path.exists(self.server_registry_file):
-                with open(self.server_registry_file, 'r') as f:
+                with open(self.server_registry_file, "r") as f:
                     data = json.load(f)
                     # Reconstruct server instances from registry
                     for port_str, server_info in data.items():
                         port = int(port_str)
-                        pid = server_info.get('pid')
+                        pid = server_info.get("pid")
                         if pid and self._is_process_running(pid):
                             # Create a mock process object for tracking
                             self.server_instances[port] = {
-                                'pid': pid,
-                                'start_time': server_info.get('start_time'),
-                                'directory': server_info.get('directory'),
+                                "pid": pid,
+                                "start_time": server_info.get("start_time"),
+                                "directory": server_info.get("directory"),
                             }
         except Exception as e:
             logger.warning(f"Could not load server registry: {e}")
@@ -206,19 +196,19 @@ class WebDeployToolkit(BaseToolkit):
             for port, server_info in self.server_instances.items():
                 if isinstance(server_info, dict):
                     registry_data[str(port)] = {
-                        'pid': server_info.get('pid'),
-                        'start_time': server_info.get('start_time'),
-                        'directory': server_info.get('directory'),
+                        "pid": server_info.get("pid"),
+                        "start_time": server_info.get("start_time"),
+                        "directory": server_info.get("directory"),
                     }
                 else:
                     # Handle subprocess.Popen objects
                     registry_data[str(port)] = {
-                        'pid': server_info.pid,
-                        'start_time': time.time(),
-                        'directory': getattr(server_info, 'directory', None),
+                        "pid": server_info.pid,
+                        "start_time": time.time(),
+                        "directory": getattr(server_info, "directory", None),
                     }
 
-            with open(self.server_registry_file, 'w') as f:
+            with open(self.server_registry_file, "w") as f:
                 json.dump(registry_data, f, indent=2)
         except Exception as e:
             logger.warning(f"Could not save server registry: {e}")
@@ -232,9 +222,7 @@ class WebDeployToolkit(BaseToolkit):
         except (OSError, ProcessLookupError):
             return False
 
-    def _build_custom_url(
-        self, domain: str, subdirectory: Optional[str] = None
-    ) -> str:
+    def _build_custom_url(self, domain: str, subdirectory: Optional[str] = None) -> str:
         r"""Build custom URL with optional subdirectory.
 
         Args:
@@ -245,7 +233,7 @@ class WebDeployToolkit(BaseToolkit):
             str: Complete custom URL
         """
         # Validate domain
-        if not re.match(r'^[a-zA-Z0-9.-]+$', domain):
+        if not re.match(r"^[a-zA-Z0-9.-]+$", domain):
             raise ValueError(f"Invalid domain format: {domain}")
         custom_url = f"http://{domain}:8080"
         if subdirectory:
@@ -273,20 +261,20 @@ class WebDeployToolkit(BaseToolkit):
                 # Default MIME types for common formats
                 ext = os.path.splitext(logo_path)[1].lower()
                 mime_types_map = {
-                    '.svg': 'image/svg+xml',
-                    '.png': 'image/png',
-                    '.jpg': 'image/jpeg',
-                    '.jpeg': 'image/jpeg',
-                    '.ico': 'image/x-icon',
-                    '.gif': 'image/gif',
+                    ".svg": "image/svg+xml",
+                    ".png": "image/png",
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".ico": "image/x-icon",
+                    ".gif": "image/gif",
                 }
-                mime_type = mime_types_map.get(ext, 'image/png')
+                mime_type = mime_types_map.get(ext, "image/png")
 
             # Read file and encode to base64
-            with open(logo_path, 'rb') as f:
+            with open(logo_path, "rb") as f:
                 file_data = f.read()
 
-            base64_data = base64.b64encode(file_data).decode('utf-8')
+            base64_data = base64.b64encode(file_data).decode("utf-8")
             return f"data:{mime_type};base64,{base64_data}"
 
         except Exception as e:
@@ -341,39 +329,35 @@ class WebDeployToolkit(BaseToolkit):
             # Validate inputs
             if html_content is None and html_file_path is None:
                 return {
-                    'success': False,
-                    'error': (
-                        'Either html_content or html_file_path must be '
-                        'provided'
+                    "success": False,
+                    "error": (
+                        "Either html_content or html_file_path must be " "provided"
                     ),
                 }
 
             if html_content is not None and html_file_path is not None:
                 return {
-                    'success': False,
-                    'error': (
-                        'Cannot provide both html_content and '
-                        'html_file_path'
-                    ),
+                    "success": False,
+                    "error": ("Cannot provide both html_content and " "html_file_path"),
                 }
 
             # Read content from file if file path is provided
             if html_file_path:
                 if not os.path.exists(html_file_path):
                     return {
-                        'success': False,
-                        'error': f'HTML file not found: {html_file_path}',
+                        "success": False,
+                        "error": f"HTML file not found: {html_file_path}",
                     }
 
                 try:
-                    with open(html_file_path, 'r', encoding='utf-8') as f:
+                    with open(html_file_path, "r", encoding="utf-8") as f:
                         html_content = f.read()
                     # Use the original filename if deploying from file
                     file_name = os.path.basename(html_file_path)
                 except Exception as e:
                     return {
-                        'success': False,
-                        'error': f'Error reading HTML file: {e}',
+                        "success": False,
+                        "error": f"Error reading HTML file: {e}",
                     }
 
             # Check if remote deployment is configured
@@ -394,7 +378,7 @@ class WebDeployToolkit(BaseToolkit):
 
         except Exception as e:
             logger.error(f"Error deploying HTML content: {e}")
-            return {'success': False, 'error': str(e)}
+            return {"success": False, "error": str(e)}
 
     def _deploy_to_remote_server(
         self,
@@ -427,7 +411,9 @@ class WebDeployToolkit(BaseToolkit):
             }
 
             # Send to remote server API
-            api_url = f"http://{self.remote_server_ip}:{self.remote_server_port}/api/deploy"
+            api_url = (
+                f"http://{self.remote_server_ip}:{self.remote_server_port}/api/deploy"
+            )
 
             response = requests.post(
                 api_url,
@@ -436,48 +422,46 @@ class WebDeployToolkit(BaseToolkit):
                 # Security: disable redirects to prevent SSRF
                 allow_redirects=False,
                 # Add headers for security
-                headers={'Content-Type': 'application/json'},
+                headers={"Content-Type": "application/json"},
             )
 
             if response.status_code == 200:
                 response.json()
 
                 # Build URLs
-                base_url = (
-                    f"http://{self.remote_server_ip}:{self.remote_server_port}"
-                )
+                base_url = f"http://{self.remote_server_ip}:{self.remote_server_port}"
                 deployed_url = (
                     f"{base_url}/{subdirectory}/" if subdirectory else base_url
                 )
 
                 return {
-                    'success': True,
-                    'remote_url': deployed_url,
-                    'server_ip': self.remote_server_ip,
-                    'subdirectory': subdirectory,
-                    'domain': domain,
-                    'message': f'Successfully deployed to remote server!\n  • '
-                    f'Access URL: {deployed_url}\n  • Server: '
-                    f'{self.remote_server_ip}:{self.remote_server_port}',
-                    'branding_tag_added': self.add_branding_tag,
+                    "success": True,
+                    "remote_url": deployed_url,
+                    "server_ip": self.remote_server_ip,
+                    "subdirectory": subdirectory,
+                    "domain": domain,
+                    "message": f"Successfully deployed to remote server!\n  • "
+                    f"Access URL: {deployed_url}\n  • Server: "
+                    f"{self.remote_server_ip}:{self.remote_server_port}",
+                    "branding_tag_added": self.add_branding_tag,
                 }
             else:
                 return {
-                    'success': False,
-                    'error': f'Remote deployment failed: HTTP '
-                    f'{response.status_code}',
+                    "success": False,
+                    "error": f"Remote deployment failed: HTTP "
+                    f"{response.status_code}",
                 }
 
         except ImportError:
             return {
-                'success': False,
-                'error': 'Remote deployment requires requests library. '
-                'Install with: pip install requests',
+                "success": False,
+                "error": "Remote deployment requires requests library. "
+                "Install with: pip install requests",
             }
         except Exception as e:
             return {
-                'success': False,
-                'error': f'Remote deployment error: {e!s}',
+                "success": False,
+                "error": f"Remote deployment error: {e!s}",
             }
 
     def _deploy_to_local_server(
@@ -517,13 +501,13 @@ class WebDeployToolkit(BaseToolkit):
                 html_file_path = os.path.join(temp_dir, file_name)
 
             # Write enhanced HTML content to file
-            with open(html_file_path, 'w', encoding='utf-8') as f:
+            with open(html_file_path, "w", encoding="utf-8") as f:
                 f.write(html_content)
 
             # Start server
             server_result = self._serve_static_files(temp_dir, port)
 
-            if server_result['success']:
+            if server_result["success"]:
                 # Build URLs with localhost fallback
                 local_url = server_result["server_url"]
                 if subdirectory:
@@ -531,9 +515,7 @@ class WebDeployToolkit(BaseToolkit):
 
                 # Custom domain URL (if provided)
                 custom_url = (
-                    self._build_custom_url(domain, subdirectory)
-                    if domain
-                    else None
+                    self._build_custom_url(domain, subdirectory) if domain else None
                 )
 
                 # Localhost fallback URL
@@ -542,27 +524,27 @@ class WebDeployToolkit(BaseToolkit):
                     localhost_url += f"/{subdirectory}"
 
                 # Build message with all access options
-                message = 'HTML content deployed successfully!\n'
-                message += f'  • Local access: {local_url}\n'
-                message += f'  • Localhost fallback: {localhost_url}'
+                message = "HTML content deployed successfully!\n"
+                message += f"  • Local access: {local_url}\n"
+                message += f"  • Localhost fallback: {localhost_url}"
 
                 if custom_url:
-                    message += f'\n  • Custom domain: {custom_url}'
+                    message += f"\n  • Custom domain: {custom_url}"
 
                 if self.add_branding_tag:
                     message += f'\n  • Branding: "{self.tag_text}" tag added'
 
                 server_result.update(
                     {
-                        'html_file': html_file_path,
-                        'temp_directory': temp_dir,
-                        'local_url': local_url,
-                        'localhost_url': localhost_url,
-                        'custom_url': custom_url,
-                        'domain': domain,
-                        'subdirectory': subdirectory,
-                        'message': message,
-                        'branding_tag_added': self.add_branding_tag,
+                        "html_file": html_file_path,
+                        "temp_directory": temp_dir,
+                        "local_url": local_url,
+                        "localhost_url": localhost_url,
+                        "custom_url": custom_url,
+                        "domain": domain,
+                        "subdirectory": subdirectory,
+                        "message": message,
+                        "branding_tag_added": self.add_branding_tag,
                     }
                 )
 
@@ -575,7 +557,7 @@ class WebDeployToolkit(BaseToolkit):
                     shutil.rmtree(temp_dir)
                 except Exception:
                     pass
-            return {'success': False, 'error': str(e)}
+            return {"success": False, "error": str(e)}
 
     def _serve_static_files(self, directory: str, port: int) -> Dict[str, Any]:
         r"""Serve static files from a directory using a local HTTP server
@@ -593,14 +575,14 @@ class WebDeployToolkit(BaseToolkit):
         try:
             if not os.path.exists(directory):
                 return {
-                    'success': False,
-                    'error': f'Directory {directory} does not exist',
+                    "success": False,
+                    "error": f"Directory {directory} does not exist",
                 }
 
             if not os.path.isdir(directory):
                 return {
-                    'success': False,
-                    'error': f'{directory} is not a directory',
+                    "success": False,
+                    "error": f"{directory} is not a directory",
                 }
 
             # Validate port
@@ -609,17 +591,15 @@ class WebDeployToolkit(BaseToolkit):
             # Check if port is already in use
             if port in self.server_instances:
                 return {
-                    'success': False,
-                    'error': f'Port {port} is already in use by this toolkit',
+                    "success": False,
+                    "error": f"Port {port} is already in use by this toolkit",
                 }
 
             # Check if port is available
             if not self._is_port_available(port):
                 return {
-                    'success': False,
-                    'error': (
-                        f'Port {port} is already in use by another process'
-                    ),
+                    "success": False,
+                    "error": (f"Port {port} is already in use by another process"),
                 }
 
             # Start http.server as a background process with security
@@ -637,15 +617,15 @@ class WebDeployToolkit(BaseToolkit):
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 shell=False,  # Prevent shell injection
-                env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'},
+                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
             )
 
             # Store both process and metadata for persistence
             self.server_instances[port] = {
-                'process': process,
-                'pid': process.pid,
-                'start_time': time.time(),
-                'directory': directory,
+                "process": process,
+                "pid": process.pid,
+                "start_time": time.time(),
+                "directory": directory,
             }
             self._save_server_registry()
 
@@ -661,24 +641,24 @@ class WebDeployToolkit(BaseToolkit):
                 process.terminate()
                 del self.server_instances[port]
                 return {
-                    'success': False,
-                    'error': f'Server failed to start on port {port}',
+                    "success": False,
+                    "error": f"Server failed to start on port {port}",
                 }
 
             server_url = f"http://localhost:{port}"
 
             return {
-                'success': True,
-                'server_url': server_url,
-                'port': port,
-                'directory': directory,
-                'message': f'Static files served from {directory} at '
-                f'{server_url} (background process)',
+                "success": True,
+                "server_url": server_url,
+                "port": port,
+                "directory": directory,
+                "message": f"Static files served from {directory} at "
+                f"{server_url} (background process)",
             }
 
         except Exception as e:
             logger.error(f"Error serving static files: {e}")
-            return {'success': False, 'error': str(e)}
+            return {"success": False, "error": str(e)}
 
     def deploy_folder(
         self,
@@ -703,14 +683,14 @@ class WebDeployToolkit(BaseToolkit):
         try:
             if not os.path.exists(folder_path):
                 return {
-                    'success': False,
-                    'error': f'Folder {folder_path} does not exist',
+                    "success": False,
+                    "error": f"Folder {folder_path} does not exist",
                 }
 
             if not os.path.isdir(folder_path):
                 return {
-                    'success': False,
-                    'error': f'{folder_path} is not a directory',
+                    "success": False,
+                    "error": f"{folder_path} is not a directory",
                 }
 
             # Validate subdirectory
@@ -733,7 +713,7 @@ class WebDeployToolkit(BaseToolkit):
 
         except Exception as e:
             logger.error(f"Error deploying folder: {e}")
-            return {'success': False, 'error': str(e)}
+            return {"success": False, "error": str(e)}
 
     def _deploy_folder_to_local_server(
         self,
@@ -781,23 +761,17 @@ class WebDeployToolkit(BaseToolkit):
                 html_files_enhanced = []
                 for root, _, files in os.walk(deploy_path):
                     for file in files:
-                        if file.endswith('.html'):
+                        if file.endswith(".html"):
                             html_file_path = os.path.join(root, file)
                             try:
-                                with open(
-                                    html_file_path, 'r', encoding='utf-8'
-                                ) as f:
+                                with open(html_file_path, "r", encoding="utf-8") as f:
                                     original_content = f.read()
 
-                                with open(
-                                    html_file_path, 'w', encoding='utf-8'
-                                ) as f:
+                                with open(html_file_path, "w", encoding="utf-8") as f:
                                     f.write(original_content)
 
                                 html_files_enhanced.append(
-                                    os.path.relpath(
-                                        html_file_path, deploy_path
-                                    )
+                                    os.path.relpath(html_file_path, deploy_path)
                                 )
                             except Exception as e:
                                 logger.warning(
@@ -807,7 +781,7 @@ class WebDeployToolkit(BaseToolkit):
                 # Serve the enhanced folder
                 server_result = self._serve_static_files(temp_dir, port)
 
-                if server_result['success']:
+                if server_result["success"]:
                     # Build URLs with localhost fallback
                     local_url = server_result["server_url"]
                     if subdirectory:
@@ -815,9 +789,7 @@ class WebDeployToolkit(BaseToolkit):
 
                     # Custom domain URL (if provided)
                     custom_url = (
-                        self._build_custom_url(domain, subdirectory)
-                        if domain
-                        else None
+                        self._build_custom_url(domain, subdirectory) if domain else None
                     )
 
                     # Localhost fallback URL
@@ -826,48 +798,44 @@ class WebDeployToolkit(BaseToolkit):
                         localhost_url += f"/{subdirectory}"
 
                     # Build message with all access options
-                    message = 'Folder deployed successfully!\n'
-                    message += f'  • Local access: {local_url}\n'
-                    message += f'  • Localhost fallback: {localhost_url}'
+                    message = "Folder deployed successfully!\n"
+                    message += f"  • Local access: {local_url}\n"
+                    message += f"  • Localhost fallback: {localhost_url}"
 
                     if custom_url:
-                        message += f'\n  • Custom domain: {custom_url}'
+                        message += f"\n  • Custom domain: {custom_url}"
 
                     if self.add_branding_tag:
                         message += f'\n  • Branding: "{self.tag_text}" tag '
-                        message += (
-                            f'added to {len(html_files_enhanced)} HTML files'
-                        )
+                        message += f"added to {len(html_files_enhanced)} HTML files"
 
                     server_result.update(
                         {
-                            'original_folder': folder_path,
-                            'enhanced_folder': deploy_path,
-                            'html_files_enhanced': html_files_enhanced,
-                            'local_url': local_url,
-                            'localhost_url': localhost_url,
-                            'custom_url': custom_url,
-                            'domain': domain,
-                            'subdirectory': subdirectory,
-                            'branding_tag_added': True,
-                            'message': message,
+                            "original_folder": folder_path,
+                            "enhanced_folder": deploy_path,
+                            "html_files_enhanced": html_files_enhanced,
+                            "local_url": local_url,
+                            "localhost_url": localhost_url,
+                            "custom_url": custom_url,
+                            "domain": domain,
+                            "subdirectory": subdirectory,
+                            "branding_tag_added": True,
+                            "message": message,
                         }
                     )
 
                 return server_result
             else:
                 # Check for index.html
-                index_html = os.path.join(folder_path, 'index.html')
+                index_html = os.path.join(folder_path, "index.html")
                 if not os.path.exists(index_html):
-                    logger.warning(f'No index.html found in {folder_path}')
+                    logger.warning(f"No index.html found in {folder_path}")
 
                 # Handle subdirectory for original folder deployment
                 if subdirectory:
                     temp_dir = tempfile.mkdtemp(prefix="web_deploy_")
                     deploy_base = os.path.join(temp_dir, subdirectory)
-                    shutil.copytree(
-                        folder_path, deploy_base, dirs_exist_ok=True
-                    )
+                    shutil.copytree(folder_path, deploy_base, dirs_exist_ok=True)
                     deploy_path = temp_dir
                 else:
                     deploy_path = folder_path
@@ -875,7 +843,7 @@ class WebDeployToolkit(BaseToolkit):
                 # Serve the folder
                 server_result = self._serve_static_files(deploy_path, port)
 
-                if server_result['success']:
+                if server_result["success"]:
                     # Build URLs with localhost fallback
                     local_url = server_result["server_url"]
                     if subdirectory:
@@ -883,9 +851,7 @@ class WebDeployToolkit(BaseToolkit):
 
                     # Custom domain URL (if provided)
                     custom_url = (
-                        self._build_custom_url(domain, subdirectory)
-                        if domain
-                        else None
+                        self._build_custom_url(domain, subdirectory) if domain else None
                     )
 
                     # Localhost fallback URL
@@ -894,22 +860,22 @@ class WebDeployToolkit(BaseToolkit):
                         localhost_url += f"/{subdirectory}"
 
                     # Build message with all access options
-                    message = 'Folder deployed successfully!\n'
-                    message += f'  • Local access: {local_url}\n'
-                    message += f'  • Localhost fallback: {localhost_url}'
+                    message = "Folder deployed successfully!\n"
+                    message += f"  • Local access: {local_url}\n"
+                    message += f"  • Localhost fallback: {localhost_url}"
 
                     if custom_url:
-                        message += f'\n  • Custom domain: {custom_url}'
+                        message += f"\n  • Custom domain: {custom_url}"
 
                     server_result.update(
                         {
-                            'local_url': local_url,
-                            'localhost_url': localhost_url,
-                            'custom_url': custom_url,
-                            'domain': domain,
-                            'subdirectory': subdirectory,
-                            'message': message,
-                            'branding_tag_added': False,
+                            "local_url": local_url,
+                            "localhost_url": localhost_url,
+                            "custom_url": custom_url,
+                            "domain": domain,
+                            "subdirectory": subdirectory,
+                            "message": message,
+                            "branding_tag_added": False,
                         }
                     )
 
@@ -917,17 +883,13 @@ class WebDeployToolkit(BaseToolkit):
 
         except Exception as e:
             # Clean up temp directory on error
-            if (
-                'temp_dir' in locals()
-                and temp_dir
-                and os.path.exists(temp_dir)
-            ):
+            if "temp_dir" in locals() and temp_dir and os.path.exists(temp_dir):
                 try:
                     shutil.rmtree(temp_dir)
                 except Exception:
                     pass
             logger.error(f"Error deploying folder: {e}")
-            return {'success': False, 'error': str(e)}
+            return {"success": False, "error": str(e)}
 
     def _deploy_folder_to_remote_server(
         self,
@@ -955,16 +917,12 @@ class WebDeployToolkit(BaseToolkit):
             subdirectory = self._validate_subdirectory(subdirectory)
 
             # Create a temporary zip file of the folder
-            with tempfile.NamedTemporaryFile(
-                suffix='.zip', delete=False
-            ) as temp_zip:
+            with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as temp_zip:
                 zip_path = temp_zip.name
 
             try:
                 # Create zip archive
-                with zipfile.ZipFile(
-                    zip_path, 'w', zipfile.ZIP_DEFLATED
-                ) as zipf:
+                with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zipf:
                     for root, _, files in os.walk(folder_path):
                         for file in files:
                             file_path = os.path.join(root, file)
@@ -973,8 +931,8 @@ class WebDeployToolkit(BaseToolkit):
                             zipf.write(file_path, arcname)
 
                 # Read zip file as base64
-                with open(zip_path, 'rb') as f:
-                    zip_data = base64.b64encode(f.read()).decode('utf-8')
+                with open(zip_path, "rb") as f:
+                    zip_data = base64.b64encode(f.read()).decode("utf-8")
 
                 # Prepare deployment data
                 deploy_data = {
@@ -991,10 +949,10 @@ class WebDeployToolkit(BaseToolkit):
                         logo_ext = os.path.splitext(self.logo_path)[1]
                         logo_filename = f"custom_logo{logo_ext}"
 
-                        with open(self.logo_path, 'rb') as logo_file:
-                            logo_data = base64.b64encode(
-                                logo_file.read()
-                            ).decode('utf-8')
+                        with open(self.logo_path, "rb") as logo_file:
+                            logo_data = base64.b64encode(logo_file.read()).decode(
+                                "utf-8"
+                            )
 
                         deploy_data.update(
                             {
@@ -1004,9 +962,7 @@ class WebDeployToolkit(BaseToolkit):
                             }
                         )
                     except Exception as logo_error:
-                        logger.warning(
-                            f"Failed to process custom logo: {logo_error}"
-                        )
+                        logger.warning(f"Failed to process custom logo: {logo_error}")
 
                 # Send to remote server API
                 api_url = f"http://{self.remote_server_ip}:{self.remote_server_port}/api/deploy"
@@ -1014,44 +970,43 @@ class WebDeployToolkit(BaseToolkit):
                 response = requests.post(
                     api_url,
                     json=deploy_data,
-                    timeout=self.timeout
-                    or 60,  # Extended timeout for folder uploads
+                    timeout=self.timeout or 60,  # Extended timeout for folder uploads
                     allow_redirects=False,
-                    headers={'Content-Type': 'application/json'},
+                    headers={"Content-Type": "application/json"},
                 )
 
                 if response.status_code == 200:
                     result = response.json()
 
                     # Build URLs
-                    base_url = f"http://{self.remote_server_ip}:{self.remote_server_port}"
+                    base_url = (
+                        f"http://{self.remote_server_ip}:{self.remote_server_port}"
+                    )
                     deployed_url = (
-                        f"{base_url}/{subdirectory}/"
-                        if subdirectory
-                        else base_url
+                        f"{base_url}/{subdirectory}/" if subdirectory else base_url
                     )
 
                     return {
-                        'success': True,
-                        'remote_url': deployed_url,
-                        'server_ip': self.remote_server_ip,
-                        'subdirectory': subdirectory,
-                        'domain': domain,
-                        'message': (
-                            f'Successfully deployed folder to remote server!\n'
-                            f'  • Access URL: {deployed_url}\n'
-                            f'  • Server: '
-                            f'{self.remote_server_ip}:{self.remote_server_port}'
+                        "success": True,
+                        "remote_url": deployed_url,
+                        "server_ip": self.remote_server_ip,
+                        "subdirectory": subdirectory,
+                        "domain": domain,
+                        "message": (
+                            f"Successfully deployed folder to remote server!\n"
+                            f"  • Access URL: {deployed_url}\n"
+                            f"  • Server: "
+                            f"{self.remote_server_ip}:{self.remote_server_port}"
                         ),
-                        'branding_tag_added': self.add_branding_tag,
-                        'logo_processed': result.get('logo_processed', False),
+                        "branding_tag_added": self.add_branding_tag,
+                        "logo_processed": result.get("logo_processed", False),
                     }
                 else:
                     return {
-                        'success': False,
-                        'error': (
-                            f'Remote folder deployment failed: '
-                            f'HTTP {response.status_code}'
+                        "success": False,
+                        "error": (
+                            f"Remote folder deployment failed: "
+                            f"HTTP {response.status_code}"
                         ),
                     }
 
@@ -1062,14 +1017,14 @@ class WebDeployToolkit(BaseToolkit):
 
         except ImportError:
             return {
-                'success': False,
-                'error': 'Remote deployment requires requests library. '
-                'Install with: pip install requests',
+                "success": False,
+                "error": "Remote deployment requires requests library. "
+                "Install with: pip install requests",
             }
         except Exception as e:
             return {
-                'success': False,
-                'error': f'Remote folder deployment error: {e!s}',
+                "success": False,
+                "error": f"Remote folder deployment error: {e!s}",
             }
 
     def stop_server(self, port: int) -> Dict[str, Any]:
@@ -1090,49 +1045,43 @@ class WebDeployToolkit(BaseToolkit):
             if port not in self.server_instances:
                 # Check if there's a process running on this port by PID
                 if os.path.exists(self.server_registry_file):
-                    with open(self.server_registry_file, 'r') as f:
+                    with open(self.server_registry_file, "r") as f:
                         data = json.load(f)
                         port_str = str(port)
                         if port_str in data:
-                            pid = data[port_str].get('pid')
+                            pid = data[port_str].get("pid")
                             if pid and self._is_process_running(pid):
                                 try:
                                     os.kill(pid, 15)  # SIGTERM
                                     # Remove from registry
                                     del data[port_str]
-                                    with open(
-                                        self.server_registry_file, 'w'
-                                    ) as f:
+                                    with open(self.server_registry_file, "w") as f:
                                         json.dump(data, f, indent=2)
                                     return {
-                                        'success': True,
-                                        'port': port,
-                                        'message': (
-                                            f'Server on port {port} stopped '
-                                            f'successfully (from registry)'
+                                        "success": True,
+                                        "port": port,
+                                        "message": (
+                                            f"Server on port {port} stopped "
+                                            f"successfully (from registry)"
                                         ),
                                     }
                                 except Exception as e:
-                                    logger.error(
-                                        f"Error stopping server by PID: {e}"
-                                    )
+                                    logger.error(f"Error stopping server by PID: {e}")
 
                 return {
-                    'success': False,
-                    'error': f'No server running on port {port}',
+                    "success": False,
+                    "error": f"No server running on port {port}",
                 }
 
             server_info = self.server_instances[port]
             if isinstance(server_info, dict):
-                process = server_info.get('process')
-                pid = server_info.get('pid')
+                process = server_info.get("process")
+                pid = server_info.get("pid")
 
                 # Stop the main server process
                 if process:
                     process.terminate()
-                    process.wait(
-                        timeout=5
-                    )  # Wait for process to terminate gracefully
+                    process.wait(timeout=5)  # Wait for process to terminate gracefully
                 elif pid and self._is_process_running(pid):
                     os.kill(pid, 15)  # SIGTERM
 
@@ -1145,14 +1094,14 @@ class WebDeployToolkit(BaseToolkit):
             self._save_server_registry()
 
             return {
-                'success': True,
-                'port': port,
-                'message': f'Server on port {port} stopped successfully',
+                "success": True,
+                "port": port,
+                "message": f"Server on port {port} stopped successfully",
             }
 
         except subprocess.TimeoutExpired:
             if isinstance(server_info, dict):
-                process = server_info.get('process')
+                process = server_info.get("process")
 
                 if process:
                     process.kill()
@@ -1163,13 +1112,13 @@ class WebDeployToolkit(BaseToolkit):
             del self.server_instances[port]
             self._save_server_registry()
             return {
-                'success': True,
-                'port': port,
-                'message': f'Server on port {port} stopped after timeout',
+                "success": True,
+                "port": port,
+                "message": f"Server on port {port} stopped after timeout",
             }
         except Exception as e:
             logger.error(f"Error stopping server: {e}")
-            return {'success': False, 'error': str(e)}
+            return {"success": False, "error": str(e)}
 
     def list_running_servers(self) -> Dict[str, Any]:
         r"""List all currently running servers.
@@ -1185,29 +1134,29 @@ class WebDeployToolkit(BaseToolkit):
 
             for port, server_info in self.server_instances.items():
                 if isinstance(server_info, dict):
-                    start_time = server_info.get('start_time', 0)
+                    start_time = server_info.get("start_time", 0)
                     running_time = current_time - start_time
 
                     running_servers.append(
                         {
-                            'port': port,
-                            'pid': server_info.get('pid'),
-                            'directory': server_info.get('directory'),
-                            'start_time': start_time,
-                            'running_time': running_time,
-                            'url': f'http://localhost:{port}',
+                            "port": port,
+                            "pid": server_info.get("pid"),
+                            "directory": server_info.get("directory"),
+                            "start_time": start_time,
+                            "running_time": running_time,
+                            "url": f"http://localhost:{port}",
                         }
                     )
 
             return {
-                'success': True,
-                'servers': running_servers,
-                'total_servers': len(running_servers),
+                "success": True,
+                "servers": running_servers,
+                "total_servers": len(running_servers),
             }
 
         except Exception as e:
             logger.error(f"Error listing servers: {e}")
-            return {'success': False, 'error': str(e)}
+            return {"success": False, "error": str(e)}
 
     def get_tools(self) -> List[FunctionTool]:
         r"""Get all available tools from the WebDeployToolkit."""

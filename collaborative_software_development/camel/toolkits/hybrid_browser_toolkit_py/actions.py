@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import asyncio
 from typing import TYPE_CHECKING, Any, Dict, Optional
 
@@ -37,9 +37,7 @@ class ActionExecutor:
         # Configure timeouts using the config file with optional overrides
         self.default_timeout = ConfigLoader.get_action_timeout(default_timeout)
         self.short_timeout = ConfigLoader.get_short_timeout(short_timeout)
-        self.max_scroll_amount = ConfigLoader.get_max_scroll_amount(
-            max_scroll_amount
-        )
+        self.max_scroll_amount = ConfigLoader.get_max_scroll_amount(max_scroll_amount)
 
     # ------------------------------------------------------------------
     # Public helpers
@@ -140,14 +138,14 @@ class ActionExecutor:
                 break
 
         if not found_selector:
-            details['error'] = "Element not found with any strategy"
+            details["error"] = "Element not found with any strategy"
             return {
                 "message": "Error: Click failed, element not found",
                 "details": details,
             }
 
         element = self.page.locator(found_selector).first
-        details['successful_strategy'] = found_selector
+        details["successful_strategy"] = found_selector
 
         # Attempt ctrl+click first (always)
         try:
@@ -157,7 +155,7 @@ class ActionExecutor:
                 ) as new_page_info:
                     await element.click(modifiers=["ControlOrMeta"])
                 new_page = await new_page_info.value
-                await new_page.wait_for_load_state('domcontentloaded')
+                await new_page.wait_for_load_state("domcontentloaded")
                 new_tab_index = await self.session.register_page(new_page)
                 if new_tab_index is not None:
                     await self.session.switch_to_tab(new_tab_index)
@@ -191,11 +189,11 @@ class ActionExecutor:
                 "details": details,
             }
         except Exception as e:
-            details['strategies_tried'].append(
+            details["strategies_tried"].append(
                 {
-                    'selector': found_selector,
-                    'method': 'ctrl_click',
-                    'error': str(e),
+                    "selector": found_selector,
+                    "method": "ctrl_click",
+                    "error": str(e),
                 }
             )
             # Fall through to fallback
@@ -267,9 +265,7 @@ class ActionExecutor:
         }
 
         try:
-            await self.page.select_option(
-                target, value, timeout=self.default_timeout
-            )
+            await self.page.select_option(target, value, timeout=self.default_timeout)
             return {
                 "message": f"Selected '{value}' in {target}",
                 "details": details,
@@ -296,9 +292,7 @@ class ActionExecutor:
             sel = action["selector"]
             details["wait_type"] = "selector"
             details["selector"] = sel
-            await self.page.wait_for_selector(
-                sel, timeout=self.default_timeout
-            )
+            await self.page.wait_for_selector(sel, timeout=self.default_timeout)
             return {"message": f"Waited for {sel}", "details": details}
         return {
             "message": "Error: wait requires timeout/selector",
@@ -365,9 +359,7 @@ class ActionExecutor:
         scroll_offset = amount_int if direction == "down" else -amount_int
         details["scroll_offset"] = scroll_offset
 
-        await self.page.evaluate(
-            "offset => window.scrollBy(0, offset)", scroll_offset
-        )
+        await self.page.evaluate("offset => window.scrollBy(0, offset)", scroll_offset)
         await asyncio.sleep(0.5)
         return {
             "message": f"Scrolled {direction} by {abs(amount_int)}px",
@@ -407,9 +399,7 @@ class ActionExecutor:
                     message = "Action 'click' performed on the target"
 
                 case "right_click":
-                    await self.page.mouse.click(
-                        x_coord, y_coord, button="right"
-                    )
+                    await self.page.mouse.click(x_coord, y_coord, button="right")
                     message = "Action 'right_click' performed on the target"
 
                 case "dblclick":
@@ -453,17 +443,13 @@ class ActionExecutor:
             from_element = self.page.locator(from_selector)
             from_count = await from_element.count()
             if from_count == 0:
-                raise ValueError(
-                    f"Source element with ref '{from_ref}' not found"
-                )
+                raise ValueError(f"Source element with ref '{from_ref}' not found")
 
             # Get the target element
             to_element = self.page.locator(to_selector)
             to_count = await to_element.count()
             if to_count == 0:
-                raise ValueError(
-                    f"Target element with ref '{to_ref}' not found"
-                )
+                raise ValueError(f"Target element with ref '{to_ref}' not found")
 
             # Get bounding boxes
             from_box = await from_element.first.bounding_box()
@@ -481,10 +467,10 @@ class ActionExecutor:
                 )
 
             # Calculate center coordinates
-            from_x = from_box['x'] + from_box['width'] / 2
-            from_y = from_box['y'] + from_box['height'] / 2
-            to_x = to_box['x'] + to_box['width'] / 2
-            to_y = to_box['y'] + to_box['height'] / 2
+            from_x = from_box["x"] + from_box["width"] / 2
+            from_y = from_box["y"] + from_box["height"] / 2
+            to_x = to_box["x"] + to_box["width"] / 2
+            to_y = to_box["y"] + to_box["height"] / 2
 
             details.update(
                 {
@@ -535,13 +521,13 @@ class ActionExecutor:
         try:
             # Wait for basic DOM content loading
             await self.page.wait_for_load_state(
-                'domcontentloaded', timeout=self.short_timeout
+                "domcontentloaded", timeout=self.short_timeout
             )
 
             # Try to wait for network idle briefly
             try:
                 await self.page.wait_for_load_state(
-                    'networkidle', timeout=self.short_timeout
+                    "networkidle", timeout=self.short_timeout
                 )
             except Exception:
                 pass  # Network idle is optional
@@ -555,10 +541,7 @@ class ActionExecutor:
         if not viewport:
             raise ValueError("Viewport size not available from current page.")
 
-        return (
-            0 <= x_coord <= viewport['width']
-            and 0 <= y_coord <= viewport['height']
-        )
+        return 0 <= x_coord <= viewport["width"] and 0 <= y_coord <= viewport["height"]
 
     # static helpers
     @staticmethod

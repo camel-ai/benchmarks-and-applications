@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 
 import os
@@ -34,12 +34,12 @@ logger = get_logger(__name__)
 # Constants
 EMU_TO_INCH_SCALING_FACTOR = 1.0 / 914400
 
-STEP_BY_STEP_PROCESS_MARKER = '>> '
+STEP_BY_STEP_PROCESS_MARKER = ">> "
 
 IMAGE_DISPLAY_PROBABILITY = 1 / 3.0
 
 SLIDE_NUMBER_REGEX = re.compile(r"^slide[ ]+\d+:", re.IGNORECASE)
-BOLD_ITALICS_PATTERN = re.compile(r'(\*\*(.*?)\*\*|\*(.*?)\*)')
+BOLD_ITALICS_PATTERN = re.compile(r"(\*\*(.*?)\*\*|\*(.*?)\*)")
 
 
 @MCPServer()
@@ -118,9 +118,9 @@ class PPTXToolkit(BaseToolkit):
         import re
 
         # Replace spaces and special characters with underscores
-        sanitized = re.sub(r'[^\w\-_\.]', '_', filename)
+        sanitized = re.sub(r"[^\w\-_\.]", "_", filename)
         # Remove multiple consecutive underscores
-        sanitized = re.sub(r'_+', '_', sanitized)
+        sanitized = re.sub(r"_+", "_", sanitized)
         return sanitized
 
     def _format_text(
@@ -230,9 +230,7 @@ class PPTXToolkit(BaseToolkit):
             if isinstance(item, str):
                 flat_list.append((item, level))
             elif isinstance(item, list):
-                flat_list.extend(
-                    self._get_flat_list_of_contents(item, level + 1)
-                )
+                flat_list.extend(self._get_flat_list_of_contents(item, level + 1))
 
         return flat_list
 
@@ -247,9 +245,7 @@ class PPTXToolkit(BaseToolkit):
         Returns:
             Tuple[float, float]: The width and height in inches.
         """
-        slide_width_inch = EMU_TO_INCH_SCALING_FACTOR * (
-            presentation.slide_width or 0
-        )
+        slide_width_inch = EMU_TO_INCH_SCALING_FACTOR * (presentation.slide_width or 0)
         slide_height_inch = EMU_TO_INCH_SCALING_FACTOR * (
             presentation.slide_height or 0
         )
@@ -295,8 +291,8 @@ class PPTXToolkit(BaseToolkit):
         else:
             presentation = Presentation()
 
-        slide_width_inch, slide_height_inch = (
-            self._get_slide_width_height_inches(presentation)
+        slide_width_inch, slide_height_inch = self._get_slide_width_height_inches(
+            presentation
         )
 
         # Process slides
@@ -328,15 +324,15 @@ class PPTXToolkit(BaseToolkit):
                     continue
 
                 # Handle different slide types
-                if 'table' in slide_data:
+                if "table" in slide_data:
                     self._handle_table(
                         presentation,
                         slide_data,
                     )
-                elif 'bullet_points' in slide_data:
+                elif "bullet_points" in slide_data:
                     if any(
                         step.startswith(STEP_BY_STEP_PROCESS_MARKER)
-                        for step in slide_data['bullet_points']
+                        for step in slide_data["bullet_points"]
                     ):
                         self._handle_step_by_step_process(
                             presentation,
@@ -424,8 +420,8 @@ class PPTXToolkit(BaseToolkit):
         ]
         """
         # Ensure filename has .pptx extension
-        if not filename.lower().endswith('.pptx'):
-            filename += '.pptx'
+        if not filename.lower().endswith(".pptx"):
+            filename += ".pptx"
 
         # Resolve file path
         file_path = self._resolve_filepath(filename)
@@ -450,9 +446,7 @@ class PPTXToolkit(BaseToolkit):
             # Create the PPTX file
             self._write_pptx_file(file_path, parsed_content.copy(), template)
 
-            success_msg = (
-                f"PowerPoint presentation successfully created: {file_path}"
-            )
+            success_msg = f"PowerPoint presentation successfully created: {file_path}"
             logger.info(success_msg)
             return success_msg
 
@@ -474,7 +468,7 @@ class PPTXToolkit(BaseToolkit):
         """
         status = False
 
-        if 'img_keywords' in slide_json:
+        if "img_keywords" in slide_json:
             if random.random() < IMAGE_DISPLAY_PROBABILITY:
                 status = self._handle_display_image__in_foreground(
                     presentation,
@@ -498,19 +492,17 @@ class PPTXToolkit(BaseToolkit):
             placeholders = self._get_slide_placeholders(slide)
             body_shape = shapes.placeholders[placeholders[0][0]]
 
-        title_shape.text = self._remove_slide_number_from_heading(
-            slide_json['heading']
-        )
+        title_shape.text = self._remove_slide_number_from_heading(slide_json["heading"])
         text_frame = body_shape.text_frame
 
         flat_items_list = self._get_flat_list_of_contents(
-            slide_json['bullet_points'], level=0
+            slide_json["bullet_points"], level=0
         )
         self._add_bulleted_items(text_frame, flat_items_list)
 
     @api_keys_required(
         [
-            ("api_key", 'PEXELS_API_KEY'),
+            ("api_key", "PEXELS_API_KEY"),
         ]
     )
     def _handle_display_image__in_foreground(
@@ -532,14 +524,14 @@ class PPTXToolkit(BaseToolkit):
 
         import requests
 
-        img_keywords = slide_json.get('img_keywords', '').strip()
+        img_keywords = slide_json.get("img_keywords", "").strip()
         slide = presentation.slide_layouts[8]  # Picture with Caption
         slide = presentation.slides.add_slide(slide)
         placeholders = None
 
         title_placeholder = slide.shapes.title  # type: ignore[attr-defined]
         title_placeholder.text = self._remove_slide_number_from_heading(
-            slide_json['heading']
+            slide_json["heading"]
         )
 
         try:
@@ -549,7 +541,7 @@ class PPTXToolkit(BaseToolkit):
             placeholders = self._get_slide_placeholders(slide)  # type: ignore[arg-type]
             pic_col = None
             for idx, name in placeholders:
-                if 'picture' in name:
+                if "picture" in name:
                     pic_col = slide.shapes.placeholders[idx]  # type: ignore[attr-defined]
 
         try:
@@ -560,11 +552,11 @@ class PPTXToolkit(BaseToolkit):
                 placeholders = self._get_slide_placeholders(slide)  # type: ignore[arg-type]
 
             for idx, name in placeholders:
-                if 'content' in name:
+                if "content" in name:
                     text_col = slide.shapes.placeholders[idx]  # type: ignore[attr-defined]
 
         flat_items_list = self._get_flat_list_of_contents(
-            slide_json['bullet_points'], level=0
+            slide_json["bullet_points"], level=0
         )
         self._add_bulleted_items(text_col.text_frame, flat_items_list)
 
@@ -572,7 +564,7 @@ class PPTXToolkit(BaseToolkit):
             return True
 
         if isinstance(img_keywords, str) and img_keywords.startswith(
-            ('http://', 'https://')
+            ("http://", "https://")
         ):
             try:
                 img_response = requests.get(img_keywords, timeout=30)
@@ -581,36 +573,32 @@ class PPTXToolkit(BaseToolkit):
                 pic_col.insert_picture(image_data)
                 return True
             except Exception as ex:
-                logger.error(
-                    'Error while downloading image from URL: %s', str(ex)
-                )
+                logger.error("Error while downloading image from URL: %s", str(ex))
 
         try:
-            url = 'https://api.pexels.com/v1/search'
-            api_key = os.getenv('PEXELS_API_KEY')
+            url = "https://api.pexels.com/v1/search"
+            api_key = os.getenv("PEXELS_API_KEY")
 
             headers = {
-                'Authorization': api_key,
-                'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:10.0) '
-                'Gecko/20100101 Firefox/10.0',
+                "Authorization": api_key,
+                "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:10.0) "
+                "Gecko/20100101 Firefox/10.0",
             }
             params = {
-                'query': img_keywords,
-                'size': 'medium',
-                'page': 1,
-                'per_page': 3,
+                "query": img_keywords,
+                "size": "medium",
+                "page": 1,
+                "per_page": 3,
             }
-            response = requests.get(
-                url, headers=headers, params=params, timeout=12
-            )
+            response = requests.get(url, headers=headers, params=params, timeout=12)
             response.raise_for_status()
             json_response = response.json()
 
-            if json_response.get('photos'):
-                photo = random.choice(json_response['photos'])
-                photo_url = photo.get('src', {}).get('large') or photo.get(
-                    'src', {}
-                ).get('original')
+            if json_response.get("photos"):
+                photo = random.choice(json_response["photos"])
+                photo_url = photo.get("src", {}).get("large") or photo.get(
+                    "src", {}
+                ).get("original")
 
                 if photo_url:
                     # Download and insert the image
@@ -622,9 +610,7 @@ class PPTXToolkit(BaseToolkit):
 
                     pic_col.insert_picture(image_data)
         except Exception as ex:
-            logger.error(
-                'Error occurred while adding image to slide: %s', str(ex)
-            )
+            logger.error("Error occurred while adding image to slide: %s", str(ex))
 
         return True
 
@@ -639,13 +625,13 @@ class PPTXToolkit(BaseToolkit):
             presentation (presentation.Presentation): The presentation object.
             slide_json (Dict[str, Any]): The content of the slide as JSON data.
         """
-        headers = slide_json['table'].get('headers', [])
-        rows = slide_json['table'].get('rows', [])
+        headers = slide_json["table"].get("headers", [])
+        rows = slide_json["table"].get("rows", [])
         bullet_slide_layout = presentation.slide_layouts[1]
         slide = presentation.slides.add_slide(bullet_slide_layout)
         shapes = slide.shapes
         shapes.title.text = self._remove_slide_number_from_heading(
-            slide_json['heading']
+            slide_json["heading"]
         )
         left = slide.placeholders[1].left
         top = slide.placeholders[1].top
@@ -684,14 +670,14 @@ class PPTXToolkit(BaseToolkit):
         from pptx.enum.shapes import MSO_AUTO_SHAPE_TYPE
         from pptx.util import Inches, Pt
 
-        steps = slide_json['bullet_points']
+        steps = slide_json["bullet_points"]
         n_steps = len(steps)
 
         bullet_slide_layout = presentation.slide_layouts[1]
         slide = presentation.slides.add_slide(bullet_slide_layout)
         shapes = slide.shapes
         shapes.title.text = self._remove_slide_number_from_heading(
-            slide_json['heading']
+            slide_json["heading"]
         )
 
         if 3 <= n_steps <= 4:
@@ -699,9 +685,7 @@ class PPTXToolkit(BaseToolkit):
             height = Inches(1.5)
             width = Inches(slide_width_inch / n_steps - 0.01)
             top = Inches(slide_height_inch / 2)
-            left = Inches(
-                (slide_width_inch - width.inches * n_steps) / 2 + 0.05
-            )
+            left = Inches((slide_width_inch - width.inches * n_steps) / 2 + 0.05)
 
             for step in steps:
                 shape = shapes.add_shape(
@@ -752,7 +736,7 @@ class PPTXToolkit(BaseToolkit):
             str: The header without slide number.
         """
         if SLIDE_NUMBER_REGEX.match(header):
-            idx = header.find(':')
+            idx = header.find(":")
             header = header[idx + 1 :]
         return header
 
@@ -769,7 +753,7 @@ class PPTXToolkit(BaseToolkit):
             List[Tuple[int, str]]: A list containing placeholders (idx, name)
                 tuples.
         """
-        if hasattr(slide.shapes, 'placeholders'):
+        if hasattr(slide.shapes, "placeholders"):
             placeholders = [
                 (shape.placeholder_format.idx, shape.name.lower())
                 for shape in slide.shapes.placeholders

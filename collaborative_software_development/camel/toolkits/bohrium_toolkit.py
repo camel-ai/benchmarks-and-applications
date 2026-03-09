@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from typing import Any, Dict, List, Optional
 
@@ -142,7 +142,7 @@ class BohriumToolkit(BaseToolkit):
         # First load from YAML file if provided
         if self._yaml_path and HAS_YAML:
             try:
-                with open(self._yaml_path, 'r') as file:
+                with open(self._yaml_path, "r") as file:
                     yaml_params = yaml.safe_load(file)
                     if yaml_params:
                         params.update(yaml_params)
@@ -156,9 +156,7 @@ class BohriumToolkit(BaseToolkit):
                 logger.error(f"Error loading YAML file: {e}")
                 return {"error": str(e)}
         elif self._yaml_path and not HAS_YAML:
-            logger.warning(
-                "PyYAML is not installed. YAML file will be ignored."
-            )
+            logger.warning("PyYAML is not installed. YAML file will be ignored.")
             return {"warning": "PyYAML is not installed. YAML file ignored."}
 
         try:
@@ -258,9 +256,7 @@ class BohriumToolkit(BaseToolkit):
             logger.error(f"Error getting job logs: {e}")
             return f"Error retrieving logs: {e!s}"
 
-    def create_job_group(
-        self, project_id: int, job_group_name: str
-    ) -> Dict[str, Any]:
+    def create_job_group(self, project_id: int, job_group_name: str) -> Dict[str, Any]:
         r"""Create a job group.
 
         Args:
@@ -277,9 +273,7 @@ class BohriumToolkit(BaseToolkit):
             logger.error(f"Error creating job group: {e}")
             return {"error": str(e)}
 
-    def download_job_results(
-        self, job_id: int, save_path: str
-    ) -> Dict[str, Any]:
+    def download_job_results(self, job_id: int, save_path: str) -> Dict[str, Any]:
         r"""Download the results of a job.
 
         Args:

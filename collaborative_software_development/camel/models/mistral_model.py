@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Type, Union
 
@@ -91,7 +91,7 @@ class MistralModel(BaseModelBackend):
             ("api_key", "MISTRAL_API_KEY"),
         ]
     )
-    @dependencies_required('mistralai')
+    @dependencies_required("mistralai")
     def __init__(
         self,
         model_type: Union[ModelType, str],
@@ -122,17 +122,13 @@ class MistralModel(BaseModelBackend):
             **kwargs,
         )
         self._client = Mistral(
-            timeout_ms=int(self._timeout * 1000)
-            if self._timeout is not None
-            else None,
+            timeout_ms=int(self._timeout * 1000) if self._timeout is not None else None,
             api_key=self._api_key,
             server_url=self._url,
             **kwargs,
         )
 
-    def _to_openai_response(
-        self, response: 'ChatCompletionResponse'
-    ) -> ChatCompletion:
+    def _to_openai_response(self, response: "ChatCompletionResponse") -> ChatCompletion:
         tool_calls = None
         if (
             response.choices
@@ -202,9 +198,7 @@ class MistralModel(BaseModelBackend):
             if tool_calls:
                 # Ensure tool_calls is treated as a list
                 tool_calls_list = (
-                    tool_calls
-                    if isinstance(tool_calls, list)
-                    else [tool_calls]
+                    tool_calls if isinstance(tool_calls, list) else [tool_calls]
                 )
                 for tool_call in tool_calls_list:
                     mistral_function_call = FunctionCall(
@@ -214,9 +208,7 @@ class MistralModel(BaseModelBackend):
 
             tool_calls = None
             if mistral_function_call:
-                tool_calls = [
-                    ToolCall(function=mistral_function_call, id=tool_id)
-                ]
+                tool_calls = [ToolCall(function=mistral_function_call, id=tool_id)]
 
             if role == "user":
                 new_messages.append(UserMessage(content=content))  # type: ignore[arg-type]
@@ -252,9 +244,7 @@ class MistralModel(BaseModelBackend):
                 tokenization style.
         """
         if not self._token_counter:
-            self._token_counter = OpenAITokenCounter(
-                model=ModelType.GPT_4O_MINI
-            )
+            self._token_counter = OpenAITokenCounter(model=ModelType.GPT_4O_MINI)
         return self._token_counter
 
     @observe(as_type="generation")
@@ -265,8 +255,7 @@ class MistralModel(BaseModelBackend):
         tools: Optional[List[Dict[str, Any]]] = None,
     ) -> Union[ChatCompletion, AsyncStream[ChatCompletionChunk]]:
         logger.warning(
-            "Mistral does not support async inference, using sync "
-            "inference instead."
+            "Mistral does not support async inference, using sync " "inference instead."
         )
         update_current_observation(
             input={
@@ -291,9 +280,7 @@ class MistralModel(BaseModelBackend):
                 tags=["CAMEL-AI", str(self.model_type)],
             )
 
-        request_config = self._prepare_request(
-            messages, response_format, tools
-        )
+        request_config = self._prepare_request(messages, response_format, tools)
         mistral_messages = self._to_mistral_chatmessage(messages)
 
         response = self._client.chat.complete(
@@ -366,9 +353,7 @@ class MistralModel(BaseModelBackend):
                 tags=["CAMEL-AI", str(self.model_type)],
             )
 
-        request_config = self._prepare_request(
-            messages, response_format, tools
-        )
+        request_config = self._prepare_request(messages, response_format, tools)
         mistral_messages = self._to_mistral_chatmessage(messages)
 
         response = self._client.chat.complete(

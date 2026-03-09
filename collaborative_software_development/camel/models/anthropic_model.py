@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from typing import Any, Dict, List, Optional, Union
 
@@ -101,7 +101,7 @@ class AnthropicModel(OpenAICompatibleModel):
             ("api_key", "ANTHROPIC_API_KEY"),
         ]
     )
-    @dependencies_required('anthropic')
+    @dependencies_required("anthropic")
     def __init__(
         self,
         model_type: Union[ModelType, str],
@@ -172,9 +172,7 @@ class AnthropicModel(OpenAICompatibleModel):
         processed_messages = strip_trailing_whitespace_from_messages(messages)
 
         # Call the parent class method
-        return await super()._arequest_chat_completion(
-            processed_messages, tools
-        )
+        return await super()._arequest_chat_completion(processed_messages, tools)
 
     def _patch_anthropic_token_counter(self):
         r"""Monkey patch the AnthropicTokenCounter class to handle trailing
@@ -189,16 +187,12 @@ class AnthropicModel(OpenAICompatibleModel):
 
         from camel.utils import AnthropicTokenCounter
 
-        original_count_tokens = (
-            AnthropicTokenCounter.count_tokens_from_messages
-        )
+        original_count_tokens = AnthropicTokenCounter.count_tokens_from_messages
 
         @functools.wraps(original_count_tokens)
         def patched_count_tokens(self, messages):
             # Process messages to remove trailing whitespace
-            processed_messages = strip_trailing_whitespace_from_messages(
-                messages
-            )
+            processed_messages = strip_trailing_whitespace_from_messages(messages)
 
             # Use the processed messages with the original method
             return self.client.messages.count_tokens(

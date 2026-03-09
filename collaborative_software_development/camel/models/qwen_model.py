@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 import time
@@ -104,9 +104,7 @@ class QwenModel(OpenAICompatibleModel):
             if self.model_config_dict.get("extra_body", {}).get(
                 "enable_thinking", False
             ):
-                reasoning_content = response.choices[
-                    0
-                ].message.reasoning_content  # type: ignore[attr-defined]
+                reasoning_content = response.choices[0].message.reasoning_content  # type: ignore[attr-defined]
                 combined_content = (
                     f"<think>\n{reasoning_content}\n</think>\n"
                     if reasoning_content
@@ -151,15 +149,12 @@ class QwenModel(OpenAICompatibleModel):
                 delta = chunk.choices[0].delta
                 if delta.role:
                     role = delta.role  # Update role if provided
-                if (
-                    hasattr(delta, 'reasoning_content')
-                    and delta.reasoning_content
-                ):
+                if hasattr(delta, "reasoning_content") and delta.reasoning_content:
                     accumulated_reasoning += delta.reasoning_content
                 if delta.content:
                     accumulated_content += delta.content
 
-            if hasattr(chunk, 'usage') and chunk.usage:
+            if hasattr(chunk, "usage") and chunk.usage:
                 usage_data = chunk.usage
 
         combined_content = (
@@ -174,16 +169,14 @@ class QwenModel(OpenAICompatibleModel):
             finish_reason = "stop"  # Default finish reason
             logprobs = None
             if final_chunk.choices:
-                finish_reason = (
-                    final_chunk.choices[0].finish_reason or finish_reason
-                )
-                if hasattr(final_chunk.choices[0], 'logprobs'):
+                finish_reason = final_chunk.choices[0].finish_reason or finish_reason
+                if hasattr(final_chunk.choices[0], "logprobs"):
                     logprobs = final_chunk.choices[0].logprobs
 
             return ChatCompletion.construct(
                 # Use data from the final chunk or defaults
                 id=final_chunk.id
-                if hasattr(final_chunk, 'id')
+                if hasattr(final_chunk, "id")
                 else "streamed-completion",
                 choices=[
                     dict(
@@ -197,14 +190,14 @@ class QwenModel(OpenAICompatibleModel):
                     )
                 ],
                 created=final_chunk.created
-                if hasattr(final_chunk, 'created')
+                if hasattr(final_chunk, "created")
                 else int(time.time()),
                 model=final_chunk.model
-                if hasattr(final_chunk, 'model')
+                if hasattr(final_chunk, "model")
                 else self.model_type,
                 object="chat.completion",
                 system_fingerprint=final_chunk.system_fingerprint
-                if hasattr(final_chunk, 'system_fingerprint')
+                if hasattr(final_chunk, "system_fingerprint")
                 else None,
                 usage=usage_data,
             )

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from typing import Any, Callable, List, Literal, Type, Union
 
@@ -52,9 +52,7 @@ class OutlinesConverter(BaseConverter):
             case "vllm":
                 self._outlines_model = models.vllm(model_type, **kwargs)
             case "transformers":
-                self._outlines_model = models.transformers(
-                    model_type, **kwargs
-                )
+                self._outlines_model = models.transformers(model_type, **kwargs)
             case "mamba":
                 self._outlines_model = models.mamba(model_type, **kwargs)
             case "llamacpp":
@@ -76,9 +74,7 @@ class OutlinesConverter(BaseConverter):
         """
         import outlines
 
-        regex_generator = outlines.generate.regex(
-            self._outlines_model, regex_pattern
-        )
+        regex_generator = outlines.generate.regex(self._outlines_model, regex_pattern)
         return regex_generator(content)
 
     def convert_json(
@@ -99,9 +95,7 @@ class OutlinesConverter(BaseConverter):
         """
         import outlines
 
-        json_generator = outlines.generate.json(
-            self._outlines_model, output_schema
-        )
+        json_generator = outlines.generate.json(self._outlines_model, output_schema)
         return json_generator(content)
 
     def convert_pydantic(
@@ -121,9 +115,7 @@ class OutlinesConverter(BaseConverter):
         """
         import outlines
 
-        json_generator = outlines.generate.json(
-            self._outlines_model, output_schema
-        )
+        json_generator = outlines.generate.json(self._outlines_model, output_schema)
         return json_generator(content)
 
     def convert_type(self, content: str, type_name: type) -> str:
@@ -147,9 +139,7 @@ class OutlinesConverter(BaseConverter):
         """
         import outlines
 
-        type_generator = outlines.generate.format(
-            self._outlines_model, type_name
-        )
+        type_generator = outlines.generate.format(self._outlines_model, type_name)
         return type_generator(content)
 
     def convert_choice(self, content: str, choices: List[str]) -> str:
@@ -164,9 +154,7 @@ class OutlinesConverter(BaseConverter):
         """
         import outlines
 
-        choices_generator = outlines.generate.choice(
-            self._outlines_model, choices
-        )
+        choices_generator = outlines.generate.choice(self._outlines_model, choices)
         return choices_generator(content)
 
     def convert_grammar(self, content: str, grammar: str) -> str:
@@ -181,9 +169,7 @@ class OutlinesConverter(BaseConverter):
         """
         import outlines
 
-        grammar_generator = outlines.generate.cfg(
-            self._outlines_model, grammar
-        )
+        grammar_generator = outlines.generate.cfg(self._outlines_model, grammar)
         return grammar_generator(content)
 
     def convert(  # type: ignore[override]
@@ -234,9 +220,7 @@ class OutlinesConverter(BaseConverter):
             case "regex":
                 return self.convert_regex(content, kwargs.get("regex_pattern"))  # type: ignore[arg-type]
             case "pydantic":
-                return self.convert_pydantic(
-                    content, kwargs.get("output_schema")
-                )  # type: ignore[arg-type]
+                return self.convert_pydantic(content, kwargs.get("output_schema"))  # type: ignore[arg-type]
             case "json":
                 return self.convert_json(content, kwargs.get("output_schema"))  # type: ignore[arg-type]
             case "type":

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 from typing import Any, Optional, Sequence, Type, Union
@@ -79,14 +79,11 @@ class SiliconFlowConfig(BaseConfig):
             for tool in self.tools:
                 if not isinstance(tool, FunctionTool):
                     raise ValueError(
-                        f"The tool {tool} should "
-                        "be an instance of `FunctionTool`."
+                        f"The tool {tool} should " "be an instance of `FunctionTool`."
                     )
                 tools_schema.append(tool.get_openai_tool_schema())
         config_dict["tools"] = NOT_GIVEN
         return config_dict
 
 
-SILICONFLOW_API_PARAMS = {
-    param for param in SiliconFlowConfig.model_fields.keys()
-}
+SILICONFLOW_API_PARAMS = {param for param in SiliconFlowConfig.model_fields.keys()}

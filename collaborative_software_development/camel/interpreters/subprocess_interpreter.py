@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 import subprocess
@@ -109,7 +109,7 @@ class SubprocessInterpreter(BaseInterpreter):
 
             import astor
 
-            with open(file, 'r', encoding='utf-8') as f:
+            with open(file, "r", encoding="utf-8") as f:
                 source = f.read()
 
             # Parse the source code
@@ -127,7 +127,7 @@ class SubprocessInterpreter(BaseInterpreter):
                         if not (
                             isinstance(last_node.value, ast.Call)
                             and isinstance(last_node.value.func, ast.Name)
-                            and last_node.value.func.id == 'print'
+                            and last_node.value.func.id == "print"
                         ):
                             # Transform the AST to wrap the expression in print
                             # (repr())
@@ -137,13 +137,11 @@ class SubprocessInterpreter(BaseInterpreter):
                             tree.body[-1] = ast.Expr(
                                 value=ast.Call(
                                     # Create print() function call
-                                    func=ast.Name(id='print', ctx=ast.Load()),
+                                    func=ast.Name(id="print", ctx=ast.Load()),
                                     args=[
                                         ast.Call(
                                             # Create repr() function call
-                                            func=ast.Name(
-                                                id='repr', ctx=ast.Load()
-                                            ),
+                                            func=ast.Name(id="repr", ctx=ast.Load()),
                                             # Pass the original expression as
                                             # argument to repr()
                                             args=[last_node.value],
@@ -162,10 +160,8 @@ class SubprocessInterpreter(BaseInterpreter):
                     cmd = ["python", str(temp_file)]
             except (SyntaxError, TypeError, ValueError) as e:
                 logger.warning(f"Failed to parse Python code with AST: {e}")
-                platform_type = 'posix' if os.name != 'nt' else 'nt'
-                cmd_template = self._CODE_EXECUTE_CMD_MAPPING[code_type][
-                    platform_type
-                ]
+                platform_type = "posix" if os.name != "nt" else "nt"
+                cmd_template = self._CODE_EXECUTE_CMD_MAPPING[code_type][platform_type]
                 base_cmd = cmd_template.split()[0]
 
                 # Check if command is available
@@ -178,10 +174,8 @@ class SubprocessInterpreter(BaseInterpreter):
                 cmd = [base_cmd, str(file)]
         else:
             # For non-Python code, use standard execution
-            platform_type = 'posix' if os.name != 'nt' else 'nt'
-            cmd_template = self._CODE_EXECUTE_CMD_MAPPING[code_type][
-                platform_type
-            ]
+            platform_type = "posix" if os.name != "nt" else "nt"
+            cmd_template = self._CODE_EXECUTE_CMD_MAPPING[code_type][platform_type]
             base_cmd = cmd_template.split()[0]  # Get 'python', 'bash', etc.
 
             # Check if command is available
@@ -197,12 +191,12 @@ class SubprocessInterpreter(BaseInterpreter):
         env = os.environ.copy()
 
         # On Windows, ensure we use the correct Python executable path
-        if os.name == 'nt':
+        if os.name == "nt":
             python_path = os.path.dirname(sys.executable)
-            if 'PATH' in env:
-                env['PATH'] = python_path + os.pathsep + env['PATH']
+            if "PATH" in env:
+                env["PATH"] = python_path + os.pathsep + env["PATH"]
             else:
-                env['PATH'] = python_path
+                env["PATH"] = python_path
 
         try:
             proc = subprocess.Popen(
@@ -227,7 +221,7 @@ class SubprocessInterpreter(BaseInterpreter):
             stderr = f"{stderr}\n{timeout_msg}"
 
         # Clean up temporary file if it was created
-        temp_file_to_clean = locals().get('temp_file')
+        temp_file_to_clean = locals().get("temp_file")
         if temp_file_to_clean is not None:
             try:
                 if temp_file_to_clean.exists():
@@ -291,8 +285,7 @@ class SubprocessInterpreter(BaseInterpreter):
         # Print code for security checking
         if self.require_confirm:
             logger.info(
-                f"The following {code_type} code will run on your "
-                f"computer: {code}"
+                f"The following {code_type} code will run on your " f"computer: {code}"
             )
             while True:
                 choice = input("Running code? [Y/n]:").lower().strip()
@@ -323,9 +316,7 @@ class SubprocessInterpreter(BaseInterpreter):
                         temp_file_path.unlink()
                     except PermissionError:
                         # On Windows, files might be locked
-                        logger.warning(
-                            f"Could not delete temp file {temp_file_path}"
-                        )
+                        logger.warning(f"Could not delete temp file {temp_file_path}")
 
                 if temp_dir and temp_dir.exists():
                     try:
@@ -355,13 +346,13 @@ class SubprocessInterpreter(BaseInterpreter):
             file_path = Path(temp_dir) / f"temp_code.{extension}"
 
             # Write code to file with appropriate encoding
-            with open(file_path, 'w', encoding='utf-8') as f:
+            with open(file_path, "w", encoding="utf-8") as f:
                 f.write(code)
 
             return file_path
         except Exception as e:
             # Clean up temp directory if creation failed
-            if 'temp_dir' in locals():
+            if "temp_dir" in locals():
                 try:
                     import shutil
 
@@ -386,9 +377,7 @@ class SubprocessInterpreter(BaseInterpreter):
 
     def update_action_space(self, action_space: Dict[str, Any]) -> None:
         r"""Updates action space for *python* interpreter"""
-        raise RuntimeError(
-            "SubprocessInterpreter doesn't support " "`action_space`."
-        )
+        raise RuntimeError("SubprocessInterpreter doesn't support " "`action_space`.")
 
     def _is_command_available(self, command: str) -> bool:
         r"""Check if a command is available in the system PATH.
@@ -399,12 +388,12 @@ class SubprocessInterpreter(BaseInterpreter):
         Returns:
             bool: True if the command is available, False otherwise.
         """
-        if os.name == 'nt':  # Windows
+        if os.name == "nt":  # Windows
             # On Windows, use where.exe to find the command
             try:
-                with open(os.devnull, 'w') as devnull:
+                with open(os.devnull, "w") as devnull:
                     subprocess.check_call(
-                        ['where', command],
+                        ["where", command],
                         stdout=devnull,
                         stderr=devnull,
                         shell=False,
@@ -415,9 +404,9 @@ class SubprocessInterpreter(BaseInterpreter):
         else:  # Unix-like systems
             # On Unix-like systems, use which to find the command
             try:
-                with open(os.devnull, 'w') as devnull:
+                with open(os.devnull, "w") as devnull:
                     subprocess.check_call(
-                        ['which', command],
+                        ["which", command],
                         stdout=devnull,
                         stderr=devnull,
                         shell=False,

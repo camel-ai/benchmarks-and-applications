@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from typing import TYPE_CHECKING, List, Literal, Optional
 
@@ -49,7 +49,7 @@ class BaseToolkit(metaclass=AgentOpsMeta):
         for attr_name, attr_value in cls.__dict__.items():
             if callable(attr_value) and not attr_name.startswith("__"):
                 # Skip methods that have manual timeout management
-                if not getattr(attr_value, '_manual_timeout', False):
+                if not getattr(attr_value, "_manual_timeout", False):
                     setattr(cls, attr_name, with_timeout(attr_value))
 
     def get_tools(self) -> List[FunctionTool]:
@@ -62,9 +62,7 @@ class BaseToolkit(metaclass=AgentOpsMeta):
         """
         raise NotImplementedError("Subclasses must implement this method.")
 
-    def run_mcp_server(
-        self, mode: Literal["stdio", "sse", "streamable-http"]
-    ) -> None:
+    def run_mcp_server(self, mode: Literal["stdio", "sse", "streamable-http"]) -> None:
         r"""Run the MCP server in the specified mode.
 
         Args:

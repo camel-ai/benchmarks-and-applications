@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import abc
 import os
 import re
@@ -45,16 +45,14 @@ class ModelBackendMeta(abc.ABCMeta):
 
     def __new__(mcs, name, bases, namespace):
         r"""Wraps run method with preprocessing if it exists in the class."""
-        if 'run' in namespace:
-            original_run = namespace['run']
+        if "run" in namespace:
+            original_run = namespace["run"]
 
-            def wrapped_run(
-                self, messages: List[OpenAIMessage], *args, **kwargs
-            ):
+            def wrapped_run(self, messages: List[OpenAIMessage], *args, **kwargs):
                 messages = self.preprocess_messages(messages)
                 return original_run(self, messages, *args, **kwargs)
 
-            namespace['run'] = wrapped_run
+            namespace["run"] = wrapped_run
         return super().__new__(mcs, name, bases, namespace)
 
 
@@ -101,8 +99,7 @@ class BaseModelBackend(ABC, metaclass=ModelBackendMeta):
         self._max_retries = max_retries
         # Initialize logging configuration
         self._log_enabled = (
-            os.environ.get("CAMEL_MODEL_LOG_ENABLED", "False").lower()
-            == "true"
+            os.environ.get("CAMEL_MODEL_LOG_ENABLED", "False").lower() == "true"
         )
         self._log_dir = os.environ.get("CAMEL_LOG_DIR", "camel_logs")
 
@@ -117,9 +114,7 @@ class BaseModelBackend(ABC, metaclass=ModelBackendMeta):
         """
         pass
 
-    def preprocess_messages(
-        self, messages: List[OpenAIMessage]
-    ) -> List[OpenAIMessage]:
+    def preprocess_messages(self, messages: List[OpenAIMessage]) -> List[OpenAIMessage]:
         r"""Preprocess messages before sending to model API.
         Removes thinking content from assistant and user messages.
         Automatically formats messages for parallel tool calls if tools are
@@ -139,15 +134,15 @@ class BaseModelBackend(ABC, metaclass=ModelBackendMeta):
 
         for msg in messages:
             # Remove thinking content if needed
-            role = msg.get('role')
-            content = msg.get('content')
-            if role in ['assistant', 'user'] and isinstance(content, str):
-                if '<think>' in content and '</think>' in content:
+            role = msg.get("role")
+            content = msg.get("content")
+            if role in ["assistant", "user"] and isinstance(content, str):
+                if "<think>" in content and "</think>" in content:
                     content = re.sub(
-                        r'<think>.*?</think>', '', content, flags=re.DOTALL
+                        r"<think>.*?</think>", "", content, flags=re.DOTALL
                     ).strip()
                 processed_msg = dict(msg)
-                processed_msg['content'] = content
+                processed_msg["content"] = content
             else:
                 processed_msg = dict(msg)
 
@@ -157,8 +152,7 @@ class BaseModelBackend(ABC, metaclass=ModelBackendMeta):
                 and "tool_calls" in processed_msg
             )
             is_tool_response = (
-                processed_msg.get("role") == "tool"
-                and "tool_call_id" in processed_msg
+                processed_msg.get("role") == "tool" and "tool_call_id" in processed_msg
             )
 
             if is_tool_call or is_tool_response:
@@ -229,9 +223,7 @@ class BaseModelBackend(ABC, metaclass=ModelBackendMeta):
                         isinstance(tool_call_id, str)
                         and tool_call_id in tool_responses_buffer
                     ):
-                        formatted_messages.append(
-                            tool_responses_buffer[tool_call_id]
-                        )
+                        formatted_messages.append(tool_responses_buffer[tool_call_id])
                         del tool_responses_buffer[tool_call_id]
 
             tool_calls_buffer.pop(0)
@@ -260,7 +252,7 @@ class BaseModelBackend(ABC, metaclass=ModelBackendMeta):
 
         os.makedirs(self._log_dir, exist_ok=True)
 
-        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         log_file_path = os.path.join(self._log_dir, f"conv_{timestamp}.json")
 
         log_entry = {
@@ -469,9 +461,7 @@ class BaseModelBackend(ABC, metaclass=ModelBackendMeta):
         """
         return self.token_counter.count_tokens_from_messages(messages)
 
-    def _to_chat_completion(
-        self, response: ParsedChatCompletion
-    ) -> ChatCompletion:
+    def _to_chat_completion(self, response: ParsedChatCompletion) -> ChatCompletion:
         if len(response.choices) > 1:
             print("Warning: Multiple response choices detected")
 
@@ -506,10 +496,7 @@ class BaseModelBackend(ABC, metaclass=ModelBackendMeta):
         Returns:
             int: The maximum token limit for the given model.
         """
-        return (
-            self.model_config_dict.get("max_tokens")
-            or self.model_type.token_limit
-        )
+        return self.model_config_dict.get("max_tokens") or self.model_type.token_limit
 
     @property
     def stream(self) -> bool:

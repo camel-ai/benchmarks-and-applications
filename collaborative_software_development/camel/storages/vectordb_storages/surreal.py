@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import re
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
@@ -61,7 +61,7 @@ class SurrealStorage(BaseVectorStorage):
         search with real-time updates.
     """
 
-    @dependencies_required('surrealdb')
+    @dependencies_required("surrealdb")
     def __init__(
         self,
         *,
@@ -123,7 +123,7 @@ class SurrealStorage(BaseVectorStorage):
             bool: True if the table exists, False otherwise.
         """
         res = self._surreal_client.query("INFO FOR DB;")
-        tables = res.get('tables', {})
+        tables = res.get("tables", {})
         logger.debug(f"_table_exists: {res}")
         return self.table in tables
 
@@ -158,9 +158,7 @@ class SurrealStorage(BaseVectorStorage):
         vector-search#vector-search-cheat-sheet
         """
         if self.distance.value not in ["cosine", "euclidean", "manhattan"]:
-            raise ValueError(
-                f"Unsupported distance metric: {self.distance.value}"
-            )
+            raise ValueError(f"Unsupported distance metric: {self.distance.value}")
         surql_query = f"""
         DEFINE TABLE {self.table} SCHEMALESS;
         DEFINE FIELD payload    ON {self.table} FLEXIBLE TYPE object;
@@ -198,9 +196,7 @@ class SurrealStorage(BaseVectorStorage):
         else:
             self._create_table()
 
-    def _validate_and_convert_records(
-        self, records: List[VectorRecord]
-    ) -> List[Dict]:
+    def _validate_and_convert_records(self, records: List[VectorRecord]) -> List[Dict]:
         r"""Validate and convert VectorRecord instances into
         SurrealDB-compatible dictionaries.
 
@@ -247,9 +243,7 @@ class SurrealStorage(BaseVectorStorage):
             WHERE embedding <|{query.top_k},{self._hnsw_effort}|> $vector
             ORDER BY dist;
         """
-        logger.debug(
-            f"query surql: {surql_query} with $vector = {query.query_vector}"
-        )
+        logger.debug(f"query surql: {surql_query} with $vector = {query.query_vector}")
 
         response = self._surreal_client.query(
             surql_query, {"vector": query.query_vector}
@@ -276,9 +270,7 @@ class SurrealStorage(BaseVectorStorage):
         Args:
             records (List[VectorRecord]): List of vector records to add.
         """
-        logger.info(
-            "Adding %d records to table '%s'.", len(records), self.table
-        )
+        logger.info("Adding %d records to table '%s'.", len(records), self.table)
         try:
             validated_records = self._validate_and_convert_records(records)
             for record in validated_records:
@@ -316,9 +308,7 @@ class SurrealStorage(BaseVectorStorage):
                 return
 
             if not ids:
-                raise ValueError(
-                    "Either `ids` must be provided or `if_all=True`"
-                )
+                raise ValueError("Either `ids` must be provided or `if_all=True`")
 
             for id_str in ids:
                 rec = RecordID(self.table, id_str)

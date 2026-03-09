@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 import logging
@@ -59,12 +59,12 @@ class StripeToolkit(BaseToolkit):
         import stripe
 
         stripe.max_network_retries = retries
-        stripe.log = 'info'
+        stripe.log = "info"
         self.logger = logging.getLogger(__name__)
         self.logger.setLevel(logging.INFO)
         handler = logging.StreamHandler()
         formatter = logging.Formatter(
-            '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+            "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
         )
         handler.setFormatter(formatter)
         if not self.logger.handlers:
@@ -107,12 +107,8 @@ class StripeToolkit(BaseToolkit):
         try:
             self.logger.info(f"Listing customers with limit={limit}")
             customers = stripe.Customer.list(limit=limit).data
-            self.logger.info(
-                f"Successfully retrieved {len(customers)} customers."
-            )
-            return json.dumps(
-                [customer for customer in customers], ensure_ascii=False
-            )
+            self.logger.info(f"Successfully retrieved {len(customers)} customers.")
+            return json.dumps([customer for customer in customers], ensure_ascii=False)
         except Exception as e:
             return self.handle_exception("customer_list", e)
 
@@ -128,9 +124,7 @@ class StripeToolkit(BaseToolkit):
         try:
             self.logger.info("Retrieving account balance.")
             balance = stripe.Balance.retrieve()
-            self.logger.info(
-                f"Successfully retrieved account balance: {balance}."
-            )
+            self.logger.info(f"Successfully retrieved account balance: {balance}.")
             return json.dumps(balance, ensure_ascii=False)
         except Exception as e:
             return self.handle_exception("balance_get", e)
@@ -149,13 +143,10 @@ class StripeToolkit(BaseToolkit):
         import stripe
 
         try:
-            self.logger.info(
-                f"Listing balance transactions with limit={limit}"
-            )
+            self.logger.info(f"Listing balance transactions with limit={limit}")
             transactions = stripe.BalanceTransaction.list(limit=limit).data
             self.logger.info(
-                f"Successfully retrieved {len(transactions)} "
-                "balance transactions."
+                f"Successfully retrieved {len(transactions)} " "balance transactions."
             )
             return json.dumps(
                 [transaction for transaction in transactions],
@@ -200,12 +191,8 @@ class StripeToolkit(BaseToolkit):
         try:
             self.logger.info(f"Listing payments with limit={limit}")
             payments = stripe.PaymentIntent.list(limit=limit).data
-            self.logger.info(
-                f"Successfully retrieved {len(payments)} payments."
-            )
-            return json.dumps(
-                [payment for payment in payments], ensure_ascii=False
-            )
+            self.logger.info(f"Successfully retrieved {len(payments)} payments.")
+            return json.dumps([payment for payment in payments], ensure_ascii=False)
         except Exception as e:
             return self.handle_exception("payment_list", e)
 
@@ -246,9 +233,7 @@ class StripeToolkit(BaseToolkit):
             self.logger.info(f"Listing refunds with limit={limit}")
             refunds = stripe.Refund.list(limit=limit).data
             self.logger.info(f"Successfully retrieved {len(refunds)} refunds.")
-            return json.dumps(
-                [refund for refund in refunds], ensure_ascii=False
-            )
+            return json.dumps([refund for refund in refunds], ensure_ascii=False)
         except Exception as e:
             return self.handle_exception("refund_list", e)
 

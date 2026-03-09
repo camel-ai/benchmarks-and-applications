@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import json
 import os
 from typing import Any, Dict, List, Optional
@@ -68,11 +68,11 @@ class JinaRerankerToolkit(BaseToolkit):
                     "environment variables\n"
                     "You can obtain the API key from https://jina.ai/reranker/"
                 )
-            self.url = 'https://api.jina.ai/v1/rerank'
+            self.url = "https://api.jina.ai/v1/rerank"
             self.headers = {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'Authorization': f'Bearer {self._api_key}',
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "Authorization": f"Bearer {self._api_key}",
             }
         else:
             import torch
@@ -112,7 +112,7 @@ class JinaRerankerToolkit(BaseToolkit):
         doc_score_pairs.sort(key=lambda x: x[1], reverse=True)
 
         results = [
-            {'document': {'text': doc}, 'relevance_score': score}
+            {"document": {"text": doc}, "relevance_score": score}
             for doc, score in doc_score_pairs
         ]
 
@@ -137,8 +137,8 @@ class JinaRerankerToolkit(BaseToolkit):
             )
             response.raise_for_status()
             results = [
-                {key: value for key, value in _res.items() if key != 'index'}
-                for _res in response.json()['results']
+                {key: value for key, value in _res.items() if key != "index"}
+                for _res in response.json()["results"]
             ]
             return results
         except requests.exceptions.RequestException as e:
@@ -164,11 +164,11 @@ class JinaRerankerToolkit(BaseToolkit):
         """
 
         data = {
-            'model': self.model_name,
-            'query': query,
-            'top_n': len(documents),
-            'documents': documents,
-            'return_documents': True,
+            "model": self.model_name,
+            "query": query,
+            "top_n": len(documents),
+            "documents": documents,
+            "return_documents": True,
         }
 
         if self.use_api:
@@ -209,11 +209,11 @@ class JinaRerankerToolkit(BaseToolkit):
                 the reranked image URLs/paths and their relevance scores.
         """
         data = {
-            'model': self.model_name,
-            'query': query,
-            'top_n': len(documents),
-            'documents': documents,
-            'return_documents': True,
+            "model": self.model_name,
+            "query": query,
+            "top_n": len(documents),
+            "documents": documents,
+            "return_documents": True,
         }
 
         if self.use_api:
@@ -254,11 +254,11 @@ class JinaRerankerToolkit(BaseToolkit):
                 the reranked documents and their relevance scores.
         """
         data = {
-            'model': self.model_name,
-            'query': image_query,
-            'top_n': len(documents),
-            'documents': documents,
-            'return_documents': True,
+            "model": self.model_name,
+            "query": image_query,
+            "top_n": len(documents),
+            "documents": documents,
+            "return_documents": True,
         }
 
         if self.use_api:
@@ -302,11 +302,11 @@ class JinaRerankerToolkit(BaseToolkit):
                 the reranked image URLs/paths and their relevance scores.
         """
         data = {
-            'model': self.model_name,
-            'query': image_query,
-            'top_n': len(documents),
-            'documents': documents,
-            'return_documents': True,
+            "model": self.model_name,
+            "query": image_query,
+            "top_n": len(documents),
+            "documents": documents,
+            "return_documents": True,
         }
 
         if self.use_api:

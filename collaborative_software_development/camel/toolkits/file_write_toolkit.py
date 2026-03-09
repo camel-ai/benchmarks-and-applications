@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import re
 from datetime import datetime
@@ -110,7 +110,7 @@ class FileWriteToolkit(BaseToolkit):
             str: The sanitized filename with disallowed characters replaced by
                 underscores.
         """
-        safe = re.sub(r'[^\w\-.]', '_', filename)
+        safe = re.sub(r"[^\w\-.]", "_", filename)
         return safe
 
     def _write_text_file(
@@ -167,24 +167,24 @@ class FileWriteToolkit(BaseToolkit):
         import docx
 
         # Use default formatting values
-        font_name = 'Calibri'
+        font_name = "Calibri"
         font_size = 11
         line_spacing = 1.0
 
         document = docx.Document()
-        style = document.styles['Normal']
+        style = document.styles["Normal"]
         style.font.name = font_name
         style.font.size = docx.shared.Pt(font_size)
         style.paragraph_format.line_spacing = line_spacing
 
         # Split content into paragraphs and add them
-        for para_text in content.split('\n'):
+        for para_text in content.split("\n"):
             para = document.add_paragraph(para_text)
             para.style = style
 
         document.save(str(file_path))
 
-    @dependencies_required('reportlab')
+    @dependencies_required("reportlab")
     def _write_pdf_file(
         self,
         file_path: Path,
@@ -218,28 +218,24 @@ class FileWriteToolkit(BaseToolkit):
             )
 
             doc = Document(documentclass="article")
-            doc.packages.append(Command('usepackage', 'amsmath'))
-            with doc.create(Section('Generated Content')):
+            doc.packages.append(Command("usepackage", "amsmath"))
+            with doc.create(Section("Generated Content")):
                 # Handle different content types
                 if isinstance(content, str):
-                    content_lines = content.split('\n')
+                    content_lines = content.split("\n")
                 else:
                     # Convert table data to LaTeX table format
                     content_lines = []
                     if content:
                         # Add table header
-                        table_header = (
-                            r'\begin{tabular}{' + 'l' * len(content[0]) + '}'
-                        )
+                        table_header = r"\begin{tabular}{" + "l" * len(content[0]) + "}"
                         content_lines.append(table_header)
-                        content_lines.append(r'\hline')
+                        content_lines.append(r"\hline")
                         for row in content:
-                            row_content = (
-                                ' & '.join(str(cell) for cell in row) + r' \\'
-                            )
+                            row_content = " & ".join(str(cell) for cell in row) + r" \\"
                             content_lines.append(row_content)
-                            content_lines.append(r'\hline')
-                        content_lines.append(r'\end{tabular}')
+                            content_lines.append(r"\hline")
+                        content_lines.append(r"\end{tabular}")
 
                 for line in content_lines:
                     stripped_line = line.strip()
@@ -249,29 +245,29 @@ class FileWriteToolkit(BaseToolkit):
                         continue
 
                     # Convert Markdown-like headers
-                    if stripped_line.startswith('## '):
+                    if stripped_line.startswith("## "):
                         header = stripped_line[3:]
-                        doc.append(NoEscape(r'\subsection*{%s}' % header))
+                        doc.append(NoEscape(r"\subsection*{%s}" % header))
                         continue
-                    elif stripped_line.startswith('# '):
+                    elif stripped_line.startswith("# "):
                         header = stripped_line[2:]
-                        doc.append(NoEscape(r'\section*{%s}' % header))
+                        doc.append(NoEscape(r"\section*{%s}" % header))
                         continue
-                    elif stripped_line.strip() == '---':
-                        doc.append(NoEscape(r'\hrule'))
+                    elif stripped_line.strip() == "---":
+                        doc.append(NoEscape(r"\hrule"))
                         continue
 
                     # Detect standalone math expressions like $...$
                     if (
-                        stripped_line.startswith('$')
-                        and stripped_line.endswith('$')
+                        stripped_line.startswith("$")
+                        and stripped_line.endswith("$")
                         and len(stripped_line) > 1
                     ):
                         math_data = stripped_line[1:-1]
                         doc.append(Math(data=math_data))
                     else:
                         doc.append(NoEscape(stripped_line))
-                    doc.append(NoEscape(r'\par'))
+                    doc.append(NoEscape(r"\par"))
 
                 doc.generate_pdf(str(file_path), clean_tex=True)
 
@@ -308,8 +304,8 @@ class FileWriteToolkit(BaseToolkit):
                 # Get styles with Chinese font support
                 styles = getSampleStyleSheet()
                 title_style = ParagraphStyle(
-                    'CustomTitle',
-                    parent=styles['Heading1'],
+                    "CustomTitle",
+                    parent=styles["Heading1"],
                     fontSize=18,
                     spaceAfter=30,
                     alignment=TA_CENTER,
@@ -318,8 +314,8 @@ class FileWriteToolkit(BaseToolkit):
                 )
 
                 heading_style = ParagraphStyle(
-                    'CustomHeading',
-                    parent=styles['Heading2'],
+                    "CustomHeading",
+                    parent=styles["Heading2"],
                     fontSize=14,
                     spaceAfter=12,
                     spaceBefore=20,
@@ -328,8 +324,8 @@ class FileWriteToolkit(BaseToolkit):
                 )
 
                 body_style = ParagraphStyle(
-                    'CustomBody',
-                    parent=styles['Normal'],
+                    "CustomBody",
+                    parent=styles["Normal"],
                     fontSize=11,
                     spaceAfter=12,
                     alignment=TA_JUSTIFY,
@@ -365,9 +361,7 @@ class FileWriteToolkit(BaseToolkit):
             except Exception as e:
                 logger.error(f"Error creating PDF: {e}")
 
-    def _process_text_content(
-        self, story, content: str, heading_style, body_style
-    ):
+    def _process_text_content(self, story, content: str, heading_style, body_style):
         r"""Process text content and add to story.
 
         Args:
@@ -379,7 +373,7 @@ class FileWriteToolkit(BaseToolkit):
         from reportlab.platypus import Paragraph, Spacer
 
         # Process content
-        lines = content.split('\n')
+        lines = content.split("\n")
 
         # Parse all tables from the content first
         tables = self._parse_markdown_table(lines)
@@ -398,9 +392,7 @@ class FileWriteToolkit(BaseToolkit):
             line = lines[i].strip()
 
             # Check if this line is part of a table
-            is_table_line = any(
-                start <= i <= end for start, end in table_line_ranges
-            )
+            is_table_line = any(start <= i <= end for start, end in table_line_ranges)
 
             if is_table_line:
                 # Skip all lines in this table and add the table to story
@@ -412,17 +404,14 @@ class FileWriteToolkit(BaseToolkit):
 
                 if current_table_idx < len(tables):
                     try:
-                        table = self._create_pdf_table(
-                            tables[current_table_idx]
-                        )
+                        table = self._create_pdf_table(tables[current_table_idx])
                         story.append(table)
                         story.append(Spacer(1, 12))
                     except Exception as e:
                         logger.error(f"Failed to create table: {e}")
                         # Fallback: render as text
                         table_error_msg = (
-                            f"Table data (error): "
-                            f"{tables[current_table_idx]}"
+                            f"Table data (error): " f"{tables[current_table_idx]}"
                         )
                         story.append(
                             Paragraph(
@@ -443,11 +432,11 @@ class FileWriteToolkit(BaseToolkit):
                 continue
 
             # Handle headings
-            if line.startswith('# '):
+            if line.startswith("# "):
                 story.append(Paragraph(line[2:], heading_style))
-            elif line.startswith('## '):
+            elif line.startswith("## "):
                 story.append(Paragraph(line[3:], heading_style))
-            elif line.startswith('### '):
+            elif line.startswith("### "):
                 story.append(Paragraph(line[4:], heading_style))
             else:
                 # Regular paragraph
@@ -457,9 +446,7 @@ class FileWriteToolkit(BaseToolkit):
 
             i += 1
 
-    def _find_table_line_ranges(
-        self, lines: List[str]
-    ) -> List[Tuple[int, int]]:
+    def _find_table_line_ranges(self, lines: List[str]) -> List[Tuple[int, int]]:
         r"""Find line ranges that contain markdown tables.
 
         Args:
@@ -606,7 +593,7 @@ class FileWriteToolkit(BaseToolkit):
         Returns:
             bool: True if the line looks like a table row.
         """
-        return '|' in line and line.count('|') >= 2
+        return "|" in line and line.count("|") >= 2
 
     def _is_table_separator(self, line: str) -> bool:
         r"""Check if a line is a table separator (e.g., |---|---|).
@@ -622,11 +609,11 @@ class FileWriteToolkit(BaseToolkit):
         # More precise check for separator lines
         # Must contain only spaces, pipes, dashes, and colons
         # and have at least one dash to be a separator
-        if not re.match(r'^[\s\|\-\:]+$', line):
+        if not re.match(r"^[\s\|\-\:]+$", line):
             return False
 
         # Must contain at least one dash to be a valid separator
-        return '-' in line
+        return "-" in line
 
     def _parse_table_row(self, line: str) -> List[str]:
         r"""Parse a single table row into cells.
@@ -638,7 +625,7 @@ class FileWriteToolkit(BaseToolkit):
             List[str]: List of cell contents.
         """
         # Parse table row
-        cells = [cell.strip() for cell in line.split('|')]
+        cells = [cell.strip() for cell in line.split("|")]
 
         # Remove empty cells at start/end (common in markdown tables)
         if cells and not cells[0]:
@@ -707,9 +694,7 @@ class FileWriteToolkit(BaseToolkit):
                 elif max_cell_length > 20:
                     font_size_factor *= 0.9
 
-                header_font_size = max(
-                    5, int(base_header_font * font_size_factor)
-                )
+                header_font_size = max(5, int(base_header_font * font_size_factor))
                 body_font_size = max(5, int(base_body_font * font_size_factor))
 
                 # Calculate minimum column width based on font size
@@ -751,7 +736,7 @@ class FileWriteToolkit(BaseToolkit):
 
             # Create paragraph styles for wrapping text
             header_style = ParagraphStyle(
-                'TableHeader',
+                "TableHeader",
                 fontName=chinese_font,
                 fontSize=header_font_size,
                 textColor=colors.whitesmoke,
@@ -760,7 +745,7 @@ class FileWriteToolkit(BaseToolkit):
             )
 
             body_style = ParagraphStyle(
-                'TableBody',
+                "TableBody",
                 fontName=chinese_font,
                 fontSize=body_font_size,
                 textColor=colors.black,
@@ -778,9 +763,9 @@ class FileWriteToolkit(BaseToolkit):
                     style = header_style if row_idx == 0 else body_style
                     # Escape special characters for XML
                     cell_text = (
-                        cell_text.replace('&', '&amp;')
-                        .replace('<', '&lt;')
-                        .replace('>', '&gt;')
+                        cell_text.replace("&", "&amp;")
+                        .replace("<", "&lt;")
+                        .replace(">", "&gt;")
                     )
                     para = Paragraph(cell_text, style)
                     wrapped_row.append(para)
@@ -793,14 +778,14 @@ class FileWriteToolkit(BaseToolkit):
             table.setStyle(
                 TableStyle(
                     [
-                        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-                        ('BACKGROUND', (0, 1), (-1, -1), colors.white),
-                        ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-                        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-                        ('LEFTPADDING', (0, 0), (-1, -1), h_padding),
-                        ('RIGHTPADDING', (0, 0), (-1, -1), h_padding),
-                        ('TOPPADDING', (0, 0), (-1, -1), v_padding),
-                        ('BOTTOMPADDING', (0, 0), (-1, -1), v_padding),
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                        ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), h_padding),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), h_padding),
+                        ("TOPPADDING", (0, 0), (-1, -1), v_padding),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), v_padding),
                     ]
                 )
             )
@@ -825,14 +810,14 @@ class FileWriteToolkit(BaseToolkit):
         """
         # Define conversion patterns
         conversions = [
-            (r'\*\*(.*?)\*\*', r'<b>\1</b>'),  # Bold with **
-            (r'__(.*?)__', r'<b>\1</b>'),  # Bold with __
+            (r"\*\*(.*?)\*\*", r"<b>\1</b>"),  # Bold with **
+            (r"__(.*?)__", r"<b>\1</b>"),  # Bold with __
             (
-                r'(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)',
-                r'<i>\1</i>',
+                r"(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)",
+                r"<i>\1</i>",
             ),  # Italic with *
-            (r'(?<!_)_(?!_)(.*?)(?<!_)_(?!_)', r'<i>\1</i>'),  # Italic with _
-            (r'`(.*?)`', r'<font name="Courier">\1</font>'),  # Inline code
+            (r"(?<!_)_(?!_)(.*?)(?<!_)_(?!_)", r"<i>\1</i>"),  # Italic with _
+            (r"`(.*?)`", r'<font name="Courier">\1</font>'),  # Inline code
         ]
 
         for pattern, replacement in conversions:
@@ -850,9 +835,7 @@ class FileWriteToolkit(BaseToolkit):
             str: HTML content with UTF-8 meta tag.
         """
         # Check if content already has a charset meta tag
-        has_charset = re.search(
-            r'<meta[^>]*charset[^>]*>', content, re.IGNORECASE
-        )
+        has_charset = re.search(r"<meta[^>]*charset[^>]*>", content, re.IGNORECASE)
 
         # UTF-8 meta tag
         utf8_meta = '<meta charset="utf-8">'
@@ -860,7 +843,7 @@ class FileWriteToolkit(BaseToolkit):
         if has_charset:
             # Replace existing charset with UTF-8
             content = re.sub(
-                r'<meta[^>]*charset[^>]*>',
+                r"<meta[^>]*charset[^>]*>",
                 utf8_meta,
                 content,
                 flags=re.IGNORECASE,
@@ -868,37 +851,34 @@ class FileWriteToolkit(BaseToolkit):
         else:
             # Add UTF-8 meta tag
             # Try to find <head> tag
-            head_match = re.search(r'<head[^>]*>', content, re.IGNORECASE)
+            head_match = re.search(r"<head[^>]*>", content, re.IGNORECASE)
             if head_match:
                 # Insert after <head> tag
                 insert_pos = head_match.end()
                 content = (
-                    content[:insert_pos]
-                    + '\n    '
-                    + utf8_meta
-                    + content[insert_pos:]
+                    content[:insert_pos] + "\n    " + utf8_meta + content[insert_pos:]
                 )
             else:
                 # No <head> tag found, check if there's <html> tag
-                html_match = re.search(r'<html[^>]*>', content, re.IGNORECASE)
+                html_match = re.search(r"<html[^>]*>", content, re.IGNORECASE)
                 if html_match:
                     # Insert <head> with meta tag after <html>
                     insert_pos = html_match.end()
                     content = (
                         content[:insert_pos]
-                        + '\n<head>\n    '
+                        + "\n<head>\n    "
                         + utf8_meta
-                        + '\n</head>'
+                        + "\n</head>"
                         + content[insert_pos:]
                     )
                 else:
                     # No proper HTML structure, wrap content
                     content = (
-                        '<!DOCTYPE html>\n<html>\n<head>\n    '
+                        "<!DOCTYPE html>\n<html>\n<head>\n    "
                         + utf8_meta
-                        + '\n</head>\n<body>\n'
+                        + "\n</head>\n<body>\n"
                         + content
-                        + '\n</body>\n</html>'
+                        + "\n</body>\n</html>"
                     )
 
         return content
@@ -919,7 +899,7 @@ class FileWriteToolkit(BaseToolkit):
         """
         import csv
 
-        with file_path.open("w", encoding=encoding, newline='') as f:
+        with file_path.open("w", encoding=encoding, newline="") as f:
             if isinstance(content, str):
                 f.write(content)
             else:
@@ -965,7 +945,7 @@ class FileWriteToolkit(BaseToolkit):
             encoding (str): Character encoding to use. (default: :obj:`utf-8`)
         """
         # For HTML files, ensure UTF-8 meta tag is present
-        if file_path.suffix.lower() in ['.html', '.htm']:
+        if file_path.suffix.lower() in [".html", ".htm"]:
             content = self._ensure_html_utf8_meta(content)
 
         with file_path.open("w", encoding=encoding) as f:
@@ -1013,8 +993,8 @@ class FileWriteToolkit(BaseToolkit):
 
         # If no extension is provided, use markdown as default
         if extension == "":
-            file_path = file_path.with_suffix('.md')
-            extension = '.md'
+            file_path = file_path.with_suffix(".md")
+            extension = ".md"
 
         try:
             # Get encoding or use default
@@ -1025,9 +1005,7 @@ class FileWriteToolkit(BaseToolkit):
             elif extension == ".pdf":
                 self._write_pdf_file(file_path, title, content, use_latex)
             elif extension == ".csv":
-                self._write_csv_file(
-                    file_path, content, encoding=file_encoding
-                )
+                self._write_csv_file(file_path, content, encoding=file_encoding)
             elif extension == ".json":
                 self._write_json_file(
                     file_path,
@@ -1048,17 +1026,13 @@ class FileWriteToolkit(BaseToolkit):
             else:
                 # Fallback to simple text writing for unknown or .txt
                 # extensions
-                self._write_text_file(
-                    file_path, str(content), encoding=file_encoding
-                )
+                self._write_text_file(file_path, str(content), encoding=file_encoding)
 
             msg = f"Content successfully written to file: {file_path}"
             logger.info(msg)
             return msg
         except Exception as e:
-            error_msg = (
-                f"Error occurred while writing to file {file_path}: {e}"
-            )
+            error_msg = f"Error occurred while writing to file {file_path}: {e}"
             logger.error(error_msg)
             return error_msg
 

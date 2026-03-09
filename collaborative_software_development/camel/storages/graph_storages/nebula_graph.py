@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import logging
 import re
@@ -41,10 +41,8 @@ RETRY_DELAY = 3
 
 
 class NebulaGraph(BaseGraphStorage):
-    @dependencies_required('nebula3')
-    def __init__(
-        self, host, username, password, space, port=9669, timeout=10000
-    ):
+    @dependencies_required("nebula3")
+    def __init__(self, host, username, password, space, port=9669, timeout=10000):
         r"""Initializes the NebulaGraph client.
 
         Args:
@@ -103,16 +101,13 @@ class NebulaGraph(BaseGraphStorage):
         Raises:
             Exception: If session creation or space usage fails.
         """
-        session = self.connection_pool.get_session(
-            self.username, self.password
-        )
+        session = self.connection_pool.get_session(self.username, self.password)
         if not session:
             raise Exception("Failed to create a session")
 
         # Use the specified space
         session.execute(
-            f"CREATE SPACE IF NOT EXISTS {self.space} "
-            "(vid_type=FIXED_STRING(30));"
+            f"CREATE SPACE IF NOT EXISTS {self.space} " "(vid_type=FIXED_STRING(30));"
         )
 
         for attempt in range(MAX_RETRIES):
@@ -162,12 +157,12 @@ class NebulaGraph(BaseGraphStorage):
             List[str]: A list of relationship (edge) type names.
         """
         # Query all edge types
-        result = self.query('SHOW EDGES')
+        result = self.query("SHOW EDGES")
         rel_types = []
 
         # Extract relationship type names
         for row in result.rows():
-            edge_name = row.values[0].get_sVal().decode('utf-8')
+            edge_name = row.values[0].get_sVal().decode("utf-8")
             rel_types.append(edge_name)
 
         return rel_types
@@ -185,7 +180,7 @@ class NebulaGraph(BaseGraphStorage):
         nodes = self._extract_nodes(graph_elements)
         for node in nodes:
             try:
-                self.add_node(node['id'], node['type'])
+                self.add_node(node["id"], node["type"])
             except Exception as e:
                 logger.warning(f"Failed to add node {node}. Error: {e}")
                 continue
@@ -193,9 +188,7 @@ class NebulaGraph(BaseGraphStorage):
         relationships = self._extract_relationships(graph_elements)
         for rel in relationships:
             try:
-                self.add_triplet(
-                    rel['subj']['id'], rel['obj']['id'], rel['type']
-                )
+                self.add_triplet(rel["subj"]["id"], rel["obj"]["id"], rel["type"])
             except Exception as e:
                 logger.warning(f"Failed to add relationship {rel}. Error: {e}")
                 continue
@@ -289,8 +282,8 @@ class NebulaGraph(BaseGraphStorage):
                 the node's time label property. If not provided, no timestamp
                 will be added. (default: :obj:`None`)
         """
-        node_id = re.sub(r'[^a-zA-Z0-9\u4e00-\u9fa5]', '', node_id)
-        tag_name = re.sub(r'[^a-zA-Z0-9\u4e00-\u9fa5]', '', tag_name)
+        node_id = re.sub(r"[^a-zA-Z0-9\u4e00-\u9fa5]", "", node_id)
+        tag_name = re.sub(r"[^a-zA-Z0-9\u4e00-\u9fa5]", "", tag_name)
 
         self.ensure_tag_exists(tag_name, time_label)
 
@@ -298,13 +291,12 @@ class NebulaGraph(BaseGraphStorage):
         if time_label is not None:
             time_label = self._validate_time_label(time_label)
             insert_stmt = (
-                f'INSERT VERTEX IF NOT EXISTS {tag_name}(time_label) VALUES '
+                f"INSERT VERTEX IF NOT EXISTS {tag_name}(time_label) VALUES "
                 f'"{node_id}":("{time_label}")'
             )
         else:
             insert_stmt = (
-                f'INSERT VERTEX IF NOT EXISTS {tag_name}() VALUES '
-                f'"{node_id}":()'
+                f"INSERT VERTEX IF NOT EXISTS {tag_name}() VALUES " f'"{node_id}":()'
             )
 
         for attempt in range(MAX_RETRIES):
@@ -339,9 +331,9 @@ class NebulaGraph(BaseGraphStorage):
                 if node_key not in seen_nodes:
                     nodes.append(
                         {
-                            'id': node.id,
-                            'type': node.type,
-                            'properties': node.properties,
+                            "id": node.id,
+                            "type": node.type,
+                            "properties": node.properties,
                         }
                     )
                     seen_nodes.add(node_key)
@@ -361,9 +353,9 @@ class NebulaGraph(BaseGraphStorage):
         for graph_element in graph_elements:
             for rel in graph_element.relationships:
                 relationship_dict = {
-                    'subj': {'id': rel.subj.id, 'type': rel.subj.type},
-                    'obj': {'id': rel.obj.id, 'type': rel.obj.type},
-                    'type': rel.type,
+                    "subj": {"id": rel.subj.id, "type": rel.subj.type},
+                    "obj": {"id": rel.obj.id, "type": rel.obj.type},
+                    "type": rel.type,
                 }
                 relationships.append(relationship_dict)
         return relationships
@@ -388,12 +380,8 @@ class NebulaGraph(BaseGraphStorage):
 
         # Build structured_schema
         structured_schema = {
-            "node_props": {
-                el["labels"]: el["properties"] for el in node_properties
-            },
-            "rel_props": {
-                el["type"]: el["properties"] for el in rel_properties
-            },
+            "node_props": {el["labels"]: el["properties"] for el in node_properties},
+            "rel_props": {el["type"]: el["properties"] for el in rel_properties},
             "relationships": relationships,
             "metadata": {"index": index},
         }
@@ -432,12 +420,12 @@ class NebulaGraph(BaseGraphStorage):
         Returns:
             List[str]: A list of tag index names.
         """
-        result = self.query('SHOW TAG INDEXES')
+        result = self.query("SHOW TAG INDEXES")
         indexes = []
 
         # Get tag indexes
         for row in result.rows():
-            index_name = row.values[0].get_sVal().decode('utf-8')
+            index_name = row.values[0].get_sVal().decode("utf-8")
             indexes.append(index_name)
 
         return indexes
@@ -464,9 +452,9 @@ class NebulaGraph(BaseGraphStorage):
             ValueError: If the time_label format is invalid.
             Exception: If creating the relationship fails.
         """
-        subj = re.sub(r'[^a-zA-Z0-9\u4e00-\u9fa5]', '', subj)
-        obj = re.sub(r'[^a-zA-Z0-9\u4e00-\u9fa5]', '', obj)
-        rel = re.sub(r'[^a-zA-Z0-9\u4e00-\u9fa5]', '', rel)
+        subj = re.sub(r"[^a-zA-Z0-9\u4e00-\u9fa5]", "", subj)
+        obj = re.sub(r"[^a-zA-Z0-9\u4e00-\u9fa5]", "", obj)
+        rel = re.sub(r"[^a-zA-Z0-9\u4e00-\u9fa5]", "", rel)
 
         self.ensure_tag_exists(subj)
         self.ensure_tag_exists(obj)
@@ -481,20 +469,19 @@ class NebulaGraph(BaseGraphStorage):
         if time_label is not None:
             time_label = self._validate_time_label(time_label)
             insert_stmt = (
-                f'INSERT EDGE IF NOT EXISTS {rel}(time_label) VALUES '
+                f"INSERT EDGE IF NOT EXISTS {rel}(time_label) VALUES "
                 f'"{subj}"->"{obj}":("{time_label}")'
             )
         else:
             insert_stmt = (
-                f'INSERT EDGE IF NOT EXISTS {rel}() VALUES '
-                f'"{subj}"->"{obj}":()'
+                f"INSERT EDGE IF NOT EXISTS {rel}() VALUES " f'"{subj}"->"{obj}":()'
             )
 
         res = self.query(insert_stmt)
         if not res.is_succeeded():
             raise Exception(
-                f'create relationship `{subj}` -> `{obj}`'
-                + f'failed: {res.error_msg()}'
+                f"create relationship `{subj}` -> `{obj}`"
+                + f"failed: {res.error_msg()}"
             )
 
     def delete_triplet(self, subj: str, obj: str, rel: str) -> None:
@@ -534,8 +521,8 @@ class NebulaGraph(BaseGraphStorage):
         """
         # Combine the outgoing and incoming edge count query
         check_query = f"""
-        (GO FROM {entity_id} OVER * YIELD count(*) as out_count) 
-        UNION 
+        (GO FROM {entity_id} OVER * YIELD count(*) as out_count)
+        UNION
         (GO FROM {entity_id} REVERSELY OVER * YIELD count(*) as in_count)
         """
 
@@ -559,24 +546,22 @@ class NebulaGraph(BaseGraphStorage):
                 element is a list of dictionaries representing node structures.
         """
         # Query all tags
-        result = self.query('SHOW TAGS')
+        result = self.query("SHOW TAGS")
         node_schema_props = []
         node_structure_props = []
 
         # Iterate through each tag to get its properties
         for row in result.rows():
-            tag_name = row.values[0].get_sVal().decode('utf-8')
-            describe_result = self.query(f'DESCRIBE TAG {tag_name}')
+            tag_name = row.values[0].get_sVal().decode("utf-8")
+            describe_result = self.query(f"DESCRIBE TAG {tag_name}")
             properties = []
 
             for prop_row in describe_result.rows():
-                prop_name = prop_row.values[0].get_sVal().decode('utf-8')
+                prop_name = prop_row.values[0].get_sVal().decode("utf-8")
                 node_schema_props.append(f"{tag_name}.{prop_name}")
                 properties.append(prop_name)
 
-            node_structure_props.append(
-                {"labels": tag_name, "properties": properties}
-            )
+            node_structure_props.append({"labels": tag_name, "properties": properties})
 
         return node_schema_props, node_structure_props
 
@@ -593,24 +578,22 @@ class NebulaGraph(BaseGraphStorage):
         """
 
         # Query all edge types
-        result = self.query('SHOW EDGES')
+        result = self.query("SHOW EDGES")
         rel_schema_props = []
         rel_structure_props = []
 
         # Iterate through each edge type to get its properties
         for row in result.rows():
-            edge_name = row.values[0].get_sVal().decode('utf-8')
-            describe_result = self.query(f'DESCRIBE EDGE {edge_name}')
+            edge_name = row.values[0].get_sVal().decode("utf-8")
+            describe_result = self.query(f"DESCRIBE EDGE {edge_name}")
             properties = []
 
             for prop_row in describe_result.rows():
-                prop_name = prop_row.values[0].get_sVal().decode('utf-8')
+                prop_name = prop_row.values[0].get_sVal().decode("utf-8")
                 rel_schema_props.append(f"{edge_name}.{prop_name}")
                 properties.append(prop_name)
 
-            rel_structure_props.append(
-                {"type": edge_name, "properties": properties}
-            )
+            rel_structure_props.append({"type": edge_name, "properties": properties})
 
         return rel_schema_props, rel_structure_props
 
@@ -629,11 +612,9 @@ class NebulaGraph(BaseGraphStorage):
         """
         try:
             # Check if the format matches YYYY-MM-DDThh:mm:ss
-            pattern = r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'
+            pattern = r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$"
             if not re.match(pattern, time_label):
-                raise ValueError(
-                    "Time label must be in format 'YYYY-MM-DDThh:mm:ss'"
-                )
+                raise ValueError("Time label must be in format 'YYYY-MM-DDThh:mm:ss'")
             return time_label
         except Exception as e:
             raise ValueError(f"Invalid time label format: {e!s}")

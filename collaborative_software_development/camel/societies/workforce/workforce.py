@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 import asyncio
@@ -112,12 +112,8 @@ class WorkforceSnapshot:
     ):
         self.main_task = main_task
         self.pending_tasks = pending_tasks.copy() if pending_tasks else deque()
-        self.completed_tasks = (
-            completed_tasks.copy() if completed_tasks else []
-        )
-        self.task_dependencies = (
-            task_dependencies.copy() if task_dependencies else {}
-        )
+        self.completed_tasks = completed_tasks.copy() if completed_tasks else []
+        self.task_dependencies = task_dependencies.copy() if task_dependencies else {}
         self.assignees = assignees.copy() if assignees else {}
         self.current_task_index = current_task_index
         self.description = description
@@ -247,9 +243,7 @@ class Workforce(BaseNode):
         self.graceful_shutdown_timeout = graceful_shutdown_timeout
         self.share_memory = share_memory
         self.use_structured_output_handler = use_structured_output_handler
-        self.task_timeout_seconds = (
-            task_timeout_seconds or TASK_TIMEOUT_SECONDS
-        )
+        self.task_timeout_seconds = task_timeout_seconds or TASK_TIMEOUT_SECONDS
         if self.use_structured_output_handler:
             self.structured_handler = StructuredOutputHandler()
         self.metrics_logger = WorkforceLogger(workforce_id=self.node_id)
@@ -311,8 +305,7 @@ class Workforce(BaseNode):
             if coordinator_agent.system_message is not None:
                 user_sys_msg_content = coordinator_agent.system_message.content
                 combined_content = (
-                    f"{user_sys_msg_content}\n\n"
-                    f"{coord_agent_sys_msg.content}"
+                    f"{user_sys_msg_content}\n\n" f"{coord_agent_sys_msg.content}"
                 )
                 combined_sys_msg = BaseMessage.make_assistant_message(
                     role_name=coordinator_agent.system_message.role_name,
@@ -337,8 +330,7 @@ class Workforce(BaseNode):
                 ),
                 output_language=coordinator_agent.output_language,
                 tools=[
-                    tool.func
-                    for tool in coordinator_agent._internal_tools.values()
+                    tool.func for tool in coordinator_agent._internal_tools.values()
                 ],
                 external_tools=[
                     schema
@@ -377,8 +369,7 @@ class Workforce(BaseNode):
             if task_agent.system_message is not None:
                 user_task_sys_msg_content = task_agent.system_message.content
                 combined_task_content = (
-                    f"{user_task_sys_msg_content}\n\n"
-                    f"{task_sys_msg.content}"
+                    f"{user_task_sys_msg_content}\n\n" f"{task_sys_msg.content}"
                 )
                 combined_task_sys_msg = BaseMessage.make_assistant_message(
                     role_name=task_agent.system_message.role_name,
@@ -399,9 +390,7 @@ class Workforce(BaseNode):
                 system_message=combined_task_sys_msg,
                 model=task_agent.model_backend,
                 memory=task_agent.memory,
-                message_window_size=getattr(
-                    task_agent.memory, "window_size", None
-                ),
+                message_window_size=getattr(task_agent.memory, "window_size", None),
                 token_limit=getattr(
                     task_agent.memory.get_context_creator(),
                     "token_limit",
@@ -410,8 +399,7 @@ class Workforce(BaseNode):
                 output_language=task_agent.output_language,
                 tools=combined_tools,
                 external_tools=[
-                    schema
-                    for schema in task_agent._external_tool_schemas.values()
+                    schema for schema in task_agent._external_tool_schemas.values()
                 ],
                 response_terminators=task_agent.response_terminators,
                 max_iteration=task_agent.max_iteration,
@@ -427,9 +415,7 @@ class Workforce(BaseNode):
             )
         else:
             # Validate new_worker_agent if provided
-            self._validate_agent_compatibility(
-                new_worker_agent, "new_worker_agent"
-            )
+            self._validate_agent_compatibility(new_worker_agent, "new_worker_agent")
 
         if self.share_memory:
             logger.info(
@@ -457,11 +443,11 @@ class Workforce(BaseNode):
                 use_structured_output_handler is False.
         """
         agent_has_tools = (
-            bool(agent.tool_dict) if hasattr(agent, 'tool_dict') else False
+            bool(agent.tool_dict) if hasattr(agent, "tool_dict") else False
         )
         agent_stream_mode = (
-            getattr(agent.model_backend, 'stream', False)
-            if hasattr(agent, 'model_backend')
+            getattr(agent.model_backend, "stream", False)
+            if hasattr(agent, "model_backend")
             else False
         )
 
@@ -528,21 +514,21 @@ class Workforce(BaseNode):
             return {}
 
         shared_memory: Dict[str, List] = {
-            'coordinator': [],
-            'task_agent': [],
-            'workers': [],
+            "coordinator": [],
+            "task_agent": [],
+            "workers": [],
         }
 
         try:
             # Collect coordinator agent memory
             coord_records = self.coordinator_agent.memory.retrieve()
-            shared_memory['coordinator'] = [
+            shared_memory["coordinator"] = [
                 record.memory_record.to_dict() for record in coord_records
             ]
 
             # Collect task agent memory
             task_records = self.task_agent.memory.retrieve()
-            shared_memory['task_agent'] = [
+            shared_memory["task_agent"] = [
                 record.memory_record.to_dict() for record in task_records
             ]
 
@@ -551,19 +537,16 @@ class Workforce(BaseNode):
                 if isinstance(child, SingleAgentWorker):
                     worker_records = child.worker.memory.retrieve()
                     worker_memory = [
-                        record.memory_record.to_dict()
-                        for record in worker_records
+                        record.memory_record.to_dict() for record in worker_records
                     ]
-                    shared_memory['workers'].extend(worker_memory)
+                    shared_memory["workers"].extend(worker_memory)
 
         except Exception as e:
             logger.warning(f"Error collecting shared memory: {e}")
 
         return shared_memory
 
-    def _share_memory_with_agents(
-        self, shared_memory: Dict[str, List]
-    ) -> None:
+    def _share_memory_with_agents(self, shared_memory: Dict[str, List]) -> None:
         r"""Share collected memory with coordinator, task agent, and
         SingleAgentWorker instances.
 
@@ -598,8 +581,7 @@ class Workforce(BaseNode):
 
             if not memory_records:
                 logger.warning(
-                    "No valid memory records could be reconstructed "
-                    "for sharing"
+                    "No valid memory records could be reconstructed " "for sharing"
                 )
                 return
 
@@ -678,9 +660,7 @@ class Workforce(BaseNode):
             if original_dependencies:
                 # Set dependencies for the last subtask to maintain execution
                 # order
-                self._task_dependencies[subtask_ids[-1]] = (
-                    original_dependencies.copy()
-                )
+                self._task_dependencies[subtask_ids[-1]] = original_dependencies.copy()
             # Remove original task dependencies as it's now decomposed
             del self._task_dependencies[original_task_id]
 
@@ -692,9 +672,7 @@ class Workforce(BaseNode):
             f"Count: {self._in_flight_tasks}"
         )
 
-    def _decrement_in_flight_tasks(
-        self, task_id: str, context: str = ""
-    ) -> None:
+    def _decrement_in_flight_tasks(self, task_id: str, context: str = "") -> None:
         r"""Safely decrement the in-flight tasks counter with safety checks."""
         if self._in_flight_tasks > 0:
             self._in_flight_tasks -= 1
@@ -751,9 +729,7 @@ class Workforce(BaseNode):
                     all_subtasks.extend(new_tasks)
                     # Update dependency tracking for each batch of new tasks
                     if new_tasks:
-                        self._update_dependencies_for_decomposition(
-                            task, all_subtasks
-                        )
+                        self._update_dependencies_for_decomposition(task, all_subtasks)
                     yield new_tasks
 
             return streaming_with_dependencies()
@@ -765,9 +741,7 @@ class Workforce(BaseNode):
                 self._update_dependencies_for_decomposition(task, subtasks)
             return subtasks
 
-    def _analyze_failure(
-        self, task: Task, error_message: str
-    ) -> RecoveryDecision:
+    def _analyze_failure(self, task: Task, error_message: str) -> RecoveryDecision:
         r"""Analyze a task failure and decide on the best recovery strategy.
 
         Args:
@@ -782,11 +756,11 @@ class Workforce(BaseNode):
         if any(
             keyword in error_msg_lower
             for keyword in [
-                'connection',
-                'network',
-                'server disconnected',
-                'timeout',
-                'apiconnectionerror',
+                "connection",
+                "network",
+                "server disconnected",
+                "timeout",
+                "apiconnectionerror",
             ]
         ):
             return RecoveryDecision(
@@ -803,9 +777,7 @@ class Workforce(BaseNode):
             error_message=error_message,
             worker_id=task.assigned_worker_id,
             task_depth=task.get_depth(),
-            additional_info=str(task.additional_info)
-            if task.additional_info
-            else None,
+            additional_info=str(task.additional_info) if task.additional_info else None,
         )
 
         # Format the analysis prompt
@@ -823,19 +795,16 @@ class Workforce(BaseNode):
             # Check if we should use structured handler
             if self.use_structured_output_handler:
                 # Use structured handler
-                enhanced_prompt = (
-                    self.structured_handler.generate_structured_prompt(
-                        base_prompt=analysis_prompt,
-                        schema=RecoveryDecision,
-                        examples=[
-                            {
-                                "strategy": "RETRY",
-                                "reasoning": "Temporary network error, "
-                                "worth retrying",
-                                "modified_task_content": None,
-                            }
-                        ],
-                    )
+                enhanced_prompt = self.structured_handler.generate_structured_prompt(
+                    base_prompt=analysis_prompt,
+                    schema=RecoveryDecision,
+                    examples=[
+                        {
+                            "strategy": "RETRY",
+                            "reasoning": "Temporary network error, " "worth retrying",
+                            "modified_task_content": None,
+                        }
+                    ],
                 )
 
                 self.task_agent.reset()
@@ -846,8 +815,7 @@ class Workforce(BaseNode):
                     schema=RecoveryDecision,
                     fallback_values={
                         "strategy": RecoveryStrategy.RETRY,
-                        "reasoning": "Defaulting to retry due to parsing "
-                        "issues",
+                        "reasoning": "Defaulting to retry due to parsing " "issues",
                         "modified_task_content": None,
                     },
                 )
@@ -871,9 +839,7 @@ class Workforce(BaseNode):
                 return response.msg.parsed
 
         except Exception as e:
-            logger.warning(
-                f"Error during failure analysis: {e}, defaulting to RETRY"
-            )
+            logger.warning(f"Error during failure analysis: {e}, defaulting to RETRY")
             return RecoveryDecision(
                 strategy=RecoveryStrategy.RETRY,
                 reasoning=f"Analysis failed due to error: {e!s}, "
@@ -907,8 +873,7 @@ class Workforce(BaseNode):
                 self._state = WorkforceState.PAUSED
                 self._pause_event.clear()
                 logger.info(
-                    f"Workforce {self.node_id} paused "
-                    f"(event-loop not yet started)."
+                    f"Workforce {self.node_id} paused " f"(event-loop not yet started)."
                 )
 
     async def _async_resume(self) -> None:
@@ -988,9 +953,7 @@ class Workforce(BaseNode):
         r"""List all available snapshots."""
         snapshots_info = []
         for i, snapshot in enumerate(self._snapshots):
-            desc_part = (
-                f" - {snapshot.description}" if snapshot.description else ""
-            )
+            desc_part = f" - {snapshot.description}" if snapshot.description else ""
             info = (
                 f"Snapshot {i}: {len(snapshot.completed_tasks)} completed, "
                 f"{len(snapshot.pending_tasks)} pending{desc_part}"
@@ -1067,20 +1030,14 @@ class Workforce(BaseNode):
         tasks_dict = {task.id: task for task in self._pending_tasks}
 
         # Check if all provided IDs exist
-        invalid_ids = [
-            task_id for task_id in task_ids if task_id not in tasks_dict
-        ]
+        invalid_ids = [task_id for task_id in task_ids if task_id not in tasks_dict]
         if invalid_ids:
-            logger.warning(
-                f"Task IDs not found in pending tasks: {invalid_ids}"
-            )
+            logger.warning(f"Task IDs not found in pending tasks: {invalid_ids}")
             return False
 
         # Check if we have the same number of tasks
         if len(task_ids) != len(self._pending_tasks):
-            logger.warning(
-                "Number of task IDs doesn't match pending tasks count."
-            )
+            logger.warning("Number of task IDs doesn't match pending tasks count.")
             return False
 
         # Reorder tasks
@@ -1093,9 +1050,7 @@ class Workforce(BaseNode):
     def resume_from_task(self, task_id: str) -> bool:
         r"""Resume execution from a specific task."""
         if self._state != WorkforceState.PAUSED:
-            logger.warning(
-                "Workforce must be paused to resume from specific task."
-            )
+            logger.warning("Workforce must be paused to resume from specific task.")
             return False
 
         # Find the task in pending tasks
@@ -1132,8 +1087,7 @@ class Workforce(BaseNode):
                     task.failure_count = 0
 
             logger.info(
-                f"Moving {len(tasks_to_move_back)} tasks back to pending "
-                f"state."
+                f"Moving {len(tasks_to_move_back)} tasks back to pending " f"state."
             )
 
         logger.info(f"Ready to resume from task: {task_id}")
@@ -1147,8 +1101,7 @@ class Workforce(BaseNode):
 
         if self._state == WorkforceState.RUNNING:
             logger.warning(
-                "Cannot restore snapshot while workforce is running. "
-                "Pause first."
+                "Cannot restore snapshot while workforce is running. " "Pause first."
             )
             return False
 
@@ -1174,9 +1127,7 @@ class Workforce(BaseNode):
         }
 
     @check_if_running(False)
-    async def process_task_async(
-        self, task: Task, interactive: bool = False
-    ) -> Task:
+    async def process_task_async(self, task: Task, interactive: bool = False) -> Task:
         r"""Main entry point to process a task asynchronously.
 
         Args:
@@ -1299,9 +1250,7 @@ class Workforce(BaseNode):
                 new_loop = asyncio.new_event_loop()
                 asyncio.set_event_loop(new_loop)
                 try:
-                    return new_loop.run_until_complete(
-                        self.process_task_async(task)
-                    )
+                    return new_loop.run_until_complete(self.process_task_async(task))
                 finally:
                     new_loop.close()
                     # Restore original loop reference
@@ -1397,25 +1346,20 @@ class Workforce(BaseNode):
             asyncio.set_event_loop(self._loop)
 
         try:
-            return self._loop.run_until_complete(
-                self._process_task_with_snapshot(task)
-            )
+            return self._loop.run_until_complete(self._process_task_with_snapshot(task))
         finally:
             # Decide whether to keep or close the loop
             if self._loop and not self._loop.is_closed():
                 if self._state == WorkforceState.PAUSED:
                     # Keep alive to support resume()
                     logger.info(
-                        "Event loop kept alive for potential resume "
-                        "operations."
+                        "Event loop kept alive for potential resume " "operations."
                     )
                 else:
                     # No more tasks; shut everything down cleanly
                     try:
                         # Ensure all async generators are finished
-                        self._loop.run_until_complete(
-                            self._loop.shutdown_asyncgens()
-                        )
+                        self._loop.run_until_complete(self._loop.shutdown_asyncgens())
                     except RuntimeError:
                         # Loop already running elsewhere
                         pass
@@ -1442,9 +1386,7 @@ class Workforce(BaseNode):
 
         try:
             # Continue the existing async task
-            remaining_task = self._loop.run_until_complete(
-                self._continue_execution()
-            )
+            remaining_task = self._loop.run_until_complete(self._continue_execution())
             return remaining_task
         except Exception as e:
             logger.error(f"Error continuing execution: {e}")
@@ -1465,16 +1407,14 @@ class Workforce(BaseNode):
 
         return self._task
 
-    def _start_child_node_when_paused(
-        self, start_coroutine: Coroutine
-    ) -> None:
+    def _start_child_node_when_paused(self, start_coroutine: Coroutine) -> None:
         r"""Helper to start a child node when workforce is paused.
 
         Args:
             start_coroutine: The coroutine to start (e.g., worker_node.start())
         """
         if self._state == WorkforceState.PAUSED and hasattr(
-            self, '_child_listening_tasks'
+            self, "_child_listening_tasks"
         ):
             if self._loop and not self._loop.is_closed():
                 # Use thread-safe coroutine execution for dynamic addition
@@ -1548,7 +1488,7 @@ class Workforce(BaseNode):
         self._children.append(worker_node)
 
         # If we have a channel set up, set it for the new worker
-        if hasattr(self, '_channel') and self._channel is not None:
+        if hasattr(self, "_channel") and self._channel is not None:
             worker_node.set_channel(self._channel)
 
         # If workforce is paused, start the worker's listening task
@@ -1557,7 +1497,7 @@ class Workforce(BaseNode):
         if self.metrics_logger:
             self.metrics_logger.log_worker_created(
                 worker_id=worker_node.node_id,
-                worker_type='SingleAgentWorker',
+                worker_type="SingleAgentWorker",
                 role=worker_node.description,
             )
         return self
@@ -1607,9 +1547,7 @@ class Workforce(BaseNode):
         assistant_agent_kwargs = self._ensure_pause_event_in_kwargs(
             assistant_agent_kwargs
         )
-        user_agent_kwargs = self._ensure_pause_event_in_kwargs(
-            user_agent_kwargs
-        )
+        user_agent_kwargs = self._ensure_pause_event_in_kwargs(user_agent_kwargs)
         summarize_agent_kwargs = self._ensure_pause_event_in_kwargs(
             summarize_agent_kwargs
         )
@@ -1627,7 +1565,7 @@ class Workforce(BaseNode):
         self._children.append(worker_node)
 
         # If we have a channel set up, set it for the new worker
-        if hasattr(self, '_channel') and self._channel is not None:
+        if hasattr(self, "_channel") and self._channel is not None:
             worker_node.set_channel(self._channel)
 
         # If workforce is paused, start the worker's listening task
@@ -1636,7 +1574,7 @@ class Workforce(BaseNode):
         if self.metrics_logger:
             self.metrics_logger.log_worker_created(
                 worker_id=worker_node.node_id,
-                worker_type='RolePlayingWorker',
+                worker_type="RolePlayingWorker",
                 role=worker_node.description,
             )
         return self
@@ -1665,7 +1603,7 @@ class Workforce(BaseNode):
         self._children.append(workforce)
 
         # If we have a channel set up, set it for the new workforce
-        if hasattr(self, '_channel') and self._channel is not None:
+        if hasattr(self, "_channel") and self._channel is not None:
             workforce.set_channel(self._channel)
 
         # If workforce is paused, start the child workforce's listening task
@@ -1714,7 +1652,7 @@ class Workforce(BaseNode):
             # No active loop, directly set the event
             self._pause_event.set()
 
-        if hasattr(self, 'metrics_logger') and self.metrics_logger is not None:
+        if hasattr(self, "metrics_logger") and self.metrics_logger is not None:
             self.metrics_logger.reset_task_data()
         else:
             self.metrics_logger = WorkforceLogger(workforce_id=self.node_id)
@@ -1744,9 +1682,7 @@ class Workforce(BaseNode):
         else:
             return "Unknown node"
 
-    def _get_single_agent_toolkit_info(
-        self, worker: 'SingleAgentWorker'
-    ) -> str:
+    def _get_single_agent_toolkit_info(self, worker: "SingleAgentWorker") -> str:
         r"""Get formatted information for a SingleAgentWorker node."""
         toolkit_tools = self._group_tools_by_toolkit(worker.worker.tool_dict)
 
@@ -1755,7 +1691,7 @@ class Workforce(BaseNode):
 
         toolkit_info = []
         for toolkit_name, tools in sorted(toolkit_tools.items()):
-            tools_str = ', '.join(sorted(tools))
+            tools_str = ", ".join(sorted(tools))
             toolkit_info.append(f"{toolkit_name}({tools_str})")
 
         return ", ".join(toolkit_info)
@@ -1765,7 +1701,7 @@ class Workforce(BaseNode):
         toolkit_tools: dict[str, list[str]] = {}
 
         for tool_name, tool in tool_dict.items():
-            if hasattr(tool.func, '__self__'):
+            if hasattr(tool.func, "__self__"):
                 toolkit_name = tool.func.__self__.__class__.__name__
             else:
                 toolkit_name = "Standalone"
@@ -1829,22 +1765,20 @@ class Workforce(BaseNode):
         # Check if we should use structured handler
         if self.use_structured_output_handler:
             # Use structured handler for prompt-based extraction
-            enhanced_prompt = (
-                self.structured_handler.generate_structured_prompt(
-                    base_prompt=prompt,
-                    schema=TaskAssignResult,
-                    examples=[
-                        {
-                            "assignments": [
-                                {
-                                    "task_id": "task_1",
-                                    "assignee_id": "worker_123",
-                                    "dependencies": [],
-                                }
-                            ]
-                        }
-                    ],
-                )
+            enhanced_prompt = self.structured_handler.generate_structured_prompt(
+                base_prompt=prompt,
+                schema=TaskAssignResult,
+                examples=[
+                    {
+                        "assignments": [
+                            {
+                                "task_id": "task_1",
+                                "assignee_id": "worker_123",
+                                "dependencies": [],
+                            }
+                        ]
+                    }
+                ],
             )
 
             # Get response without structured format
@@ -1852,8 +1786,7 @@ class Workforce(BaseNode):
 
             if response.msg is None or response.msg.content is None:
                 logger.error(
-                    "Coordinator agent returned empty response for "
-                    "task assignment"
+                    "Coordinator agent returned empty response for " "task assignment"
                 )
                 return TaskAssignResult(assignments=[])
 
@@ -1878,8 +1811,7 @@ class Workforce(BaseNode):
 
             if response.msg is None or response.msg.content is None:
                 logger.error(
-                    "Coordinator agent returned empty response for "
-                    "task assignment"
+                    "Coordinator agent returned empty response for " "task assignment"
                 )
                 return TaskAssignResult(assignments=[])
 
@@ -1918,9 +1850,7 @@ class Workforce(BaseNode):
 
         return valid_assignments, invalid_assignments
 
-    async def _handle_task_assignment_fallbacks(
-        self, tasks: List[Task]
-    ) -> List:
+    async def _handle_task_assignment_fallbacks(self, tasks: List[Task]) -> List:
         r"""Create new workers for unassigned tasks as fallback.
 
         Args:
@@ -1984,9 +1914,7 @@ class Workforce(BaseNode):
             )
 
         # retry assignment with feedback
-        retry_result = self._call_coordinator_for_assignment(
-            invalid_tasks, invalid_ids
-        )
+        retry_result = self._call_coordinator_for_assignment(invalid_tasks, invalid_ids)
         final_assignments = []
 
         if retry_result.assignments:
@@ -2015,8 +1943,8 @@ class Workforce(BaseNode):
                 f"Creating fallback workers for {len(unassigned_tasks)} "
                 f"unassigned tasks"
             )
-            fallback_assignments = (
-                await self._handle_task_assignment_fallbacks(unassigned_tasks)
+            fallback_assignments = await self._handle_task_assignment_fallbacks(
+                unassigned_tasks
             )
             final_assignments.extend(fallback_assignments)
 
@@ -2082,16 +2010,12 @@ class Workforce(BaseNode):
         )
 
         # check if we have assignments for all tasks
-        assigned_task_ids = {
-            a.task_id for a in valid_assignments + invalid_assignments
-        }
+        assigned_task_ids = {a.task_id for a in valid_assignments + invalid_assignments}
         unassigned_tasks = [t for t in tasks if t.id not in assigned_task_ids]
 
         # if all assignments are valid and all tasks are assigned, return early
         if not invalid_assignments and not unassigned_tasks:
-            self._update_task_dependencies_from_assignments(
-                valid_assignments, tasks
-            )
+            self._update_task_dependencies_from_assignments(valid_assignments, tasks)
             return TaskAssignResult(assignments=valid_assignments)
 
         # handle retry and fallback for invalid assignments and unassigned
@@ -2115,9 +2039,7 @@ class Workforce(BaseNode):
         task.assigned_worker_id = assignee_id
 
         if self.metrics_logger:
-            self.metrics_logger.log_task_started(
-                task_id=task.id, worker_id=assignee_id
-            )
+            self.metrics_logger.log_task_started(task_id=task.id, worker_id=assignee_id)
 
         try:
             await self._channel.post_task(task, self.node_id, assignee_id)
@@ -2127,9 +2049,7 @@ class Workforce(BaseNode):
                 f"In-flight tasks: {self._in_flight_tasks}"
             )
         except Exception as e:
-            logger.error(
-                f"Failed to post task {task.id} to {assignee_id}: {e}"
-            )
+            logger.error(f"Failed to post task {task.id} to {assignee_id}: {e}")
             print(
                 f"{Fore.RED}Failed to post task {task.id} to {assignee_id}: "
                 f"{e}{Fore.RESET}"
@@ -2157,30 +2077,26 @@ class Workforce(BaseNode):
         # Check if we should use structured handler
         if self.use_structured_output_handler:
             # Use structured handler
-            enhanced_prompt = (
-                self.structured_handler.generate_structured_prompt(
-                    base_prompt=prompt,
-                    schema=WorkerConf,
-                    examples=[
-                        {
-                            "description": "Data analysis specialist",
-                            "role": "Data Analyst",
-                            "sys_msg": "You are an expert data analyst.",
-                        }
-                    ],
-                )
+            enhanced_prompt = self.structured_handler.generate_structured_prompt(
+                base_prompt=prompt,
+                schema=WorkerConf,
+                examples=[
+                    {
+                        "description": "Data analysis specialist",
+                        "role": "Data Analyst",
+                        "sys_msg": "You are an expert data analyst.",
+                    }
+                ],
             )
 
             response = self.coordinator_agent.step(enhanced_prompt)
 
             if response.msg is None or response.msg.content is None:
                 logger.error(
-                    "Coordinator agent returned empty response for "
-                    "worker creation"
+                    "Coordinator agent returned empty response for " "worker creation"
                 )
                 new_node_conf = WorkerConf(
-                    description=f"Fallback worker for task: "
-                    f"{task.content}",
+                    description=f"Fallback worker for task: " f"{task.content}",
                     role="General Assistant",
                     sys_msg="You are a general assistant that can help "
                     "with various tasks.",
@@ -2208,18 +2124,14 @@ class Workforce(BaseNode):
                     )
         else:
             # Use existing native structured output code
-            response = self.coordinator_agent.step(
-                prompt, response_format=WorkerConf
-            )
+            response = self.coordinator_agent.step(prompt, response_format=WorkerConf)
             if response.msg is None or response.msg.content is None:
                 logger.error(
-                    "Coordinator agent returned empty response for "
-                    "worker creation"
+                    "Coordinator agent returned empty response for " "worker creation"
                 )
                 # Create a fallback worker configuration
                 new_node_conf = WorkerConf(
-                    description=f"Fallback worker for "
-                    f"task: {task.content}",
+                    description=f"Fallback worker for " f"task: {task.content}",
                     role="General Assistant",
                     sys_msg="You are a general assistant that can help "
                     "with various tasks.",
@@ -2246,9 +2158,7 @@ class Workforce(BaseNode):
 
         # Validate the new agent compatibility before creating worker
         try:
-            self._validate_agent_compatibility(
-                new_agent, f"Agent for task {task.id}"
-            )
+            self._validate_agent_compatibility(new_agent, f"Agent for task {task.id}")
         except ValueError as e:
             raise ValueError(f"Cannot create worker for task {task.id}: {e!s}")
 
@@ -2266,13 +2176,11 @@ class Workforce(BaseNode):
         if self.metrics_logger:
             self.metrics_logger.log_worker_created(
                 worker_id=new_node.node_id,
-                worker_type='SingleAgentWorker',
+                worker_type="SingleAgentWorker",
                 role=new_node_conf.role,
-                metadata={'description': new_node_conf.description},
+                metadata={"description": new_node_conf.description},
             )
-        self._child_listening_tasks.append(
-            asyncio.create_task(new_node.start())
-        )
+        self._child_listening_tasks.append(asyncio.create_task(new_node.start()))
         return new_node
 
     async def _create_new_agent(self, role: str, sys_msg: str) -> ChatAgent:
@@ -2356,8 +2264,7 @@ class Workforce(BaseNode):
         ]
         if tasks_to_assign:
             logger.debug(
-                f"Found {len(tasks_to_assign)} new tasks. "
-                f"Requesting assignment..."
+                f"Found {len(tasks_to_assign)} new tasks. " f"Requesting assignment..."
             )
             batch_result = await self._find_assignee(tasks_to_assign)
             logger.debug(
@@ -2365,9 +2272,7 @@ class Workforce(BaseNode):
                 f"{json.dumps(batch_result.dict(), indent=2)}"
             )
             for assignment in batch_result.assignments:
-                self._task_dependencies[assignment.task_id] = (
-                    assignment.dependencies
-                )
+                self._task_dependencies[assignment.task_id] = assignment.dependencies
                 self._assignees[assignment.task_id] = assignment.assignee_id
                 if self.metrics_logger:
                     # queue_time_seconds can be derived by logger if task
@@ -2437,9 +2342,9 @@ class Workforce(BaseNode):
                 worker_id=worker_id,
                 error_message=detailed_error,
                 metadata={
-                    'failure_count': task.failure_count,
-                    'task_content': task.content,
-                    'result_length': len(task.result) if task.result else 0,
+                    "failure_count": task.failure_count,
+                    "task_content": task.content,
+                    "result_length": len(task.result) if task.result else 0,
                 },
             )
 
@@ -2501,9 +2406,7 @@ class Workforce(BaseNode):
                     assignment = batch_result.assignments[0]
                     self._assignees[task.id] = assignment.assignee_id
                     await self._post_task(task, assignment.assignee_id)
-                    action_taken = (
-                        f"retried with new worker {assignment.assignee_id}"
-                    )
+                    action_taken = f"retried with new worker {assignment.assignee_id}"
 
             elif recovery_decision.strategy == RecoveryStrategy.REPLAN:
                 # Modify the task content and retry
@@ -2515,9 +2418,7 @@ class Workforce(BaseNode):
                 if task.id in self._assignees:
                     assignee_id = self._assignees[task.id]
                     await self._post_task(task, assignee_id)
-                    action_taken = (
-                        f"replanned and retried with worker {assignee_id}"
-                    )
+                    action_taken = f"replanned and retried with worker {assignee_id}"
                 else:
                     # Find a new assignee for the replanned task
                     batch_result = await self._find_assignee([task])
@@ -2525,8 +2426,7 @@ class Workforce(BaseNode):
                     self._assignees[task.id] = assignment.assignee_id
                     await self._post_task(task, assignment.assignee_id)
                     action_taken = (
-                        f"replanned and assigned to "
-                        f"worker {assignment.assignee_id}"
+                        f"replanned and assigned to " f"worker {assignment.assignee_id}"
                     )
 
             elif recovery_decision.strategy == RecoveryStrategy.DECOMPOSE:
@@ -2569,8 +2469,7 @@ class Workforce(BaseNode):
                 # Sync shared memory after task decomposition
                 if self.share_memory:
                     logger.info(
-                        f"Syncing shared memory after "
-                        f"task {task.id} decomposition"
+                        f"Syncing shared memory after " f"task {task.id} decomposition"
                     )
                     self._sync_shared_memory()
 
@@ -2603,9 +2502,7 @@ class Workforce(BaseNode):
 
         # Sync shared memory after task completion to share knowledge
         if self.share_memory:
-            logger.info(
-                f"Syncing shared memory after task {task.id} completion"
-            )
+            logger.info(f"Syncing shared memory after task {task.id} completion")
             self._sync_shared_memory()
 
         # Check if any pending tasks are now ready to execute
@@ -2620,42 +2517,34 @@ class Workforce(BaseNode):
 
             # Get processing time from task start time or additional info
             if task.id in self._task_start_times:
-                processing_time_seconds = (
-                    time.time() - self._task_start_times[task.id]
-                )
+                processing_time_seconds = time.time() - self._task_start_times[task.id]
                 self._cleanup_task_tracking(task.id)
             elif (
                 task.additional_info is not None
-                and 'processing_time_seconds' in task.additional_info
+                and "processing_time_seconds" in task.additional_info
             ):
                 processing_time_seconds = task.additional_info[
-                    'processing_time_seconds'
+                    "processing_time_seconds"
                 ]
 
             # Get token usage from task additional info (preferred - actual
             # usage)
             if (
                 task.additional_info is not None
-                and 'token_usage' in task.additional_info
+                and "token_usage" in task.additional_info
             ):
-                token_usage = task.additional_info['token_usage']
+                token_usage = task.additional_info["token_usage"]
             else:
                 # Fallback: Try to get token usage from SingleAgentWorker
                 # memory
                 assignee_node = next(
-                    (
-                        child
-                        for child in self._children
-                        if child.node_id == worker_id
-                    ),
+                    (child for child in self._children if child.node_id == worker_id),
                     None,
                 )
                 if isinstance(assignee_node, SingleAgentWorker):
                     try:
-                        _, total_tokens = (
-                            assignee_node.worker.memory.get_context()
-                        )
-                        token_usage = {'total_tokens': total_tokens}
+                        _, total_tokens = assignee_node.worker.memory.get_context()
+                        token_usage = {"total_tokens": total_tokens}
                     except Exception:
                         token_usage = None
 
@@ -2666,7 +2555,7 @@ class Workforce(BaseNode):
                 result_summary=task.result if task.result else "Completed",
                 processing_time_seconds=processing_time_seconds,
                 token_usage=token_usage,
-                metadata={'current_state': task.state.value},
+                metadata={"current_state": task.state.value},
             )
 
         # Find and remove the completed task from pending tasks
@@ -2756,9 +2645,7 @@ class Workforce(BaseNode):
 
         # Sync shared memory after task completion to share knowledge
         if self.share_memory:
-            logger.info(
-                f"Syncing shared memory after task {task.id} completion"
-            )
+            logger.info(f"Syncing shared memory after task {task.id} completion")
             self._sync_shared_memory()
 
         # Check if any pending tasks are now ready to execute
@@ -2824,9 +2711,7 @@ class Workforce(BaseNode):
         await self._post_ready_tasks()
 
         while (
-            self._task is None
-            or self._pending_tasks
-            or self._in_flight_tasks > 0
+            self._task is None or self._pending_tasks or self._in_flight_tasks > 0
         ) and not self._stop_requested:
             try:
                 # Check for pause request at the beginning of each loop
@@ -2842,13 +2727,8 @@ class Workforce(BaseNode):
                 if self._pending_tasks:
                     current_task = self._pending_tasks[0]
                     # Throttled snapshot
-                    if (
-                        time.time() - self._last_snapshot_time
-                        >= self.snapshot_interval
-                    ):
-                        self.save_snapshot(
-                            f"Before processing task: {current_task.id}"
-                        )
+                    if time.time() - self._last_snapshot_time >= self.snapshot_interval:
+                        self.save_snapshot(f"Before processing task: {current_task.id}")
                         self._last_snapshot_time = time.time()
 
                 # Get returned task
@@ -2905,9 +2785,7 @@ class Workforce(BaseNode):
                         )
                         returned_task.state = TaskState.FAILED
                         try:
-                            halt = await self._handle_failed_task(
-                                returned_task
-                            )
+                            halt = await self._handle_failed_task(returned_task)
                             if not halt:
                                 continue
                             print(
@@ -2950,8 +2828,7 @@ class Workforce(BaseNode):
                         break
                     except Exception as e:
                         logger.error(
-                            f"Error handling failed task "
-                            f"{returned_task.id}: {e}",
+                            f"Error handling failed task " f"{returned_task.id}: {e}",
                             exc_info=True,
                         )
                         # Continue to prevent hanging
@@ -2994,7 +2871,7 @@ class Workforce(BaseNode):
         # shut down the whole workforce tree
         self.stop()
 
-    def _submit_coro_to_loop(self, coro: 'Coroutine') -> None:
+    def _submit_coro_to_loop(self, coro: "Coroutine") -> None:
         r"""Thread-safe submission of coroutine to the workforce loop."""
 
         loop = self._loop
@@ -3016,9 +2893,7 @@ class Workforce(BaseNode):
         r"""Start itself and all the child nodes under it."""
         # Sync shared memory at the start to ensure all agents have context
         if self.share_memory:
-            logger.info(
-                f"Syncing shared memory at workforce {self.node_id} startup"
-            )
+            logger.info(f"Syncing shared memory at workforce {self.node_id} startup")
             self._sync_shared_memory()
 
         for child in self._children:
@@ -3077,7 +2952,7 @@ class Workforce(BaseNode):
 
         self._running = False
 
-    def clone(self, with_memory: bool = False) -> 'Workforce':
+    def clone(self, with_memory: bool = False) -> "Workforce":
         r"""Creates a new instance of Workforce with the same configuration.
 
         Args:
@@ -3180,9 +3055,7 @@ class Workforce(BaseNode):
         workforce_instance = self
 
         # Define functions first
-        async def process_task(
-            task_content, task_id=None, additional_info=None
-        ):
+        async def process_task(task_content, task_id=None, additional_info=None):
             r"""Process a task using the workforce.
 
             Args:
@@ -3294,9 +3167,7 @@ class Workforce(BaseNode):
                 "is_running": workforce_instance._running,
                 "pending_tasks_count": len(workforce_instance._pending_tasks),
                 "current_task_id": (
-                    workforce_instance._task.id
-                    if workforce_instance._task
-                    else None
+                    workforce_instance._task.id if workforce_instance._task else None
                 ),
             }
             return info

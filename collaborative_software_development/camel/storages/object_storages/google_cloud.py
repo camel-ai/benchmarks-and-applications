@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from pathlib import Path, PurePath
 from typing import Tuple
 from warnings import warn
@@ -79,8 +79,7 @@ class GoogleCloudStorage(BaseObjectStorage):
             if not exists and self.create_if_not_exists:
                 self._client.create()
                 warn(
-                    f"Bucket {self._client.name} not found. Automatically "
-                    f"created."
+                    f"Bucket {self._client.name} not found. Automatically " f"created."
                 )
             elif not exists:
                 raise FileNotFoundError(
@@ -113,31 +112,23 @@ class GoogleCloudStorage(BaseObjectStorage):
         raw_bytes = self._client.get_blob(file_key).download_as_bytes()
         return create_file_from_raw_bytes(raw_bytes, filename)
 
-    def _upload_file(
-        self, local_file_path: Path, remote_file_key: str
-    ) -> None:
+    def _upload_file(self, local_file_path: Path, remote_file_key: str) -> None:
         r"""Upload a local file to the GCloud bucket.
 
         Args:
             local_file_path (Path): The path to the local file to be uploaded.
             remote_file_key (str): The path to the object in the bucket.
         """
-        self._client.blob(remote_file_key).upload_from_filename(
-            local_file_path
-        )
+        self._client.blob(remote_file_key).upload_from_filename(local_file_path)
 
-    def _download_file(
-        self, local_file_path: Path, remote_file_key: str
-    ) -> None:
+    def _download_file(self, local_file_path: Path, remote_file_key: str) -> None:
         r"""Download a file from the GCloud bucket to the local system.
 
         Args:
             local_file_path (Path): The path to the local file to be saved.
             remote_file_key (str): The key of the object in the bucket.
         """
-        self._client.get_blob(remote_file_key).download_to_filename(
-            local_file_path
-        )
+        self._client.get_blob(remote_file_key).download_to_filename(local_file_path)
 
     def _object_exists(self, file_key: str) -> bool:
         r"""

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 import time
@@ -30,7 +30,7 @@ DURATION = 0.1
 class PyAutoGUIToolkit(BaseToolkit):
     r"""A toolkit for automating GUI interactions using PyAutoGUI."""
 
-    @dependencies_required('pyautogui')
+    @dependencies_required("pyautogui")
     def __init__(
         self,
         timeout: Optional[float] = None,
@@ -147,9 +147,7 @@ class PyAutoGUIToolkit(BaseToolkit):
             position_info = "at current position"
             if x is not None and y is not None:
                 safe_x, safe_y = self._get_safe_coordinates(x, y)
-                self.pyautogui.click(
-                    x=safe_x, y=safe_y, button=button, clicks=clicks
-                )
+                self.pyautogui.click(x=safe_x, y=safe_y, button=button, clicks=clicks)
                 position_info = f"at position ({safe_x}, {safe_y})"
             else:
                 self.pyautogui.click(button=button, clicks=clicks)
@@ -219,16 +217,12 @@ class PyAutoGUIToolkit(BaseToolkit):
         """
         try:
             # Apply safety boundaries to both start and end positions
-            safe_start_x, safe_start_y = self._get_safe_coordinates(
-                start_x, start_y
-            )
+            safe_start_x, safe_start_y = self._get_safe_coordinates(start_x, start_y)
             safe_end_x, safe_end_y = self._get_safe_coordinates(end_x, end_y)
 
             # Break operation into smaller steps for safety
             # First move to start position
-            self.pyautogui.moveTo(
-                safe_start_x, safe_start_y, duration=DURATION
-            )
+            self.pyautogui.moveTo(safe_start_x, safe_start_y, duration=DURATION)
             # Then perform drag
             self.pyautogui.dragTo(
                 safe_end_x, safe_end_y, duration=DURATION, button=button
@@ -254,9 +248,7 @@ class PyAutoGUIToolkit(BaseToolkit):
                     duration=DURATION,
                 )
             except Exception as recovery_error:
-                logger.error(
-                    f"Failed to move to safe position: {recovery_error}"
-                )
+                logger.error(f"Failed to move to safe position: {recovery_error}")
             return f"Error: {e}"
 
     def scroll(
@@ -296,10 +288,7 @@ class PyAutoGUIToolkit(BaseToolkit):
                 f"({self.screen_center[0]}, {self.screen_center[1]})"
             )
 
-            return (
-                f"Scrolled {scroll_amount} clicks at position "
-                f"{safe_x}, {safe_y}"
-            )
+            return f"Scrolled {scroll_amount} clicks at position " f"{safe_x}, {safe_y}"
         except Exception as e:
             logger.error(f"Error scrolling: {e}")
             return f"Error: {e}"
@@ -361,18 +350,15 @@ class PyAutoGUIToolkit(BaseToolkit):
                 # Length validation (most valid key names are short)
                 if len(k) > 20:
                     logger.warning(
-                        f"Warning: Key name '{k}' is too long "
-                        "(max 20 characters)"
+                        f"Warning: Key name '{k}' is too long " "(max 20 characters)"
                     )
 
                 # Special character validation
                 # (key names usually don't contain special characters)
                 import re
 
-                if re.search(r'[^\w+\-_]', k) and len(k) > 1:
-                    logger.warning(
-                        f"Warning: Key '{k}' contains unusual characters"
-                    )
+                if re.search(r"[^\w+\-_]", k) and len(k) > 1:
+                    logger.warning(f"Warning: Key '{k}' contains unusual characters")
 
             # First, move mouse to a safe position to prevent potential issues
             self.pyautogui.moveTo(

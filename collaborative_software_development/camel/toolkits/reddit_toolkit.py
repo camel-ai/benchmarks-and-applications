@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 import time
@@ -133,9 +133,7 @@ class RedditToolkit(BaseToolkit):
 
         for item in data:
             # Sentiment analysis should be done on 'Comment Body'
-            item["Sentiment Score"] = TextBlob(
-                item["Comment Body"]
-            ).sentiment.polarity
+            item["Sentiment Score"] = TextBlob(item["Comment Body"]).sentiment.polarity
 
         return data
 
@@ -182,8 +180,7 @@ class RedditToolkit(BaseToolkit):
                 for comment in list(post.comments)[:comment_limit]:
                     # Print comment body for debugging
                     if any(
-                        keyword.lower() in comment.body.lower()
-                        for keyword in keywords
+                        keyword.lower() in comment.body.lower() for keyword in keywords
                     ):
                         comment_data = {
                             "Subreddit": subreddit_name,

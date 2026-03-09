@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 from typing import List, Optional
@@ -32,7 +32,7 @@ class SymPyToolkit(BaseToolkit):
 
     def __init__(
         self,
-        default_variable: str = 'x',
+        default_variable: str = "x",
         timeout: Optional[float] = None,
     ):
         r"""Initializes the toolkit with a default variable and logging.
@@ -88,9 +88,7 @@ class SymPyToolkit(BaseToolkit):
         try:
             expr = sp.parsing.sympy_parser.parse_expr(expression)
             expanded_expr = sp.expand(expr)
-            return json.dumps(
-                {"result": str(expanded_expr)}, ensure_ascii=False
-            )
+            return json.dumps({"result": str(expanded_expr)}, ensure_ascii=False)
         except Exception as e:
             return self.handle_exception("expand_expression", e)
 
@@ -112,15 +110,11 @@ class SymPyToolkit(BaseToolkit):
         try:
             expr = sp.parsing.sympy_parser.parse_expr(expression)
             factored_expr = sp.factor(expr)
-            return json.dumps(
-                {"result": str(factored_expr)}, ensure_ascii=False
-            )
+            return json.dumps({"result": str(factored_expr)}, ensure_ascii=False)
         except Exception as e:
             return self.handle_exception("factor_expression", e)
 
-    def solve_linear_system(
-        self, equations: List[str], variables: List[str]
-    ) -> str:
+    def solve_linear_system(self, equations: List[str], variables: List[str]) -> str:
         r"""Solves a system of linear equations.
 
         Args:
@@ -181,9 +175,7 @@ class SymPyToolkit(BaseToolkit):
         except Exception as e:
             return self.handle_exception("solve_nonlinear_system", e)
 
-    def solve_univariate_inequality(
-        self, inequality: str, variable: str
-    ) -> str:
+    def solve_univariate_inequality(self, inequality: str, variable: str) -> str:
         r"""Solves a single-variable inequality.
 
         Args:
@@ -333,9 +325,7 @@ class SymPyToolkit(BaseToolkit):
 
         try:
             variable = (
-                sp.symbols(variable)
-                if variable
-                else sp.symbols(self.default_variable)
+                sp.symbols(variable) if variable else sp.symbols(self.default_variable)
             )
             eq = sp.sympify(sympy_equation)
             solutions = sp.solve(eq, variable)
@@ -371,9 +361,7 @@ class SymPyToolkit(BaseToolkit):
         except Exception as e:
             return self.handle_exception("find_roots", e)
 
-    def differentiate(
-        self, expression: str, variable: Optional[str] = None
-    ) -> str:
+    def differentiate(self, expression: str, variable: Optional[str] = None) -> str:
         r"""Differentiates an expression with respect to a variable.
 
         Args:
@@ -393,9 +381,7 @@ class SymPyToolkit(BaseToolkit):
 
         try:
             variable = (
-                sp.symbols(variable)
-                if variable
-                else sp.symbols(self.default_variable)
+                sp.symbols(variable) if variable else sp.symbols(self.default_variable)
             )
             expr = sp.parsing.sympy_parser.parse_expr(expression)
             derivative = sp.diff(expr, variable)
@@ -403,9 +389,7 @@ class SymPyToolkit(BaseToolkit):
         except Exception as e:
             return self.handle_exception("differentiate", e)
 
-    def integrate(
-        self, expression: str, variable: Optional[str] = None
-    ) -> str:
+    def integrate(self, expression: str, variable: Optional[str] = None) -> str:
         r"""Integrates an expression with respect to a variable.
 
         Args:
@@ -425,9 +409,7 @@ class SymPyToolkit(BaseToolkit):
 
         try:
             variable = (
-                sp.symbols(variable)
-                if variable
-                else sp.symbols(self.default_variable)
+                sp.symbols(variable) if variable else sp.symbols(self.default_variable)
             )
             expr = sp.parsing.sympy_parser.parse_expr(expression)
             integral = sp.integrate(expr, variable)
@@ -560,9 +542,7 @@ class SymPyToolkit(BaseToolkit):
         except Exception as e:
             return self.handle_exception("find_critical_points", e)
 
-    def check_continuity(
-        self, expression: str, variable: str, point: float
-    ) -> str:
+    def check_continuity(self, expression: str, variable: str, point: float) -> str:
         r"""Checks if an expression is continuous at a given point.
 
         Args:
@@ -585,13 +565,11 @@ class SymPyToolkit(BaseToolkit):
         try:
             var = sp.symbols(variable)
             expr = sp.parsing.sympy_parser.parse_expr(expression)
-            left_limit = sp.limit(expr, var, point, dir='-')
-            right_limit = sp.limit(expr, var, point, dir='+')
+            left_limit = sp.limit(expr, var, point, dir="-")
+            right_limit = sp.limit(expr, var, point, dir="+")
             value_at_point = expr.subs(var, point)
             is_continuous = left_limit == right_limit == value_at_point
-            return json.dumps(
-                {"result": str(is_continuous)}, ensure_ascii=False
-            )
+            return json.dumps({"result": str(is_continuous)}, ensure_ascii=False)
         except Exception as e:
             return self.handle_exception("check_continuity", e)
 
@@ -752,9 +730,7 @@ class SymPyToolkit(BaseToolkit):
         except Exception as e:
             return self.handle_exception("compute_rank", e)
 
-    def compute_inner_product(
-        self, vector1: List[float], vector2: List[float]
-    ) -> str:
+    def compute_inner_product(self, vector1: List[float], vector2: List[float]) -> str:
         r"""Computes the inner (dot) product of two vectors.
 
         Args:
@@ -785,9 +761,7 @@ class SymPyToolkit(BaseToolkit):
 
             # Compute the dot (inner) product.
             inner_product = v1.dot(v2)
-            return json.dumps(
-                {"result": str(inner_product)}, ensure_ascii=False
-            )
+            return json.dumps({"result": str(inner_product)}, ensure_ascii=False)
         except Exception as e:
             return self.handle_exception("compute_inner_product", e)
 

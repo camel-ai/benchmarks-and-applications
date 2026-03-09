@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import json
 import os
 import tempfile
@@ -40,7 +40,7 @@ class HuggingFaceDatasetManager(BaseDatasetManager):
             ("token", "HF_TOKEN"),
         ]
     )
-    @dependencies_required('huggingface_hub')
+    @dependencies_required("huggingface_hub")
     def __init__(self, token: Optional[str] = None):
         from huggingface_hub import HfApi
 
@@ -113,9 +113,7 @@ class HuggingFaceDatasetManager(BaseDatasetManager):
             file_type="md",
         )
 
-    def create_dataset(
-        self, name: str, private: bool = False, **kwargs: Any
-    ) -> str:
+    def create_dataset(self, name: str, private: bool = False, **kwargs: Any) -> str:
         r"""Creates a new dataset on the Hugging Face Hub.
 
         Args:
@@ -367,10 +365,7 @@ class HuggingFaceDatasetManager(BaseDatasetManager):
             delete=False, mode="w", newline="", encoding="utf-8"
         ) as f:
             json.dump(
-                [
-                    record.model_dump(exclude_defaults=True)
-                    for record in records
-                ],
+                [record.model_dump(exclude_defaults=True) for record in records],
                 f,
                 ensure_ascii=False,
             )
@@ -415,9 +410,7 @@ class HuggingFaceDatasetManager(BaseDatasetManager):
                         json.dumps(file_content, ensure_ascii=False)
                         json_content = file_content
                     except (TypeError, ValueError):
-                        raise ValueError(
-                            "file_content is not JSON serializable."
-                        )
+                        raise ValueError("file_content is not JSON serializable.")
 
                 json.dump(json_content, f, ensure_ascii=False)
             elif file_type == "md" or file_type == "txt":

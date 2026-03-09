@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Setup guide - https://developers.google.com/calendar/api/quickstart/python
 
 import datetime
@@ -24,7 +24,7 @@ from camel.utils import MCPServer, api_keys_required
 
 logger = get_logger(__name__)
 
-SCOPES = ['https://www.googleapis.com/auth/calendar']
+SCOPES = ["https://www.googleapis.com/auth/calendar"]
 
 
 @MCPServer()
@@ -80,17 +80,13 @@ class GoogleCalendarToolkit(BaseToolkit):
         """
         try:
             # Handle ISO format with or without timezone info
-            if 'Z' in start_time or '+' in start_time:
-                datetime.datetime.fromisoformat(
-                    start_time.replace('Z', '+00:00')
-                )
+            if "Z" in start_time or "+" in start_time:
+                datetime.datetime.fromisoformat(start_time.replace("Z", "+00:00"))
             else:
                 datetime.datetime.strptime(start_time, "%Y-%m-%dT%H:%M:%S")
 
-            if 'Z' in end_time or '+' in end_time:
-                datetime.datetime.fromisoformat(
-                    end_time.replace('Z', '+00:00')
-                )
+            if "Z" in end_time or "+" in end_time:
+                datetime.datetime.fromisoformat(end_time.replace("Z", "+00:00"))
             else:
                 datetime.datetime.strptime(end_time, "%Y-%m-%dT%H:%M:%S")
         except ValueError as e:
@@ -106,9 +102,7 @@ class GoogleCalendarToolkit(BaseToolkit):
         valid_emails = []
         import re
 
-        email_pattern = re.compile(
-            r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-        )
+        email_pattern = re.compile(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
 
         for email in attendees_email:
             if email_pattern.match(email):
@@ -118,34 +112,32 @@ class GoogleCalendarToolkit(BaseToolkit):
                 return {"error": f"Invalid email address: {email}"}
 
         event: Dict[str, Any] = {
-            'summary': event_title,
-            'location': location,
-            'description': description,
-            'start': {
-                'dateTime': start_time,
-                'timeZone': timezone,
+            "summary": event_title,
+            "location": location,
+            "description": description,
+            "start": {
+                "dateTime": start_time,
+                "timeZone": timezone,
             },
-            'end': {
-                'dateTime': end_time,
-                'timeZone': timezone,
+            "end": {
+                "dateTime": end_time,
+                "timeZone": timezone,
             },
         }
 
         if valid_emails:
-            event['attendees'] = [{'email': email} for email in valid_emails]
+            event["attendees"] = [{"email": email} for email in valid_emails]
 
         try:
             created_event = (
-                self.service.events()
-                .insert(calendarId='primary', body=event)
-                .execute()
+                self.service.events().insert(calendarId="primary", body=event).execute()
             )
             return {
-                'Event ID': created_event.get('id'),
-                'EventTitle': created_event.get('summary'),
-                'Start Time': created_event.get('start', {}).get('dateTime'),
-                'End Time': created_event.get('end', {}).get('dateTime'),
-                'Link': created_event.get('htmlLink'),
+                "Event ID": created_event.get("id"),
+                "EventTitle": created_event.get("summary"),
+                "Start Time": created_event.get("start", {}).get("dateTime"),
+                "End Time": created_event.get("end", {}).get("dateTime"),
+                "Link": created_event.get("htmlLink"),
             }
         except Exception as e:
             error_msg = f"Failed to create event: {e!s}"
@@ -173,39 +165,35 @@ class GoogleCalendarToolkit(BaseToolkit):
             ValueError: If the event retrieval fails.
         """
         if time_min is None:
-            time_min = (
-                datetime.datetime.now(datetime.timezone.utc).isoformat() + 'Z'
-            )
+            time_min = datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
         else:
-            if not (time_min.endswith('Z')):
-                time_min = time_min + 'Z'
+            if not (time_min.endswith("Z")):
+                time_min = time_min + "Z"
 
         try:
             events_result = (
                 self.service.events()
                 .list(
-                    calendarId='primary',
+                    calendarId="primary",
                     timeMin=time_min,
                     maxResults=max_results,
                     singleEvents=True,
-                    orderBy='startTime',
+                    orderBy="startTime",
                 )
                 .execute()
             )
 
-            events = events_result.get('items', [])
+            events = events_result.get("items", [])
 
             result = []
             for event in events:
-                start = event['start'].get(
-                    'dateTime', event['start'].get('date')
-                )
+                start = event["start"].get("dateTime", event["start"].get("date"))
                 result.append(
                     {
-                        'Event ID': event['id'],
-                        'Summary': event.get('summary', 'No Title'),
-                        'Start Time': start,
-                        'Link': event.get('htmlLink'),
+                        "Event ID": event["id"],
+                        "Summary": event.get("summary", "No Title"),
+                        "Start Time": start,
+                        "Link": event.get("htmlLink"),
                     }
                 )
 
@@ -253,41 +241,39 @@ class GoogleCalendarToolkit(BaseToolkit):
         try:
             event = (
                 self.service.events()
-                .get(calendarId='primary', eventId=event_id)
+                .get(calendarId="primary", eventId=event_id)
                 .execute()
             )
 
             # Update fields that are provided
             if event_title:
-                event['summary'] = event_title
+                event["summary"] = event_title
             if description:
-                event['description'] = description
+                event["description"] = description
             if location:
-                event['location'] = location
+                event["location"] = location
             if start_time:
-                event['start']['dateTime'] = start_time
+                event["start"]["dateTime"] = start_time
             if end_time:
-                event['end']['dateTime'] = end_time
+                event["end"]["dateTime"] = end_time
             if attendees_email:
-                event['attendees'] = [
-                    {'email': email} for email in attendees_email
-                ]
+                event["attendees"] = [{"email": email} for email in attendees_email]
 
             updated_event = (
                 self.service.events()
-                .update(calendarId='primary', eventId=event_id, body=event)
+                .update(calendarId="primary", eventId=event_id, body=event)
                 .execute()
             )
 
             return {
-                'Event ID': updated_event.get('id'),
-                'Summary': updated_event.get('summary'),
-                'Start Time': updated_event.get('start', {}).get('dateTime'),
-                'End Time': updated_event.get('end', {}).get('dateTime'),
-                'Link': updated_event.get('htmlLink'),
-                'Attendees': [
-                    attendee.get('email')
-                    for attendee in updated_event.get('attendees', [])
+                "Event ID": updated_event.get("id"),
+                "Summary": updated_event.get("summary"),
+                "Start Time": updated_event.get("start", {}).get("dateTime"),
+                "End Time": updated_event.get("end", {}).get("dateTime"),
+                "Link": updated_event.get("htmlLink"),
+                "Attendees": [
+                    attendee.get("email")
+                    for attendee in updated_event.get("attendees", [])
                 ],
             }
         except Exception:
@@ -307,7 +293,7 @@ class GoogleCalendarToolkit(BaseToolkit):
         """
         try:
             self.service.events().delete(
-                calendarId='primary', eventId=event_id
+                calendarId="primary", eventId=event_id
             ).execute()
             return f"Event deleted successfully. Event ID: {event_id}"
         except Exception:
@@ -323,15 +309,13 @@ class GoogleCalendarToolkit(BaseToolkit):
             ValueError: If the calendar details retrieval fails.
         """
         try:
-            calendar = (
-                self.service.calendars().get(calendarId='primary').execute()
-            )
+            calendar = self.service.calendars().get(calendarId="primary").execute()
             return {
-                'Calendar ID': calendar.get('id'),
-                'Summary': calendar.get('summary'),
-                'Description': calendar.get('description', 'No description'),
-                'Time Zone': calendar.get('timeZone'),
-                'Access Role': calendar.get('accessRole'),
+                "Calendar ID": calendar.get("id"),
+                "Summary": calendar.get("summary"),
+                "Description": calendar.get("description", "No description"),
+                "Time Zone": calendar.get("timeZone"),
+                "Access Role": calendar.get("accessRole"),
             }
         except Exception:
             raise ValueError("Failed to retrieve calendar details")
@@ -356,7 +340,7 @@ class GoogleCalendarToolkit(BaseToolkit):
             if creds and creds.expired and creds.refresh_token:
                 creds.refresh(Request())
 
-            service = build('calendar', 'v3', credentials=creds)
+            service = build("calendar", "v3", credentials=creds)
             return service
         except Exception as e:
             raise ValueError(f"Failed to build service: {e!s}")
@@ -378,11 +362,11 @@ class GoogleCalendarToolkit(BaseToolkit):
         Returns:
             Credentials: A Google OAuth2 credentials object.
         """
-        client_id = os.environ.get('GOOGLE_CLIENT_ID')
-        client_secret = os.environ.get('GOOGLE_CLIENT_SECRET')
-        refresh_token = os.environ.get('GOOGLE_REFRESH_TOKEN')
+        client_id = os.environ.get("GOOGLE_CLIENT_ID")
+        client_secret = os.environ.get("GOOGLE_CLIENT_SECRET")
+        refresh_token = os.environ.get("GOOGLE_REFRESH_TOKEN")
         token_uri = os.environ.get(
-            'GOOGLE_TOKEN_URI', 'https://oauth2.googleapis.com/token'
+            "GOOGLE_TOKEN_URI", "https://oauth2.googleapis.com/token"
         )
 
         from google.oauth2.credentials import Credentials

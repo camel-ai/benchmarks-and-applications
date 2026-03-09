@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from enum import Enum
 from functools import wraps
 from typing import Callable, List, Optional
@@ -21,16 +21,11 @@ from pydantic import BaseModel, Field, field_validator
 class WorkerConf(BaseModel):
     r"""The configuration of a worker."""
 
-    role: str = Field(
-        description="The role of the agent working in the work node."
-    )
+    role: str = Field(description="The role of the agent working in the work node.")
     sys_msg: str = Field(
-        description="The system message that will be sent to the agent in "
-        "the node."
+        description="The system message that will be sent to the agent in " "the node."
     )
-    description: str = Field(
-        description="The description of the new work node itself."
-    )
+    description: str = Field(description="The description of the new work node itself.")
 
 
 class TaskResult(BaseModel):
@@ -61,7 +56,7 @@ class TaskAssignment(BaseModel):
     @staticmethod
     def _split_and_strip(dep_str: str) -> List[str]:
         r"""Utility to split a comma separated string and strip whitespace."""
-        return [d.strip() for d in dep_str.split(',') if d.strip()]
+        return [d.strip() for d in dep_str.split(",") if d.strip()]
 
     @field_validator("dependencies", mode="before")
     def validate_dependencies(cls, v) -> List[str]:
@@ -76,9 +71,7 @@ class TaskAssignment(BaseModel):
 class TaskAssignResult(BaseModel):
     r"""The result of task assignment for both single and batch assignments."""
 
-    assignments: List[TaskAssignment] = Field(
-        description="List of task assignments."
-    )
+    assignments: List[TaskAssignment] = Field(description="List of task assignments.")
 
 
 class RecoveryStrategy(str, Enum):
@@ -101,9 +94,7 @@ class FailureContext(BaseModel):
 
     task_id: str = Field(description="ID of the failed task")
     task_content: str = Field(description="Content of the failed task")
-    failure_count: int = Field(
-        description="Number of times this task has failed"
-    )
+    failure_count: int = Field(description="Number of times this task has failed")
     error_message: str = Field(description="Detailed error message")
     worker_id: Optional[str] = Field(
         default=None, description="ID of the worker that failed"
@@ -119,9 +110,7 @@ class FailureContext(BaseModel):
 class RecoveryDecision(BaseModel):
     r"""Decision on how to recover from a task failure."""
 
-    strategy: RecoveryStrategy = Field(
-        description="The chosen recovery strategy"
-    )
+    strategy: RecoveryStrategy = Field(description="The chosen recovery strategy")
     reasoning: str = Field(description="Explanation for the chosen strategy")
     modified_task_content: Optional[str] = Field(
         default=None, description="Modified task content if strategy is REPLAN"
@@ -191,9 +180,7 @@ def check_if_running(
                 except Exception as e:
                     last_exception = e
 
-                    if isinstance(e, RuntimeError) and "workforce is" in str(
-                        e
-                    ):
+                    if isinstance(e, RuntimeError) and "workforce is" in str(e):
                         raise
 
                     if retries < max_retries:
@@ -217,9 +204,7 @@ def check_if_running(
 
             # This should not be reached, but just in case
             if handle_exceptions:
-                logger.error(
-                    f"Unexpected failure in {func.__name__}: {last_exception}"
-                )
+                logger.error(f"Unexpected failure in {func.__name__}: {last_exception}")
                 return None
             else:
                 raise (

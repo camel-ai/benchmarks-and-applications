@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from __future__ import annotations
 
@@ -140,11 +140,7 @@ class OpenAITokenCounter(BaseTokenCounter):
         ):
             self.tokens_per_message = 3
             self.tokens_per_name = 1
-        elif (
-            ("o1" in self.model)
-            or ("o3" in self.model)
-            or ("o4" in self.model)
-        ):
+        elif ("o1" in self.model) or ("o3" in self.model) or ("o4" in self.model):
             self.tokens_per_message = 2
             self.tokens_per_name = 1
         else:
@@ -206,9 +202,7 @@ class OpenAITokenCounter(BaseTokenCounter):
                                     break
                             assert isinstance(image_prefix, str)
                             encoded_image = image_str.split(image_prefix)[1]
-                            image_bytes = BytesIO(
-                                base64.b64decode(encoded_image)
-                            )
+                            image_bytes = BytesIO(base64.b64decode(encoded_image))
                             image = Image.open(image_bytes)
                             num_tokens += self._count_tokens_from_image(
                                 image, OpenAIVisionDetailType(detail)
@@ -283,7 +277,7 @@ class OpenAITokenCounter(BaseTokenCounter):
 
 
 class AnthropicTokenCounter(BaseTokenCounter):
-    @dependencies_required('anthropic')
+    @dependencies_required("anthropic")
     def __init__(
         self,
         model: str,
@@ -306,7 +300,7 @@ class AnthropicTokenCounter(BaseTokenCounter):
         self.client = Anthropic(api_key=api_key, base_url=base_url)
         self.model = model
 
-    @dependencies_required('anthropic')
+    @dependencies_required("anthropic")
     def count_tokens_from_messages(self, messages: List[OpenAIMessage]) -> int:
         r"""Count number of tokens in the provided message list using
         loaded tokenizer specific for this type of model.

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 # Enables postponed evaluation of annotations (for string-based type hints)
 from __future__ import annotations
@@ -92,9 +92,7 @@ def _get_str(d: Any, k: str) -> str:
     val = d[k]
     if isinstance(val, str):
         return val
-    raise TypeError(
-        f"Expected a string for key '{k}', but got {type(val).__name__}"
-    )
+    raise TypeError(f"Expected a string for key '{k}', but got {type(val).__name__}")
 
 
 def _get_number(d: Any, k: str) -> Union[int, float]:
@@ -103,8 +101,7 @@ def _get_number(d: Any, k: str) -> Union[int, float]:
     if isinstance(val, (int, float)):
         return val
     raise TypeError(
-        f"Expected a number (int/float) for key "
-        f"'{k}', but got {type(val).__name__}"
+        f"Expected a number (int/float) for key " f"'{k}', but got {type(val).__name__}"
     )
 
 
@@ -113,9 +110,7 @@ def _get_bool(d: Any, k: str) -> bool:
     val = d[k]
     if isinstance(val, bool):
         return val
-    raise TypeError(
-        f"Expected a boolean for key '{k}', but got {type(val).__name__}"
-    )
+    raise TypeError(f"Expected a boolean for key '{k}', but got {type(val).__name__}")
 
 
 class BaseBrowser:
@@ -156,9 +151,7 @@ class BaseBrowser:
         self.channel = channel
         self._ensure_browser_installed()
         self.playwright: Playwright = sync_playwright().start()
-        self.page_history: List[
-            str
-        ] = []  # stores the history of visited pages
+        self.page_history: List[str] = []  # stores the history of visited pages
         self.cookie_json_path = cookie_json_path
         self.user_data_dir = user_data_dir
 
@@ -175,7 +168,7 @@ class BaseBrowser:
         page_script_path = os.path.join(abs_dir_path, "page_script.js")
 
         try:
-            with open(page_script_path, "r", encoding='utf-8') as f:
+            with open(page_script_path, "r", encoding="utf-8") as f:
                 self.page_script = f.read()
             f.close()
         except FileNotFoundError:
@@ -215,9 +208,7 @@ class BaseBrowser:
                 args=browser_launch_args,
             )
             self.browser = None  # Not using a separate browser instance
-            if (
-                len(self.context.pages) > 0
-            ):  # Persistent context might reopen pages
+            if len(self.context.pages) > 0:  # Persistent context might reopen pages
                 self.page = self.context.pages[0]
             else:
                 self.page = self.context.new_page()
@@ -291,14 +282,11 @@ class BaseBrowser:
         )
         user_confirmation = input(confirmation_message)
 
-        if user_confirmation.lower() not in ['y', 'yes']:
+        if user_confirmation.lower() not in ["y", "yes"]:
             return "User cancelled the video analysis."
 
         model = None
-        if (
-            hasattr(self, 'web_agent_model')
-            and self.web_agent_model is not None
-        ):
+        if hasattr(self, "web_agent_model") and self.web_agent_model is not None:
             model = self.web_agent_model
 
         video_analyzer = VideoAnalysisToolkit(model=model)
@@ -334,18 +322,14 @@ class BaseBrowser:
             # timestamp and 4 characters for the file extension:
             url_name = sanitize_filename(str(parsed_url.path), max_length=241)
             timestamp = datetime.datetime.now().strftime("%m%d%H%M%S")
-            file_path = os.path.join(
-                self.cache_dir, f"{url_name}_{timestamp}.png"
-            )
+            file_path = os.path.join(self.cache_dir, f"{url_name}_{timestamp}.png")
             with open(file_path, "wb") as f:
                 image.save(f, "PNG")
             f.close()
 
         return image, file_path
 
-    def capture_full_page_screenshots(
-        self, scroll_ratio: float = 0.8
-    ) -> List[str]:
+    def capture_full_page_screenshots(self, scroll_ratio: float = 0.8) -> List[str]:
         r"""Capture full page screenshots by scrolling the page with a buffer
         zone.
 
@@ -359,9 +343,7 @@ class BaseBrowser:
         screenshots: List[str] = []  # Ensure screenshots is typed
         assert self.page is not None
         scroll_height_eval = self.page.evaluate("document.body.scrollHeight")
-        scroll_height = cast(
-            float, scroll_height_eval
-        )  # Ensure scroll_height is
+        scroll_height = cast(float, scroll_height_eval)  # Ensure scroll_height is
         # float
 
         assert self.page.viewport_size is not None
@@ -416,9 +398,7 @@ class BaseBrowser:
         visual_viewport_eval = self.page.evaluate(
             "MultimodalWebSurfer.getVisualViewport();"
         )
-        return visual_viewport_from_dict(
-            cast(Dict[str, Any], visual_viewport_eval)
-        )
+        return visual_viewport_from_dict(cast(Dict[str, Any], visual_viewport_eval))
 
     def get_interactive_elements(self) -> Dict[str, InteractiveRegion]:
         r"""Get the interactive elements of the current page.
@@ -477,9 +457,7 @@ class BaseBrowser:
             # timestamp and 4 characters for the file extension:
             url_name = sanitize_filename(str(parsed_url.path), max_length=241)
             timestamp = datetime.datetime.now().strftime("%m%d%H%M%S")
-            file_path = os.path.join(
-                self.cache_dir, f"{url_name}_{timestamp}.png"
-            )
+            file_path = os.path.join(self.cache_dir, f"{url_name}_{timestamp}.png")
             with open(file_path, "wb") as f:
                 comp.save(f, "PNG")
             f.close()
@@ -567,9 +545,7 @@ class BaseBrowser:
         except Exception as e:  # Consider using playwright specific
             # TimeoutError
             logger.debug(f"Error during download operation: {e}")
-            logger.warning(
-                f"Element with identifier '{identifier}' not found."
-            )
+            logger.warning(f"Element with identifier '{identifier}' not found.")
             return f"Element with identifier '{identifier}' not found."
 
         target.scroll_into_view_if_needed()
@@ -612,9 +588,7 @@ class BaseBrowser:
         except Exception as e:  # Consider using playwright specific
             # TimeoutError
             logger.debug(f"Error during fill operation: {e}")
-            logger.warning(
-                f"Element with identifier '{identifier}' not found."
-            )
+            logger.warning(f"Element with identifier '{identifier}' not found.")
             return f"Element with identifier '{identifier}' not found."
 
         target.scroll_into_view_if_needed()
@@ -662,9 +636,7 @@ class BaseBrowser:
         except Exception as e:  # Consider using playwright specific
             # TimeoutError
             logger.debug(f"Error during hover operation: {e}")
-            logger.warning(
-                f"Element with identifier '{identifier}' not found."
-            )
+            logger.warning(f"Element with identifier '{identifier}' not found.")
             return f"Element with identifier '{identifier}' not found."
 
         target.scroll_into_view_if_needed()
@@ -680,15 +652,15 @@ class BaseBrowser:
         # ruff: noqa: E501
         assert self.page is not None
         script = f"""
-        (function() {{ 
+        (function() {{
             let text = "{search_text}";
             let found = window.find(text);
             if (!found) {{
                 let elements = document.querySelectorAll("*:not(script):not(
-                style)"); 
+                style)");
                 for (let el of elements) {{
                     if (el.innerText && el.innerText.includes(text)) {{
-                        el.scrollIntoView({{behavior: "smooth", block: 
+                        el.scrollIntoView({{behavior: "smooth", block:
                         "center"}});
                         el.style.backgroundColor = "yellow";
                         el.style.border = '2px solid red';
@@ -730,9 +702,7 @@ class BaseBrowser:
     def close(self):
         if self.context is not None:
             self.context.close()
-        if (
-            self.browser is not None
-        ):  # Only close browser if it was launched separately
+        if self.browser is not None:  # Only close browser if it was launched separately
             self.browser.close()
         if self.playwright:
             self.playwright.stop()  # Stop playwright instance
@@ -744,8 +714,8 @@ class BaseBrowser:
         self.page.evaluate(self.page_script)
         self.page.evaluate("""
         () => {
-            document.querySelectorAll('a, button, input, select, textarea, 
-            [tabindex]:not([tabindex="-1"]), 
+            document.querySelectorAll('a, button, input, select, textarea,
+            [tabindex]:not([tabindex="-1"]),
             [contenteditable="true"]').forEach(el => {
                 el.style.border = '2px solid red';
             });
@@ -949,7 +919,7 @@ Here is a plan about how to solve the task step-by-step which you must follow:
         som_screenshot, _ = self.browser.get_som_screenshot(save_image=True)
         img = _reload_image(som_screenshot)
         message = BaseMessage.make_user_message(
-            role_name='user', content=observe_prompt, image_list=[img]
+            role_name="user", content=observe_prompt, image_list=[img]
         )
         # Reset the history message of web_agent.
         self.web_agent.reset()
@@ -970,15 +940,11 @@ Here is a plan about how to solve the task step-by-step which you must follow:
             if action_match:
                 action_code = action_match.group(1)
             else:
-                logger.warning(
-                    f"Incomplete action_code detected: {action_code}"
-                )
+                logger.warning(f"Incomplete action_code detected: {action_code}")
                 if action_code.startswith("fill_input_id("):
                     parts = action_code.split(",", 1)
                     if len(parts) > 1:
-                        id_part = (
-                            parts[0].replace("fill_input_id(", "").strip()
-                        )
+                        id_part = parts[0].replace("fill_input_id(", "").strip()
                         action_code = (
                             f"fill_input_id({id_part}, 'Please "
                             f"fill the text here.')"
@@ -1010,7 +976,7 @@ Here is a plan about how to solve the task step-by-step which you must follow:
         def _fix_action_code(action_code: str) -> str:
             r"""Fix potential missing quotes in action code"""
 
-            match = re.match(r'(\w+)\((.*)\)', action_code)
+            match = re.match(r"(\w+)\((.*)\)", action_code)
             if not match:
                 return action_code
 
@@ -1033,7 +999,7 @@ Here is a plan about how to solve the task step-by-step which you must follow:
                         current_arg += char
                     else:
                         current_arg += char
-                elif char == ',' and not in_quotes:
+                elif char == "," and not in_quotes:
                     args.append(current_arg.strip())
                     current_arg = ""
                 else:
@@ -1047,9 +1013,9 @@ Here is a plan about how to solve the task step-by-step which you must follow:
                 if (
                     (arg.startswith('"') and arg.endswith('"'))
                     or (arg.startswith("'") and arg.endswith("'"))
-                    or re.match(r'^-?\d+(\.\d+)?$', arg)
-                    or re.match(r'^-?\d+\.?\d*[eE][-+]?\d+$', arg)
-                    or re.match(r'^0[xX][0-9a-fA-F]+$', arg)
+                    or re.match(r"^-?\d+(\.\d+)?$", arg)
+                    or re.match(r"^-?\d+\.?\d*[eE][-+]?\d+$", arg)
+                    or re.match(r"^0[xX][0-9a-fA-F]+$", arg)
                 ):
                     fixed_args.append(arg)
 
@@ -1096,7 +1062,7 @@ Here is a plan about how to solve the task step-by-step which you must follow:
         )
 
         message = BaseMessage.make_user_message(
-            role_name='user',
+            role_name="user",
             content=prompt,
         )
         self.web_agent.reset()  # Reset before step
@@ -1111,7 +1077,7 @@ Here is a plan about how to solve the task step-by-step which you must follow:
         )
 
         message = BaseMessage.make_user_message(
-            role_name='user', content=planning_prompt
+            role_name="user", content=planning_prompt
         )
         self.planning_agent.reset()  # Reset before step
         resp = self.planning_agent.step(message)
@@ -1140,9 +1106,7 @@ Here is a plan about how to solve the task step-by-step which you must follow:
         # Reset the history message of planning_agent.
         self.planning_agent.reset()
         resp = self.planning_agent.step(replanning_prompt)
-        resp_dict = _parse_json_output(
-            resp.msgs[0].content, logger
-        )  # Pass logger
+        resp_dict = _parse_json_output(resp.msgs[0].content, logger)  # Pass logger
 
         if_need_replan_eval = resp_dict.get("if_need_replan", False)
         if_need_replan = cast(bool, if_need_replan_eval)  # Ensure bool
@@ -1227,8 +1191,8 @@ Here is a plan about how to solve the task step-by-step which you must follow:
         simulation_result: str
         if not task_completed:
             simulation_result = f"""
-                The task is not completed within the round limit. Please 
-                check the last round {self.history_window} information to 
+                The task is not completed within the round limit. Please
+                check the last round {self.history_window} information to
                 see if there is any useful information:
                 <history>{self.history[-self.history_window :]}</history>
             """

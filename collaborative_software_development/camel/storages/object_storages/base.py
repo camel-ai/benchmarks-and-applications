@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from abc import ABC, abstractmethod
 from pathlib import Path, PurePath
@@ -59,9 +59,7 @@ class BaseObjectStorage(ABC):
         file_key, filename = self.canonicalize_path(file_path)
         return self._get_file(file_key, filename)
 
-    def upload_file(
-        self, local_file_path: Path, remote_file_path: PurePath
-    ) -> None:
+    def upload_file(self, local_file_path: Path, remote_file_path: PurePath) -> None:
         r"""Upload a local file to the object storage.
 
         Args:
@@ -71,14 +69,10 @@ class BaseObjectStorage(ABC):
         file_key, _ = self.canonicalize_path(remote_file_path)
         # check if the local file exists
         if not local_file_path.exists():
-            raise FileNotFoundError(
-                f"Local file {local_file_path} does not exist."
-            )
+            raise FileNotFoundError(f"Local file {local_file_path} does not exist.")
         self._upload_file(local_file_path, file_key)
 
-    def download_file(
-        self, local_file_path: Path, remote_file_path: PurePath
-    ) -> None:
+    def download_file(self, local_file_path: Path, remote_file_path: PurePath) -> None:
         r"""Download a file from the object storage to the local system.
 
         Args:
@@ -101,9 +95,7 @@ class BaseObjectStorage(ABC):
         pass
 
     @abstractmethod
-    def _upload_file(
-        self, local_file_path: Path, remote_file_key: str
-    ) -> None:
+    def _upload_file(self, local_file_path: Path, remote_file_key: str) -> None:
         pass
 
     @abstractmethod

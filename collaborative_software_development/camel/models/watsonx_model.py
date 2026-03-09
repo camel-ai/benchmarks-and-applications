@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from typing import Any, Dict, List, Optional, Type, Union
 
@@ -72,8 +72,8 @@ class WatsonXModel(BaseModelBackend):
 
     @api_keys_required(
         [
-            ("api_key", 'WATSONX_API_KEY'),
-            ("project_id", 'WATSONX_PROJECT_ID'),
+            ("api_key", "WATSONX_API_KEY"),
+            ("project_id", "WATSONX_PROJECT_ID"),
         ]
     )
     def __init__(
@@ -94,9 +94,7 @@ class WatsonXModel(BaseModelBackend):
             model_config_dict = WatsonXConfig().as_dict()
 
         api_key = api_key or os.environ.get("WATSONX_API_KEY")
-        url = url or os.environ.get(
-            "WATSONX_URL", "https://jp-tok.ml.cloud.ibm.com"
-        )
+        url = url or os.environ.get("WATSONX_URL", "https://jp-tok.ml.cloud.ibm.com")
         project_id = project_id or os.environ.get("WATSONX_PROJECT_ID")
 
         timeout = timeout or float(os.environ.get("MODEL_TIMEOUT", 180))
@@ -142,9 +140,7 @@ class WatsonXModel(BaseModelBackend):
                 tokenization style.
         """
         if not self._token_counter:
-            self._token_counter = OpenAITokenCounter(
-                model=ModelType.GPT_4O_MINI
-            )
+            self._token_counter = OpenAITokenCounter(model=ModelType.GPT_4O_MINI)
         return self._token_counter
 
     def _prepare_request(
@@ -165,7 +161,7 @@ class WatsonXModel(BaseModelBackend):
 
         return request_config
 
-    @observe(as_type='generation')
+    @observe(as_type="generation")
     def _run(
         self,
         messages: List[OpenAIMessage],
@@ -207,9 +203,7 @@ class WatsonXModel(BaseModelBackend):
                 tags=["CAMEL-AI", str(self.model_type)],
             )
         try:
-            request_config = self._prepare_request(
-                messages, response_format, tools
-            )
+            request_config = self._prepare_request(messages, response_format, tools)
 
             # WatsonX expects messages as a list of dictionaries
             response = self._model.chat(
@@ -228,7 +222,7 @@ class WatsonXModel(BaseModelBackend):
             logger.error(f"Unexpected error when calling WatsonX API: {e!s}")
             raise
 
-    @observe(as_type='generation')
+    @observe(as_type="generation")
     async def _arun(
         self,
         messages: List[OpenAIMessage],
@@ -271,9 +265,7 @@ class WatsonXModel(BaseModelBackend):
             )
 
         try:
-            request_config = self._prepare_request(
-                messages, response_format, tools
-            )
+            request_config = self._prepare_request(messages, response_format, tools)
 
             # WatsonX expects messages as a list of dictionaries
             response = await self._model.achat(

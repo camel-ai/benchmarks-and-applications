@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from typing import Any, List, Optional
 
 from colorama import Fore
@@ -95,9 +95,7 @@ class EmbodiedAgent(ChatAgent):
     def _set_tool_agents(self, system_message: BaseMessage) -> BaseMessage:
         action_space_prompt = self._get_tool_agents_prompt()
         result_message = system_message.create_new_instance(
-            content=system_message.content.format(
-                action_space=action_space_prompt
-            )
+            content=system_message.content.format(action_space=action_space_prompt)
         )
         if self.tool_agents is not None:
             self.code_interpreter.update_action_space(
@@ -172,19 +170,14 @@ class EmbodiedAgent(ChatAgent):
             try:
                 content = "\n> Executed Results:\n"
                 for block_idx, code in enumerate(codes):
-                    executed_output = self.code_interpreter.run(
-                        code, code.code_type
-                    )
+                    executed_output = self.code_interpreter.run(code, code.code_type)
                     content += (
                         f"Executing code block {block_idx}: {{\n"
                         + executed_output
                         + "}\n"
                     )
             except InterruptedError as e:
-                content = (
-                    f"\n> Running code fail: {e}\n"
-                    "Please regenerate the code."
-                )
+                content = f"\n> Running code fail: {e}\n" "Please regenerate the code."
 
         # TODO: Handle errors
         content = input_message.content + f"\n> Embodied Actions:\n{content}"

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from typing import Any, Dict, Sequence
 
 from colorama import Fore
@@ -69,8 +69,7 @@ class Human:
         )
         for index, option in enumerate(options):
             print_text_animated(
-                self.logger_color
-                + f"\x1b[3mOption {index + 1}:\n{option}\x1b[0m\n"
+                self.logger_color + f"\x1b[3mOption {index + 1}:\n{option}\x1b[0m\n"
             )
             self.options_dict[str(index + 1)] = option
 
@@ -112,9 +111,7 @@ class Human:
 
         return content
 
-    def reduce_step(
-        self, messages: Sequence[BaseMessage]
-    ) -> ChatAgentResponse:
+    def reduce_step(self, messages: Sequence[BaseMessage]) -> ChatAgentResponse:
         r"""Performs one step of the conversation by displaying options to the
         user, getting their input, and parsing their choice.
 
@@ -137,7 +134,7 @@ class Human:
         message = meta_chat_message.create_new_instance(content)
         return ChatAgentResponse(msgs=[message], terminated=False, info={})
 
-    def clone(self, with_memory: bool = False) -> 'Human':
+    def clone(self, with_memory: bool = False) -> "Human":
         r"""Creates a new instance of the Human class with the same
         attributes.
 

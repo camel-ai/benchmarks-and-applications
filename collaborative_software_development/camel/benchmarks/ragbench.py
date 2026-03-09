@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from typing import Any, Callable, Dict, List, Literal, Optional, Sequence
 
@@ -111,9 +111,7 @@ def auroc(trues: Sequence[bool], preds: Sequence[float]) -> float:
         logger.warning("No valid predictions for AUROC calculation")
         return 0.5  # Return random classifier score
 
-    return float(
-        roc_auc_score(np.array(trues)[eval_idx], np.array(preds)[eval_idx])
-    )
+    return float(roc_auc_score(np.array(trues)[eval_idx], np.array(preds)[eval_idx]))
 
 
 def ragas_calculate_metrics(
@@ -147,20 +145,13 @@ def ragas_calculate_metrics(
     ]
     calculated_metrics: Dict[str, Optional[float]] = {}
 
-    if (
-        "context_relevancy" in metrics_to_evaluate
-        and pred_context_relevance_field
-    ):
+    if "context_relevancy" in metrics_to_evaluate and pred_context_relevance_field:
         trues_relevance = dataset[ground_truth_context_relevance_field]
         preds_relevance = dataset[pred_context_relevance_field]
-        calculated_metrics["relevance_rmse"] = rmse(
-            trues_relevance, preds_relevance
-        )
+        calculated_metrics["relevance_rmse"] = rmse(trues_relevance, preds_relevance)
 
     if "faithfulness" in metrics_to_evaluate and pred_faithfulness_field:
-        trues_hallucination = ~np.array(
-            dataset[ground_truth_faithfulness_field]
-        )
+        trues_hallucination = ~np.array(dataset[ground_truth_faithfulness_field])
         preds_hallucination = 1 - np.array(
             dataset[pred_faithfulness_field], dtype=float
         )
@@ -200,17 +191,10 @@ def ragas_evaluate_dataset(
     ]
 
     # Rename fields if necessary
-    if (
-        contexts_field_name
-        and contexts_field_name != RagasFields.INPUT_CONTEXT
-    ):
-        dataset = dataset.rename_column(
-            contexts_field_name, RagasFields.INPUT_CONTEXT
-        )
+    if contexts_field_name and contexts_field_name != RagasFields.INPUT_CONTEXT:
+        dataset = dataset.rename_column(contexts_field_name, RagasFields.INPUT_CONTEXT)
     if answer_field_name and answer_field_name != RagasFields.INPUT_ANSWER:
-        dataset = dataset.rename_column(
-            answer_field_name, RagasFields.INPUT_ANSWER
-        )
+        dataset = dataset.rename_column(answer_field_name, RagasFields.INPUT_ANSWER)
 
     metrics = []
     if "context_relevancy" in metrics_to_evaluate:
@@ -302,13 +286,13 @@ class RAGBenchBenchmark(BaseBenchmark):
 
         def context_call(example):
             retrieved_info = auto_retriever.run_vector_retriever(
-                query=example['question'],
-                contents=example['documents'],
+                query=example["question"],
+                contents=example["documents"],
                 top_k=1,
                 return_detailed_info=True,
                 similarity_threshold=0.5,
             )
-            return [c['text'] for c in retrieved_info['Retrieved Context']]
+            return [c["text"] for c in retrieved_info["Retrieved Context"]]
 
         def answer_call(example: Dict[str, Any]) -> str:
             user_msg = str(example)
@@ -316,9 +300,7 @@ class RAGBenchBenchmark(BaseBenchmark):
             return assistant_response.msg.content
 
         # Annotate the dataset
-        annotated_ds = annotate_dataset(
-            self.dataset, context_call, answer_call
-        )
+        annotated_ds = annotate_dataset(self.dataset, context_call, answer_call)
         evaluated_ds = ragas_evaluate_dataset(
             annotated_ds,
             contexts_field_name="contexts",

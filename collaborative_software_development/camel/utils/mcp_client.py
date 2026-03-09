@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
 Unified MCP Client
 
@@ -120,7 +120,7 @@ class ServerConfig(BaseModel):
     # Legacy parameter for backward compatibility
     prefer_sse: bool = False
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def validate_config(self):
         r"""Validate that either command or url is provided."""
         if not self.command and not self.url:
@@ -137,9 +137,7 @@ class ServerConfig(BaseModel):
             valid_types = {"stdio", "sse", "streamable_http", "websocket"}
             if self.type not in valid_types:
                 raise ValueError(
-                    f"Invalid type: "
-                    f"'{self.type}'. "
-                    f"Valid options: {valid_types}"
+                    f"Invalid type: " f"'{self.type}'. " f"Valid options: {valid_types}"
                 )
 
         # Issue deprecation warning if prefer_sse is used
@@ -404,11 +402,10 @@ class MCPClient:
                 if self.config.args:
                     command_parts.extend(self.config.args)
             command_str = (
-                ' '.join(command_parts) if command_parts else "unknown command"
+                " ".join(command_parts) if command_parts else "unknown command"
             )
             return (
-                f"MCP server package not found. Check if '{command_str}' "
-                "is correct."
+                f"MCP server package not found. Check if '{command_str}' " "is correct."
             )
 
         elif "permission" in error_str:
@@ -494,9 +491,7 @@ class MCPClient:
 
             # Ensure URL is not None for StreamableHTTP
             if not self.config.url:
-                raise ValueError(
-                    "URL is required for StreamableHTTP transport"
-                )
+                raise ValueError("URL is required for StreamableHTTP transport")
 
             try:
                 # Try with httpx_client_factory first (newer versions)
@@ -504,9 +499,7 @@ class MCPClient:
                     url=self.config.url,
                     headers=self.config.headers,
                     timeout=timedelta(seconds=self.config.timeout),
-                    sse_read_timeout=timedelta(
-                        seconds=self.config.sse_read_timeout
-                    ),
+                    sse_read_timeout=timedelta(seconds=self.config.sse_read_timeout),
                     terminate_on_close=self.config.terminate_on_close,
                     httpx_client_factory=create_mcp_http_client,
                 ) as (read_stream, write_stream, get_session_id):
@@ -517,9 +510,7 @@ class MCPClient:
                     url=self.config.url,
                     headers=self.config.headers,
                     timeout=timedelta(seconds=self.config.timeout),
-                    sse_read_timeout=timedelta(
-                        seconds=self.config.sse_read_timeout
-                    ),
+                    sse_read_timeout=timedelta(seconds=self.config.sse_read_timeout),
                     terminate_on_close=self.config.terminate_on_close,
                 ) as (read_stream, write_stream, get_session_id):
                     yield read_stream, write_stream, get_session_id
@@ -574,9 +565,7 @@ class MCPClient:
 
         return run_async(self.list_mcp_tools)()
 
-    def generate_function_from_mcp_tool(
-        self, mcp_tool: types.Tool
-    ) -> Callable:
+    def generate_function_from_mcp_tool(self, mcp_tool: types.Tool) -> Callable:
         r"""Dynamically generates a Python callable function corresponding to
         a given MCP tool.
 
@@ -618,25 +607,19 @@ class MCPClient:
         # Create the async version of the function
         async def async_mcp_call(**kwargs) -> str:
             r"""Async version of MCP tool call."""
-            missing_params: Set[str] = set(required_params) - set(
-                kwargs.keys()
-            )
+            missing_params: Set[str] = set(required_params) - set(kwargs.keys())
             if missing_params:
                 from camel.logger import get_logger
 
                 logger = get_logger(__name__)
-                logger.warning(
-                    f"Missing required parameters: {missing_params}"
-                )
+                logger.warning(f"Missing required parameters: {missing_params}")
                 return "Missing required parameters."
 
             if not self._session:
                 from camel.logger import get_logger
 
                 logger = get_logger(__name__)
-                logger.error(
-                    "MCP Client is not connected. Call `connection()` first."
-                )
+                logger.error("MCP Client is not connected. Call `connection()` first.")
                 raise RuntimeError(
                     "MCP Client is not connected. Call `connection()` first."
                 )
@@ -675,9 +658,7 @@ class MCPClient:
                 from camel.logger import get_logger
 
                 logger = get_logger(__name__)
-                logger.error(
-                    f"Error processing content from MCP tool response: {e!s}"
-                )
+                logger.error(f"Error processing content from MCP tool response: {e!s}")
                 raise e
 
         def adaptive_dynamic_function(**kwargs) -> str:
@@ -711,14 +692,10 @@ class MCPClient:
                     new_loop = asyncio.new_event_loop()
                     asyncio.set_event_loop(new_loop)
                     try:
-                        return new_loop.run_until_complete(
-                            async_mcp_call(**kwargs)
-                        )
+                        return new_loop.run_until_complete(async_mcp_call(**kwargs))
                     except Exception as e:
                         # Preserve the original exception context
-                        raise RuntimeError(
-                            f"MCP call failed in thread: {e}"
-                        ) from e
+                        raise RuntimeError(f"MCP call failed in thread: {e}") from e
                     finally:
                         new_loop.close()
 
@@ -790,8 +767,7 @@ class MCPClient:
             "type": "function",
             "function": {
                 "name": mcp_tool.name,
-                "description": mcp_tool.description
-                or "No description provided.",
+                "description": mcp_tool.description or "No description provided.",
                 "parameters": parameters,
             },
         }
@@ -865,15 +841,13 @@ class MCPClient:
 
         tool_descriptions = []
         for tool in self._tools:
-            desc = tool.description or 'No description'
+            desc = tool.description or "No description"
             description = f"- {tool.name}: {desc}"
             tool_descriptions.append(description)
 
         return "\n".join(tool_descriptions)
 
-    async def call_tool(
-        self, tool_name: str, arguments: Dict[str, Any]
-    ) -> Any:
+    async def call_tool(self, tool_name: str, arguments: Dict[str, Any]) -> Any:
         r"""Call a tool by name with the provided arguments.
 
         Executes a specific tool on the connected MCP server with the given
@@ -910,19 +884,16 @@ class MCPClient:
         # Check if tool exists
         tool_names = [tool.name for tool in self._tools]
         if tool_name not in tool_names:
-            available_tools = ', '.join(tool_names)
+            available_tools = ", ".join(tool_names)
             raise ValueError(
-                f"Tool '{tool_name}' not found. "
-                f"Available tools: {available_tools}"
+                f"Tool '{tool_name}' not found. " f"Available tools: {available_tools}"
             )
 
         # Call the tool using the correct API
         if self._session is None:
             raise RuntimeError("Client session is not available")
 
-        result = await self._session.call_tool(
-            name=tool_name, arguments=arguments
-        )
+        result = await self._session.call_tool(name=tool_name, arguments=arguments)
 
         return result
 
@@ -1041,15 +1012,14 @@ def create_mcp_client_from_config_file(
     import json
 
     config_path = Path(config_path)
-    with open(config_path, 'r') as f:
+    with open(config_path, "r") as f:
         config_data = json.load(f)
 
     servers = config_data.get("mcpServers", {})
     if server_name not in servers:
         available = list(servers.keys())
         raise ValueError(
-            f"Server '{server_name}' not found in config. "
-            f"Available: {available}"
+            f"Server '{server_name}' not found in config. " f"Available: {available}"
         )
 
     server_config = servers[server_name]

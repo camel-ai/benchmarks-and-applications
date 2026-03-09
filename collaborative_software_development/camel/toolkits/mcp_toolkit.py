@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 import os
@@ -224,9 +224,7 @@ class MCPToolkit(BaseToolkit):
             import asyncio
 
             timeout_seconds = self.timeout or 30.0
-            await asyncio.wait_for(
-                self._connect_all_clients(), timeout=timeout_seconds
-            )
+            await asyncio.wait_for(self._connect_all_clients(), timeout=timeout_seconds)
 
             self._is_connected = True
             msg = f"Successfully connected to {len(self.clients)} MCP servers"
@@ -393,9 +391,7 @@ class MCPToolkit(BaseToolkit):
             # Ensure cleanup on initialization failure
             await toolkit.disconnect()
             logger.error(f"Failed to initialize MCPToolkit: {e}")
-            raise MCPConnectionError(
-                f"Failed to initialize MCPToolkit: {e}"
-            ) from e
+            raise MCPConnectionError(f"Failed to initialize MCPToolkit: {e}") from e
 
     @classmethod
     def create_sync(
@@ -406,9 +402,7 @@ class MCPToolkit(BaseToolkit):
         timeout: Optional[float] = None,
     ) -> "MCPToolkit":
         r"""Synchronously create and connect to all MCP servers."""
-        return run_async(cls.create)(
-            clients, config_path, config_dict, timeout
-        )
+        return run_async(cls.create)(clients, config_path, config_dict, timeout)
 
     def _load_clients_from_config(self, config_path: str) -> List[MCPClient]:
         r"""Load clients from configuration file."""
@@ -427,9 +421,7 @@ class MCPToolkit(BaseToolkit):
 
         return self._load_clients_from_dict(data)
 
-    def _load_clients_from_dict(
-        self, config: Dict[str, Any]
-    ) -> List[MCPClient]:
+    def _load_clients_from_dict(self, config: Dict[str, Any]) -> List[MCPClient]:
         r"""Load clients from configuration dictionary."""
         if not isinstance(config, dict):
             raise ValueError("Config must be a dictionary")
@@ -454,9 +446,7 @@ class MCPToolkit(BaseToolkit):
 
         return clients
 
-    def _create_client_from_config(
-        self, name: str, cfg: Dict[str, Any]
-    ) -> MCPClient:
+    def _create_client_from_config(self, name: str, cfg: Dict[str, Any]) -> MCPClient:
         r"""Create a single MCP client from configuration."""
         if not isinstance(cfg, dict):
             error_msg = f"Configuration for server '{name}' must be a dict"
@@ -499,13 +489,10 @@ class MCPToolkit(BaseToolkit):
                         # Root must be an object, not anyOf
                         if "anyOf" in obj and "type" not in obj:
                             raise ValueError(
-                                "Root object must not be anyOf and must "
-                                "be an object"
+                                "Root object must not be anyOf and must " "be an object"
                             )
                         if obj.get("type") and obj["type"] != "object":
-                            raise ValueError(
-                                "Root object must have type 'object'"
-                            )
+                            raise ValueError("Root object must have type 'object'")
 
                     # Handle object types
                     if obj.get("type") == "object":
@@ -526,9 +513,7 @@ class MCPToolkit(BaseToolkit):
                                 # property names
                                 existing_required = obj.get("required", [])
                                 valid_required = [
-                                    req
-                                    for req in existing_required
-                                    if req in props
+                                    req for req in existing_required if req in props
                                 ]
                                 # Add any missing properties to required
                                 for prop_name in props:
@@ -661,13 +646,9 @@ class MCPToolkit(BaseToolkit):
 
                 # Check limits, reference: https://platform.openai.com/docs/guides/structured-outputs?api-mode=responses#objects-have-limitations-on-nesting-depth-and-size # noqa: E501
                 if counts["properties"] > 5000:
-                    raise ValueError(
-                        "Schema exceeds maximum of 5000 properties"
-                    )
+                    raise ValueError("Schema exceeds maximum of 5000 properties")
                 if counts["enums"] > 1000:
-                    raise ValueError(
-                        "Schema exceeds maximum of 1000 enum values"
-                    )
+                    raise ValueError("Schema exceeds maximum of 1000 enum values")
                 if counts["string_length"] > 120000:
                     raise ValueError(
                         "Schema exceeds maximum total string length of 120000"
@@ -684,9 +665,7 @@ class MCPToolkit(BaseToolkit):
                     if isinstance(o, dict):
                         # Check for additionalProperties: true
                         if o.get("additionalProperties") is True:
-                            issues.append(
-                                f"additionalProperties: true at {path}"
-                            )
+                            issues.append(f"additionalProperties: true at {path}")
 
                         # Check for unsupported keywords
                         unsupported = [
@@ -701,8 +680,7 @@ class MCPToolkit(BaseToolkit):
                         for keyword in unsupported:
                             if keyword in o:
                                 issues.append(
-                                    f"Unsupported keyword '{keyword}' "
-                                    f"at {path}"
+                                    f"Unsupported keyword '{keyword}' " f"at {path}"
                                 )
 
                         # Recursively check
@@ -817,9 +795,7 @@ class MCPToolkit(BaseToolkit):
                     _check_schema_limits(parameters)
 
             tool.set_openai_tool_schema(schema)
-            logger.debug(
-                f"Updated tool '{tool.get_function_name()}' to strict mode"
-            )
+            logger.debug(f"Updated tool '{tool.get_function_name()}' to strict mode")
 
         except Exception as e:
             # If we can't make it strict, disable strict mode
@@ -898,8 +874,7 @@ class MCPToolkit(BaseToolkit):
                 logger.error(f"Failed to get tools from client {i+1}: {e}")
 
         logger.info(
-            f"Total tools available: {len(all_tools)} (all with strict "
-            f"schemas)"
+            f"Total tools available: {len(all_tools)} (all with strict " f"schemas)"
         )
         return all_tools
 
@@ -924,15 +899,11 @@ class MCPToolkit(BaseToolkit):
                         f"=== Client {i+1} Tools ===\n{client_tools_text}"
                     )
             except Exception as e:
-                logger.error(
-                    f"Failed to get tool descriptions from client {i+1}: {e}"
-                )
+                logger.error(f"Failed to get tool descriptions from client {i+1}: {e}")
 
         return "\n\n".join(tool_descriptions)
 
-    async def call_tool(
-        self, tool_name: str, tool_args: Dict[str, Any]
-    ) -> Any:
+    async def call_tool(self, tool_name: str, tool_args: Dict[str, Any]) -> Any:
         r"""Call a tool by name across all managed clients.
 
         Searches for and executes a tool with the specified name across all
@@ -984,8 +955,7 @@ class MCPToolkit(BaseToolkit):
                 if tool_name in tool_names:
                     result = await client.call_tool(tool_name, tool_args)
                     logger.debug(
-                        f"Tool '{tool_name}' called successfully "
-                        f"on client {i+1}"
+                        f"Tool '{tool_name}' called successfully " f"on client {i+1}"
                     )
                     return result
             except Exception as e:

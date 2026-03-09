@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import base64
 import hashlib
@@ -50,9 +50,7 @@ class QueryResponse(BaseModel):
     questions, including explanation, exact answer, and confidence score.
     """
 
-    explanation: str = Field(
-        description="""your explanation for your final answer."""
-    )
+    explanation: str = Field(description="""your explanation for your final answer.""")
     exact_answer: str = Field(description="""your succinct, final answer.""")
     confidence: str = Field(
         description="""
@@ -72,27 +70,27 @@ class GradingResponse(BaseModel):
     extracted_final_answer: str = Field(
         description="""
 The final exact answer extracted from the [response].
-Put the extracted answer as 'None' if there is no exact, final answer to 
+Put the extracted answer as 'None' if there is no exact, final answer to
 extract from the response."""
     )
     reasoning: str = Field(
         description="""
-Explain why the extracted_final_answer is correct or incorrect 
-based on [correct_answer], focusing only on if there are meaningful 
-differences between [correct_answer] and the extracted_final_answer. 
-Do not comment on any background to the problem, do not attempt 
-to solve the problem, do not argue for any answer different 
+Explain why the extracted_final_answer is correct or incorrect
+based on [correct_answer], focusing only on if there are meaningful
+differences between [correct_answer] and the extracted_final_answer.
+Do not comment on any background to the problem, do not attempt
+to solve the problem, do not argue for any answer different
 than [correct_answer], focus only on whether the answers match."""
     )
     correct: str = Field(
-        description="""Answer 'yes' if extracted_final_answer matches the 
-[correct_answer] given above, or is within a small margin of error for 
-numerical problems. Answer 'no' otherwise, i.e. if there if there is any 
-inconsistency, ambiguity, non-equivalency, or if the extracted answer is 
+        description="""Answer 'yes' if extracted_final_answer matches the
+[correct_answer] given above, or is within a small margin of error for
+numerical problems. Answer 'no' otherwise, i.e. if there if there is any
+inconsistency, ambiguity, non-equivalency, or if the extracted answer is
 incorrect."""
     )
     confidence: str = Field(
-        description="""The extracted confidence score between 0|\%| 
+        description="""The extracted confidence score between 0|\%|
 and 100|\%| from [response]. Put 100 if there is no confidence score available.
 """
     )
@@ -161,7 +159,7 @@ format content into json:
 """
 
 GRADER_TEMPLATE = """
-Judge whether the following [response] to [question] is correct or not 
+Judge whether the following [response] to [question] is correct or not
 based on the precise and unambiguous [correct_answer] below.
 
 [question]: {question}
@@ -171,26 +169,26 @@ based on the precise and unambiguous [correct_answer] below.
 Your judgement must be in the format and criteria specified below:
 
 extracted_final_answer: The final exact answer extracted from the [response].
-Put the extracted answer as 'None' if there is no exact, final answer to 
+Put the extracted answer as 'None' if there is no exact, final answer to
 extract from the response.
 
 [correct_answer]: {correct_answer}
 
-reasoning: Explain why the extracted_final_answer is correct or incorrect 
-based on [correct_answer], focusing only on if there are meaningful 
-differences between [correct_answer] and the extracted_final_answer. 
-Do not comment on any background to the problem, do not attempt 
-to solve the problem, do not argue for any answer different 
+reasoning: Explain why the extracted_final_answer is correct or incorrect
+based on [correct_answer], focusing only on if there are meaningful
+differences between [correct_answer] and the extracted_final_answer.
+Do not comment on any background to the problem, do not attempt
+to solve the problem, do not argue for any answer different
 than [correct_answer], focus only on whether the answers match.
 
-correct: Answer 'yes' if extracted_final_answer matches the 
-[correct_answer] given above, or is within a small margin of error for 
-numerical problems. Answer 'no' otherwise, i.e. if there is any 
-inconsistency, ambiguity, non-equivalency, or if the extracted answer is 
+correct: Answer 'yes' if extracted_final_answer matches the
+[correct_answer] given above, or is within a small margin of error for
+numerical problems. Answer 'no' otherwise, i.e. if there is any
+inconsistency, ambiguity, non-equivalency, or if the extracted answer is
 incorrect.
 
 
-confidence: The extracted confidence score between 0|\%| and 100|\%| 
+confidence: The extracted confidence score between 0|\%| and 100|\%|
 from [response]. Put 100 if there is no confidence score available.
 """.strip()
 
@@ -274,12 +272,12 @@ _report_template = """<!DOCTYPE html>
 class JinjaEnv:
     r"""A class that encapsulates the Jinja environment setup."""
 
-    _instance: Optional['JinjaEnv'] = None
+    _instance: Optional["JinjaEnv"] = None
     _env = None
 
     def __init__(self):
         r"""Initialize the JinjaEnv instance if not already initialized."""
-        if not getattr(self, '_initialized', False):
+        if not getattr(self, "_initialized", False):
             self._initialized = True
 
     def __new__(cls):
@@ -597,9 +595,7 @@ class BrowseCompBenchmark(BaseBenchmark):
                     if task_json_formatter:
                         formatter_in_process = task_json_formatter.clone()
                     else:
-                        formatter_in_process = ChatAgent(
-                            "You are a helpful assistant."
-                        )
+                        formatter_in_process = ChatAgent("You are a helpful assistant.")
                     response_text = formatter_in_process.step(
                         FORMAT_JSON_TEMPLATE.format(content=task.result),
                         response_format=QueryResponse,
@@ -616,9 +612,7 @@ class BrowseCompBenchmark(BaseBenchmark):
                     chat_history = []
                     while n < chat_turn_limit:
                         n += 1
-                        assistant_response, user_response = pipeline.step(
-                            input_msg
-                        )
+                        assistant_response, user_response = pipeline.step(input_msg)
                         if assistant_response.terminated:  # type: ignore[union-attr]
                             break
                         if user_response.terminated:  # type: ignore[union-attr]
@@ -665,11 +659,11 @@ class BrowseCompBenchmark(BaseBenchmark):
 
                 # Create the result dictionary
                 raw_result = {}
-                raw_result['problem'] = problem
-                raw_result['expected_answer'] = answer
-                raw_result['response'] = formatted_response
+                raw_result["problem"] = problem
+                raw_result["expected_answer"] = answer
+                raw_result["response"] = formatted_response
                 # Keep the original dict for reference
-                raw_result['response_dict'] = response_dict
+                raw_result["response_dict"] = response_dict
 
                 return raw_result
             except Exception as e:
@@ -677,10 +671,10 @@ class BrowseCompBenchmark(BaseBenchmark):
                 logger.error(f"Error evaluating result: {e}")
                 logger.error(traceback.format_exc())
                 return {
-                    'problem': problem,
-                    'expected_answer': answer,
-                    'response': traceback.format_exc(),
-                    'response_dict': {},
+                    "problem": problem,
+                    "expected_answer": answer,
+                    "response": traceback.format_exc(),
+                    "response_dict": {},
                 }
 
         pool_class = ThreadPool
@@ -731,9 +725,9 @@ class BrowseCompBenchmark(BaseBenchmark):
             """
             # Format the template
             prompt = GRADER_TEMPLATE.format(
-                question=raw_result['problem'],
-                response=raw_result['response'],
-                correct_answer=raw_result['expected_answer'],
+                question=raw_result["problem"],
+                response=raw_result["response"],
+                correct_answer=raw_result["expected_answer"],
             )
             if grader:
                 grader_in_process = grader.clone()
@@ -742,8 +736,8 @@ class BrowseCompBenchmark(BaseBenchmark):
 
             # Create a conversation list for the result
             convo = [
-                Message(content=raw_result['problem'], role="user"),
-                Message(content=raw_result['response'], role="assistant"),
+                Message(content=raw_result["problem"], role="user"),
+                Message(content=raw_result["response"], role="assistant"),
             ]
 
             try:
@@ -753,7 +747,7 @@ class BrowseCompBenchmark(BaseBenchmark):
 
                 content = json.loads(response.msg.content)
 
-                grade_result = content['correct']
+                grade_result = content["correct"]
 
                 # Convert to binary metrics (1 for correct, 0 for incorrect)
                 is_correct = int(grade_result == "yes")
@@ -765,16 +759,16 @@ class BrowseCompBenchmark(BaseBenchmark):
                 # Generate HTML representation of the result
                 html = self.jinja_env.from_string(HTML_JINJA).render(
                     prompt_messages=Message(
-                        content=raw_result.get('problem', ''), role="user"
+                        content=raw_result.get("problem", ""), role="user"
                     ),
                     next_message=Message(
-                        content=raw_result.get('response', ''),
+                        content=raw_result.get("response", ""),
                         role="assistant",
                     ),
                     score=score,
-                    correct_answer=raw_result.get('expected_answer', ''),
-                    extracted_answer=raw_result.get('response_dict', {}).get(
-                        'exact_answer', ''
+                    correct_answer=raw_result.get("expected_answer", ""),
+                    extracted_answer=raw_result.get("response_dict", {}).get(
+                        "exact_answer", ""
                     ),
                 )
                 # Return the evaluation result
@@ -793,16 +787,16 @@ class BrowseCompBenchmark(BaseBenchmark):
                 logger.error(traceback.format_exc())
                 html = self.jinja_env.from_string(HTML_JINJA).render(
                     prompt_messages=Message(
-                        content=raw_result.get('problem', ''), role="user"
+                        content=raw_result.get("problem", ""), role="user"
                     ),
                     next_message=Message(
-                        content=raw_result.get('response', ''),
+                        content=raw_result.get("response", ""),
                         role="assistant",
                     ),
                     score=0,
-                    correct_answer=raw_result.get('expected_answer', ''),
-                    extracted_answer=raw_result.get('response_dict', {}).get(
-                        'exact_answer', ''
+                    correct_answer=raw_result.get("expected_answer", ""),
+                    extracted_answer=raw_result.get("response_dict", {}).get(
+                        "exact_answer", ""
                     ),
                 )
                 return SingleEvalResult(
@@ -826,13 +820,11 @@ class BrowseCompBenchmark(BaseBenchmark):
 
         aggregate_metrics = {
             "is_correct": sum(
-                result.metrics["is_correct"]
-                for result in self._validated_results
+                result.metrics["is_correct"] for result in self._validated_results
             )
             / len(self._validated_results),
             "is_incorrect": sum(
-                result.metrics["is_incorrect"]
-                for result in self._validated_results
+                result.metrics["is_incorrect"] for result in self._validated_results
             )
             / len(self._validated_results),
         }

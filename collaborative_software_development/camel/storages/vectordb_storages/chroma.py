@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Dict, List, Literal, Optional
 
@@ -134,14 +134,12 @@ class ChromaStorage(BaseVectorStorage):
         ... )
     """
 
-    @dependencies_required('chromadb')
+    @dependencies_required("chromadb")
     def __init__(
         self,
         vector_dim: int,
         collection_name: Optional[str] = None,
-        client_type: Literal[
-            "ephemeral", "persistent", "http", "cloud"
-        ] = "ephemeral",
+        client_type: Literal["ephemeral", "persistent", "http", "cloud"] = "ephemeral",
         # Persistent client parameters
         path: Optional[str] = "./chroma",
         # HTTP client parameters
@@ -164,32 +162,30 @@ class ChromaStorage(BaseVectorStorage):
     ) -> None:
         self.vector_dim = vector_dim
         self.distance = distance
-        self.collection_name = (
-            collection_name or self._generate_collection_name()
-        )
+        self.collection_name = collection_name or self._generate_collection_name()
 
         self.delete_collection_on_del = delete_collection_on_del
 
         # Validate client type
         self._validate_client_type(client_type)
-        self.client_type: Literal[
-            "ephemeral", "persistent", "http", "cloud"
-        ] = client_type
+        self.client_type: Literal["ephemeral", "persistent", "http", "cloud"] = (
+            client_type
+        )
 
         # Store connection parameters for later use
         self._connection_params = {
-            'path': path,
-            'host': host,
-            'port': port,
-            'ssl': ssl,
-            'headers': headers,
-            'api_key': api_key,
-            'cloud_host': cloud_host,
-            'cloud_port': cloud_port,
-            'enable_ssl': enable_ssl,
-            'settings': settings,
-            'tenant': tenant,
-            'database': database,
+            "path": path,
+            "host": host,
+            "port": port,
+            "ssl": ssl,
+            "headers": headers,
+            "api_key": api_key,
+            "cloud_host": cloud_host,
+            "cloud_port": cloud_port,
+            "enable_ssl": enable_ssl,
+            "settings": settings,
+            "tenant": tenant,
+            "database": database,
             **kwargs,
         }
 
@@ -212,16 +208,12 @@ class ChromaStorage(BaseVectorStorage):
         r"""Deletes the collection if :obj:`delete_collection_on_del` is set to
         :obj:`True`.
         """
-        if (
-            hasattr(self, "delete_collection_on_del")
-            and self.delete_collection_on_del
-        ):
+        if hasattr(self, "delete_collection_on_del") and self.delete_collection_on_del:
             try:
                 self.delete_collection()
             except Exception as e:
                 logger.error(
-                    f"Failed to delete collection "
-                    f"'{self.collection_name}': {e}"
+                    f"Failed to delete collection " f"'{self.collection_name}': {e}"
                 )
 
     def _validate_client_type(
@@ -251,18 +243,15 @@ class ChromaStorage(BaseVectorStorage):
         """
         if self.client_type == "persistent":
             # path has a default value, but ensure it's not None
-            if self._connection_params.get('path') is None:
+            if self._connection_params.get("path") is None:
                 raise ValueError(
-                    "path parameter cannot be None "
-                    "for 'persistent' client type"
+                    "path parameter cannot be None " "for 'persistent' client type"
                 )
         elif self.client_type == "cloud":
             # For cloud client, tenant and database are required
-            if self._connection_params.get('tenant') is None:
-                raise ValueError(
-                    "tenant parameter is required for 'cloud' client type"
-                )
-            if self._connection_params.get('database') is None:
+            if self._connection_params.get("tenant") is None:
+                raise ValueError("tenant parameter is required for 'cloud' client type")
+            if self._connection_params.get("database") is None:
                 raise ValueError(
                     "database parameter is required for 'cloud' client type"
                 )
@@ -277,10 +266,10 @@ class ChromaStorage(BaseVectorStorage):
         client_handlers: Dict[
             Literal["ephemeral", "persistent", "http", "cloud"], Any
         ] = {
-            'ephemeral': self._create_ephemeral_client,
-            'persistent': self._create_persistent_client,
-            'http': self._create_http_client,
-            'cloud': self._create_cloud_client,
+            "ephemeral": self._create_ephemeral_client,
+            "persistent": self._create_persistent_client,
+            "http": self._create_http_client,
+            "cloud": self._create_cloud_client,
         }
 
         # Get client handler
@@ -301,24 +290,23 @@ class ChromaStorage(BaseVectorStorage):
 
     def _create_persistent_client(self, chromadb_module: Any) -> "ClientAPI":
         r"""Create a persistent ChromaDB client (local file storage)."""
-        client_kwargs = {'path': self._connection_params['path']}
+        client_kwargs = {"path": self._connection_params["path"]}
         client_kwargs.update(self._get_common_client_kwargs())
         client = chromadb_module.PersistentClient(**client_kwargs)
         logger.info(
-            f"Created ChromaDB PersistentClient: "
-            f"{self._connection_params['path']}"
+            f"Created ChromaDB PersistentClient: " f"{self._connection_params['path']}"
         )
         return client
 
     def _create_http_client(self, chromadb_module: Any) -> "ClientAPI":
         r"""Create an HTTP ChromaDB client (remote server)."""
         client_kwargs = {
-            'host': self._connection_params['host'],
-            'port': self._connection_params['port'],
-            'ssl': self._connection_params['ssl'],
+            "host": self._connection_params["host"],
+            "port": self._connection_params["port"],
+            "ssl": self._connection_params["ssl"],
         }
-        if self._connection_params.get('headers') is not None:
-            client_kwargs['headers'] = self._connection_params['headers']
+        if self._connection_params.get("headers") is not None:
+            client_kwargs["headers"] = self._connection_params["headers"]
         client_kwargs.update(self._get_common_client_kwargs())
 
         client = chromadb_module.HttpClient(**client_kwargs)
@@ -332,14 +320,14 @@ class ChromaStorage(BaseVectorStorage):
         r"""Create a cloud ChromaDB client."""
         try:
             client_kwargs = {
-                'cloud_host': self._connection_params['cloud_host'],
-                'cloud_port': self._connection_params['cloud_port'],
-                'enable_ssl': self._connection_params['enable_ssl'],
+                "cloud_host": self._connection_params["cloud_host"],
+                "cloud_port": self._connection_params["cloud_port"],
+                "enable_ssl": self._connection_params["enable_ssl"],
             }
 
             # Add optional API key
-            if self._connection_params.get('api_key') is not None:
-                client_kwargs['api_key'] = self._connection_params['api_key']
+            if self._connection_params.get("api_key") is not None:
+                client_kwargs["api_key"] = self._connection_params["api_key"]
 
             # Add common parameters (settings, tenant, database)
             client_kwargs.update(self._get_common_client_kwargs())
@@ -363,12 +351,12 @@ class ChromaStorage(BaseVectorStorage):
         common_kwargs: Dict[str, Any] = {}
 
         # Add truly common parameters that all ChromaDB clients support
-        if self._connection_params.get('settings') is not None:
-            common_kwargs['settings'] = self._connection_params['settings']
-        if self._connection_params.get('tenant') is not None:
-            common_kwargs['tenant'] = self._connection_params['tenant']
-        if self._connection_params.get('database') is not None:
-            common_kwargs['database'] = self._connection_params['database']
+        if self._connection_params.get("settings") is not None:
+            common_kwargs["settings"] = self._connection_params["settings"]
+        if self._connection_params.get("tenant") is not None:
+            common_kwargs["tenant"] = self._connection_params["tenant"]
+        if self._connection_params.get("database") is not None:
+            common_kwargs["database"] = self._connection_params["database"]
 
         return common_kwargs
 
@@ -378,9 +366,7 @@ class ChromaStorage(BaseVectorStorage):
         Returns:
             str: Generated collection name based on current timestamp.
         """
-        timestamp = (
-            datetime.now().isoformat().replace(':', '-').replace('.', '-')
-        )
+        timestamp = datetime.now().isoformat().replace(":", "-").replace(".", "-")
         return f"chroma_collection_{timestamp}"
 
     def _get_distance_function(self) -> str:
@@ -409,9 +395,7 @@ class ChromaStorage(BaseVectorStorage):
             RuntimeError: If collection operations fail.
         """
         try:
-            logger.info(
-                "Using fallback collection creation (older ChromaDB API)"
-            )
+            logger.info("Using fallback collection creation (older ChromaDB API)")
             collection = self._client.get_or_create_collection(
                 name=self.collection_name,
                 metadata={"hnsw:space": self._get_distance_function()},
@@ -444,9 +428,7 @@ class ChromaStorage(BaseVectorStorage):
         try:
             # Prepare data for ChromaDB
             ids: List[str] = [record.id for record in records]
-            embeddings: List[List[float]] = [
-                record.vector for record in records
-            ]
+            embeddings: List[List[float]] = [record.vector for record in records]
 
             # Prepare metadatas - ChromaDB requires a list
             metadatas: List[Dict[str, Any]] = []
@@ -458,9 +440,9 @@ class ChromaStorage(BaseVectorStorage):
 
             # Add to collection using upsert for safety
             add_kwargs: Dict[str, Any] = {
-                'ids': ids,
-                'embeddings': embeddings,
-                'metadatas': metadatas,
+                "ids": ids,
+                "embeddings": embeddings,
+                "metadatas": metadatas,
             }
             add_kwargs.update(kwargs)
 
@@ -493,7 +475,7 @@ class ChromaStorage(BaseVectorStorage):
         if not ids:
             return
         try:
-            delete_kwargs: Dict[str, Any] = {'ids': ids}
+            delete_kwargs: Dict[str, Any] = {"ids": ids}
             delete_kwargs.update(kwargs)
 
             self._collection.delete(**delete_kwargs)
@@ -517,9 +499,7 @@ class ChromaStorage(BaseVectorStorage):
         """
         try:
             count: int = self._collection.count()
-            return VectorDBStatus(
-                vector_dim=self.vector_dim, vector_count=count
-            )
+            return VectorDBStatus(vector_dim=self.vector_dim, vector_count=count)
         except Exception as e:
             raise RuntimeError(f"Failed to get ChromaDB status: {e}")
 
@@ -547,9 +527,9 @@ class ChromaStorage(BaseVectorStorage):
         try:
             # Query ChromaDB
             query_kwargs: Dict[str, Any] = {
-                'query_embeddings': [query.query_vector],
-                'n_results': query.top_k,
-                'include': ["embeddings", "metadatas", "distances"],
+                "query_embeddings": [query.query_vector],
+                "n_results": query.top_k,
+                "include": ["embeddings", "metadatas", "distances"],
             }
             query_kwargs.update(kwargs)
 
@@ -569,7 +549,7 @@ class ChromaStorage(BaseVectorStorage):
                     if embeddings_raw is not None:
                         embeddings: List[List[float]] = []
                         for emb in embeddings_raw:
-                            if hasattr(emb, '__iter__'):
+                            if hasattr(emb, "__iter__"):
                                 # Convert any array-like structure to
                                 # list of floats
                                 embeddings.append([float(x) for x in emb])
@@ -603,9 +583,7 @@ class ChromaStorage(BaseVectorStorage):
                 if distances_result and len(distances_result) > 0:
                     distances_raw = distances_result[0]
                     distances: List[float] = (
-                        list(distances_raw)
-                        if distances_raw is not None
-                        else []
+                        list(distances_raw) if distances_raw is not None else []
                     )
                 else:
                     distances = []
@@ -613,9 +591,7 @@ class ChromaStorage(BaseVectorStorage):
                 for i, record_id in enumerate(ids):
                     # ChromaDB returns distances (lower is more similar)
                     # Convert to similarity score (higher is more similar)
-                    distance: float = (
-                        distances[i] if i < len(distances) else 1.0
-                    )
+                    distance: float = distances[i] if i < len(distances) else 1.0
                     similarity: float = self._distance_to_similarity(distance)
 
                     embedding: List[float] = (
@@ -681,9 +657,7 @@ class ChromaStorage(BaseVectorStorage):
             # Recreate the collection
             self._collection = self._get_or_create_collection()
 
-            logger.info(
-                f"Successfully cleared collection: {self.collection_name}"
-            )
+            logger.info(f"Successfully cleared collection: {self.collection_name}")
 
         except Exception as e:
             raise RuntimeError(f"Failed to clear ChromaDB collection: {e}")
@@ -706,9 +680,7 @@ class ChromaStorage(BaseVectorStorage):
         """
         try:
             self._client.delete_collection(name=self.collection_name)
-            logger.info(
-                f"Successfully deleted collection: {self.collection_name}"
-            )
+            logger.info(f"Successfully deleted collection: {self.collection_name}")
         except Exception as e:
             raise RuntimeError(f"Failed to delete ChromaDB collection: {e}")
 

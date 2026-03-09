@@ -13,5 +13,5 @@ retrieval:
   top_k_code: 1 # top k target code
   top_k_text: 1 # top k instructionstar
 
-  searchcode_thresh: 0 # similarity threshold between text query and instructionstar, search for targetcode  
+  searchcode_thresh: 0 # similarity threshold between text query and instructionstar, search for targetcode
   searchtext_thresh: 0 # similarity threshold between code query and sourcecode, search for instructionstar

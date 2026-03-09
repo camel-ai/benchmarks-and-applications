@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import json
 import re
 import uuid
@@ -30,9 +30,7 @@ from camel.prompts import TextPrompt
 # Set structured output schema
 class PersonaResponse(BaseModel):
     persona_name: str = Field(description="The name of the persona")
-    persona_description: str = Field(
-        description="The description of the persona."
-    )
+    persona_description: str = Field(description="The description of the persona.")
 
 
 class PersonaHub:
@@ -111,9 +109,7 @@ class PersonaHub:
         """
         persona = Persona()
 
-        text_to_persona_prompt: Union[TextPrompt, str] = (
-            persona.text_to_persona_prompt
-        )
+        text_to_persona_prompt: Union[TextPrompt, str] = persona.text_to_persona_prompt
         text_to_persona_prompt_instruction = text_to_persona_prompt.format(
             action=action, text=text
         )
@@ -218,9 +214,7 @@ persona_description: <BLANK>
         unique_personas: Dict[uuid.UUID, Persona] = {}
         for persona_id, persona in self.personas.items():
             if not any(
-                self._is_similar(
-                    persona, up, similarity_threshold, embedding_model
-                )
+                self._is_similar(persona, up, similarity_threshold, embedding_model)
                 for up in unique_personas.values()
             ):
                 unique_personas[persona_id] = persona
@@ -242,9 +236,7 @@ persona_description: <BLANK>
             vec1 (np.ndarray): Vector 1
             vec2 (np.ndarray): Vector 2
         """
-        return np.dot(vec1, vec2) / (
-            np.linalg.norm(vec1) * np.linalg.norm(vec2)
-        )
+        return np.dot(vec1, vec2) / (np.linalg.norm(vec1) * np.linalg.norm(vec2))
 
     def _is_similar(
         self,
@@ -269,12 +261,8 @@ persona_description: <BLANK>
         persona1_description = persona1.description or ""
         persona2_description = persona2.description or ""
 
-        persona1_embeddings = self._get_embedding(
-            embedding_model, persona1_description
-        )
-        persona2_embeddings = self._get_embedding(
-            embedding_model, persona2_description
-        )
+        persona1_embeddings = self._get_embedding(embedding_model, persona1_description)
+        persona2_embeddings = self._get_embedding(embedding_model, persona2_description)
 
         similarity = self._cosine_similarity(
             np.array(persona1_embeddings), np.array(persona2_embeddings)

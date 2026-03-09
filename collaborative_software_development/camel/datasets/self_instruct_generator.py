@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import asyncio
 import random
@@ -113,9 +113,7 @@ class SelfInstructGenerator(BaseGenerator):
             code (str): The generated code without any formatting.
         """
 
-        code: str = Field(
-            description="The generated code without any formatting"
-        )
+        code: str = Field(description="The generated code without any formatting")
 
     def __init__(
         self,
@@ -143,21 +141,14 @@ class SelfInstructGenerator(BaseGenerator):
         self.seed_dataset = seed_dataset
         self.verifier = verifier
         # extract packages from verifier
-        self.packages: List[str] = getattr(
-            self.verifier, "required_packages", []
-        )
+        self.packages: List[str] = getattr(self.verifier, "required_packages", [])
         # create default agents if not provided
-        self.instruction_agent = (
-            instruction_agent or self.default_instruction_agent()
-        )
-        self.rationale_agent = (
-            rationale_agent or self.default_rationale_agent()
-        )
+        self.instruction_agent = instruction_agent or self.default_instruction_agent()
+        self.rationale_agent = rationale_agent or self.default_rationale_agent()
 
         # Extract questions from the seed dataset as human_instructions
         self.human_instructions: List[str] = [
-            dp.question
-            for dp in list(cast(Iterable[DataPoint], self.seed_dataset))
+            dp.question for dp in list(cast(Iterable[DataPoint], self.seed_dataset))
         ]
         self.machine_instructions: List[DataPoint] = []
         # Create an instance-level lock for thread-safe updates to _data
@@ -367,8 +358,7 @@ class SelfInstructGenerator(BaseGenerator):
                     )
                     if not verifier_response or not verifier_response.result:
                         raise ValueError(
-                            "Verifier unsuccessful, response: "
-                            f"{verifier_response}"
+                            "Verifier unsuccessful, response: " f"{verifier_response}"
                         )
                 except (ValueError, AttributeError) as e:
                     logger.warning(

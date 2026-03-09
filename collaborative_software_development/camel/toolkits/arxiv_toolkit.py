@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from typing import Dict, Generator, List, Optional
 
@@ -28,7 +28,7 @@ class ArxivToolkit(BaseToolkit):
     academic papers.
     """
 
-    @dependencies_required('arxiv')
+    @dependencies_required("arxiv")
     def __init__(self, timeout: Optional[float] = None) -> None:
         r"""Initializes the ArxivToolkit and sets up the arXiv client."""
         super().__init__(timeout=timeout)
@@ -91,9 +91,7 @@ class ArxivToolkit(BaseToolkit):
         """
         from arxiv2text import arxiv_to_text
 
-        search_results = self._get_search_results(
-            query, paper_ids, max_results
-        )
+        search_results = self._get_search_results(query, paper_ids, max_results)
         papers_data = []
 
         for paper in search_results:
@@ -119,7 +117,7 @@ class ArxivToolkit(BaseToolkit):
                 )
                 text = ""
 
-            paper_info['paper_text'] = text
+            paper_info["paper_text"] = text
 
             papers_data.append(paper_info)
 
@@ -148,9 +146,7 @@ class ArxivToolkit(BaseToolkit):
             str: Status message indicating success or failure.
         """
         try:
-            search_results = self._get_search_results(
-                query, paper_ids, max_results
-            )
+            search_results = self._get_search_results(query, paper_ids, max_results)
 
             for paper in search_results:
                 paper.download_pdf(

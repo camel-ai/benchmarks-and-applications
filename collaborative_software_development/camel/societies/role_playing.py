@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import logging
 import threading
 from typing import Dict, List, Optional, Sequence, Tuple, Union
@@ -212,8 +212,8 @@ class RolePlaying:
             task_specify_meta_dict.update(extend_task_specify_meta_dict or {})
             if self.model is not None:
                 if task_specify_agent_kwargs is None:
-                    task_specify_agent_kwargs = {'model': self.model}
-                elif 'model' not in task_specify_agent_kwargs:
+                    task_specify_agent_kwargs = {"model": self.model}
+                elif "model" not in task_specify_agent_kwargs:
                     task_specify_agent_kwargs.update(dict(model=self.model))
             task_specify_agent = TaskSpecifyAgent(
                 task_type=self.task_type,
@@ -246,17 +246,15 @@ class RolePlaying:
         if self.with_task_planner:
             if self.model is not None:
                 if task_planner_agent_kwargs is None:
-                    task_planner_agent_kwargs = {'model': self.model}
-                elif 'model' not in task_planner_agent_kwargs:
+                    task_planner_agent_kwargs = {"model": self.model}
+                elif "model" not in task_planner_agent_kwargs:
                     task_planner_agent_kwargs.update(dict(model=self.model))
             task_planner_agent = TaskPlannerAgent(
                 output_language=output_language,
                 **(task_planner_agent_kwargs or {}),
             )
             self.planned_task_prompt = task_planner_agent.run(self.task_prompt)
-            self.task_prompt = (
-                f"{self.task_prompt}\n" f"{self.planned_task_prompt}"
-            )
+            self.task_prompt = f"{self.task_prompt}\n" f"{self.planned_task_prompt}"
         else:
             self.planned_task_prompt = None
 
@@ -307,14 +305,12 @@ class RolePlaying:
                 )
             ]
 
-        init_assistant_sys_msg, init_user_sys_msg = (
-            sys_msg_generator.from_dicts(
-                meta_dicts=sys_msg_meta_dicts,
-                role_tuples=[
-                    (assistant_role_name, RoleType.ASSISTANT),
-                    (user_role_name, RoleType.USER),
-                ],
-            )
+        init_assistant_sys_msg, init_user_sys_msg = sys_msg_generator.from_dicts(
+            meta_dicts=sys_msg_meta_dicts,
+            role_tuples=[
+                (assistant_role_name, RoleType.ASSISTANT),
+                (user_role_name, RoleType.USER),
+            ],
         )
         return init_assistant_sys_msg, init_user_sys_msg, sys_msg_meta_dicts
 
@@ -346,12 +342,12 @@ class RolePlaying:
         """
         if self.model is not None:
             if assistant_agent_kwargs is None:
-                assistant_agent_kwargs = {'model': self.model}
-            elif 'model' not in assistant_agent_kwargs:
+                assistant_agent_kwargs = {"model": self.model}
+            elif "model" not in assistant_agent_kwargs:
                 assistant_agent_kwargs.update(dict(model=self.model))
             if user_agent_kwargs is None:
-                user_agent_kwargs = {'model': self.model}
-            elif 'model' not in user_agent_kwargs:
+                user_agent_kwargs = {"model": self.model}
+            elif "model" not in user_agent_kwargs:
                 user_agent_kwargs.update(dict(model=self.model))
 
         self.assistant_agent = ChatAgent(
@@ -398,9 +394,7 @@ class RolePlaying:
             if critic_role_name.lower() == "human":
                 self.critic = Human(**(critic_kwargs or {}))
             else:
-                critic_criteria = (
-                    critic_criteria or "improving the task performance"
-                )
+                critic_criteria = critic_criteria or "improving the task performance"
                 critic_msg_meta_dict = dict(
                     critic_role=critic_role_name,
                     criteria=critic_criteria,
@@ -412,8 +406,8 @@ class RolePlaying:
                 )
                 if self.model is not None:
                     if critic_kwargs is None:
-                        critic_kwargs = {'model': self.model}
-                    elif 'model' not in critic_kwargs:
+                        critic_kwargs = {"model": self.model}
+                    elif "model" not in critic_kwargs:
                         critic_kwargs.update(dict(model=self.model))
                 self.critic = CriticAgent(
                     self.critic_sys_msg,
@@ -441,8 +435,7 @@ class RolePlaying:
             raise ValueError("No messages to process.")
         if len(messages) > 1 and not self.with_critic_in_the_loop:
             raise ValueError(
-                "Got than one message to process. "
-                f"Num of messages: {len(messages)}."
+                "Got than one message to process. " f"Num of messages: {len(messages)}."
             )
         elif self.with_critic_in_the_loop and self.critic is not None:
             critic_response = self.critic.reduce_step(messages)
@@ -476,16 +469,13 @@ class RolePlaying:
 
         # Initialize a message sent by the assistant
         init_msg = BaseMessage.make_assistant_message(
-            role_name=getattr(self.assistant_sys_msg, 'role_name', None)
-            or "assistant",
+            role_name=getattr(self.assistant_sys_msg, "role_name", None) or "assistant",
             content=init_msg_content,
         )
 
         return init_msg
 
-    async def ainit_chat(
-        self, init_msg_content: Optional[str] = None
-    ) -> BaseMessage:
+    async def ainit_chat(self, init_msg_content: Optional[str] = None) -> BaseMessage:
         r"""Asynchronously initializes the chat by resetting both of the
         assistant and user agents. Returns an initial message for the
         role-playing session.
@@ -512,8 +502,7 @@ class RolePlaying:
 
         # Initialize a message sent by the assistant
         init_msg = BaseMessage.make_assistant_message(
-            role_name=getattr(self.assistant_sys_msg, 'role_name', None)
-            or "assistant",
+            role_name=getattr(self.assistant_sys_msg, "role_name", None) or "assistant",
             content=init_msg_content,
         )
 
@@ -665,9 +654,7 @@ class RolePlaying:
             ),
         )
 
-    def clone(
-        self, task_prompt: str, with_memory: bool = False
-    ) -> 'RolePlaying':
+    def clone(self, task_prompt: str, with_memory: bool = False) -> "RolePlaying":
         r"""Creates a new instance of RolePlaying with the same configuration.
 
         Args:
@@ -722,9 +709,9 @@ class RolePlaying:
             bool: True if the agent supports multi-response, False otherwise.
         """
         if (
-            'n' in agent.model_backend.model_config_dict.keys()
-            and agent.model_backend.model_config_dict['n'] is not None
-            and agent.model_backend.model_config_dict['n'] > 1
+            "n" in agent.model_backend.model_config_dict.keys()
+            and agent.model_backend.model_config_dict["n"] is not None
+            and agent.model_backend.model_config_dict["n"] > 1
         ):
             return True
         return False

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 import os
@@ -41,14 +41,12 @@ class GeminiEmbedding(BaseEmbedding[str]):
 
     @api_keys_required(
         [
-            ("api_key", 'GEMINI_API_KEY'),
+            ("api_key", "GEMINI_API_KEY"),
         ]
     )
     def __init__(
         self,
-        model_type: EmbeddingModelType = (
-            EmbeddingModelType.GEMINI_EMBEDDING_EXP
-        ),
+        model_type: EmbeddingModelType = (EmbeddingModelType.GEMINI_EMBEDDING_EXP),
         api_key: Optional[str] = None,
         dimensions: Optional[int] = None,
         task_type: Optional[GeminiEmbeddingTaskType] = None,
@@ -91,9 +89,7 @@ class GeminiEmbedding(BaseEmbedding[str]):
         # Create embedding config if task_type is specified
         embed_config = None
         if self._task_type:
-            embed_config = types.EmbedContentConfig(
-                task_type=self._task_type.value
-            )
+            embed_config = types.EmbedContentConfig(task_type=self._task_type.value)
 
         # Process each text separately since Gemini API
         # expects single content item

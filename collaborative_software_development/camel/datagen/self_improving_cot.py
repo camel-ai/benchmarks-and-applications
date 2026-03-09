@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import asyncio
 import json
@@ -46,9 +46,7 @@ class RewardTraceEvaluation(BaseModel):
         super().__init__(**data)
 
     class Config:
-        extra = (
-            "allow"  # Allow extra fields for different reward model dimensions
-        )
+        extra = "allow"  # Allow extra fields for different reward model dimensions
 
 
 class TraceIteration(BaseModel):
@@ -92,7 +90,7 @@ class SelfImprovingCoTPipeline:
         few_shot_examples: Optional[str] = None,
         batch_size: Optional[int] = None,
         max_workers: Optional[int] = None,
-        solution_pattern: str = r'\\boxed{(.*?)}',
+        solution_pattern: str = r"\\boxed{(.*?)}",
         trace_pattern: Optional[str] = None,
     ):
         r"""Initialize the self-improving cot pipeline.
@@ -147,9 +145,7 @@ class SelfImprovingCoTPipeline:
         self.score_threshold = score_threshold
         self.rejection_sampling_n = rejection_sampling_n
         self.reward_model = reward_model
-        self.evaluator = (
-            Evaluator(reward_model=reward_model) if reward_model else None
-        )
+        self.evaluator = Evaluator(reward_model=reward_model) if reward_model else None
         self.reasoning_traces: List[Dict[str, Any]] = []
         self.few_shot_examples = few_shot_examples
         self.batch_processor = BatchProcessor(max_workers, batch_size)
@@ -160,8 +156,8 @@ class SelfImprovingCoTPipeline:
 
         # Initialize output file with empty results if path is specified
         if self.output_path:
-            with open(self.output_path, 'w') as f:
-                json.dump({'traces': []}, f, indent=2, ensure_ascii=False)
+            with open(self.output_path, "w") as f:
+                json.dump({"traces": []}, f, indent=2, ensure_ascii=False)
         self.lock = threading.Lock()
 
     def safe_write_json(self, file_path, data):
@@ -175,9 +171,7 @@ class SelfImprovingCoTPipeline:
             return {k: self.clean_json(v) for k, v in data.items()}
         elif isinstance(data, list):
             return [self.clean_json(v) for v in data]
-        elif isinstance(data, float) and (
-            math.isnan(data) or math.isinf(data)
-        ):
+        elif isinstance(data, float) and (math.isnan(data) or math.isinf(data)):
             return None
         return data
 
@@ -347,9 +341,7 @@ class SelfImprovingCoTPipeline:
         """
         # If score_threshold is a float, apply it to all dimensions
         if isinstance(self.score_threshold, float):
-            return all(
-                score >= self.score_threshold for score in scores.values()
-            )
+            return all(score >= self.score_threshold for score in scores.values())
 
         # If score_threshold is a dict, check each dimension with its threshold
         # Use 0 as default threshold for unspecified dimensions
@@ -375,9 +367,7 @@ class SelfImprovingCoTPipeline:
         """
         if isinstance(self.score_threshold, float):
             below_threshold = [
-                dim
-                for dim, score in scores.items()
-                if score < self.score_threshold
+                dim for dim, score in scores.items() if score < self.score_threshold
             ]
             if not below_threshold:
                 return "All dimensions meet the required threshold"
@@ -397,9 +387,7 @@ class SelfImprovingCoTPipeline:
             return f"Need improvement in: {dims}"
 
         # If no threshold set, just list all dimensions and their scores
-        dims = ", ".join(
-            f"{dim}: {score:.2f}" for dim, score in scores.items()
-        )
+        dims = ", ".join(f"{dim}: {score:.2f}" for dim, score in scores.items())
         return f"Current scores - {dims}"
 
     @retry_on_error()
@@ -414,9 +402,7 @@ class SelfImprovingCoTPipeline:
         """
         self.reason_agent.reset()
         few_shot_examples = (
-            f"Examples: {self.few_shot_examples}"
-            if self.few_shot_examples
-            else ""
+            f"Examples: {self.few_shot_examples}" if self.few_shot_examples else ""
         )
         prompt = self.REASONING_TEMPLATE.format(
             problem=problem, few_shot_examples=few_shot_examples
@@ -506,16 +492,14 @@ class SelfImprovingCoTPipeline:
                 first candidate if none qualify.
         """
         few_shot_examples = (
-            f"Examples: {self.few_shot_examples}"
-            if self.few_shot_examples
-            else ""
+            f"Examples: {self.few_shot_examples}" if self.few_shot_examples else ""
         )
         prompt = self.REASONING_TEMPLATE.format(
             problem=problem, few_shot_examples=few_shot_examples
         )
         responses, candidate_traces = None, []
-        if 'n' in self.reason_agent.model_backend.model_config_dict:
-            self.reason_agent.model_backend.model_config_dict['n'] = (
+        if "n" in self.reason_agent.model_backend.model_config_dict:
+            self.reason_agent.model_backend.model_config_dict["n"] = (
                 self.rejection_sampling_n
             )
             # Generate multiple candidate traces in one call using parameter n
@@ -546,10 +530,7 @@ class SelfImprovingCoTPipeline:
                 avg_score = 0.0
             candidate_avg_scores.append(avg_score)
             # If the candidate meets the threshold and is the best, select it
-            if (
-                self._check_score_threshold(scores)
-                and avg_score > best_avg_score
-            ):
+            if self._check_score_threshold(scores) and avg_score > best_avg_score:
                 best_trace = trace
                 best_avg_score = avg_score
         if best_trace is None:
@@ -615,17 +596,14 @@ class SelfImprovingCoTPipeline:
         }
 
         for field, expected_type in optional_fields.items():
-            if field in problem and not isinstance(
-                problem[field], expected_type
-            ):
+            if field in problem and not isinstance(problem[field], expected_type):
                 type_name = (
                     expected_type.__name__
-                    if hasattr(expected_type, '__name__')
+                    if hasattr(expected_type, "__name__")
                     else str(expected_type)
                 )
                 raise ValueError(
-                    f"Problem '{field}' must be of "
-                    f"type {type_name} if present."
+                    f"Problem '{field}' must be of " f"type {type_name} if present."
                 )
 
     def _check_boxed_answers(self, solution: str, trace: str) -> bool:
@@ -676,9 +654,7 @@ class SelfImprovingCoTPipeline:
         solution_text = problem.get("solution", "")
         current_trace = None
         if self.rejection_sampling_n:
-            current_trace = self.generate_reasoning_trace_rejection(
-                problem_text
-            )
+            current_trace = self.generate_reasoning_trace_rejection(problem_text)
         else:
             current_trace = self.generate_reasoning_trace(problem_text)
         improvement_history = []
@@ -761,9 +737,7 @@ class SelfImprovingCoTPipeline:
                         loop.close()
 
                     eval_dict = eval_results[-1]
-                    scores = {
-                        k: v for k, v in eval_dict.items() if k != "feedback"
-                    }
+                    scores = {k: v for k, v in eval_dict.items() if k != "feedback"}
 
                     # Record iteration history
                     if self.evaluator:
@@ -807,11 +781,11 @@ class SelfImprovingCoTPipeline:
             with self.lock:
                 try:
                     # Read existing results
-                    with open(self.output_path, 'r') as f:
+                    with open(self.output_path, "r") as f:
                         data = json.load(f)
 
                     cleaned_result = self.clean_json(result.model_dump())
-                    data['traces'].append(cleaned_result)
+                    data["traces"].append(cleaned_result)
                     self.safe_write_json(self.output_path, data)
 
                 except Exception as e:
@@ -861,7 +835,7 @@ Problem: {problem}
 
 Please show your complete reasoning process."""
 
-    EVALUATION_TEMPLATE = """Please evaluate this reasoning trace and 
+    EVALUATION_TEMPLATE = """Please evaluate this reasoning trace and
 provide scores and feedback in valid JSON format.
 
 Problem: {problem}
@@ -884,7 +858,7 @@ Respond ONLY with a JSON object in this exact format:
     "feedback": "<specific feedback for improvement>"
 }}"""
 
-    IMPROVEMENT_TEMPLATE = """Based on this feedback, generate an 
+    IMPROVEMENT_TEMPLATE = """Based on this feedback, generate an
 improved reasoning trace:
 Problem: {problem}
 

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 import logging
@@ -57,26 +57,21 @@ def process_messages(
         - 'content': The content of the message, including formatted
             API responses when applicable.
     """
-    messages = [{'role': 'system', 'content': prompt}]
+    messages = [{"role": "system", "content": prompt}]
     for item in chat_history:
-        role_map = {'User': 'user', 'AI': 'assistant', 'API': 'system'}
-        chat_role = role_map.get(
-            item['role'], 'unknown'
-        )  # default role to 'unknown'
-        if item['role'] == 'API':
-            chat_content = '[{}({})] Response: {}'.format(
-                item['api_name'],
-                ', '.join(
-                    [
-                        '{}=\'{}\''.format(k, v)
-                        for k, v in item['param_dict'].items()
-                    ]
+        role_map = {"User": "user", "AI": "assistant", "API": "system"}
+        chat_role = role_map.get(item["role"], "unknown")  # default role to 'unknown'
+        if item["role"] == "API":
+            chat_content = "[{}({})] Response: {}".format(
+                item["api_name"],
+                ", ".join(
+                    ["{}='{}'".format(k, v) for k, v in item["param_dict"].items()]
                 ),
-                str(item['result']['output']),
+                str(item["result"]["output"]),
             )
         else:
-            chat_content = item['text']
-        messages.append({'role': chat_role, 'content': chat_content})
+            chat_content = item["text"]
+        messages.append({"role": chat_role, "content": chat_content})
     return messages
 
 
@@ -133,18 +128,16 @@ class APIBankBenchmark(BaseBenchmark):
 
         if level == "level-1":
             file_path = Path("api_bank/lv1-lv2-samples/level-1-given-desc")
-        elif level == 'level-2':
+        elif level == "level-2":
             file_path = Path("api_bank/lv1-lv2-samples/level-2-toolsearcher")
-        jsonl_files = [
-            f for f in os.listdir(file_path) if f.endswith('.jsonl')
-        ]
+        jsonl_files = [f for f in os.listdir(file_path) if f.endswith(".jsonl")]
         for file in tqdm(jsonl_files, desc="Processing files"):
             history = []
-            with open(file_path / file, 'r') as f:
+            with open(file_path / file, "r") as f:
                 for line in f:
                     history.append(json.loads(line))
                 samples = APIBankSample.from_chat_history(history)
-                self._data[file.rsplit('.', 1)[0]] = samples
+                self._data[file.rsplit(".", 1)[0]] = samples
 
         # Change import to relative import in the downloaded python files
         def process_files(folder_path, replacements):
@@ -163,9 +156,7 @@ class APIBankBenchmark(BaseBenchmark):
                             content = re.sub(pattern, replacement, content)
 
                         if content != original_content:
-                            with open(
-                                file_path, "w", encoding="utf-8"
-                            ) as file:
+                            with open(file_path, "w", encoding="utf-8") as file:
                                 file.write(content)
                             logger.info(f"Updated file: {file_path}")
 
@@ -218,17 +209,17 @@ class APIBankBenchmark(BaseBenchmark):
         """
         logger.info(f"Running APIBench benchmark on {level}.")
         self.load(level)
-        datas = self._data
+        data_items = self._data
 
         # Shuffle and subset data if necessary
         if randomize:
-            randomized_items = list(datas.items())
+            randomized_items = list(data_items.items())
             random.shuffle(randomized_items)
-            datas = dict(randomized_items)
+            data_items = dict(randomized_items)
         if subset:
-            datas = dict(list(datas.items())[:subset])
+            data_items = dict(list(data_items.items())[:subset])
 
-        logger.info(f"Number of tasks: {len(datas)}")
+        logger.info(f"Number of tasks: {len(data_items)}")
 
         # Initialize results storage
         self._results = []
@@ -240,7 +231,7 @@ class APIBankBenchmark(BaseBenchmark):
         total_api_calls, correct_api_calls, rougel_scores = 0, 0, []
 
         with open(self.save_to, "w") as f:
-            for test in tqdm(datas, desc="Running"):
+            for test in tqdm(data_items, desc="Running"):
                 samples = self._data[test]
                 evaluator = Evaluator(samples)  # type: ignore[arg-type]
 
@@ -248,20 +239,15 @@ class APIBankBenchmark(BaseBenchmark):
                     # Process sample and generate response
                     sample = evaluator.dataset[sample_id]
 
-                    if (
-                        sample.ground_truth['role'] == 'API'
-                        and api_test_enabled
-                    ):
+                    if sample.ground_truth["role"] == "API" and api_test_enabled:
                         if tool_search_enabled:
-                            _, chat_history = evaluator.get_model_input(
-                                sample_id
-                            )
+                            _, chat_history = evaluator.get_model_input(sample_id)
                             api_descriptions = evaluator.get_api_description(
-                                'ToolSearcher'
+                                "ToolSearcher"
                             )
                         else:
-                            api_descriptions, chat_history = (
-                                evaluator.get_model_input(sample_id)
+                            api_descriptions, chat_history = evaluator.get_model_input(
+                                sample_id
                             )
                         messages = process_messages(
                             chat_history, API_CALL_PROMPT + api_descriptions
@@ -272,32 +258,30 @@ class APIBankBenchmark(BaseBenchmark):
                         # Evaluate API call
                         if api_call:
                             try:
-                                correct, model_output_result = (
-                                    evaluator.evaluate(sample_id, api_call)
+                                correct, model_output_result = evaluator.evaluate(
+                                    sample_id, api_call
                                 )
                             except AssertionError as e:
-                                if 'The API name is not correct.' not in str(
-                                    e
-                                ):
+                                if "The API name is not correct." not in str(e):
                                     raise e
-                                logging.info('AssertionError: {}'.format(e))
+                                logging.info("AssertionError: {}".format(e))
                                 correct = False
                         else:
-                            model_output_result = 'No API call found'
+                            model_output_result = "No API call found"
                             correct = False
                         if correct:
                             correct_api_calls += 1
                             logging.info(
-                                'Correct API call: {} Ground truth: {}'.format(
+                                "Correct API call: {} Ground truth: {}".format(
                                     api_call, sample.ground_truth
                                 )
                             )
                         else:
                             logging.info(
-                                'Incorrect model output: {} Result: {} \
+                                "Incorrect model output: {} Result: {} \
                                 Ground truth: {} File: {} Sample ID: {} \
-                                Messages: {}'.format(
-                                    model_output.replace('\n', ' '),
+                                Messages: {}".format(
+                                    model_output.replace("\n", " "),
                                     model_output_result,
                                     sample.ground_truth,
                                     test,
@@ -308,12 +292,12 @@ class APIBankBenchmark(BaseBenchmark):
                         total_api_calls += 1
                         self._results.append(
                             {
-                                'Role': 'API',
-                                'Model_output': model_output,
-                                'Model_output_result': model_output_result,
-                                'Ground_truth': sample.ground_truth,
-                                'Test': test,
-                                'Correct': correct,
+                                "Role": "API",
+                                "Model_output": model_output,
+                                "Model_output_result": model_output_result,
+                                "Ground_truth": sample.ground_truth,
+                                "Test": test,
+                                "Correct": correct,
                             }
                         )
                         json_str = json.dumps(
@@ -321,13 +305,10 @@ class APIBankBenchmark(BaseBenchmark):
                         )
                         f.write(json_str + "\n")
 
-                    elif (
-                        sample.ground_truth['role'] == 'AI'
-                        and dialog_test_enabled
-                    ):
+                    elif sample.ground_truth["role"] == "AI" and dialog_test_enabled:
                         # Process sample and generate response
-                        api_descriptions, chat_history = (
-                            evaluator.get_model_input(sample_id)
+                        api_descriptions, chat_history = evaluator.get_model_input(
+                            sample_id
                         )
 
                         messages = process_messages(
@@ -343,10 +324,10 @@ class APIBankBenchmark(BaseBenchmark):
                         rougel_scores.append(score)
                         if score < 0.2:
                             logging.info(
-                                'Low score: {} Score: {} Ground truth: {} \
+                                "Low score: {} Score: {} Ground truth: {} \
                                 Test: {} Sample ID: {} \
-                                Messages: {}'.format(
-                                    model_output.replace('\n', ' '),
+                                Messages: {}".format(
+                                    model_output.replace("\n", " "),
                                     score,
                                     sample.ground_truth,
                                     test,
@@ -357,11 +338,11 @@ class APIBankBenchmark(BaseBenchmark):
 
                         self._results.append(
                             {
-                                'Role': 'AI',
-                                'Model_output': model_output,
-                                'Score': score,
-                                'Ground_truth': sample.ground_truth,
-                                'Test': test,
+                                "Role": "AI",
+                                "Model_output": model_output,
+                                "Score": score,
+                                "Ground_truth": sample.ground_truth,
+                                "Test": test,
                             }
                         )
                         json_str = json.dumps(
@@ -373,14 +354,14 @@ class APIBankBenchmark(BaseBenchmark):
 
         if api_test_enabled:
             return {
-                'total': total_api_calls,
-                'correct': correct_api_calls,
+                "total": total_api_calls,
+                "correct": correct_api_calls,
                 "accuracy": correct_api_calls / total_api_calls
                 if total_api_calls
                 else 0,
             }
         elif dialog_test_enabled:
-            return {'Dialog_score': np.mean(rougel_scores)}
+            return {"Dialog_score": np.mean(rougel_scores)}
 
 
 # The following code are migrated from the original repo:
@@ -388,17 +369,17 @@ class APIBankBenchmark(BaseBenchmark):
 def agent_call(messages: List[Dict], agent: ChatAgent):
     r"""Add messages to agent memory and get response."""
     for i, msg in enumerate(messages):
-        if msg['role'] == 'user':
+        if msg["role"] == "user":
             message = BaseMessage.make_user_message(
-                role_name="CAMEL User", content=msg['content']
+                role_name="CAMEL User", content=msg["content"]
             )
-        elif msg['role'] == 'assistant':
+        elif msg["role"] == "assistant":
             message = BaseMessage.make_assistant_message(
-                role_name="CAMEL Assistant", content=msg['content']
+                role_name="CAMEL Assistant", content=msg["content"]
             )
-        elif msg['role'] == 'system':
+        elif msg["role"] == "system":
             message = BaseMessage.make_assistant_message(
-                role_name="System", content=msg['content']
+                role_name="System", content=msg["content"]
             )
         else:
             raise ValueError(f"Unrecognized role: {msg['role']}")
@@ -417,7 +398,7 @@ def calculate_rouge_l_score(reference, hypothesis):
     r"""Calculate rouge l score between hypothesis and reference."""
     rouge = Rouge()
     scores = rouge.get_scores(hypothesis, reference)
-    rouge_l_score = scores[0]['rouge-l']['f']
+    rouge_l_score = scores[0]["rouge-l"]["f"]
     return rouge_l_score
 
 
@@ -441,7 +422,7 @@ class APIBankSample:
         self.ground_truth = ground_truth
 
     def __repr__(self):
-        return 'Sample(chat_history={}, apis={}, ground_truth={})'.format(
+        return "Sample(chat_history={}, apis={}, ground_truth={})".format(
             self.chat_history, self.apis, self.ground_truth
         )
 
@@ -450,8 +431,8 @@ class APIBankSample:
         apis = set()
         api_positions = []
         for i, item in enumerate(chat_history):
-            if item['role'] == 'API':
-                apis.add(item['api_name'])
+            if item["role"] == "API":
+                apis.add(item["api_name"])
                 api_positions.append(i)
 
         samples = []
@@ -494,10 +475,8 @@ class Evaluator:
         chat_history = sample.chat_history
         api_descriptions = []
         for api_name in apis:
-            api_descriptions.append(
-                self.tool_manager.get_api_description(api_name)
-            )
-        api_description = '\n'.join(api_descriptions)
+            api_descriptions.append(self.tool_manager.get_api_description(api_name))
+        api_description = "\n".join(api_descriptions)
         return api_description, chat_history
 
     def evaluate(self, sample_id, model_output):
@@ -509,11 +488,11 @@ class Evaluator:
             logger.info(f"{e}, Module will be imported after download.")
         sample = self.dataset[sample_id]
         ground_truth = sample.ground_truth
-        if ground_truth['role'] == 'API':
+        if ground_truth["role"] == "API":
             api_name, param_dict = parse_api_call(model_output)
-            if api_name != ground_truth['api_name']:
-                return False, 'API Name Mismatch: {} vs {}'.format(
-                    api_name, ground_truth['api_name']
+            if api_name != ground_truth["api_name"]:
+                return False, "API Name Mismatch: {} vs {}".format(
+                    api_name, ground_truth["api_name"]
                 )
             try:
                 result = self.tool_manager.api_call(api_name, **param_dict)
@@ -521,19 +500,17 @@ class Evaluator:
                 return False, str(e)
             api = self.tool_manager.init_tool(api_name)
             try:
-                correct = api.check_api_call_correctness(
-                    result, ground_truth['result']
-                )
+                correct = api.check_api_call_correctness(result, ground_truth["result"])
             except KeyError:
                 correct = False
-                result = 'KeyError' + str(result)
+                result = "KeyError" + str(result)
             return correct, result
-        elif ground_truth['role'] == 'AI':
-            score = calculate_rouge_l_score(ground_truth['text'], model_output)
+        elif ground_truth["role"] == "AI":
+            score = calculate_rouge_l_score(ground_truth["text"], model_output)
             return round(score, 4)
 
 
-API_CALL_PROMPT = '''
+API_CALL_PROMPT = """
 Based on the given API description and the existing \
 conversation history 1..t, please generate the API request \
 that the AI should call in step t+1 and output it in the \
@@ -542,9 +519,9 @@ replace the ApiName with the actual API name, and \
 replace the key and value with the actual parameters. \
 Your output should start with a square bracket "[" \
 and end with a square bracket "]". Do not output any \
-other explanation or prompt or the result of the API call in your output. 
+other explanation or prompt or the result of the API call in your output.
 This year is 2023.
-Input: 
+Input:
 User: [User's utterence]
 AI: [AI's utterence]
 
@@ -552,14 +529,14 @@ Expected output:
 [ApiName(key1='value1', key2='value2', ...)]
 
 API descriptions:
-'''
+"""
 
-RESPONSE_PROMPT = '''
+RESPONSE_PROMPT = """
 Based on the given API description and the existing \
 conversation history 1..t, please generate the next \
 dialog that the AI should response after the API call t.
 This year is 2023.
-Input: 
+Input:
 User: [User's utterence]
 AI: [AI's utterence]
 [ApiName(key1='value1', key2='value2', …)]
@@ -568,4 +545,4 @@ Expected output:
 AI: [AI's utterence]
 
 API descriptions:
-'''
+"""

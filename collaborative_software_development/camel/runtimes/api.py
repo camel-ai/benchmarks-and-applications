@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import importlib
 import io
 import json
@@ -71,23 +71,19 @@ for module_function in modules_functions:
 
             @app.post(f"/{func.get_function_name()}")
             async def dynamic_function(data: Dict, func=func):
-                redirect_stdout = data.get('redirect_stdout', False)
+                redirect_stdout = data.get("redirect_stdout", False)
                 if redirect_stdout:
                     sys.stdout = io.StringIO()
-                response_data = func.func(*data['args'], **data['kwargs'])
+                response_data = func.func(*data["args"], **data["kwargs"])
                 if redirect_stdout:
                     sys.stdout.seek(0)
                     output = sys.stdout.read()
                     sys.stdout = sys.__stdout__
                     return {
-                        "output": json.dumps(
-                            response_data, ensure_ascii=False
-                        ),
+                        "output": json.dumps(response_data, ensure_ascii=False),
                         "stdout": output,
                     }
-                return {
-                    "output": json.dumps(response_data, ensure_ascii=False)
-                }
+                return {"output": json.dumps(response_data, ensure_ascii=False)}
 
     except (ImportError, AttributeError) as e:
         logger.error(f"Error importing {module_function}: {e}")

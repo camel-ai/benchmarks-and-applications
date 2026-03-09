@@ -18,19 +18,19 @@ export class HybridBrowserToolkit {
 
   async openBrowser(startUrl?: string): Promise<ActionResult> {
     const startTime = Date.now();
-    
+
     try {
       await this.session.ensureBrowser();
-      
+
       const url = startUrl || this.config.defaultStartUrl || 'https://google.com/';
       const result = await this.session.visitPage(url);
-      
+
       const snapshotStart = Date.now();
       const snapshot = await this.getPageSnapshot(this.viewportLimit);
       const snapshotTime = Date.now() - snapshotStart;
-      
+
       const totalTime = Date.now() - startTime;
-      
+
       return {
         success: true,
         message: `Browser opened and navigated to ${url}`,
@@ -72,35 +72,35 @@ export class HybridBrowserToolkit {
     try {
       // Ensure browser is initialized before visiting page
       await this.session.ensureBrowser();
-      
+
       const result = await this.session.visitPage(url);
-      
+
       // Format response for Python layer compatibility
       const response: any = {
         result: result.message,
         snapshot: '',
       };
-      
+
       if (result.success) {
         const snapshotStart = Date.now();
         response.snapshot = await this.getPageSnapshot(this.viewportLimit);
         const snapshotTime = Date.now() - snapshotStart;
-        
+
         if (result.timing) {
           result.timing.snapshot_time_ms = snapshotTime;
         }
       }
-      
+
       // Include timing if available
       if (result.timing) {
         response.timing = result.timing;
       }
-      
+
       // Include newTabId if present
       if (result.newTabId) {
         response.newTabId = result.newTabId;
       }
-      
+
       return response;
     } catch (error) {
       console.error('[visitPage] Error:', error);
@@ -134,24 +134,24 @@ export class HybridBrowserToolkit {
 
   async getSomScreenshot(): Promise<VisualMarkResult & { timing: any }> {
     const startTime = Date.now();
-    
+
     try {
       const screenshotResult = await this.session.takeScreenshot();
       const snapshotResult = await this.session.getSnapshotForAI(true); // Include coordinates for SOM_mark
-      
+
       // Add visual marks using improved method
       const markingStart = Date.now();
       const markedImageBuffer = await this.addVisualMarksOptimized(screenshotResult.buffer, snapshotResult);
       const markingTime = Date.now() - markingStart;
-      
+
       const base64Image = markedImageBuffer.toString('base64');
       const dataUrl = `data:image/png;base64,${base64Image}`;
-      
+
       const totalTime = Date.now() - startTime;
-      
+
       // Count elements with coordinates
       const elementsWithCoords = Object.values(snapshotResult.elements).filter(el => el.coordinates).length;
-      
+
       return {
         text: `Visual webpage screenshot captured with ${Object.keys(snapshotResult.elements).length} interactive elements (${elementsWithCoords} marked visually)`,
         images: [dataUrl],
@@ -181,23 +181,23 @@ export class HybridBrowserToolkit {
 
   private async addVisualMarksOptimized(screenshotBuffer: Buffer, snapshotResult: SnapshotResult): Promise<Buffer> {
     try {
-      
+
       // Check if we have any elements with coordinates
       const elementsWithCoords = Object.entries(snapshotResult.elements)
         .filter(([ref, element]) => element.coordinates);
-      
+
       if (elementsWithCoords.length === 0) {
         return screenshotBuffer;
       }
-      
+
       // Parse clickable elements from snapshot text
       const clickableElements = this.parseClickableElements(snapshotResult.snapshot);
-      
+
       // Use sharp for image processing
       const sharp = require('sharp');
       const page = await this.session.getCurrentPage();
       let viewport = page.viewportSize();
-      
+
       // In CDP mode, viewportSize might be null, get it from window dimensions
       if (!viewport) {
         const windowSize = await page.evaluate(() => ({
@@ -206,19 +206,19 @@ export class HybridBrowserToolkit {
         }));
         viewport = windowSize;
       }
-      
+
       // Get device pixel ratio to handle high DPI screens
       const dpr = await page.evaluate(() => window.devicePixelRatio) || 1;
-      
+
       // Get actual screenshot dimensions
       const metadata = await sharp(screenshotBuffer).metadata();
       const screenshotWidth = metadata.width || viewport.width;
       const screenshotHeight = metadata.height || viewport.height;
-      
+
       // Calculate scaling factor between CSS pixels and screenshot pixels
       const scaleX = screenshotWidth / viewport.width;
       const scaleY = screenshotHeight / viewport.height;
-      
+
       // Debug logging for CDP mode
       if (process.env.HYBRID_BROWSER_DEBUG === '1') {
         console.log('[CDP Debug] Viewport size:', viewport);
@@ -230,38 +230,38 @@ export class HybridBrowserToolkit {
           console.log(`[CDP Debug] Element ${ref}:`, element.coordinates);
         });
       }
-      
+
       // Filter elements visible in viewport
       const visibleElements = elementsWithCoords.filter(([ref, element]) => {
         const coords = element.coordinates!;
-        return coords.x < viewport.width && 
-               coords.y < viewport.height && 
-               coords.x + coords.width > 0 && 
+        return coords.x < viewport.width &&
+               coords.y < viewport.height &&
+               coords.x + coords.width > 0 &&
                coords.y + coords.height > 0;
       });
-      
+
       // Remove overlapped elements (only keep topmost)
       const nonOverlappedElements = this.removeOverlappedElements(visibleElements);
-      
+
       // Create SVG overlay with all the marks
       const marks = nonOverlappedElements.map(([ref, element]) => {
         const coords = element.coordinates!;
         const isClickable = clickableElements.has(ref);
-        
+
         // Scale coordinates from CSS pixels to screenshot pixels
         const x = Math.max(0, coords.x * scaleX);
         const y = Math.max(0, coords.y * scaleY);
         const width = coords.width * scaleX;
         const height = coords.height * scaleY;
-        
+
         // Clamp to screenshot bounds
         const clampedWidth = Math.min(width, screenshotWidth - x);
         const clampedHeight = Math.min(height, screenshotHeight - y);
-        
+
         // Position text to be visible even if element is partially cut off
         const textX = Math.max(2, Math.min(x + 2, screenshotWidth - 40));
         const textY = Math.max(14, Math.min(y + 14, screenshotHeight - 4));
-        
+
         // Different colors for clickable vs non-clickable elements
         const colors = isClickable ? {
           fill: 'rgba(0, 150, 255, 0.15)',  // Blue for clickable
@@ -269,24 +269,24 @@ export class HybridBrowserToolkit {
           textFill: '#0096FF'
         } : {
           fill: 'rgba(255, 107, 107, 0.1)',  // Red for non-clickable
-          stroke: '#FF6B6B', 
+          stroke: '#FF6B6B',
           textFill: '#FF6B6B'
         };
-        
+
         return `
-          <rect x="${x}" y="${y}" width="${clampedWidth}" height="${clampedHeight}" 
+          <rect x="${x}" y="${y}" width="${clampedWidth}" height="${clampedHeight}"
                 fill="${colors.fill}" stroke="${colors.stroke}" stroke-width="2" rx="2"/>
-          <text x="${textX}" y="${textY}" font-family="Arial, sans-serif" 
+          <text x="${textX}" y="${textY}" font-family="Arial, sans-serif"
                 font-size="12" fill="${colors.textFill}" font-weight="bold">${ref}</text>
         `;
       }).join('');
-      
+
       const svgOverlay = `
         <svg width="${screenshotWidth}" height="${screenshotHeight}" xmlns="http://www.w3.org/2000/svg">
           ${marks}
         </svg>
       `;
-      
+
       // Composite the overlay onto the screenshot
       const markedImageBuffer = await sharp(screenshotBuffer)
         .composite([{
@@ -296,9 +296,9 @@ export class HybridBrowserToolkit {
         }])
         .png()
         .toBuffer();
-      
+
       return markedImageBuffer;
-      
+
     } catch (error) {
       // Error adding visual marks, falling back to original screenshot
       // Return original screenshot if marking fails
@@ -312,7 +312,7 @@ export class HybridBrowserToolkit {
   private parseClickableElements(snapshotText: string): Set<string> {
     const clickableElements = new Set<string>();
     const lines = snapshotText.split('\n');
-    
+
     for (const line of lines) {
       // Look for lines containing [cursor=pointer] and extract ref
       if (line.includes('[cursor=pointer]')) {
@@ -322,7 +322,7 @@ export class HybridBrowserToolkit {
         }
       }
     }
-    
+
     return clickableElements;
   }
 
@@ -331,29 +331,29 @@ export class HybridBrowserToolkit {
    */
   private removeOverlappedElements(elements: Array<[string, any]>): Array<[string, any]> {
     const result: Array<[string, any]> = [];
-    
+
     for (let i = 0; i < elements.length; i++) {
       const [refA, elementA] = elements[i];
       const coordsA = elementA.coordinates!;
       let isOverlapped = false;
-      
+
       // Check if this element is completely overlapped by any later element
       for (let j = i + 1; j < elements.length; j++) {
         const [refB, elementB] = elements[j];
         const coordsB = elementB.coordinates!;
-        
+
         // Check if element A is completely covered by element B
         if (this.isCompletelyOverlapped(coordsA, coordsB)) {
           isOverlapped = true;
           break;
         }
       }
-      
+
       if (!isOverlapped) {
         result.push(elements[i]);
       }
     }
-    
+
     return result;
   }
 
@@ -366,7 +366,7 @@ export class HybridBrowserToolkit {
   ): boolean {
     // A is completely overlapped by B if:
     // B's left edge is <= A's left edge AND
-    // B's top edge is <= A's top edge AND  
+    // B's top edge is <= A's top edge AND
     // B's right edge is >= A's right edge AND
     // B's bottom edge is >= A's bottom edge
     return (
@@ -379,33 +379,33 @@ export class HybridBrowserToolkit {
 
   private async executeActionWithSnapshot(action: BrowserAction): Promise<any> {
     const result = await this.session.executeAction(action);
-    
+
     // Format response for Python layer compatibility
     const response: any = {
       result: result.message,
       snapshot: '',
     };
-    
+
     if (result.success) {
       const snapshotStart = Date.now();
       response.snapshot = await this.getPageSnapshot(this.viewportLimit);
       const snapshotTime = Date.now() - snapshotStart;
-      
+
       if (result.timing) {
         result.timing.snapshot_time_ms = snapshotTime;
       }
     }
-    
+
     // Include timing if available
     if (result.timing) {
       response.timing = result.timing;
     }
-    
+
     // Include newTabId if present
     if (result.newTabId) {
       response.newTabId = result.newTabId;
     }
-    
+
     return response;
   }
 
@@ -416,7 +416,7 @@ export class HybridBrowserToolkit {
 
   async type(refOrInputs: string | Array<{ ref: string; text: string }>, text?: string): Promise<any> {
     let action: BrowserAction;
-    
+
     if (typeof refOrInputs === 'string') {
       // Single input mode (backward compatibility)
       if (text === undefined) {
@@ -427,7 +427,7 @@ export class HybridBrowserToolkit {
       // Multiple inputs mode
       action = { type: 'type', inputs: refOrInputs };
     }
-    
+
     return this.executeActionWithSnapshot(action);
   }
 
@@ -463,20 +463,20 @@ export class HybridBrowserToolkit {
 
   async back(): Promise<ActionResult> {
     const startTime = Date.now();
-    
+
     try {
       const page = await this.session.getCurrentPage();
-      
+
       const navigationStart = Date.now();
       await page.goBack({ waitUntil: 'domcontentloaded' });
       const navigationTime = Date.now() - navigationStart;
-      
+
       const snapshotStart = Date.now();
       const snapshot = await this.getPageSnapshot(this.viewportLimit);
       const snapshotTime = Date.now() - snapshotStart;
-      
+
       const totalTime = Date.now() - startTime;
-      
+
       return {
         success: true,
         message: 'Navigated back successfully',
@@ -503,20 +503,20 @@ export class HybridBrowserToolkit {
 
   async forward(): Promise<ActionResult> {
     const startTime = Date.now();
-    
+
     try {
       const page = await this.session.getCurrentPage();
-      
+
       const navigationStart = Date.now();
       await page.goForward({ waitUntil: 'domcontentloaded' });
       const navigationTime = Date.now() - navigationStart;
-      
+
       const snapshotStart = Date.now();
       const snapshot = await this.getPageSnapshot(this.viewportLimit);
       const snapshotTime = Date.now() - snapshotStart;
-      
+
       const totalTime = Date.now() - startTime;
-      
+
       return {
         success: true,
         message: 'Navigated forward successfully',
@@ -544,17 +544,17 @@ export class HybridBrowserToolkit {
 
   async switchTab(tabId: string): Promise<any> {
     const startTime = Date.now();
-    
+
     try {
       const success = await this.session.switchToTab(tabId);
-      
+
       if (success) {
         const snapshotStart = Date.now();
         const snapshot = await this.getPageSnapshot(this.viewportLimit);
         const snapshotTime = Date.now() - snapshotStart;
-        
+
         const totalTime = Date.now() - startTime;
-        
+
         return {
           result: `Switched to tab ${tabId}`,
           snapshot: snapshot,
@@ -579,7 +579,7 @@ export class HybridBrowserToolkit {
 
   async closeTab(tabId: string): Promise<ActionResult> {
     const success = await this.session.closeTab(tabId);
-    
+
     if (success) {
       return {
         success: true,
@@ -611,7 +611,7 @@ export class HybridBrowserToolkit {
     const startTime = Date.now();
     try {
       const page = await this.session.getCurrentPage();
-      
+
       // Wrap the code to capture console.log output
       const wrappedCode = `
         (function() {
@@ -627,7 +627,7 @@ export class HybridBrowserToolkit {
             }).join(' '));
             originalLog.apply(console, args);
           };
-          
+
           let result;
           try {
             result = eval(${JSON.stringify(code)});
@@ -639,12 +639,12 @@ export class HybridBrowserToolkit {
               throw error;
             }
           }
-          
+
           console.log = originalLog;
           return { result, logs: _logs };
         })()
       `;
-      
+
       const evalResult = await page.evaluate(wrappedCode) as { result: any; logs: string[] };
       const { result, logs } = evalResult;
 
@@ -671,7 +671,7 @@ export class HybridBrowserToolkit {
           snapshot_time_ms: snapshotTime,
         },
       };
-      
+
     } catch (error) {
       const totalTime = Date.now() - startTime;
       return {
@@ -687,4 +687,3 @@ export class HybridBrowserToolkit {
   }
 
 }
-

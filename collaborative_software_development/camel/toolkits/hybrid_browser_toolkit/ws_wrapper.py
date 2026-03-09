@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import asyncio
 import datetime
@@ -57,8 +57,8 @@ def action_logger(func):
 
             # Extract page load time if available
             page_load_time = None
-            if isinstance(result, dict) and 'page_load_time_ms' in result:
-                page_load_time = result['page_load_time_ms'] / 1000.0
+            if isinstance(result, dict) and "page_load_time_ms" in result:
+                page_load_time = result["page_load_time_ms"] / 1000.0
 
             # Log success
             await self._log_action(
@@ -106,7 +106,7 @@ class WebSocketBrowserWrapper:
             )
 
         self.config = config or {}
-        self.ts_dir = os.path.join(os.path.dirname(__file__), 'ts')
+        self.ts_dir = os.path.join(os.path.dirname(__file__), "ts")
         self.process: Optional[subprocess.Popen] = None
         self.websocket = None
         self.server_port = None
@@ -117,10 +117,8 @@ class WebSocketBrowserWrapper:
         ] = {}  # Message ID -> Future
 
         # Logging configuration
-        self.browser_log_to_file = (config or {}).get(
-            'browser_log_to_file', False
-        )
-        self.session_id = (config or {}).get('session_id', 'default')
+        self.browser_log_to_file = (config or {}).get("browser_log_to_file", False)
+        self.session_id = (config or {}).get("session_id", "default")
         self.log_file_path: Optional[str] = None
         self.log_buffer: List[Dict[str, Any]] = []
 
@@ -147,7 +145,7 @@ class WebSocketBrowserWrapper:
         """Start the WebSocket server and connect to it."""
         # Check if npm is installed
         npm_check = subprocess.run(
-            ['npm', '--version'],
+            ["npm", "--version"],
             capture_output=True,
             text=True,
         )
@@ -160,7 +158,7 @@ class WebSocketBrowserWrapper:
 
         # Check if node is installed
         node_check = subprocess.run(
-            ['node', '--version'],
+            ["node", "--version"],
             capture_output=True,
             text=True,
         )
@@ -172,11 +170,11 @@ class WebSocketBrowserWrapper:
             )
 
         # Check if node_modules exists (dependencies installed)
-        node_modules_path = os.path.join(self.ts_dir, 'node_modules')
+        node_modules_path = os.path.join(self.ts_dir, "node_modules")
         if not os.path.exists(node_modules_path):
             logger.warning("Node modules not found. Running npm install...")
             install_result = subprocess.run(
-                ['npm', 'install'],
+                ["npm", "install"],
                 cwd=self.ts_dir,
                 capture_output=True,
                 text=True,
@@ -191,20 +189,18 @@ class WebSocketBrowserWrapper:
 
         # Ensure the TypeScript code is built
         build_result = subprocess.run(
-            ['npm', 'run', 'build'],
+            ["npm", "run", "build"],
             cwd=self.ts_dir,
             capture_output=True,
             text=True,
         )
         if build_result.returncode != 0:
             logger.error(f"TypeScript build failed: {build_result.stderr}")
-            raise RuntimeError(
-                f"TypeScript build failed: {build_result.stderr}"
-            )
+            raise RuntimeError(f"TypeScript build failed: {build_result.stderr}")
 
         # Start the WebSocket server
         self.process = subprocess.Popen(
-            ['node', 'websocket-server.js'],
+            ["node", "websocket-server.js"],
             cwd=self.ts_dir,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -220,26 +216,20 @@ class WebSocketBrowserWrapper:
             if self.process.poll() is not None:
                 # Process died
                 stderr = self.process.stderr.read()
-                raise RuntimeError(
-                    f"WebSocket server failed to start: {stderr}"
-                )
+                raise RuntimeError(f"WebSocket server failed to start: {stderr}")
 
             try:
                 line = self.process.stdout.readline()
-                if line.startswith('SERVER_READY:'):
-                    self.server_port = int(line.split(':')[1].strip())
+                if line.startswith("SERVER_READY:"):
+                    self.server_port = int(line.split(":")[1].strip())
                     server_ready = True
-                    logger.info(
-                        f"WebSocket server ready on port {self.server_port}"
-                    )
+                    logger.info(f"WebSocket server ready on port {self.server_port}")
             except (ValueError, IndexError):
                 continue
 
         if not server_ready:
             self.process.kill()
-            raise RuntimeError(
-                "WebSocket server failed to start within timeout"
-            )
+            raise RuntimeError("WebSocket server failed to start within timeout")
 
         # Connect to the WebSocket server
         try:
@@ -252,15 +242,13 @@ class WebSocketBrowserWrapper:
             logger.info("Connected to WebSocket server")
         except Exception as e:
             self.process.kill()
-            raise RuntimeError(
-                f"Failed to connect to WebSocket server: {e}"
-            ) from e
+            raise RuntimeError(f"Failed to connect to WebSocket server: {e}") from e
 
         # Start the background receiver task
         self._receive_task = asyncio.create_task(self._receive_loop())
 
         # Initialize the browser toolkit
-        await self._send_command('init', self.config)
+        await self._send_command("init", self.config)
 
     async def stop(self):
         """Stop the WebSocket connection and server."""
@@ -274,7 +262,7 @@ class WebSocketBrowserWrapper:
 
         if self.websocket:
             try:
-                await self._send_command('shutdown', {})
+                await self._send_command("shutdown", {})
                 await self.websocket.close()
             except Exception as e:
                 logger.warning(f"Error during websocket shutdown: {e}")
@@ -320,13 +308,11 @@ class WebSocketBrowserWrapper:
             log_entry["error"] = error
         else:
             # Handle ToolResult objects for JSON serialization
-            if hasattr(outputs, 'text') and hasattr(outputs, 'images'):
+            if hasattr(outputs, "text") and hasattr(outputs, "images"):
                 # This is a ToolResult object
                 log_entry["outputs"] = {
                     "text": outputs.text,
-                    "images_count": len(outputs.images)
-                    if outputs.images
-                    else 0,
+                    "images_count": len(outputs.images) if outputs.images else 0,
                 }
             else:
                 log_entry["outputs"] = outputs
@@ -336,10 +322,8 @@ class WebSocketBrowserWrapper:
 
         # Write to log file
         try:
-            with open(self.log_file_path, 'a', encoding='utf-8') as f:
-                f.write(
-                    json.dumps(log_entry, ensure_ascii=False, indent=2) + '\n'
-                )
+            with open(self.log_file_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(log_entry, ensure_ascii=False, indent=2) + "\n")
         except Exception as e:
             logger.error(f"Failed to write to log file: {e}")
 
@@ -351,7 +335,7 @@ class WebSocketBrowserWrapper:
                     response_data = await self.websocket.recv()
                     response = json.loads(response_data)
 
-                    message_id = response.get('id')
+                    message_id = response.get("id")
                     if message_id and message_id in self._pending_responses:
                         # Set the result for the waiting coroutine
                         future = self._pending_responses.pop(message_id)
@@ -359,9 +343,7 @@ class WebSocketBrowserWrapper:
                             future.set_result(response)
                     else:
                         # Log unexpected messages
-                        logger.warning(
-                            f"Received unexpected message: {response}"
-                        )
+                        logger.warning(f"Received unexpected message: {response}")
 
                 except asyncio.CancelledError:
                     break
@@ -400,7 +382,7 @@ class WebSocketBrowserWrapper:
         params = self._process_refs_in_params(params)
 
         message_id = str(uuid.uuid4())
-        message = {'id': message_id, 'command': command, 'params': params}
+        message = {"id": message_id, "command": command, "params": params}
 
         # Create a future for this message
         future: asyncio.Future[Dict[str, Any]] = asyncio.Future()
@@ -418,11 +400,9 @@ class WebSocketBrowserWrapper:
             try:
                 response = await asyncio.wait_for(future, timeout=60.0)
 
-                if not response.get('success'):
-                    raise RuntimeError(
-                        f"Command failed: {response.get('error')}"
-                    )
-                return response['result']
+                if not response.get("success"):
+                    raise RuntimeError(f"Command failed: {response.get('error')}")
+                return response["result"]
 
             except asyncio.TimeoutError:
                 # Remove from pending if timeout
@@ -436,16 +416,12 @@ class WebSocketBrowserWrapper:
             self._pending_responses.pop(message_id, None)
 
             # Check if it's a connection closed error
-            if (
-                "close frame" in str(e)
-                or "connection closed" in str(e).lower()
-            ):
+            if "close frame" in str(e) or "connection closed" in str(e).lower():
                 logger.error(f"WebSocket connection closed unexpectedly: {e}")
                 # Mark connection as closed
                 self.websocket = None
                 raise RuntimeError(
-                    f"WebSocket connection lost "
-                    f"during {command} operation: {e}"
+                    f"WebSocket connection lost " f"during {command} operation: {e}"
                 )
             else:
                 logger.error(f"WebSocket communication error: {e}")
@@ -453,44 +429,40 @@ class WebSocketBrowserWrapper:
 
     # Browser action methods
     @action_logger
-    async def open_browser(
-        self, start_url: Optional[str] = None
-    ) -> Dict[str, Any]:
+    async def open_browser(self, start_url: Optional[str] = None) -> Dict[str, Any]:
         """Open browser."""
-        response = await self._send_command(
-            'open_browser', {'startUrl': start_url}
-        )
+        response = await self._send_command("open_browser", {"startUrl": start_url})
         return response
 
     @action_logger
     async def close_browser(self) -> str:
         """Close browser."""
-        response = await self._send_command('close_browser', {})
-        return response['message']
+        response = await self._send_command("close_browser", {})
+        return response["message"]
 
     @action_logger
     async def visit_page(self, url: str) -> Dict[str, Any]:
         """Visit a page."""
-        response = await self._send_command('visit_page', {'url': url})
+        response = await self._send_command("visit_page", {"url": url})
         return response
 
     @action_logger
     async def get_page_snapshot(self, viewport_limit: bool = False) -> str:
         """Get page snapshot."""
         response = await self._send_command(
-            'get_page_snapshot', {'viewport_limit': viewport_limit}
+            "get_page_snapshot", {"viewport_limit": viewport_limit}
         )
         # The backend returns the snapshot string directly,
         # not wrapped in an object
         if isinstance(response, str):
             return response
         # Fallback if wrapped in an object
-        return response.get('snapshot', '')
+        return response.get("snapshot", "")
 
     @action_logger
     async def get_snapshot_for_ai(self) -> Dict[str, Any]:
         """Get snapshot for AI with element details."""
-        response = await self._send_command('get_snapshot_for_ai', {})
+        response = await self._send_command("get_snapshot_for_ai", {})
         return response
 
     @action_logger
@@ -499,12 +471,12 @@ class WebSocketBrowserWrapper:
         logger.info("Requesting screenshot via WebSocket...")
         start_time = time.time()
 
-        response = await self._send_command('get_som_screenshot', {})
+        response = await self._send_command("get_som_screenshot", {})
 
         end_time = time.time()
         logger.info(f"Screenshot completed in {end_time - start_time:.2f}s")
 
-        return ToolResult(text=response['text'], images=response['images'])
+        return ToolResult(text=response["text"], images=response["images"])
 
     def _ensure_ref_prefix(self, ref: str) -> str:
         """Ensure ref has proper prefix"""
@@ -513,13 +485,11 @@ class WebSocketBrowserWrapper:
 
         # If ref is purely numeric, add 'e' prefix for main frame
         if ref.isdigit():
-            return f'e{ref}'
+            return f"e{ref}"
 
         return ref
 
-    def _process_refs_in_params(
-        self, params: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    def _process_refs_in_params(self, params: Dict[str, Any]) -> Dict[str, Any]:
         """Process parameters to ensure all refs have 'e' prefix."""
         if not params:
             return params
@@ -528,82 +498,72 @@ class WebSocketBrowserWrapper:
         processed = params.copy()
 
         # Handle direct ref parameters
-        if 'ref' in processed:
-            processed['ref'] = self._ensure_ref_prefix(processed['ref'])
+        if "ref" in processed:
+            processed["ref"] = self._ensure_ref_prefix(processed["ref"])
 
         # Handle from_ref and to_ref for drag operations
-        if 'from_ref' in processed:
-            processed['from_ref'] = self._ensure_ref_prefix(
-                processed['from_ref']
-            )
-        if 'to_ref' in processed:
-            processed['to_ref'] = self._ensure_ref_prefix(processed['to_ref'])
+        if "from_ref" in processed:
+            processed["from_ref"] = self._ensure_ref_prefix(processed["from_ref"])
+        if "to_ref" in processed:
+            processed["to_ref"] = self._ensure_ref_prefix(processed["to_ref"])
 
         # Handle inputs array for type_multiple
-        if 'inputs' in processed and isinstance(processed['inputs'], list):
+        if "inputs" in processed and isinstance(processed["inputs"], list):
             processed_inputs = []
-            for input_item in processed['inputs']:
-                if isinstance(input_item, dict) and 'ref' in input_item:
+            for input_item in processed["inputs"]:
+                if isinstance(input_item, dict) and "ref" in input_item:
                     processed_input = input_item.copy()
-                    processed_input['ref'] = self._ensure_ref_prefix(
-                        input_item['ref']
-                    )
+                    processed_input["ref"] = self._ensure_ref_prefix(input_item["ref"])
                     processed_inputs.append(processed_input)
                 else:
                     processed_inputs.append(input_item)
-            processed['inputs'] = processed_inputs
+            processed["inputs"] = processed_inputs
 
         return processed
 
     @action_logger
     async def click(self, ref: str) -> Dict[str, Any]:
         """Click an element."""
-        response = await self._send_command('click', {'ref': ref})
+        response = await self._send_command("click", {"ref": ref})
         return response
 
     @action_logger
     async def type(self, ref: str, text: str) -> Dict[str, Any]:
         """Type text into an element."""
-        response = await self._send_command('type', {'ref': ref, 'text': text})
+        response = await self._send_command("type", {"ref": ref, "text": text})
         return response
 
     @action_logger
-    async def type_multiple(
-        self, inputs: List[Dict[str, str]]
-    ) -> Dict[str, Any]:
+    async def type_multiple(self, inputs: List[Dict[str, str]]) -> Dict[str, Any]:
         """Type text into multiple elements."""
-        response = await self._send_command('type', {'inputs': inputs})
+        response = await self._send_command("type", {"inputs": inputs})
         return response
 
     @action_logger
     async def select(self, ref: str, value: str) -> Dict[str, Any]:
         """Select an option."""
-        response = await self._send_command(
-            'select', {'ref': ref, 'value': value}
-        )
+        response = await self._send_command("select", {"ref": ref, "value": value})
         return response
 
     @action_logger
     async def scroll(self, direction: str, amount: int) -> Dict[str, Any]:
         """Scroll the page."""
         response = await self._send_command(
-            'scroll', {'direction': direction, 'amount': amount}
+            "scroll", {"direction": direction, "amount": amount}
         )
         return response
 
     @action_logger
     async def enter(self) -> Dict[str, Any]:
         """Press enter."""
-        response = await self._send_command('enter', {})
+        response = await self._send_command("enter", {})
         return response
 
     @action_logger
-    async def mouse_control(
-        self, control: str, x: float, y: float
-    ) -> Dict[str, Any]:
+    async def mouse_control(self, control: str, x: float, y: float) -> Dict[str, Any]:
         """Control the mouse to interact with browser with x, y coordinates."""
         response = await self._send_command(
-            'mouse_control', {'control': control, 'x': x, 'y': y}
+            "mouse_control", {"control": control, "x": x, "y": y}
         )
         return response
 
@@ -611,73 +571,69 @@ class WebSocketBrowserWrapper:
     async def mouse_drag(self, from_ref: str, to_ref: str) -> Dict[str, Any]:
         """Control the mouse to drag and drop in the browser using ref IDs."""
         response = await self._send_command(
-            'mouse_drag',
-            {'from_ref': from_ref, 'to_ref': to_ref},
+            "mouse_drag",
+            {"from_ref": from_ref, "to_ref": to_ref},
         )
         return response
 
     @action_logger
     async def press_key(self, keys: List[str]) -> Dict[str, Any]:
         """Press key and key combinations."""
-        response = await self._send_command('press_key', {'keys': keys})
+        response = await self._send_command("press_key", {"keys": keys})
         return response
 
     @action_logger
     async def back(self) -> Dict[str, Any]:
         """Navigate back."""
-        response = await self._send_command('back', {})
+        response = await self._send_command("back", {})
         return response
 
     @action_logger
     async def forward(self) -> Dict[str, Any]:
         """Navigate forward."""
-        response = await self._send_command('forward', {})
+        response = await self._send_command("forward", {})
         return response
 
     @action_logger
     async def switch_tab(self, tab_id: str) -> Dict[str, Any]:
         """Switch to a tab."""
-        response = await self._send_command('switch_tab', {'tabId': tab_id})
+        response = await self._send_command("switch_tab", {"tabId": tab_id})
         return response
 
     @action_logger
     async def close_tab(self, tab_id: str) -> Dict[str, Any]:
         """Close a tab."""
-        response = await self._send_command('close_tab', {'tabId': tab_id})
+        response = await self._send_command("close_tab", {"tabId": tab_id})
         return response
 
     @action_logger
     async def get_tab_info(self) -> List[Dict[str, Any]]:
         """Get tab information."""
-        response = await self._send_command('get_tab_info', {})
+        response = await self._send_command("get_tab_info", {})
         # The backend returns the tab list directly, not wrapped in an object
         if isinstance(response, list):
             return response
         # Fallback if wrapped in an object
-        return response.get('tabs', [])
+        return response.get("tabs", [])
 
     @action_logger
     async def console_view(self) -> List[Dict[str, Any]]:
         """Get current page console view"""
-        response = await self._send_command('console_view', {})
+        response = await self._send_command("console_view", {})
 
         if isinstance(response, list):
             return response
 
-        return response.get('logs', [])
+        return response.get("logs", [])
 
     @action_logger
     async def console_exec(self, code: str) -> Dict[str, Any]:
         """Execute javascript code and get result."""
-        response = await self._send_command('console_exec', {'code': code})
+        response = await self._send_command("console_exec", {"code": code})
         return response
 
     @action_logger
-    async def wait_user(
-        self, timeout_sec: Optional[float] = None
-    ) -> Dict[str, Any]:
+    async def wait_user(self, timeout_sec: Optional[float] = None) -> Dict[str, Any]:
         """Wait for user input."""
-        response = await self._send_command(
-            'wait_user', {'timeout': timeout_sec}
-        )
+        response = await self._send_command("wait_user", {"timeout": timeout_sec})
         return response

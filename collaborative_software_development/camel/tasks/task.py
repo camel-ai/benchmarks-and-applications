@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import re
 from enum import Enum
@@ -89,9 +89,7 @@ def validate_task_content(
     # 2: Content must not be empty after stripping whitespace
     stripped_content = content.strip()
     if not stripped_content:
-        logger.warning(
-            f"Task {task_id}: Empty or whitespace-only content rejected."
-        )
+        logger.warning(f"Task {task_id}: Empty or whitespace-only content rejected.")
         return False
 
     # 3: Content must meet minimum meaningful length
@@ -156,7 +154,7 @@ def is_task_result_insufficient(task: "Task") -> bool:
     Returns:
         bool: True if the result is insufficient, False otherwise.
     """
-    if not hasattr(task, 'result') or task.result is None:
+    if not hasattr(task, "result") or task.result is None:
         return True
 
     return not validate_task_content(
@@ -167,9 +165,7 @@ def is_task_result_insufficient(task: "Task") -> bool:
     )
 
 
-def parse_response(
-    response: str, task_id: Optional[str] = None
-) -> List["Task"]:
+def parse_response(response: str, task_id: Optional[str] = None) -> List["Task"]:
     r"""Parse Tasks from a response.
 
     Args:
@@ -251,9 +247,7 @@ class Task(BaseModel):
 
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
 
-    state: TaskState = (
-        TaskState.FAILED
-    )  # TODO: Add logic for OPEN in workforce.py
+    state: TaskState = TaskState.FAILED  # TODO: Add logic for OPEN in workforce.py
 
     type: Optional[str] = None
 
@@ -309,9 +303,7 @@ class Task(BaseModel):
 
     def reset(self):
         r"""Reset Task to initial state."""
-        self.state = (
-            TaskState.FAILED
-        )  # TODO: Add logic for OPEN in workforce.py
+        self.state = TaskState.FAILED  # TODO: Add logic for OPEN in workforce.py
         self.result = ""
 
     def update_result(self, result: str):
@@ -432,9 +424,7 @@ class Task(BaseModel):
             role_name=role_name,
             content=self.content,
         )
-        msg = BaseMessage.make_user_message(
-            role_name=role_name, content=content
-        )
+        msg = BaseMessage.make_user_message(role_name=role_name, content=content)
         response = agent.step(msg)
 
         # Auto-detect streaming based on response type
@@ -527,9 +517,7 @@ class Task(BaseModel):
         for i, content in enumerate(tasks_content, 1):
             stripped_content = content.strip()
             if validate_task_content(stripped_content, f"{task_id}.{i}"):
-                tasks.append(
-                    Task(content=stripped_content, id=f"{task_id}.{i}")
-                )
+                tasks.append(Task(content=stripped_content, id=f"{task_id}.{i}"))
             else:
                 logger.warning(
                     f"Skipping invalid subtask {task_id}.{i} "
@@ -570,9 +558,7 @@ class Task(BaseModel):
             video_detail=self.video_detail,
             other_results=sub_tasks_result,
         )
-        msg = BaseMessage.make_user_message(
-            role_name=role_name, content=content
-        )
+        msg = BaseMessage.make_user_message(role_name=role_name, content=content)
         response = agent.step(msg)
         result = response.msg.content
         if result_parser:

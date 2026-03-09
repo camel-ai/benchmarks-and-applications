@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import ast
 from typing import Optional
@@ -38,10 +38,7 @@ class BoxedStrategy(BaseExtractorStrategy):
         boxed_pattern = "\\boxed{"
         single_backslash_boxed_pattern = "\boxed{"
 
-        if (
-            boxed_pattern not in text
-            and single_backslash_boxed_pattern not in text
-        ):
+        if boxed_pattern not in text and single_backslash_boxed_pattern not in text:
             logger.debug(
                 f"Patterns '{boxed_pattern}' or "
                 f"'{single_backslash_boxed_pattern}' not found in text: {text}"
@@ -66,13 +63,13 @@ class BoxedStrategy(BaseExtractorStrategy):
                 escape_mode = False
                 continue
 
-            if char == '\\':
+            if char == "\\":
                 escape_mode = True
                 continue
 
-            if char == '{':
+            if char == "{":
                 stack += 1
-            elif char == '}':
+            elif char == "}":
                 stack -= 1
 
             if stack == 0:  # Found the matching closing brace
@@ -104,7 +101,7 @@ class PythonListStrategy(BaseExtractorStrategy):
         """
 
         text = text.strip()
-        if not (text.startswith('[') and text.endswith(']')):
+        if not (text.startswith("[") and text.endswith("]")):
             logger.debug("Content is not a list format (missing brackets)")
             return None
 
@@ -138,7 +135,7 @@ class PythonDictStrategy(BaseExtractorStrategy):
         """
 
         text = text.strip()
-        if not (text.startswith('{') and text.endswith('}')):
+        if not (text.startswith("{") and text.endswith("}")):
             logger.debug("Content is not a dictionary format (missing braces)")
             return None
 
@@ -148,14 +145,10 @@ class PythonDictStrategy(BaseExtractorStrategy):
             parsed = ast.literal_eval(fixed_content)
             if isinstance(parsed, dict):
                 # Sort the dictionary items for normalization
-                sorted_dict = dict(
-                    sorted(parsed.items(), key=lambda x: str(x[0]))
-                )
+                sorted_dict = dict(sorted(parsed.items(), key=lambda x: str(x[0])))
                 return repr(sorted_dict)
             else:
-                logger.debug(
-                    f"Content is not a dictionary, got {type(parsed)}"
-                )
+                logger.debug(f"Content is not a dictionary, got {type(parsed)}")
                 return None
         except (SyntaxError, ValueError) as e:
             logger.debug(f"Failed to parse as Python dictionary: {e}")
@@ -178,8 +171,8 @@ class PythonSetStrategy(BaseExtractorStrategy):
         text = text.strip()
         # Check for set syntax: {1, 2, 3} or set([1, 2, 3])
         if not (
-            (text.startswith('{') and text.endswith('}'))
-            or (text.startswith('set(') and text.endswith(')'))
+            (text.startswith("{") and text.endswith("}"))
+            or (text.startswith("set(") and text.endswith(")"))
         ):
             logger.debug("Content is not a set format")
             return None
@@ -215,7 +208,7 @@ class PythonTupleStrategy(BaseExtractorStrategy):
 
         text = text.strip()
         # Check for tuple syntax: (1, 2, 3) or (1,)
-        if not (text.startswith('(') and text.endswith(')')):
+        if not (text.startswith("(") and text.endswith(")")):
             logger.debug("Content is not a tuple format (missing parentheses)")
             return None
 

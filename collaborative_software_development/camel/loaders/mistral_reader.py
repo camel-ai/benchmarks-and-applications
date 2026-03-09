@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from typing import TYPE_CHECKING, List, Optional
 
@@ -64,7 +64,7 @@ class MistralReader:
 
         try:
             with open(file_path, "rb") as pdf_file:
-                return base64.b64encode(pdf_file.read()).decode('utf-8')
+                return base64.b64encode(pdf_file.read()).decode("utf-8")
         except FileNotFoundError:
             logger.error(f"Error: The file {file_path} was not found.")
             return ""
@@ -101,7 +101,7 @@ class MistralReader:
             Exception: For other errors during conversion.
         """
         # Check if the input is a URL (starts with http:// or https://)
-        is_url = file_path.startswith(('http://', 'https://'))
+        is_url = file_path.startswith(("http://", "https://"))
 
         if not is_url and not os.path.isfile(file_path):
             logger.error(f"File not found: {file_path}")

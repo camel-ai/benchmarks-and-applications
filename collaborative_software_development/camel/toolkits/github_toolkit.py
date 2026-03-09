@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import logging
 import os
@@ -38,7 +38,7 @@ class GithubToolkit(BaseToolkit):
             `get_github_access_token` method.
     """
 
-    @dependencies_required('github')
+    @dependencies_required("github")
     def __init__(
         self,
         access_token: Optional[str] = None,
@@ -134,9 +134,7 @@ class GithubToolkit(BaseToolkit):
         from github.ContentFile import ContentFile
 
         if isinstance(file, ContentFile):
-            repo.update_file(
-                file.path, body, new_content, file.sha, branch=branch_name
-            )
+            repo.update_file(file.path, body, new_content, file.sha, branch=branch_name)
             pr = repo.create_pull(
                 title=pr_title,
                 body=body,
@@ -178,9 +176,7 @@ class GithubToolkit(BaseToolkit):
 
         return issues_info
 
-    def github_get_issue_content(
-        self, repo_name: str, issue_number: int
-    ) -> str:
+    def github_get_issue_content(self, repo_name: str, issue_number: int) -> str:
         r"""Retrieves the content of a specific issue by its number.
 
         Args:
@@ -281,9 +277,7 @@ class GithubToolkit(BaseToolkit):
 
         return comments
 
-    def github_get_all_file_paths(
-        self, repo_name: str, path: str = ""
-    ) -> List[str]:
+    def github_get_all_file_paths(self, repo_name: str, path: str = "") -> List[str]:
         r"""Recursively retrieves all file paths in the GitHub repository.
 
         Args:
@@ -303,9 +297,7 @@ class GithubToolkit(BaseToolkit):
         files: List[str] = []
 
         # Retrieves all contents of the current directory
-        contents: Union[List[ContentFile], ContentFile] = repo.get_contents(
-            path
-        )
+        contents: Union[List[ContentFile], ContentFile] = repo.get_contents(path)
 
         if isinstance(contents, ContentFile):
             files.append(contents.path)
@@ -319,9 +311,7 @@ class GithubToolkit(BaseToolkit):
                     files.append(content.path)
         return files
 
-    def github_retrieve_file_content(
-        self, repo_name: str, file_path: str
-    ) -> str:
+    def github_retrieve_file_content(self, repo_name: str, file_path: str) -> str:
         r"""Retrieves the content of a file from the GitHub repository.
 
         Args:
@@ -383,8 +373,7 @@ class GithubToolkit(BaseToolkit):
     def get_issue_content(self, *args, **kwargs):
         r"""Deprecated: Use github_get_issue_content instead."""
         warnings.warn(
-            "get_issue_content is deprecated. Use "
-            "github_get_issue_content instead.",
+            "get_issue_content is deprecated. Use " "github_get_issue_content instead.",
             DeprecationWarning,
             stacklevel=2,
         )

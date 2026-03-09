@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 from typing import Any, Dict, List, Optional, Type, Union
@@ -156,7 +156,7 @@ class DeepSeekModel(OpenAICompatibleModel):
         # does not support them
         if tools:
             for tool in tools:
-                function_dict = tool.get('function', {})
+                function_dict = tool.get("function", {})
                 function_dict.pop("strict", None)
             request_config["tools"] = tools
         elif response_format:
@@ -165,20 +165,15 @@ class DeepSeekModel(OpenAICompatibleModel):
 
         return request_config
 
-    def _post_handle_response(
-        self, response: ChatCompletion
-    ) -> ChatCompletion:
+    def _post_handle_response(self, response: ChatCompletion) -> ChatCompletion:
         r"""Handle reasoning content with <think> tags at the beginning."""
         if (
             self.model_type in [ModelType.DEEPSEEK_REASONER]
-            and os.environ.get("GET_REASONING_CONTENT", "false").lower()
-            == "true"
+            and os.environ.get("GET_REASONING_CONTENT", "false").lower() == "true"
         ):
             reasoning_content = response.choices[0].message.reasoning_content  # type: ignore[attr-defined]
             combined_content = (  # type: ignore[operator]
-                f"<think>\n{reasoning_content}\n</think>\n"
-                if reasoning_content
-                else ""
+                f"<think>\n{reasoning_content}\n</think>\n" if reasoning_content else ""
             ) + response.choices[0].message.content
 
             response = ChatCompletion.construct(
@@ -234,9 +229,7 @@ class DeepSeekModel(OpenAICompatibleModel):
                 tags=["CAMEL-AI", str(self.model_type)],
             )
 
-        request_config = self._prepare_request(
-            messages, response_format, tools
-        )
+        request_config = self._prepare_request(messages, response_format, tools)
 
         response = self._client.chat.completions.create(
             messages=messages,
@@ -277,9 +270,7 @@ class DeepSeekModel(OpenAICompatibleModel):
                 tags=["CAMEL-AI", str(self.model_type)],
             )
 
-        request_config = self._prepare_request(
-            messages, response_format, tools
-        )
+        request_config = self._prepare_request(messages, response_format, tools)
         response = await self._async_client.chat.completions.create(
             messages=messages,
             model=self.model_type,

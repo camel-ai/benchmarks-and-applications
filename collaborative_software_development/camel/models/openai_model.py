@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import warnings
 from typing import Any, Dict, List, Optional, Type, Union
@@ -180,11 +180,7 @@ class OpenAIModel(BaseModelBackend):
                 "`https://platform.openai.com/docs/guides/reasoning`.",
                 UserWarning,
             )
-            return {
-                k: v
-                for k, v in config_dict.items()
-                if k not in UNSUPPORTED_PARAMS
-            }
+            return {k: v for k, v in config_dict.items() if k not in UNSUPPORTED_PARAMS}
         return config_dict
 
     def _adapt_messages_for_o1_models(
@@ -306,9 +302,7 @@ class OpenAIModel(BaseModelBackend):
         if response_format:
             if is_streaming:
                 # Use streaming parse for structured output
-                return self._request_stream_parse(
-                    messages, response_format, tools
-                )
+                return self._request_stream_parse(messages, response_format, tools)
             else:
                 # Use non-streaming parse for structured output
                 return self._request_parse(messages, response_format, tools)
@@ -382,9 +376,7 @@ class OpenAIModel(BaseModelBackend):
                 )
             else:
                 # Use non-streaming parse for structured output
-                return await self._arequest_parse(
-                    messages, response_format, tools
-                )
+                return await self._arequest_parse(messages, response_format, tools)
         else:
             result = await self._arequest_chat_completion(messages, tools)
 
@@ -548,4 +540,4 @@ class OpenAIModel(BaseModelBackend):
         Returns:
             bool: Whether the model is in stream mode.
         """
-        return self.model_config_dict.get('stream', False)
+        return self.model_config_dict.get("stream", False)

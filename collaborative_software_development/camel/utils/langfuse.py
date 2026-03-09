@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import threading
 from typing import Any, Dict, List, Optional
@@ -33,7 +33,7 @@ except ImportError:
     LANGFUSE_AVAILABLE = False
 
 
-@dependencies_required('langfuse')
+@dependencies_required("langfuse")
 def configure_langfuse(
     public_key: Optional[str] = None,
     secret_key: Optional[str] = None,
@@ -64,9 +64,7 @@ def configure_langfuse(
     # Get configuration from environment or parameters
     public_key = public_key or os.environ.get("LANGFUSE_PUBLIC_KEY")
     secret_key = secret_key or os.environ.get("LANGFUSE_SECRET_KEY")
-    host = host or os.environ.get(
-        "LANGFUSE_HOST", "https://cloud.langfuse.com"
-    )
+    host = host or os.environ.get("LANGFUSE_HOST", "https://cloud.langfuse.com")
     debug = (
         debug
         if debug is not None
@@ -134,7 +132,7 @@ def get_current_agent_session_id() -> Optional[str]:
         Optional[str]: The session ID for the current agent.
     """
     if is_langfuse_available():
-        return getattr(_local, 'agent_session_id', None)
+        return getattr(_local, "agent_session_id", None)
     return None
 
 
@@ -227,9 +225,7 @@ def get_langfuse_status() -> Dict[str, Any]:
         Dict[str, Any]: Status information including configuration state.
     """
     env_enabled_str = os.environ.get("LANGFUSE_ENABLED")
-    env_enabled = (
-        env_enabled_str.lower() == "true" if env_enabled_str else None
-    )
+    env_enabled = env_enabled_str.lower() == "true" if env_enabled_str else None
 
     status = {
         "configured": _langfuse_configured,

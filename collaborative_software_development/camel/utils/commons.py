@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import asyncio
 import functools
 import importlib
@@ -50,7 +50,7 @@ from camel.types import TaskType
 
 from .constants import Constants
 
-F = TypeVar('F', bound=Callable[..., Any])
+F = TypeVar("F", bound=Callable[..., Any])
 
 logger = logging.getLogger(__name__)
 
@@ -84,7 +84,7 @@ def get_prompt_template_key_words(template: str) -> Set[str]:
         >>> get_prompt_template_key_words('Hi, {name}! How are you {status}?')
         {'name', 'status'}
     """
-    return set(re.findall(r'{([^}]*)}', template))
+    return set(re.findall(r"{([^}]*)}", template))
 
 
 def get_first_int(string: str) -> Optional[int]:
@@ -99,7 +99,7 @@ def get_first_int(string: str) -> Optional[int]:
         int or None: The first integer number found in the string, or None if
             no integer number is found.
     """
-    match = re.search(r'\d+', string)
+    match = re.search(r"\d+", string)
     if match:
         return int(match.group())
     else:
@@ -150,13 +150,13 @@ def get_task_list(task_response: str) -> List[str]:
     """
 
     new_tasks_list = []
-    task_string_list = task_response.strip().split('\n')
+    task_string_list = task_response.strip().split("\n")
     # each task starts with #.
     for task_string in task_string_list:
         task_parts = task_string.strip().split(".", 1)
         if len(task_parts) == 2:
-            task_id = ''.join(s for s in task_parts[0] if s.isnumeric())
-            task_name = re.sub(r'[^\w\s_]+', '', task_parts[1]).strip()
+            task_id = "".join(s for s in task_parts[0] if s.isnumeric())
+            task_name = re.sub(r"[^\w\s_]+", "", task_parts[1]).strip()
             if task_name.strip() and task_id.isnumeric():
                 new_tasks_list.append(task_name)
     return new_tasks_list
@@ -310,49 +310,47 @@ def api_keys_required(
                     missing_keys.append(env_var_name)
 
             key_way = "the official website"
-            if env_var_name == 'ANTHROPIC_API_KEY':
-                key_way = (
-                    "https://docs.anthropic.com/zh-CN/api/getting-started"
-                )
-            elif env_var_name == 'AIML_API_KEY':
+            if env_var_name == "ANTHROPIC_API_KEY":
+                key_way = "https://docs.anthropic.com/zh-CN/api/getting-started"
+            elif env_var_name == "AIML_API_KEY":
                 key_way = "https://aimlapi.com/"
-            elif env_var_name == 'COHERE_API_KEY':
+            elif env_var_name == "COHERE_API_KEY":
                 key_way = "https://cohere.com/"
-            elif env_var_name == 'DEEPSEEK_API_KEY':
+            elif env_var_name == "DEEPSEEK_API_KEY":
                 key_way = "https://www.deepseek.com/"
-            elif env_var_name == 'AZURE_OPENAI_API_KEY':
+            elif env_var_name == "AZURE_OPENAI_API_KEY":
                 key_way = "https://portal.azure.com/"
-            elif env_var_name == 'OPENAI_API_KEY':
+            elif env_var_name == "OPENAI_API_KEY":
                 key_way = "https://platform.openai.com/docs/overview"
-            elif env_var_name == 'FISHAUDIO_API_KEY':
+            elif env_var_name == "FISHAUDIO_API_KEY":
                 key_way = "https://fish.audio/"
-            elif env_var_name == 'GEMINI_API_KEY':
+            elif env_var_name == "GEMINI_API_KEY":
                 key_way = "https://gemini.google.com/"
-            elif env_var_name == 'INTERNLM_API_KEY':
+            elif env_var_name == "INTERNLM_API_KEY":
                 key_way = "https://internlm-chat.intern-ai.org.cn/puyu/api/v1"
-            elif env_var_name == 'GROQ_API_KEY':
+            elif env_var_name == "GROQ_API_KEY":
                 key_way = "https://api.groq.com/openai/v1"
-            elif env_var_name == 'MISTRAL_API_KEY':
+            elif env_var_name == "MISTRAL_API_KEY":
                 key_way = "https://mistral.ai/"
-            elif env_var_name == 'MOONSHOT_API_KEY':
+            elif env_var_name == "MOONSHOT_API_KEY":
                 key_way = "https://api.moonshot.cn/v1"
-            elif env_var_name == 'NVIDIA_API_KEY':
+            elif env_var_name == "NVIDIA_API_KEY":
                 key_way = "https://integrate.api.nvidia.com/"
-            elif env_var_name == 'OPENAI_COMPATIBILITY_API_KEY':
+            elif env_var_name == "OPENAI_COMPATIBILITY_API_KEY":
                 key_way = "https://platform.openai.com/docs/overview"
-            elif env_var_name == 'QWEN_API_KEY':
+            elif env_var_name == "QWEN_API_KEY":
                 key_way = "https://tongyi.aliyun.com/"
-            elif env_var_name == 'REKA_API_KEY':
+            elif env_var_name == "REKA_API_KEY":
                 key_way = "https://docs.reka.ai/quick-start"
-            elif env_var_name == 'SAMBA_API_KEY':
+            elif env_var_name == "SAMBA_API_KEY":
                 key_way = "https://community.sambanova.ai/t/looking-for-api-key-and-url-for-sambanova/576"
-            elif env_var_name == 'TOGETHER_API_KEY':
+            elif env_var_name == "TOGETHER_API_KEY":
                 key_way = "https://docs.together.ai/docs/quickstart"
-            elif env_var_name == 'YI_API_KEY':
+            elif env_var_name == "YI_API_KEY":
                 key_way = "https://platform.lingyiwanwu.com/docs"
-            elif env_var_name == 'ZHIPUAI_API_KEY':
+            elif env_var_name == "ZHIPUAI_API_KEY":
                 key_way = "https://www.zhipuai.cn/"
-            elif env_var_name == 'KLAVIS_API_KEY':
+            elif env_var_name == "KLAVIS_API_KEY":
                 key_way = "https://www.klavis.ai/docs"
 
             if missing_keys:
@@ -397,15 +395,15 @@ def to_pascal(snake: str) -> str:
         str: The converted PascalCase string.
     """
     # Check if the string is already in PascalCase
-    if re.match(r'^[A-Z][a-zA-Z0-9]*([A-Z][a-zA-Z0-9]*)*$', snake):
+    if re.match(r"^[A-Z][a-zA-Z0-9]*([A-Z][a-zA-Z0-9]*)*$", snake):
         return snake
     # Remove leading and trailing underscores
-    snake = snake.strip('_')
+    snake = snake.strip("_")
     # Replace multiple underscores with a single one
-    snake = re.sub('_+', '_', snake)
+    snake = re.sub("_+", "_", snake)
     # Convert to PascalCase
     return re.sub(
-        '_([0-9A-Za-z])',
+        "_([0-9A-Za-z])",
         lambda m: m.group(1).upper(),
         snake.title(),
     )
@@ -462,34 +460,30 @@ def json_to_function_code(json_obj: Dict) -> str:
     Returns:
         str: The generated Python function code as a string.
     """
-    properties = json_obj.get('properties', {})
-    required = json_obj.get('required', [])
+    properties = json_obj.get("properties", {})
+    required = json_obj.get("required", [])
 
     if not properties or not required:
-        raise ValueError(
-            "JSON schema must contain 'properties' and 'required' fields"
-        )
+        raise ValueError("JSON schema must contain 'properties' and 'required' fields")
 
     args = []
     docstring_args = []
     return_keys = []
 
     prop_to_python = {
-        'string': 'str',
-        'number': 'float',
-        'integer': 'int',
-        'boolean': 'bool',
+        "string": "str",
+        "number": "float",
+        "integer": "int",
+        "boolean": "bool",
     }
 
     for prop in required:
         # if no description, return empty string
-        description = properties[prop].get('description', "")
-        prop_type = properties[prop]['type']
+        description = properties[prop].get("description", "")
+        prop_type = properties[prop]["type"]
         python_type = prop_to_python.get(prop_type, prop_type)
         args.append(f"{prop}: {python_type}")
-        docstring_args.append(
-            f"        {prop} ({python_type}): {description}."
-        )
+        docstring_args.append(f"        {prop} ({python_type}): {description}.")
         return_keys.append(prop)
 
     # extract entity of schema
@@ -639,7 +633,7 @@ class AgentOpsMeta(type):
     def __new__(cls, name, bases, dct):
         if ToolEvent:
             for attr, value in dct.items():
-                if callable(value) and attr != 'get_tools':
+                if callable(value) and attr != "get_tools":
                     dct[attr] = agentops_decorator(value)
         return super().__new__(cls, name, bases, dct)
 
@@ -674,9 +668,7 @@ def handle_http_error(response: requests.Response) -> str:
         return "HTTP Error"
 
 
-def retry_on_error(
-    max_retries: int = 3, initial_delay: float = 1.0
-) -> Callable:
+def retry_on_error(max_retries: int = 3, initial_delay: float = 1.0) -> Callable:
     r"""Decorator to retry function calls on exception with exponential
     backoff.
 
@@ -700,9 +692,7 @@ def retry_on_error(
                 except Exception as e:
                     last_exception = e
                     if attempt == max_retries:
-                        logger.error(
-                            f"Failed after {max_retries} retries: {e!s}"
-                        )
+                        logger.error(f"Failed after {max_retries} retries: {e!s}")
                         raise
 
                     logger.warning(
@@ -765,9 +755,7 @@ class BatchProcessor:
         else:
             self.max_workers = max_workers
 
-        self.batch_size = (
-            10 if initial_batch_size is None else initial_batch_size
-        )
+        self.batch_size = 10 if initial_batch_size is None else initial_batch_size
         self.min_batch_size = 1
         self.max_batch_size = 20
         self.backoff_factor = 0.8
@@ -864,8 +852,7 @@ class BatchProcessor:
         """
         metrics = {
             "total_processed": self.total_processed,
-            "error_rate": (self.total_errors / max(1, self.total_processed))
-            * 100,
+            "error_rate": (self.total_errors / max(1, self.total_processed)) * 100,
             "avg_processing_time": sum(self.processing_times)
             / max(1, len(self.processing_times)),
             "current_batch_size": self.batch_size,
@@ -876,9 +863,7 @@ class BatchProcessor:
         return metrics
 
 
-def download_github_subdirectory(
-    repo: str, subdir: str, data_dir: Path, branch="main"
-):
+def download_github_subdirectory(repo: str, subdir: str, data_dir: Path, branch="main"):
     r"""Download subdirectory of the Github repo of
     the benchmark.
 
@@ -898,9 +883,7 @@ def download_github_subdirectory(
     """
     from tqdm import tqdm
 
-    api_url = (
-        f"https://api.github.com/repos/{repo}/contents/{subdir}?ref={branch}"
-    )
+    api_url = f"https://api.github.com/repos/{repo}/contents/{subdir}?ref={branch}"
     headers = {"Accept": "application/vnd.github.v3+json"}
     response = requests.get(api_url, headers=headers)
     response.raise_for_status()
@@ -988,7 +971,7 @@ def with_timeout(timeout=None):
             async def async_wrapper(*args, **kwargs):
                 eff_timeout = timeout
                 if eff_timeout is None and args:
-                    eff_timeout = getattr(args[0], 'timeout', None)
+                    eff_timeout = getattr(args[0], "timeout", None)
 
                 if eff_timeout is None:
                     return await func(*args, **kwargs)
@@ -1005,7 +988,7 @@ def with_timeout(timeout=None):
                 # Determine the effective timeout value
                 effective_timeout = timeout
                 if effective_timeout is None and args:
-                    effective_timeout = getattr(args[0], 'timeout', None)
+                    effective_timeout = getattr(args[0], "timeout", None)
 
                 # If no timeout value is provided, execute function normally
                 if effective_timeout is None:
@@ -1086,14 +1069,10 @@ def browser_toolkit_save_auth_cookie(
     browser = playwright.chromium.launch(headless=False, channel="chromium")
 
     # Check if cookie file exists before using it
-    storage_state = (
-        cookie_json_path if os.path.exists(cookie_json_path) else None
-    )
+    storage_state = cookie_json_path if os.path.exists(cookie_json_path) else None
 
     # Create browser context with proper typing
-    context = browser.new_context(
-        accept_downloads=True, storage_state=storage_state
-    )
+    context = browser.new_context(accept_downloads=True, storage_state=storage_state)
     page = context.new_page()
     page.goto(url)  # Navigate to the authentication URL
     # Wait for page to fully load

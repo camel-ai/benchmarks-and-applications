@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import logging
 from abc import ABC, abstractmethod
@@ -33,9 +33,7 @@ class BaseBenchmark(ABC):
             processing. :(default: :obj:`1`)
     """
 
-    def __init__(
-        self, name: str, data_dir: str, save_to: str, processes: int = 1
-    ):
+    def __init__(self, name: str, data_dir: str, save_to: str, processes: int = 1):
         r"""Initialize the benchmark.
 
         Args:
@@ -51,14 +49,10 @@ class BaseBenchmark(ABC):
         self.processes = processes
         self.save_to = save_to
         if not self.data_dir.exists():
-            logger.info(
-                f"Data directory {data_dir} does not exist. Creating it."
-            )
+            logger.info(f"Data directory {data_dir} does not exist. Creating it.")
             self.data_dir.mkdir(parents=True, exist_ok=True)
         if not self.data_dir.is_dir():
-            raise NotADirectoryError(
-                f"Data directory {data_dir} is not a directory"
-            )
+            raise NotADirectoryError(f"Data directory {data_dir} is not a directory")
         self._data: Dict[str, List[Dict[str, Any]]] = dict()
         self._results: List[Dict[str, Any]] = []
 

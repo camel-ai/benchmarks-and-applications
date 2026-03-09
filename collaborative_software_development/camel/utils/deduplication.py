@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 
 from typing import Dict, List, Literal, Optional
@@ -151,9 +151,7 @@ def deduplicate_internally(
 
     if strategy == "llm-supervise":
         # TODO: Implement LLM-supervise deduplication.
-        raise NotImplementedError(
-            "LLM-supervise deduplication is not yet implemented."
-        )
+        raise NotImplementedError("LLM-supervise deduplication is not yet implemented.")
 
     # Check if the parameters are valid.
     if not 0 <= threshold <= 1:
@@ -176,8 +174,7 @@ def deduplicate_internally(
         # Use pre-supplied embeddings.
         if embeddings and len(embeddings) != len(texts):
             raise ValueError(
-                "The length of 'embeddings' does not match the length "
-                "of 'texts'."
+                "The length of 'embeddings' does not match the length " "of 'texts'."
             )
 
     # Convert embeddings to numpy array for efficient computation
@@ -204,8 +201,7 @@ def deduplicate_internally(
         )
         max_indices = masked_similarities.argmax(axis=1)
         above_threshold = (
-            batch_similarities[np.arange(batch_end - i), max_indices]
-            > threshold
+            batch_similarities[np.arange(batch_end - i), max_indices] > threshold
         )
 
         # Update duplicate map

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import warnings
 from typing import Any, Dict, List, Literal, Optional, TypeAlias, Union, cast
@@ -71,9 +71,7 @@ class SearchToolkit(BaseToolkit):
         try:
             result = wikipedia.summary(entity, sentences=5, auto_suggest=False)
         except wikipedia.exceptions.DisambiguationError as e:
-            result = wikipedia.summary(
-                e.options[0], sentences=5, auto_suggest=False
-            )
+            result = wikipedia.summary(e.options[0], sentences=5, auto_suggest=False)
         except wikipedia.exceptions.PageError:
             result = (
                 "There is no page in Wikipedia corresponding to entity "
@@ -139,16 +137,14 @@ class SearchToolkit(BaseToolkit):
 
             if output_type == "searchResults":
                 results = [
-                    item.__dict__
-                    for item in response.__dict__.get('results', [])
+                    item.__dict__ for item in response.__dict__.get("results", [])
                 ]
                 return {"results": results}
 
             elif output_type == "sourcedAnswer":
-                answer = response.__dict__.get('answer', '')
+                answer = response.__dict__.get("answer", "")
                 sources = [
-                    item.__dict__
-                    for item in response.__dict__.get('sources', [])
+                    item.__dict__ for item in response.__dict__.get("sources", [])
                 ]
                 return {"answer": answer, "sources": sources}
 
@@ -196,9 +192,7 @@ class SearchToolkit(BaseToolkit):
 
         if source == "text":
             try:
-                results = ddgs.text(
-                    keywords=query, max_results=number_of_result_pages
-                )
+                results = ddgs.text(keywords=query, max_results=number_of_result_pages)
             except RequestException as e:
                 # Handle specific exceptions or general request exceptions
                 responses.append({"error": f"duckduckgo search failed.{e}"})
@@ -263,7 +257,7 @@ class SearchToolkit(BaseToolkit):
 
     @api_keys_required(
         [
-            (None, 'BRAVE_API_KEY'),
+            (None, "BRAVE_API_KEY"),
         ]
     )
     def search_brave(
@@ -417,35 +411,33 @@ class SearchToolkit(BaseToolkit):
         try:
             response.raise_for_status()
         except requests.HTTPError as e:
-            raise RuntimeError(
-                f"Brave API HTTP error: {e}, body={response.text!r}"
-            )
+            raise RuntimeError(f"Brave API HTTP error: {e}, body={response.text!r}")
 
         json_data = response.json()
         # Check if response has search results
         content_keys = [
-            'web',
-            'news',
-            'videos',
-            'images',
-            'locations',
-            'discussions',
-            'faq',
-            'infobox',
+            "web",
+            "news",
+            "videos",
+            "images",
+            "locations",
+            "discussions",
+            "faq",
+            "infobox",
         ]
         has_results = any(key in json_data for key in content_keys)
 
         if not has_results:
             # Return empty results structure if no content found
-            json_data['web'] = {'results': []}
-            json_data['message'] = 'No search results found for the query'
+            json_data["web"] = {"results": []}
+            json_data["message"] = "No search results found for the query"
 
         return json_data
 
     @api_keys_required(
         [
-            (None, 'GOOGLE_API_KEY'),
-            (None, 'SEARCH_ENGINE_ID'),
+            (None, "GOOGLE_API_KEY"),
+            (None, "SEARCH_ENGINE_ID"),
         ]
     )
     def search_google(
@@ -527,13 +519,8 @@ class SearchToolkit(BaseToolkit):
         if not isinstance(start_page, int) or start_page < 1:
             raise ValueError("start_page must be a positive integer")
 
-        if (
-            not isinstance(number_of_result_pages, int)
-            or number_of_result_pages < 1
-        ):
-            raise ValueError(
-                "number_of_result_pages must be a positive integer"
-            )
+        if not isinstance(number_of_result_pages, int) or number_of_result_pages < 1:
+            raise ValueError("number_of_result_pages must be a positive integer")
 
         # Google Custom Search API has a limit of 10 results per request
         if number_of_result_pages > 10:
@@ -627,13 +614,10 @@ class SearchToolkit(BaseToolkit):
                             continue
                         if "metatags" not in search_item["pagemap"]:
                             continue
-                        if (
-                            "og:description"
-                            in search_item["pagemap"]["metatags"][0]
-                        ):
-                            long_description = search_item["pagemap"][
-                                "metatags"
-                            ][0]["og:description"]
+                        if "og:description" in search_item["pagemap"]["metatags"][0]:
+                            long_description = search_item["pagemap"]["metatags"][0][
+                                "og:description"
+                            ]
                         else:
                             long_description = "N/A"
                         title = search_item.get("title")
@@ -651,9 +635,7 @@ class SearchToolkit(BaseToolkit):
             else:
                 if "error" in data:
                     error_info = data.get("error", {})
-                    logger.error(
-                        f"Google search failed - API response: {error_info}"
-                    )
+                    logger.error(f"Google search failed - API response: {error_info}")
                     responses.append(
                         {
                             "error": f"Google search failed - "
@@ -673,9 +655,7 @@ class SearchToolkit(BaseToolkit):
                         )
                         responses = []
                 else:
-                    logger.error(
-                        f"Unexpected Google API response format: {data}"
-                    )
+                    logger.error(f"Unexpected Google API response format: {data}")
                     responses.append(
                         {"error": "Unexpected response format from Google API"}
                     )
@@ -730,14 +710,12 @@ class SearchToolkit(BaseToolkit):
         client = TavilyClient(Tavily_API_KEY)
 
         try:
-            results = client.search(
-                query, max_results=number_of_result_pages, **kwargs
-            )
+            results = client.search(query, max_results=number_of_result_pages, **kwargs)
             return results
         except Exception as e:
             return [{"error": f"An unexpected error occurred: {e!s}"}]
 
-    @api_keys_required([(None, 'BOCHA_API_KEY')])
+    @api_keys_required([(None, "BOCHA_API_KEY")])
     def search_bocha(
         self,
         query: str,
@@ -843,16 +821,12 @@ class SearchToolkit(BaseToolkit):
             results = []
             for idx, item in enumerate(soup.select(".result"), 1):
                 title_element = item.select_one("h3 > a")
-                title = (
-                    title_element.get_text(strip=True) if title_element else ""
-                )
+                title = title_element.get_text(strip=True) if title_element else ""
 
                 link = title_element["href"] if title_element else ""
 
                 desc_element = item.select_one(".c-abstract, .c-span-last")
-                desc = (
-                    desc_element.get_text(strip=True) if desc_element else ""
-                )
+                desc = desc_element.get_text(strip=True) if desc_element else ""
 
                 results.append(
                     {
@@ -911,7 +885,7 @@ class SearchToolkit(BaseToolkit):
 
         try:
             query = urlencode({"q": query})
-            url = f'https://cn.bing.com/search?{query}'
+            url = f"https://cn.bing.com/search?{query}"
             headers = {
                 "User-Agent": (
                     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -925,14 +899,11 @@ class SearchToolkit(BaseToolkit):
             # Check if the request was successful
             if response.status_code != 200:
                 return {
-                    "error": (
-                        f"Bing returned status code: "
-                        f"{response.status_code}"
-                    )
+                    "error": (f"Bing returned status code: " f"{response.status_code}")
                 }
 
-            response.encoding = 'utf-8'
-            soup = BeautifulSoup(response.text, 'html.parser')
+            response.encoding = "utf-8"
+            soup = BeautifulSoup(response.text, "html.parser")
 
             b_results_element = soup.find("ol", id="b_results")
             if b_results_element is None:
@@ -966,9 +937,7 @@ class SearchToolkit(BaseToolkit):
 
                 content_element = row.find("p", class_="b_algoSlug")
                 content_text = ""
-                if content_element is not None and isinstance(
-                    content_element, Tag
-                ):
+                if content_element is not None and isinstance(content_element, Tag):
                     content_text = content_element.get_text()
 
                 row_data = {
@@ -990,7 +959,7 @@ class SearchToolkit(BaseToolkit):
         except Exception as e:
             return {"error": f"Bing scraping error: {e!s}"}
 
-    @api_keys_required([(None, 'EXA_API_KEY')])
+    @api_keys_required([(None, "EXA_API_KEY")])
     def search_exa(
         self,
         query: str,
@@ -1112,7 +1081,7 @@ class SearchToolkit(BaseToolkit):
         except Exception as e:
             return {"error": f"Exa search failed: {e!s}"}
 
-    @api_keys_required([(None, 'TONGXIAO_API_KEY')])
+    @api_keys_required([(None, "TONGXIAO_API_KEY")])
     def search_alibaba_tongxiao(
         self,
         query: str,
@@ -1177,9 +1146,7 @@ class SearchToolkit(BaseToolkit):
 
         # Validate query length
         if not query or len(query) > 100:
-            return {
-                "error": "Query length must be between 1 and 100 characters"
-            }
+            return {"error": "Query length must be between 1 and 100 characters"}
 
         # API endpoint and parameters
         base_url = "https://cloud-iqs.aliyuncs.com/search/genericSearch"
@@ -1236,18 +1203,10 @@ class SearchToolkit(BaseToolkit):
                 # requested
                 if "summary" in item and item.get("summary"):
                     result["summary"] = item["summary"]
-                elif (
-                    return_main_text
-                    and "mainText" in item
-                    and item.get("mainText")
-                ):
+                elif return_main_text and "mainText" in item and item.get("mainText"):
                     result["summary"] = item["mainText"]
 
-                if (
-                    return_main_text
-                    and "mainText" in item
-                    and item.get("mainText")
-                ):
+                if return_main_text and "mainText" in item and item.get("mainText"):
                     result["main_text"] = item["mainText"]
 
                 if (
@@ -1275,11 +1234,10 @@ class SearchToolkit(BaseToolkit):
             return {"error": f"Alibaba Tongxiao search request failed: {e!s}"}
         except Exception as e:
             return {
-                "error": f"Unexpected error during Alibaba Tongxiao "
-                f"search: {e!s}"
+                "error": f"Unexpected error during Alibaba Tongxiao " f"search: {e!s}"
             }
 
-    @api_keys_required([(None, 'METASO_API_KEY')])
+    @api_keys_required([(None, "METASO_API_KEY")])
     def search_metaso(
         self,
         query: str,
@@ -1328,9 +1286,9 @@ class SearchToolkit(BaseToolkit):
             }
         )
         headers = {
-            'Authorization': f'Bearer {METASO_API_KEY}',
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
+            "Authorization": f"Bearer {METASO_API_KEY}",
+            "Accept": "application/json",
+            "Content-Type": "application/json",
         }
         try:
             conn.request("POST", "/api/v1/search", payload, headers)

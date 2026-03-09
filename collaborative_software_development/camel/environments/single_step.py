@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import asyncio
 import random
@@ -49,9 +49,7 @@ class SingleStepEnv:
         - Extensible reward computation via subclassing.
     """
 
-    PLACEHOLDER_OBS = Observation(
-        question="Episode ended. This is just a placeholder."
-    )
+    PLACEHOLDER_OBS = Observation(question="Episode ended. This is just a placeholder.")
 
     ACCURACY_REWARD = 1
 
@@ -106,9 +104,9 @@ class SingleStepEnv:
             await self.verifier.setup()
 
             self._is_setup = True
-            logger.info('Environment setup completed successfully')
+            logger.info("Environment setup completed successfully")
         except Exception as e:
-            logger.error(f'Failed to setup environment: {e}')
+            logger.error(f"Failed to setup environment: {e}")
             raise
 
     async def close(self) -> None:
@@ -122,9 +120,7 @@ class SingleStepEnv:
         """
 
         if not self._is_setup:
-            logger.warning(
-                "Not closing environment - has not been set up yet."
-            )
+            logger.warning("Not closing environment - has not been set up yet.")
             return
 
         try:
@@ -133,9 +129,9 @@ class SingleStepEnv:
             self._states = []
             self._states_done = []
             self.current_batch_size = 0
-            logger.info('Environment closed successfully')
+            logger.info("Environment closed successfully")
         except Exception as e:
-            logger.error(f'Failed to close environment: {e}')
+            logger.error(f"Failed to close environment: {e}")
             raise
 
     async def reset(
@@ -168,9 +164,7 @@ class SingleStepEnv:
             raise ValueError("Batch size must be positive")
 
         if not self._is_setup:
-            logger.warning(
-                "reset() called on un-setup environment. Setting up..."
-            )
+            logger.warning("reset() called on un-setup environment. Setting up...")
             await self.setup()
 
         if self._batch_started() and not self._batch_done():
@@ -208,9 +202,7 @@ class SingleStepEnv:
                 Observation(
                     question=sample.question,
                     context={},
-                    metadata=sample.metadata
-                    if sample.metadata is not None
-                    else {},
+                    metadata=sample.metadata if sample.metadata is not None else {},
                 )
                 for sample in self._states
             ]
@@ -228,9 +220,7 @@ class SingleStepEnv:
                 Observation(
                     question=sample.question,
                     context={},
-                    metadata=sample.metadata
-                    if sample.metadata is not None
-                    else {},
+                    metadata=sample.metadata if sample.metadata is not None else {},
                 )
                 for sample in self._states
             ]
@@ -290,9 +280,7 @@ class SingleStepEnv:
         if not self._is_setup:
             raise RuntimeError("Environment not set up. Call setup() first.")
         if self._batch_done():
-            raise RuntimeError(
-                "Episodes have ended for batch. Call reset() first."
-            )
+            raise RuntimeError("Episodes have ended for batch. Call reset() first.")
         if not self._states:
             raise RuntimeError("No current observation. Call reset() first.")
 
@@ -314,9 +302,7 @@ class SingleStepEnv:
             )
 
         proposed_solutions = [act.llm_response for act in actions]
-        ground_truths: List[str] = [
-            self._states[idx].final_answer for idx in indices
-        ]
+        ground_truths: List[str] = [self._states[idx].final_answer for idx in indices]
 
         try:
             verification_results = await asyncio.wait_for(
@@ -328,16 +314,13 @@ class SingleStepEnv:
                 timeout=self._timeout,
             )
         except asyncio.TimeoutError as e:
-            logger.error(
-                f"Step verification timed out after {self._timeout}s: {e}"
-            )
+            logger.error(f"Step verification timed out after {self._timeout}s: {e}")
             # Return timeout verification results
             verification_results = [
                 VerificationResult(
                     result="",
                     status=VerificationOutcome.TIMEOUT,
-                    error_message=f"Verification timed out "
-                    f"after {self._timeout}s",
+                    error_message=f"Verification timed out " f"after {self._timeout}s",
                 )
                 for _ in range(len(proposed_solutions))
             ]
@@ -360,18 +343,14 @@ class SingleStepEnv:
         try:
             # First try to compute all rewards with a timeout
             computed_rewards, computed_rewards_dicts = await asyncio.wait_for(
-                self._compute_reward_batch(
-                    proposed_solutions, verification_results
-                ),
+                self._compute_reward_batch(proposed_solutions, verification_results),
                 timeout=self._timeout,
             )
             # If successful, use all the computed values
             total_rewards = computed_rewards
             rewards_dicts = computed_rewards_dicts
         except asyncio.TimeoutError as e:
-            logger.error(
-                f"Reward computation timed out after {self._timeout}s: {e}"
-            )
+            logger.error(f"Reward computation timed out after {self._timeout}s: {e}")
             # Try to compute rewards one by one to identify which ones time out
             for i, (solution, result) in enumerate(
                 zip(proposed_solutions, verification_results)
@@ -382,9 +361,7 @@ class SingleStepEnv:
                         timeout=self._timeout,
                     )
                     # If successful, calculate the reward for this solution
-                    correctness_reward = (
-                        self.ACCURACY_REWARD if result.status else 0.0
-                    )
+                    correctness_reward = self.ACCURACY_REWARD if result.status else 0.0
                     rewards_dict = {
                         "correctness": correctness_reward,
                         **individual_rewards,
@@ -392,13 +369,9 @@ class SingleStepEnv:
                     total_rewards[i] = sum(rewards_dict.values())
                     rewards_dicts[i] = rewards_dict
                 except asyncio.TimeoutError:
-                    logger.warning(
-                        f"Reward computation for solution {i} timed out"
-                    )
+                    logger.warning(f"Reward computation for solution {i} timed out")
                 except Exception as e:
-                    logger.warning(
-                        f"Error computing reward for solution {i}: {e}"
-                    )
+                    logger.warning(f"Error computing reward for solution {i}: {e}")
         except Exception as e:
             logger.error(f"Reward computation failed: {e}")
 
@@ -462,8 +435,7 @@ class SingleStepEnv:
         if isinstance(action, str):
             if self.current_batch_size != 1:
                 raise ValueError(
-                    "String input for action is only allowed"
-                    " when batch_size == 1"
+                    "String input for action is only allowed" " when batch_size == 1"
                 )
             logger.warning("Auto-converting from str to Action", stacklevel=2)
             actions = [Action(index=0, llm_response=action)]
@@ -476,18 +448,14 @@ class SingleStepEnv:
                 raise ValueError(
                     "For batch_size=1, dict input must have exactly one key: 0"
                 )
-            actions = [
-                Action(index=k, llm_response=v) for k, v in action.items()
-            ]
+            actions = [Action(index=k, llm_response=v) for k, v in action.items()]
         elif isinstance(action, Action):
             actions = [action]
         elif isinstance(action, list):
             if not action:
                 raise ValueError("Action list cannot be empty")
             if not all(isinstance(a, Action) for a in action):
-                raise ValueError(
-                    "All elements in the list must be Action objects"
-                )
+                raise ValueError("All elements in the list must be Action objects")
             actions = action
         else:
             raise TypeError("Action must be a str, Action, or list of Actions")
@@ -501,14 +469,10 @@ class SingleStepEnv:
         # Validate indices
         for a in actions:
             if not isinstance(a.index, int):
-                raise ValueError(
-                    f"Action index must be an integer, got {a.index}"
-                )
+                raise ValueError(f"Action index must be an integer, got {a.index}")
             if self.current_batch_size == 1:
                 if a.index != 0:
-                    raise ValueError(
-                        "For batch_size=1, Action index must be 0"
-                    )
+                    raise ValueError("For batch_size=1, Action index must be 0")
 
         indices = [a.index for a in actions]
         if len(set(indices)) != len(indices):

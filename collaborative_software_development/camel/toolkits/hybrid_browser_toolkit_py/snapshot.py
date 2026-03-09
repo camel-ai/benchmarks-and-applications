@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
@@ -65,7 +65,7 @@ class PageSnapshot:
 
             # ensure DOM stability
             await self.page.wait_for_load_state(
-                'domcontentloaded', timeout=self.dom_timeout
+                "domcontentloaded", timeout=self.dom_timeout
             )
 
             logger.debug("Capturing page snapshot …")
@@ -74,11 +74,8 @@ class PageSnapshot:
             )
 
             # Extract snapshot text from the unified analyzer result
-            if (
-                isinstance(snapshot_result, dict)
-                and 'snapshotText' in snapshot_result
-            ):
-                snapshot_text = snapshot_result['snapshotText']
+            if isinstance(snapshot_result, dict) and "snapshotText" in snapshot_result:
+                snapshot_text = snapshot_result["snapshotText"]
             else:
                 snapshot_text = snapshot_result
 
@@ -130,9 +127,7 @@ class PageSnapshot:
         # Load JS once and cache it at class level
         if PageSnapshot._snapshot_js_cache is None:
             js_path = Path(__file__).parent / "unified_analyzer.js"
-            PageSnapshot._snapshot_js_cache = js_path.read_text(
-                encoding="utf-8"
-            )
+            PageSnapshot._snapshot_js_cache = js_path.read_text(encoding="utf-8")
 
         js_code = PageSnapshot._snapshot_js_cache
 
@@ -146,10 +141,7 @@ class PageSnapshot:
                 # Typical error when navigation happens between calls
                 nav_err = "Execution context was destroyed"
 
-                if (
-                    nav_err in msg
-                    or "Most likely because of a navigation" in msg
-                ):
+                if nav_err in msg or "Most likely because of a navigation" in msg:
                     retries -= 1
                     logger.debug(
                         "Snapshot evaluate failed due to navigation; "
@@ -194,9 +186,9 @@ class PageSnapshot:
             difflib.unified_diff(
                 old.splitlines(False),
                 new.splitlines(False),
-                fromfile='prev',
-                tofile='curr',
-                lineterm='',
+                fromfile="prev",
+                tofile="curr",
+                lineterm="",
             )
         )
         if not diff:
@@ -208,7 +200,7 @@ class PageSnapshot:
         """Return sorted list of priorities present (1,2,3)."""
         priorities = set()
         for line in snapshot_yaml.splitlines():
-            if '[ref=' not in line:
+            if "[ref=" not in line:
                 continue
             lower_line = line.lower()
             if any(
@@ -224,7 +216,7 @@ class PageSnapshot:
                 )
             ):
                 priorities.add(1)
-            elif 'label' in lower_line:
+            elif "label" in lower_line:
                 priorities.add(2)
             else:
                 priorities.add(3)

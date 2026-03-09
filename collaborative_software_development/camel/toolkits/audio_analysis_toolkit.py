@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import uuid
 from typing import List, Optional
@@ -55,13 +55,13 @@ def download_file(url: str, cache_dir: str) -> str:
         # Try to get the file extension from the content type
         try:
             response = requests.head(url)
-            content_type = response.headers.get('Content-Type', '')
-            if 'audio/wav' in content_type:
-                file_ext = '.wav'
-            elif 'audio/mpeg' in content_type:
-                file_ext = '.mp3'
-            elif 'audio/ogg' in content_type:
-                file_ext = '.ogg'
+            content_type = response.headers.get("Content-Type", "")
+            if "audio/wav" in content_type:
+                file_ext = ".wav"
+            elif "audio/mpeg" in content_type:
+                file_ext = ".mp3"
+            elif "audio/ogg" in content_type:
+                file_ext = ".ogg"
         except Exception:
             pass
 
@@ -73,7 +73,7 @@ def download_file(url: str, cache_dir: str) -> str:
     response = requests.get(url, stream=True)
     response.raise_for_status()
 
-    with open(local_path, 'wb') as f:
+    with open(local_path, "wb") as f:
         for chunk in response.iter_content(chunk_size=8192):
             f.write(chunk)
 
@@ -110,7 +110,7 @@ class AudioAnalysisToolkit(BaseToolkit):
                     (default: :obj:`None`)
         """
         super().__init__(timeout=timeout)
-        self.cache_dir = 'tmp/'
+        self.cache_dir = "tmp/"
         if cache_dir:
             self.cache_dir = cache_dir
 
@@ -119,8 +119,7 @@ class AudioAnalysisToolkit(BaseToolkit):
         else:
             self.transcribe_model = OpenAIAudioModels()
             logger.warning(
-                "No audio transcription model provided. "
-                "Using OpenAIAudioModels."
+                "No audio transcription model provided. " "Using OpenAIAudioModels."
             )
 
         from camel.agents import ChatAgent
@@ -143,9 +142,7 @@ class AudioAnalysisToolkit(BaseToolkit):
         Returns:
             str: The transcribed text.
         """
-        logger.debug(
-            f"Calling transcribe_audio method for audio file `{audio_path}`."
-        )
+        logger.debug(f"Calling transcribe_audio method for audio file `{audio_path}`.")
 
         try:
             audio_transcript = self.transcribe_model.speech_to_text(audio_path)
@@ -189,7 +186,7 @@ class AudioAnalysisToolkit(BaseToolkit):
         # Try direct audio question answering first
         try:
             # Check if the transcribe_model supports audio_question_answering
-            if hasattr(self.transcribe_model, 'audio_question_answering'):
+            if hasattr(self.transcribe_model, "audio_question_answering"):
                 logger.debug("Using direct audio question answering")
                 response = self.transcribe_model.audio_question_answering(
                     local_audio_path, question
@@ -208,7 +205,7 @@ class AudioAnalysisToolkit(BaseToolkit):
             <speech_transcription_result>{transcript}</
             speech_transcription_result>
 
-            Please answer the following question based on the speech 
+            Please answer the following question based on the speech
             transcription result above:
             <question>{question}</question>
             """

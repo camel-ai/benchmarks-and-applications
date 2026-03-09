@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 from typing import Any, Callable, Dict, List, Literal, Optional, Tuple, Union
@@ -39,9 +39,7 @@ class NetworkXToolkit(BaseToolkit):
     def __init__(
         self,
         timeout: Optional[float] = None,
-        graph_type: Literal[
-            'graph', 'digraph', 'multigraph', 'multidigraph'
-        ] = 'graph',
+        graph_type: Literal["graph", "digraph", "multigraph", "multidigraph"] = "graph",
     ):
         r"""Initializes the NetworkX graph client.
 
@@ -61,10 +59,10 @@ class NetworkXToolkit(BaseToolkit):
         super().__init__(timeout=timeout)
         nx = self._get_nx()
         graph_types = {
-            'graph': nx.Graph,
-            'digraph': nx.DiGraph,
-            'multigraph': nx.MultiGraph,
-            'multidigraph': nx.MultiDiGraph,
+            "graph": nx.Graph,
+            "digraph": nx.DiGraph,
+            "multigraph": nx.MultiGraph,
+            "multidigraph": nx.MultiDiGraph,
         }
         graph_class = graph_types.get(graph_type.lower())
         if graph_class is None:
@@ -94,9 +92,7 @@ class NetworkXToolkit(BaseToolkit):
             target (str): Target node ID.
             attributes (dict): Additional edge attributes.
         """
-        logger.info(
-            f"Adding edge: {source} -> {target}, attributes: {attributes}"
-        )
+        logger.info(f"Adding edge: {source} -> {target}, attributes: {attributes}")
         self.graph.add_edge(source, target, **attributes)
 
     def get_nodes(self) -> List[str]:
@@ -122,7 +118,7 @@ class NetworkXToolkit(BaseToolkit):
         source: str,
         target: str,
         weight: Optional[Union[str, Callable]] = None,
-        method: Literal['dijkstra', 'bellman-ford'] = 'dijkstra',
+        method: Literal["dijkstra", "bellman-ford"] = "dijkstra",
     ) -> List[str]:
         r"""Finds the shortest path between two nodes.
 

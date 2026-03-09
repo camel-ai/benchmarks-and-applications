@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from datetime import datetime
 from typing import List, Literal, Optional, Tuple, Union
@@ -20,9 +20,7 @@ from camel.toolkits.base import BaseToolkit
 from camel.utils import MCPServer, api_keys_required
 
 
-def _process_response(
-    response, return_type: str
-) -> Union[str, dict, Tuple[str, dict]]:
+def _process_response(response, return_type: str) -> Union[str, dict, Tuple[str, dict]]:
     r"""Process the response based on the specified return type.
 
     This helper method processes the API response and returns the content
@@ -56,9 +54,7 @@ def _process_response(
         raise ValueError(f"Invalid return_type: {return_type}")
 
 
-@api_keys_required(
-    [(None, "ASKNEWS_CLIENT_ID"), (None, "ASKNEWS_CLIENT_SECRET")]
-)
+@api_keys_required([(None, "ASKNEWS_CLIENT_ID"), (None, "ASKNEWS_CLIENT_SECRET")])
 @MCPServer()
 class AskNewsToolkit(BaseToolkit):
     r"""A class representing a toolkit for interacting with the AskNews API.
@@ -125,19 +121,19 @@ class AskNewsToolkit(BaseToolkit):
         query: str,
         categories: List[
             Literal[
-                'Politics',
-                'Economy',
-                'Finance',
-                'Science',
-                'Technology',
-                'Sports',
-                'Climate',
-                'Environment',
-                'Culture',
-                'Entertainment',
-                'Business',
-                'Health',
-                'International',
+                "Politics",
+                "Economy",
+                "Finance",
+                "Science",
+                "Technology",
+                "Sports",
+                "Climate",
+                "Environment",
+                "Culture",
+                "Entertainment",
+                "Business",
+                "Health",
+                "International",
             ]
         ],
         reddit: int = 3,
@@ -212,9 +208,7 @@ class AskNewsToolkit(BaseToolkit):
                 error message if the process fails.
         """
         try:
-            response = self.asknews_client.chat.live_web_search(
-                queries=queries
-            )
+            response = self.asknews_client.chat.live_web_search(queries=queries)
 
             return _process_response(response, return_type)
 
@@ -258,32 +252,32 @@ class AskNewsToolkit(BaseToolkit):
     def query_finance(
         self,
         asset: Literal[
-            'bitcoin',
-            'ethereum',
-            'cardano',
-            'uniswap',
-            'ripple',
-            'solana',
-            'polkadot',
-            'polygon',
-            'chainlink',
-            'tether',
-            'dogecoin',
-            'monero',
-            'tron',
-            'binance',
-            'aave',
-            'tesla',
-            'microsoft',
-            'amazon',
+            "bitcoin",
+            "ethereum",
+            "cardano",
+            "uniswap",
+            "ripple",
+            "solana",
+            "polkadot",
+            "polygon",
+            "chainlink",
+            "tether",
+            "dogecoin",
+            "monero",
+            "tron",
+            "binance",
+            "aave",
+            "tesla",
+            "microsoft",
+            "amazon",
         ],
         metric: Literal[
-            'news_positive',
-            'news_negative',
-            'news_total',
-            'news_positive_weighted',
-            'news_negative_weighted',
-            'news_total_weighted',
+            "news_positive",
+            "news_negative",
+            "news_total",
+            "news_positive_weighted",
+            "news_negative_weighted",
+            "news_total_weighted",
         ] = "news_positive",
         return_type: Literal["list", "string"] = "string",
         date_from: Optional[datetime] = None,
@@ -419,19 +413,19 @@ class AsyncAskNewsToolkit(BaseToolkit):
         query: str,
         categories: List[
             Literal[
-                'Politics',
-                'Economy',
-                'Finance',
-                'Science',
-                'Technology',
-                'Sports',
-                'Climate',
-                'Environment',
-                'Culture',
-                'Entertainment',
-                'Business',
-                'Health',
-                'International',
+                "Politics",
+                "Economy",
+                "Finance",
+                "Science",
+                "Technology",
+                "Sports",
+                "Climate",
+                "Environment",
+                "Culture",
+                "Entertainment",
+                "Business",
+                "Health",
+                "International",
             ]
         ],
         reddit: int = 3,
@@ -507,9 +501,7 @@ class AsyncAskNewsToolkit(BaseToolkit):
                 error message if the process fails.
         """
         try:
-            response = await self.asknews_client.chat.live_web_search(
-                queries=queries
-            )
+            response = await self.asknews_client.chat.live_web_search(queries=queries)
 
             return _process_response(response, return_type)
 
@@ -553,32 +545,32 @@ class AsyncAskNewsToolkit(BaseToolkit):
     async def query_finance(
         self,
         asset: Literal[
-            'bitcoin',
-            'ethereum',
-            'cardano',
-            'uniswap',
-            'ripple',
-            'solana',
-            'polkadot',
-            'polygon',
-            'chainlink',
-            'tether',
-            'dogecoin',
-            'monero',
-            'tron',
-            'binance',
-            'aave',
-            'tesla',
-            'microsoft',
-            'amazon',
+            "bitcoin",
+            "ethereum",
+            "cardano",
+            "uniswap",
+            "ripple",
+            "solana",
+            "polkadot",
+            "polygon",
+            "chainlink",
+            "tether",
+            "dogecoin",
+            "monero",
+            "tron",
+            "binance",
+            "aave",
+            "tesla",
+            "microsoft",
+            "amazon",
         ],
         metric: Literal[
-            'news_positive',
-            'news_negative',
-            'news_total',
-            'news_positive_weighted',
-            'news_negative_weighted',
-            'news_total_weighted',
+            "news_positive",
+            "news_negative",
+            "news_total",
+            "news_positive_weighted",
+            "news_negative_weighted",
+            "news_total_weighted",
         ] = "news_positive",
         return_type: Literal["list", "string"] = "string",
         date_from: Optional[datetime] = None,

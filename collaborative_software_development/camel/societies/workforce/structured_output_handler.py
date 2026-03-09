@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import json
 import re
 from typing import Any, ClassVar, Dict, List, Optional, Type, Union
@@ -42,20 +42,20 @@ class StructuredOutputHandler:
     # Common JSON extraction patterns
     JSON_PATTERNS: ClassVar[List[str]] = [
         # Pattern 1: Standard JSON block
-        r'```json\s*\n(.*?)\n```',
+        r"```json\s*\n(.*?)\n```",
         # Pattern 2: JSON without code block
-        r'(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})',
+        r"(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})",
         # Pattern 3: JSON with potential nested objects
-        r'(\{(?:[^{}]|(?:\{[^{}]*\}))*\})',
+        r"(\{(?:[^{}]|(?:\{[^{}]*\}))*\})",
     ]
 
     # Schema-specific patterns for more targeted extraction
     SCHEMA_PATTERNS: ClassVar[Dict[str, List[str]]] = {
-        'TaskAssignResult': [
+        "TaskAssignResult": [
             r'"assignments"\s*:\s*\[(.*?)\]',
-            r'assignments.*?:\s*\[(.*?)\]',
+            r"assignments.*?:\s*\[(.*?)\]",
         ],
-        'WorkerConf': [
+        "WorkerConf": [
             (
                 r'"role"\s*:\s*"([^"]+)".*?"sys_msg"\s*:\s*"([^"]+)".*?'
                 r'"description"\s*:\s*"([^"]+)"'
@@ -65,7 +65,7 @@ class StructuredOutputHandler:
                 r'description.*?:\s*"([^"]+)"'
             ),
         ],
-        'RecoveryDecision': [
+        "RecoveryDecision": [
             r'"strategy"\s*:\s*"([^"]+)".*?"reasoning"\s*:\s*"([^"]+)"',
             r'strategy.*?:\s*"([^"]+)".*?reasoning.*?:\s*"([^"]+)"',
         ],
@@ -95,14 +95,14 @@ class StructuredOutputHandler:
         # Get schema information
         schema_name = schema.__name__
         schema_json = schema.model_json_schema()
-        required_fields = schema_json.get('required', [])
-        properties = schema_json.get('properties', {})
+        required_fields = schema_json.get("required", [])
+        properties = schema_json.get("properties", {})
 
         # Build field descriptions
         field_descriptions = []
         for field_name, field_info in properties.items():
-            description = field_info.get('description', 'No description')
-            field_type = field_info.get('type', 'unknown')
+            description = field_info.get("description", "No description")
+            field_type = field_info.get("type", "unknown")
             required = field_name in required_fields
             field_descriptions.append(
                 f"- {field_name} ({field_type}{'*' if required else ''}): "
@@ -144,9 +144,9 @@ Fields marked with * are required and must be present in your response.
 
         # Add critical reminder
         structured_section += """
-**CRITICAL**: Your response must contain ONLY the JSON object within the code 
+**CRITICAL**: Your response must contain ONLY the JSON object within the code
 block.
-Do not include any explanatory text, comments, or content outside the JSON 
+Do not include any explanatory text, comments, or content outside the JSON
 structure.
 Ensure the JSON is valid and properly formatted.
 """
@@ -181,8 +181,8 @@ Ensure the JSON is valid and properly formatted.
                     # Clean up the match
                     json_str = match.strip()
                     # Remove any trailing commas
-                    json_str = re.sub(r',\s*}', '}', json_str)
-                    json_str = re.sub(r',\s*]', ']', json_str)
+                    json_str = re.sub(r",\s*}", "}", json_str)
+                    json_str = re.sub(r",\s*]", "]", json_str)
 
                     data = json.loads(json_str)
                     if isinstance(data, dict):
@@ -199,13 +199,8 @@ Ensure the JSON is valid and properly formatted.
             pass
 
         # Try schema-specific patterns if schema is provided
-        if (
-            schema
-            and schema.__name__ in StructuredOutputHandler.SCHEMA_PATTERNS
-        ):
-            return StructuredOutputHandler._extract_with_schema_patterns(
-                text, schema
-            )
+        if schema and schema.__name__ in StructuredOutputHandler.SCHEMA_PATTERNS:
+            return StructuredOutputHandler._extract_with_schema_patterns(text, schema)
 
         return None
 
@@ -226,20 +221,20 @@ Ensure the JSON is valid and properly formatted.
         schema_name = schema.__name__
         patterns = StructuredOutputHandler.SCHEMA_PATTERNS.get(schema_name, [])
 
-        if schema_name == 'WorkerConf':
+        if schema_name == "WorkerConf":
             for pattern in patterns:
                 match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
                 if match:
                     try:
                         return {
-                            'role': match.group(1),
-                            'sys_msg': match.group(2),
-                            'description': match.group(3),
+                            "role": match.group(1),
+                            "sys_msg": match.group(2),
+                            "description": match.group(3),
                         }
                     except (IndexError, AttributeError):
                         continue
 
-        elif schema_name == 'RecoveryDecision':
+        elif schema_name == "RecoveryDecision":
             for pattern in patterns:
                 match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
                 if match:
@@ -253,12 +248,10 @@ Ensure the JSON is valid and properly formatted.
                             re.IGNORECASE,
                         )
                         return {
-                            'strategy': strategy,
-                            'reasoning': reasoning,
-                            'modified_task_content': (
-                                content_match.group(1)
-                                if content_match
-                                else None
+                            "strategy": strategy,
+                            "reasoning": reasoning,
+                            "modified_task_content": (
+                                content_match.group(1) if content_match else None
                             ),
                         }
                     except (IndexError, AttributeError):
@@ -285,9 +278,7 @@ Ensure the JSON is valid and properly formatted.
                 or fallback dictionary.
         """
         # Try to extract JSON
-        extracted_data = StructuredOutputHandler.extract_json(
-            response_text, schema
-        )
+        extracted_data = StructuredOutputHandler.extract_json(response_text, schema)
 
         if extracted_data:
             try:
@@ -325,9 +316,7 @@ Ensure the JSON is valid and properly formatted.
             logger.warning(f"Creating default {schema.__name__} instance.")
             return StructuredOutputHandler._create_default_instance(schema)
         except Exception:
-            logger.error(
-                f"Failed to create default instance for {schema.__name__}"
-            )
+            logger.error(f"Failed to create default instance for {schema.__name__}")
             return {}
 
     @staticmethod
@@ -347,44 +336,44 @@ Ensure the JSON is valid and properly formatted.
         fixed_data = data.copy()
         schema_name = schema.__name__
 
-        if schema_name == 'TaskAssignResult':
+        if schema_name == "TaskAssignResult":
             # Ensure assignments is a list
-            if 'assignments' not in fixed_data:
-                fixed_data['assignments'] = []
-            elif not isinstance(fixed_data['assignments'], list):
-                fixed_data['assignments'] = [fixed_data['assignments']]
+            if "assignments" not in fixed_data:
+                fixed_data["assignments"] = []
+            elif not isinstance(fixed_data["assignments"], list):
+                fixed_data["assignments"] = [fixed_data["assignments"]]
 
             # Fix each assignment
-            for _i, assignment in enumerate(fixed_data['assignments']):
+            for _i, assignment in enumerate(fixed_data["assignments"]):
                 if isinstance(assignment, dict):
                     # Ensure dependencies is a list
-                    if 'dependencies' not in assignment:
-                        assignment['dependencies'] = []
-                    elif isinstance(assignment['dependencies'], str):
+                    if "dependencies" not in assignment:
+                        assignment["dependencies"] = []
+                    elif isinstance(assignment["dependencies"], str):
                         # Handle comma-separated string
-                        deps = assignment['dependencies'].strip()
+                        deps = assignment["dependencies"].strip()
                         if deps:
-                            assignment['dependencies'] = [
-                                d.strip() for d in deps.split(',')
+                            assignment["dependencies"] = [
+                                d.strip() for d in deps.split(",")
                             ]
                         else:
-                            assignment['dependencies'] = []
+                            assignment["dependencies"] = []
 
-        elif schema_name == 'RecoveryDecision':
+        elif schema_name == "RecoveryDecision":
             # Ensure strategy is valid
-            if 'strategy' in fixed_data:
-                strategy = fixed_data['strategy'].lower()
+            if "strategy" in fixed_data:
+                strategy = fixed_data["strategy"].lower()
                 valid_strategies = [
-                    'retry',
-                    'replan',
-                    'decompose',
-                    'create_worker',
+                    "retry",
+                    "replan",
+                    "decompose",
+                    "create_worker",
                 ]
                 if strategy not in valid_strategies:
                     # Try to match partial
                     for valid in valid_strategies:
                         if valid.startswith(strategy) or strategy in valid:
-                            fixed_data['strategy'] = valid
+                            fixed_data["strategy"] = valid
                             break
 
         return fixed_data
@@ -402,15 +391,15 @@ Ensure the JSON is valid and properly formatted.
         """
         schema_name = schema.__name__
 
-        if schema_name == 'TaskAssignResult':
+        if schema_name == "TaskAssignResult":
             return TaskAssignResult(assignments=[])
-        elif schema_name == 'WorkerConf':
+        elif schema_name == "WorkerConf":
             return WorkerConf(
                 role="General Assistant",
                 sys_msg="You are a helpful assistant.",
                 description="A general-purpose worker",
             )
-        elif schema_name == 'RecoveryDecision':
+        elif schema_name == "RecoveryDecision":
             return RecoveryDecision(
                 strategy=RecoveryStrategy.RETRY,
                 reasoning="Unable to parse response, defaulting to retry",
@@ -465,15 +454,15 @@ Ensure the JSON is valid and properly formatted.
         """
         schema_name = schema.__name__
 
-        if schema_name == 'TaskAssignResult':
+        if schema_name == "TaskAssignResult":
             # Return empty assignments
             return TaskAssignResult(assignments=[])
 
-        elif schema_name == 'WorkerConf':
+        elif schema_name == "WorkerConf":
             # Create a generic worker config
             task_content = ""
-            if context and 'task_content' in context:
-                task_content = context['task_content'][:50]
+            if context and "task_content" in context:
+                task_content = context["task_content"][:50]
 
             return WorkerConf(
                 role="General Assistant",
@@ -482,7 +471,7 @@ Ensure the JSON is valid and properly formatted.
                 description=f"Fallback worker for task: {task_content}...",
             )
 
-        elif schema_name == 'RecoveryDecision':
+        elif schema_name == "RecoveryDecision":
             # Default to retry strategy
             return RecoveryDecision(
                 strategy=RecoveryStrategy.RETRY,

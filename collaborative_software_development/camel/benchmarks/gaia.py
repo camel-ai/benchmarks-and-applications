@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 import logging
@@ -233,31 +233,28 @@ class GAIABenchmark(BaseBenchmark):
             if isinstance(level, int)
             else level
         )
-        if not all(
-            isinstance(level, int) and level in [1, 2, 3] for level in levels
-        ):
+        if not all(isinstance(level, int) and level in [1, 2, 3] for level in levels):
             raise ValueError(
-                f"Invalid value for `level`: {level}, expected 1, 2, 3 "
-                "or 'all'."
+                f"Invalid value for `level`: {level}, expected 1, 2, 3 " "or 'all'."
             )
 
         logger.info(f"Running benchmark on {on} set at levels {levels}.")
-        datas = [data for data in self._data[on] if data["Level"] in levels]
+        data_items = [data for data in self._data[on] if data["Level"] in levels]
 
         # Shuffle and subset data if necessary
         if randomize:
-            random.shuffle(datas)
+            random.shuffle(data_items)
         if subset:
-            datas = datas[:subset]
+            data_items = data_items[:subset]
 
-        logger.info(f"Number of tasks: {len(datas)}")
+        logger.info(f"Number of tasks: {len(data_items)}")
 
         # Initialize results storage
         self._results = []
 
         # Process tasks
         with open(self.save_to, "w") as f:
-            for task in tqdm(datas, desc="Running"):
+            for task in tqdm(data_items, desc="Running"):
                 if not self._prepare_task(task):
                     continue
 
@@ -276,9 +273,7 @@ class GAIABenchmark(BaseBenchmark):
         if task["file_name"]:
             file_path = Path(task["file_name"])
             if not file_path.exists():
-                logger.info(
-                    f"Skipping task because file not found: {file_path}"
-                )
+                logger.info(f"Skipping task because file not found: {file_path}")
                 return False
             if file_path.suffix in [".pdf", ".docx", ".doc", ".txt"]:
                 if not self.retriever.reset(task_id=task["task_id"]):
@@ -287,8 +282,7 @@ class GAIABenchmark(BaseBenchmark):
                     query=task["Question"], contents=[task["file_name"]]
                 )
                 retrieved_content = [
-                    item["text"]
-                    for item in retrieved_info.get("Retrieved Context", [])
+                    item["text"] for item in retrieved_info.get("Retrieved Context", [])
                 ]
                 if retrieved_content:
                     task["Question"] += "\n" + "\n".join(retrieved_content)
@@ -332,9 +326,7 @@ class GAIABenchmark(BaseBenchmark):
             "history": agent.memory.get_context(),
         }
         self._results.append(result_data)
-        file_obj.write(
-            json.dumps(result_data, indent=2) + "\n", ensure_ascii=False
-        )
+        file_obj.write(json.dumps(result_data, indent=2) + "\n", ensure_ascii=False)
         file_obj.flush()
 
     def _handle_error(
@@ -353,9 +345,7 @@ class GAIABenchmark(BaseBenchmark):
             "score": 0,
         }
         self._results.append(error_data)
-        file_obj.write(
-            json.dumps(error_data, indent=2) + "\n", ensure_ascii=False
-        )
+        file_obj.write(json.dumps(error_data, indent=2) + "\n", ensure_ascii=False)
         file_obj.flush()
 
     def _generate_summary(self) -> Dict[str, Any]:
@@ -392,9 +382,7 @@ class GAIABenchmark(BaseBenchmark):
             return normalized_answer == float(ground_truth)
 
         elif any(char in ground_truth for char in [",", ";"]):
-            logger.info(
-                f"Evaluating {model_answer} as a comma separated list."
-            )
+            logger.info(f"Evaluating {model_answer} as a comma separated list.")
             gt_elems = self.split_string(ground_truth)
             ma_elems = self.split_string(model_answer)
 
@@ -427,14 +415,10 @@ class GAIABenchmark(BaseBenchmark):
         try:
             return float(number_str)
         except ValueError:
-            logger.error(
-                f"String {number_str} cannot be normalized to number str."
-            )
+            logger.error(f"String {number_str} cannot be normalized to number str.")
             return float("inf")
 
-    def split_string(
-        self, s: str, char_list: Optional[List[str]] = None
-    ) -> list[str]:
+    def split_string(self, s: str, char_list: Optional[List[str]] = None) -> list[str]:
         r"""Split a string based on a list of characters.
 
         Args:

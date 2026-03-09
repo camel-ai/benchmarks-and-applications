@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Type, Union
 
@@ -81,7 +81,7 @@ class RekaModel(BaseModelBackend):
             ("api_key", "REKA_API_KEY"),
         ]
     )
-    @dependencies_required('reka')
+    @dependencies_required("reka")
     def __init__(
         self,
         model_type: Union[ModelType, str],
@@ -122,7 +122,7 @@ class RekaModel(BaseModelBackend):
         )
 
     def _convert_reka_to_openai_response(
-        self, response: 'ChatResponse'
+        self, response: "ChatResponse"
     ) -> ChatCompletion:
         r"""Converts a Reka `ChatResponse` to an OpenAI-style `ChatCompletion`
         response.
@@ -179,9 +179,7 @@ class RekaModel(BaseModelBackend):
             if role == "user":
                 reka_messages.append(ChatMessage(role="user", content=content))
             elif role == "assistant":
-                reka_messages.append(
-                    ChatMessage(role="assistant", content=content)
-                )
+                reka_messages.append(ChatMessage(role="assistant", content=content))
             elif role == "system":
                 reka_messages.append(ChatMessage(role="user", content=content))
 
@@ -210,9 +208,7 @@ class RekaModel(BaseModelBackend):
                 tokenization style.
         """
         if not self._token_counter:
-            self._token_counter = OpenAITokenCounter(
-                model=ModelType.GPT_4O_MINI
-            )
+            self._token_counter = OpenAITokenCounter(model=ModelType.GPT_4O_MINI)
         return self._token_counter
 
     @observe(as_type="generation")
@@ -362,4 +358,4 @@ class RekaModel(BaseModelBackend):
         Returns:
             bool: Whether the model is in stream mode.
         """
-        return self.model_config_dict.get('stream', False)
+        return self.model_config_dict.get("stream", False)

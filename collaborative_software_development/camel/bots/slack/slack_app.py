@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import logging
 import os
 from typing import TYPE_CHECKING, Any, Dict, Optional
@@ -57,7 +57,7 @@ class SlackApp:
             store for handling OAuth installations.
     """
 
-    @dependencies_required('slack_bolt')
+    @dependencies_required("slack_bolt")
     def __init__(
         self,
         token: Optional[str] = None,
@@ -94,9 +94,7 @@ class SlackApp:
         self.signing_secret: Optional[str] = signing_secret or os.getenv(
             "SLACK_SIGNING_SECRET"
         )
-        self.client_id: Optional[str] = client_id or os.getenv(
-            "SLACK_CLIENT_ID"
-        )
+        self.client_id: Optional[str] = client_id or os.getenv("SLACK_CLIENT_ID")
         self.client_secret: Optional[str] = client_secret or os.getenv(
             "SLACK_CLIENT_SECRET"
         )
@@ -163,9 +161,7 @@ class SlackApp:
         """
         self._app.start(port=port, path=path, host=host)
 
-    async def handle_request(
-        self, request: requests.Request
-    ) -> responses.Response:
+    async def handle_request(self, request: requests.Request) -> responses.Response:
         r"""Handles incoming requests from Slack through the request handler.
 
         Args:
@@ -237,9 +233,7 @@ class SlackApp:
 
         logger.info(f"Received message: {event_profile.text}")
 
-    def mention_me(
-        self, context: "AsyncBoltContext", body: SlackEventBody
-    ) -> bool:
+    def mention_me(self, context: "AsyncBoltContext", body: SlackEventBody) -> bool:
         r"""Check if the bot is mentioned in the message.
 
         Args:

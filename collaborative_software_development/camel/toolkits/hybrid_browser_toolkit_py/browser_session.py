@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 import asyncio
@@ -116,9 +116,7 @@ class HybridBrowserSession:
 
         # Ensure session_id is never None for the key
         session_id = (
-            instance._session_id
-            if instance._session_id is not None
-            else "default"
+            instance._session_id if instance._session_id is not None else "default"
         )
         session_key = (loop_id, session_id)
 
@@ -127,16 +125,13 @@ class HybridBrowserSession:
             if session_key in cls._instances:
                 existing_instance = cls._instances[session_key]
                 logger.debug(
-                    f"Reusing existing browser session for session_id: "
-                    f"{session_id}"
+                    f"Reusing existing browser session for session_id: " f"{session_id}"
                 )
                 return existing_instance
 
             # Register this new instance
             cls._instances[session_key] = instance
-            logger.debug(
-                f"Created new browser session for session_id: {session_id}"
-            )
+            logger.debug(f"Created new browser session for session_id: {session_id}")
             return instance
 
     def __init__(
@@ -217,17 +212,13 @@ class HybridBrowserSession:
         )
 
         try:
-            with open(
-                script_path, "r", encoding='utf-8', errors='replace'
-            ) as f:
+            with open(script_path, "r", encoding="utf-8", errors="replace") as f:
                 script_content = f.read()
 
             if not script_content.strip():
                 raise ValueError(f"Stealth script is empty: {script_path}")
 
-            logger.debug(
-                f"Loaded stealth script ({len(script_content)} chars)"
-            )
+            logger.debug(f"Loaded stealth script ({len(script_content)} chars)")
             return script_content
         except FileNotFoundError:
             logger.error(f"Stealth script not found: {script_path}")
@@ -265,9 +256,7 @@ class HybridBrowserSession:
                 await new_page.add_init_script(self._stealth_script)
                 logger.debug("Applied stealth script to new tab")
             except Exception as e:
-                logger.warning(
-                    f"Failed to apply stealth script to new tab: {e}"
-                )
+                logger.warning(f"Failed to apply stealth script to new tab: {e}")
 
         # Store in pages dictionary
         await self._register_new_page(tab_id, new_page)
@@ -276,13 +265,11 @@ class HybridBrowserSession:
         if url:
             try:
                 await new_page.goto(url, timeout=self._navigation_timeout)
-                await new_page.wait_for_load_state('domcontentloaded')
+                await new_page.wait_for_load_state("domcontentloaded")
             except Exception as e:
                 logger.warning(f"Failed to navigate new tab to {url}: {e}")
 
-        logger.info(
-            f"Created new tab {tab_id}, total tabs: {len(self._pages)}"
-        )
+        logger.info(f"Created new tab {tab_id}, total tabs: {len(self._pages)}")
         return tab_id
 
     async def _register_new_page(self, tab_id: str, new_page: "Page") -> None:
@@ -417,9 +404,7 @@ class HybridBrowserSession:
                     self.executor = None
                     self.snapshot = None
 
-            logger.info(
-                f"Closed tab {tab_id}, remaining tabs: {len(self._pages)}"
-            )
+            logger.info(f"Closed tab {tab_id}, remaining tabs: {len(self._pages)}")
             return True
 
         except Exception as e:
@@ -515,16 +500,14 @@ class HybridBrowserSession:
         context_options: Dict[str, Any] = {}
         if self._stealth and self._stealth_config:
             # Use preloaded stealth configuration
-            launch_options['args'] = self._stealth_config['launch_args']
-            context_options.update(self._stealth_config['context_options'])
+            launch_options["args"] = self._stealth_config["launch_args"]
+            context_options.update(self._stealth_config["context_options"])
 
         if self._user_data_dir:
-            context = (
-                await self._playwright.chromium.launch_persistent_context(
-                    user_data_dir=self._user_data_dir,
-                    **launch_options,
-                    **context_options,
-                )
+            context = await self._playwright.chromium.launch_persistent_context(
+                user_data_dir=self._user_data_dir,
+                **launch_options,
+                **context_options,
             )
             self._context = context
             # Get the first (default) page
@@ -545,9 +528,7 @@ class HybridBrowserSession:
                 await self._register_new_page(initial_tab_id, self._page)
                 self._current_tab_id = initial_tab_id
         else:
-            self._browser = await self._playwright.chromium.launch(
-                **launch_options
-            )
+            self._browser = await self._playwright.chromium.launch(**launch_options)
             self._context = await self._browser.new_context(**context_options)
             self._page = await self._context.new_page()
 
@@ -600,9 +581,7 @@ class HybridBrowserSession:
                     loop_id = f"sync_{threading.current_thread().ident}"
 
                 session_id = (
-                    self._session_id
-                    if self._session_id is not None
-                    else "default"
+                    self._session_id if self._session_id is not None else "default"
                 )
                 session_key = (loop_id, session_id)
 
@@ -612,9 +591,7 @@ class HybridBrowserSession:
                         and self._instances[session_key] is self
                     ):
                         del self._instances[session_key]
-                        logger.debug(
-                            f"Removed session {session_id} from registry"
-                        )
+                        logger.debug(f"Removed session {session_id} from registry")
 
             except Exception as registry_error:
                 logger.warning(f"Error cleaning up registry: {registry_error}")
@@ -711,9 +688,7 @@ class HybridBrowserSession:
                 await instance._close_session()
                 logger.debug(f"Closed session: {instance._session_id}")
             except Exception as e:
-                logger.error(
-                    f"Error closing session {instance._session_id}: {e}"
-                )
+                logger.error(f"Error closing session {instance._session_id}: {e}")
 
         logger.debug("All browser sessions closed and registry cleared")
 
@@ -731,12 +706,12 @@ class HybridBrowserSession:
         page = await self.get_page()
 
         await page.goto(url, timeout=self._navigation_timeout)
-        await page.wait_for_load_state('domcontentloaded')
+        await page.wait_for_load_state("domcontentloaded")
 
         # Try to wait for network idle
         try:
             await page.wait_for_load_state(
-                'networkidle', timeout=self._network_idle_timeout
+                "networkidle", timeout=self._network_idle_timeout
             )
         except Exception:
             logger.debug("Network idle timeout - continuing anyway")

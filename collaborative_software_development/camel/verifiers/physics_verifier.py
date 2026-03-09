@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import asyncio
 import math
@@ -35,13 +35,13 @@ class UnitParser:
 
         # Base unit dictionary
         extra_allowed_units = {
-            'hrs': units.hour,
-            'min': units.minute,
-            'Joule': units.joule,
-            'Joules': units.joule,
-            'circ': units.degree,
+            "hrs": units.hour,
+            "min": units.minute,
+            "Joule": units.joule,
+            "Joules": units.joule,
+            "circ": units.degree,
             "Omega": units.ohm,
-            '%': units.Unit('percent'),
+            "%": units.Unit("percent"),
         }
 
         self.allowed_units = self._load_sympy_units()
@@ -76,18 +76,12 @@ class UnitParser:
         prefixed_units = {}
         for prefix, prefix_obj in PREFIXES.items():
             for unit_name, base_unit in self.allowed_units.copy().items():
-                prefixed_unit_name = (
-                    f"{prefix}{unit_name}"  # Example: "MJ", "kN"
-                )
-                prefixed_units[prefixed_unit_name] = (
-                    prefix_obj.scale_factor * base_unit
-                )
+                prefixed_unit_name = f"{prefix}{unit_name}"  # Example: "MJ", "kN"
+                prefixed_units[prefixed_unit_name] = prefix_obj.scale_factor * base_unit
 
         # Add only new prefixed units that don't conflict with existing ones
         prefixed_units = {
-            k: v
-            for k, v in prefixed_units.items()
-            if k not in self.allowed_units
+            k: v for k, v in prefixed_units.items() if k not in self.allowed_units
         }
         self.allowed_units.update(prefixed_units)
 
@@ -144,9 +138,9 @@ class UnitParser:
 
         # Clean the LaTeX string
         unit_str = unit_str.strip().lstrip("$").rstrip("$").lstrip("^")
-        unit_str = re.sub(r'\\mathrm\{([^}]*)\}', r'{\\\1}', unit_str)
-        unit_str = re.sub(r'\\text\{(.*?)\}', r'\1', unit_str)
-        unit_str = unit_str.replace('~', '')
+        unit_str = re.sub(r"\\mathrm\{([^}]*)\}", r"{\\\1}", unit_str)
+        unit_str = re.sub(r"\\text\{(.*?)\}", r"\1", unit_str)
+        unit_str = unit_str.replace("~", "")
 
         try:
             expr = parse_latex(unit_str)
@@ -212,7 +206,7 @@ class UnitParser:
         for unicode_char, normal_char in superscript_map.items():
             unit_str = unit_str.replace(unicode_char, "**" + normal_char)
 
-        unit_str = unit_str.replace('^', '**').strip()
+        unit_str = unit_str.replace("^", "**").strip()
         return unit_str
 
     @staticmethod
@@ -231,7 +225,7 @@ class UnitParser:
         if isinstance(unit_str, str):
             unit_str = unit_str.strip().lower()
 
-            if unit_str in ['none', '', 'dimensionless', 'unitless']:
+            if unit_str in ["none", "", "dimensionless", "unitless"]:
                 return True
 
         return False
@@ -262,7 +256,7 @@ class UnitParser:
                 numeric_terms.append(term)
             elif isinstance(term, sp.Symbol):
                 unit_terms.append(term)
-            elif hasattr(term, 'is_commutative') and term.is_commutative:
+            elif hasattr(term, "is_commutative") and term.is_commutative:
                 # For other expressions like powers
                 unit_terms.append(term)
             else:
@@ -289,9 +283,7 @@ class UnitParser:
 
         factors = sp.Mul.make_args(unit_expr)
         base_units = [
-            factor.base
-            if hasattr(factor, 'is_Pow') and factor.is_Pow
-            else factor
+            factor.base if hasattr(factor, "is_Pow") and factor.is_Pow else factor
             for factor in factors
         ]
         return base_units
@@ -316,16 +308,14 @@ class PhysicsSolutionComparator:
     ) -> None:
         self.solution: str = solution
         self.reference_answer: str = reference_answer
-        self.tolerance = (
-            float(float_tolerance) if float_tolerance is not None else 1e-2
-        )
+        self.tolerance = float(float_tolerance) if float_tolerance is not None else 1e-2
         self.unit_parser: UnitParser = UnitParser()
 
         # Initialize fields that will be set in _get_value_unit_pairs
         self.gt_value: Any = None
-        self.gt_unit: str = ''
+        self.gt_unit: str = ""
         self.sol_value: Any = None
-        self.sol_unit: str = ''
+        self.sol_unit: str = ""
         self.gt_unit_expr: Any = None
         self.sol_unit_expr: Any = None
 
@@ -342,10 +332,10 @@ class PhysicsSolutionComparator:
         """
         # Check if we have a LaTeX unit at the end (pattern: $ followed by
         # anything up to $)
-        if s.split(' ')[-1] == '':
-            return s.strip(), ''
+        if s.split(" ")[-1] == "":
+            return s.strip(), ""
 
-        latex_unit_match = re.search(r'\s(\$[^$]*\$)$', s)
+        latex_unit_match = re.search(r"\s(\$[^$]*\$)$", s)
 
         if latex_unit_match:
             # Extract the LaTeX unit part
@@ -355,13 +345,13 @@ class PhysicsSolutionComparator:
             return value, unit
 
         # If no LaTeX unit, fall back to the original logic
-        parts = s.split(' ')
+        parts = s.split(" ")
         if len(parts) == 1:
-            return parts[0], ''
+            return parts[0], ""
         elif len(parts) == 2:
             return parts[0], parts[1]
         else:
-            return ' '.join(parts[:-1]), parts[-1]
+            return " ".join(parts[:-1]), parts[-1]
 
     @staticmethod
     def _clean_answer(raw_answer: str) -> str:
@@ -382,12 +372,10 @@ class PhysicsSolutionComparator:
             answer = answer[1:-1].strip()
 
         # Replace LaTeX scientific notation format (e.g., 1 \times 10^{14})
-        answer = re.sub(
-            r'([\d.]+)\s*\\times\s*10\^\{(\d+)\}', r'\1e\2', answer
-        )
+        answer = re.sub(r"([\d.]+)\s*\\times\s*10\^\{(\d+)\}", r"\1e\2", answer)
 
         # Remove \mathrm commands
-        answer = re.sub(r'\\mathrm\{([^}]*)\}', r'\1', answer)
+        answer = re.sub(r"\\mathrm\{([^}]*)\}", r"\1", answer)
 
         # Remove other common LaTeX formatting
         # answer = answer.replace('\\', '')
@@ -424,8 +412,8 @@ class PhysicsSolutionComparator:
         try:
             # Replace common symbols with their SymPy equivalents
             replacements = {
-                sp.Symbol('pi'): sp.pi,
-                sp.Symbol('e'): sp.E,
+                sp.Symbol("pi"): sp.pi,
+                sp.Symbol("e"): sp.E,
             }
 
             parsed_expr = parse_expr(expr)
@@ -461,10 +449,10 @@ class PhysicsSolutionComparator:
 
     @staticmethod
     def _detect_tolerance(default_tolerance: float, value: str) -> float:
-        if 'e' in value:
-            match = re.match(r'(-?\d*\.?\d*)[eE]', value)
+        if "e" in value:
+            match = re.match(r"(-?\d*\.?\d*)[eE]", value)
             significant_part = match.group(1) if match else value
-            exponent_match = re.search(r'[eE]([+-]?\d+)', value)
+            exponent_match = re.search(r"[eE]([+-]?\d+)", value)
             exponent = int(exponent_match.group(1)) if exponent_match else 0
         else:
             exponent = 0
@@ -475,11 +463,9 @@ class PhysicsSolutionComparator:
         else:
             factor = float(value)
 
-        if '.' in significant_part:
-            decimal_places = len(significant_part.split('.')[1])
-            rel_tol = float(
-                abs(round(10 ** (exponent - decimal_places) / factor, 2))
-            )
+        if "." in significant_part:
+            decimal_places = len(significant_part.split(".")[1])
+            rel_tol = float(abs(round(10 ** (exponent - decimal_places) / factor, 2)))
         else:
             rel_tol = float(abs(round(10**exponent / factor, 2)))
 
@@ -509,13 +495,12 @@ class PhysicsSolutionComparator:
 
             if len(gt_unit_args) > 1:
                 logger.info(
-                    f"Ground truth unit is a composite unit "
-                    f"with: {gt_unit_args}"
+                    f"Ground truth unit is a composite unit " f"with: {gt_unit_args}"
                 )
 
             # Perform the unit conversion
             converted_sol_expr = units.convert_to(sol_with_unit, gt_unit_args)
-            logger.info(f'Converted solution expr: {converted_sol_expr}')
+            logger.info(f"Converted solution expr: {converted_sol_expr}")
 
             self.sol_value, self.sol_unit_expr = (
                 self.unit_parser.extract_value_and_unit(converted_sol_expr)
@@ -538,11 +523,11 @@ class PhysicsSolutionComparator:
                 self.sol_value /= scaling_factor
                 self.sol_unit_expr *= scaling_factor
 
-            logger.info(f'Converted solution value: {self.sol_value}')
-            logger.info(f'Converted solution unit: {self.sol_unit_expr}')
+            logger.info(f"Converted solution value: {self.sol_value}")
+            logger.info(f"Converted solution unit: {self.sol_unit_expr}")
 
         except Exception as e:
-            logger.error(f'Unit conversion failed: {e}')
+            logger.error(f"Unit conversion failed: {e}")
 
     @staticmethod
     def verify_unit(sol_unit_expr: Any, gt_unit_expr: Any) -> bool:
@@ -573,13 +558,9 @@ class PhysicsSolutionComparator:
                 except TypeError:
                     # If subtraction fails (e.g., incompatible symbolic
                     # units), compare directly
-                    return sp.simplify(sol_unit_expr).equals(
-                        sp.simplify(gt_unit_expr)
-                    )
+                    return sp.simplify(sol_unit_expr).equals(sp.simplify(gt_unit_expr))
             # Case 3: Both are strings - compare directly
-            elif isinstance(sol_unit_expr, str) and isinstance(
-                gt_unit_expr, str
-            ):
+            elif isinstance(sol_unit_expr, str) and isinstance(gt_unit_expr, str):
                 return sol_unit_expr.strip() == gt_unit_expr.strip()
             # Case 4: Mixed or other types - cannot compare
             else:
@@ -611,9 +592,7 @@ class PhysicsSolutionComparator:
 
             if self._is_number(self.gt_value):
                 # Ensure values are strings before calling string methods
-                if isinstance(self.sol_value, str) and isinstance(
-                    self.gt_value, str
-                ):
+                if isinstance(self.sol_value, str) and isinstance(self.gt_value, str):
                     self.sol_value, self.gt_value = (
                         self.sol_value.lower().strip(),
                         self.gt_value.lower().strip(),
@@ -629,51 +608,45 @@ class PhysicsSolutionComparator:
             elif self.sol_unit_expr is None or self.gt_unit_expr is None:
                 unit_match = False
             else:
-                unit_match = self.verify_unit(
-                    self.sol_unit_expr, self.gt_unit_expr
-                )
+                unit_match = self.verify_unit(self.sol_unit_expr, self.gt_unit_expr)
 
             if result_match and unit_match:
                 return VerificationResult(
                     status=VerificationOutcome.SUCCESS,
-                    result=f'{self.sol_value} {self.sol_unit_expr}',
+                    result=f"{self.sol_value} {self.sol_unit_expr}",
                 )
             elif result_match:
                 return VerificationResult(
                     status=VerificationOutcome.FAILURE,
-                    result=f'{self.sol_value} {self.sol_unit_expr}',
+                    result=f"{self.sol_value} {self.sol_unit_expr}",
                     error_message="Units do not match.",
                 )
             elif unit_match:
                 return VerificationResult(
                     status=VerificationOutcome.FAILURE,
-                    result=f'{self.sol_value} {self.sol_unit_expr}',
+                    result=f"{self.sol_value} {self.sol_unit_expr}",
                     error_message="Values do not match.",
                 )
             else:
                 return VerificationResult(
                     status=VerificationOutcome.FAILURE,
-                    result=f'{self.sol_value} {self.sol_unit_expr}',
+                    result=f"{self.sol_value} {self.sol_unit_expr}",
                     error_message="Both values and units do not match.",
                 )
         except Exception as e:
             return VerificationResult(
                 status=VerificationOutcome.ERROR,
-                result=f'{self.solution}',
+                result=f"{self.solution}",
                 error_message=f"Comparison failed: {e}",
             )
 
     def _get_value_unit_pairs(self) -> None:
-        self.gt_value, self.gt_unit = self._split_value_unit(
-            self.reference_answer
-        )
+        self.gt_value, self.gt_unit = self._split_value_unit(self.reference_answer)
 
-        if self.gt_unit == '':
-            self.sol_value, self.sol_unit = self.solution, ''
+        if self.gt_unit == "":
+            self.sol_value, self.sol_unit = self.solution, ""
         else:
-            self.sol_value, self.sol_unit = self._split_value_unit(
-                self.solution
-            )
+            self.sol_value, self.sol_unit = self._split_value_unit(self.solution)
 
         self.gt_value = self._clean_answer(self.gt_value)
 
@@ -693,31 +666,25 @@ class PhysicsSolutionComparator:
         if self._is_number(self.sol_value):
             self.sol_value = float(self.sol_value)
         else:
-            logger.info(
-                f'Convert output expr {self.sol_value} into numerical.'
-            )
+            logger.info(f"Convert output expr {self.sol_value} into numerical.")
             try:
                 sol_expr = self._parse_expression(self.sol_value)
                 self.sol_value = sol_expr.evalf()
             except Exception as e:
-                raise ValueError(
-                    f"Failed to evaluate output {self.sol_value}: {e}"
-                )
+                raise ValueError(f"Failed to evaluate output {self.sol_value}: {e}")
 
         if (
             self.gt_unit_expr is not None
             and self.sol_unit_expr is not None
             and not self.verify_unit(self.gt_unit_expr, self.sol_unit_expr)
         ):
-            logger.info(
-                'Units do not match directly. Attempting conversion...'
-            )
+            logger.info("Units do not match directly. Attempting conversion...")
             self._convert_units()
 
         # try:
         # Compare numerical values
-        logger.info(f'Solution value: {self.sol_value}')
-        logger.info(f'Ground truth value: {self.gt_value}')
+        logger.info(f"Solution value: {self.sol_value}")
+        logger.info(f"Ground truth value: {self.gt_value}")
 
         return math.isclose(self.sol_value, self.gt_value, rel_tol=rel_tol)
 
@@ -729,8 +696,8 @@ class PhysicsSolutionComparator:
         gt_expr = self._parse_expression(self.gt_value)
         sol_expr = self._parse_expression(self.sol_value)
 
-        logger.info(f'Solution expression: {sol_expr}')
-        logger.info(f'Ground truth expression: {gt_expr}')
+        logger.info(f"Solution expression: {sol_expr}")
+        logger.info(f"Ground truth expression: {gt_expr}")
 
         sol_symbols = sol_expr.free_symbols
         gt_symbols = gt_expr.free_symbols
@@ -749,9 +716,7 @@ class PhysicsSolutionComparator:
         if isinstance(sol_expr, sp.Eq) and isinstance(gt_expr, sp.Eq):
             sol_expr = sp.simplify(sol_expr.rhs)
             gt_expr = sp.simplify(gt_expr.rhs)
-        elif not isinstance(sol_expr, sp.Eq) and not isinstance(
-            gt_expr, sp.Eq
-        ):
+        elif not isinstance(sol_expr, sp.Eq) and not isinstance(gt_expr, sp.Eq):
             sol_expr = sp.simplify(sol_expr)
             gt_expr = sp.simplify(gt_expr)
         else:
@@ -771,9 +736,7 @@ class PhysicsSolutionComparator:
                 if isinstance(gt_expr, (int, float, sp.Number))
                 else gt_expr.evalf()
             )
-            return math.isclose(
-                self.sol_value, self.gt_value, rel_tol=self.tolerance
-            )
+            return math.isclose(self.sol_value, self.gt_value, rel_tol=self.tolerance)
         except Exception:
             try:
                 return math.isclose(sol_expr, gt_expr, rel_tol=self.tolerance)
@@ -829,7 +792,7 @@ class PhysicsVerifier(PythonVerifier):
         venv_python = os.path.join(
             self.venv_path,
             self.bin_dir,
-            "python.exe" if os.name == 'nt' else "python",
+            "python.exe" if os.name == "nt" else "python",
         )
         if not os.path.exists(venv_python):
             return VerificationResult(
@@ -856,8 +819,7 @@ class PhysicsVerifier(PythonVerifier):
                     status=VerificationOutcome.ERROR,
                     result="",
                     error_message=(
-                        "Reference answer is required for physics "
-                        "verification."
+                        "Reference answer is required for physics " "verification."
                     ),
                 )
 

@@ -1,3 +1,16 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import re
 from abc import ABC, abstractmethod
@@ -11,15 +24,16 @@ from chatdev.utils import log_visualize, log_arguments
 
 
 class Phase(ABC):
-
-    def __init__(self,
-                 assistant_role_name,
-                 user_role_name,
-                 phase_prompt,
-                 role_prompts,
-                 phase_name,
-                 model_type,
-                 log_filepath):
+    def __init__(
+        self,
+        assistant_role_name,
+        user_role_name,
+        phase_prompt,
+        role_prompts,
+        phase_name,
+        model_type,
+        log_filepath,
+    ):
         """
 
         Args:
@@ -40,28 +54,30 @@ class Phase(ABC):
         self.ceo_prompt = role_prompts["Chief Executive Officer"]
         self.counselor_prompt = role_prompts["Counselor"]
         self.max_retries = 3
-        self.reflection_prompt = """Here is a conversation between two roles: {conversations} {question}"""
+        self.reflection_prompt = (
+            """Here is a conversation between two roles: {conversations} {question}"""
+        )
         self.model_type = model_type
         self.log_filepath = log_filepath
 
     @log_arguments
     def chatting(
-            self,
-            chat_env,
-            task_prompt: str,
-            assistant_role_name: str,
-            user_role_name: str,
-            phase_prompt: str,
-            phase_name: str,
-            assistant_role_prompt: str,
-            user_role_prompt: str,
-            task_type=TaskType.DEFAULT,
-            need_reflect=False,
-            with_task_specify=False,
-            model_type=ModelType.GPT_3_5_TURBO,
-            memory=None,
-            placeholders=None,
-            chat_turn_limit=10
+        self,
+        chat_env,
+        task_prompt: str,
+        assistant_role_name: str,
+        user_role_name: str,
+        phase_prompt: str,
+        phase_name: str,
+        assistant_role_prompt: str,
+        user_role_prompt: str,
+        task_type=TaskType.DEFAULT,
+        need_reflect=False,
+        with_task_specify=False,
+        model_type=ModelType.GPT_3_5_TURBO,
+        memory=None,
+        placeholders=None,
+        chat_turn_limit=10,
     ) -> str:
         """
 
@@ -103,13 +119,20 @@ class Phase(ABC):
             with_task_specify=with_task_specify,
             model=model_type,
             sys_msg_generator_kwargs={
-                'sys_prompts': {
+                "sys_prompts": {
                     RoleType.ASSISTANT: assistant_role_prompt,
-                    RoleType.USER: user_role_prompt
+                    RoleType.USER: user_role_prompt,
                 },
-                'sys_msg_meta_dict_keys': {'assistant_role', 'user_role', 'task', 'chatdev_prompt'}
+                "sys_msg_meta_dict_keys": {
+                    "assistant_role",
+                    "user_role",
+                    "task",
+                    "chatdev_prompt",
+                },
             },
-            extend_sys_msg_meta_dicts=[{'chatdev_prompt': chat_env.config.background_prompt} for _ in range(2)],
+            extend_sys_msg_meta_dicts=[
+                {"chatdev_prompt": chat_env.config.background_prompt} for _ in range(2)
+            ],
             # memory=memory,
             # background_prompt=chat_env.config.background_prompt
         )
@@ -118,7 +141,7 @@ class Phase(ABC):
         # log_visualize("System", role_play_session.user_sys_msg)
 
         # start the chat
-        # Combine phase prompt with placeholders if any 
+        # Combine phase prompt with placeholders if any
         full_phase_prompt = phase_prompt
         if placeholders:
             placeholder_text = "\n".join([f"{k}: {v}" for k, v in placeholders.items()])
@@ -142,16 +165,31 @@ class Phase(ABC):
             # 4. then input_assistant_msg send to LLM and get user_response
             # all above are done in role_play_session.step, which contains two interactions with LLM
             # the first interaction is logged in role_play_session.init_chat
-            user_response,  assistant_response= role_play_session.step(input_user_msg)
+            user_response, assistant_response = role_play_session.step(input_user_msg)
 
-            conversation_meta = "**" + assistant_role_name + "<->" + user_role_name + " on : " + str(
-                phase_name) + ", turn " + str(i) + "**\n\n"
+            conversation_meta = (
+                "**"
+                + assistant_role_name
+                + "<->"
+                + user_role_name
+                + " on : "
+                + str(phase_name)
+                + ", turn "
+                + str(i)
+                + "**\n\n"
+            )
 
             # TODO: max_tokens_exceeded errors here
             if isinstance(assistant_response.msg, BaseMessage):
                 # we log the second interaction here
-                log_visualize(role_play_session.assistant_agent.role_name,
-                              conversation_meta + "[" + role_play_session.user_agent.system_message.content + "]\n\n" + assistant_response.msg.content)
+                log_visualize(
+                    role_play_session.assistant_agent.role_name,
+                    conversation_meta
+                    + "["
+                    + role_play_session.user_agent.system_message.content
+                    + "]\n\n"
+                    + assistant_response.msg.content,
+                )
                 if role_play_session.assistant_agent.info:
                     seminar_conclusion = assistant_response.msg.content
                     break
@@ -160,8 +198,14 @@ class Phase(ABC):
 
             if isinstance(user_response.msg, BaseMessage):
                 # here is the result of the second interaction, which may be used to start the next chat turn
-                log_visualize(role_play_session.user_agent.role_name,
-                              conversation_meta + "[" + role_play_session.assistant_agent.system_message.content + "]\n\n" + user_response.msg.content)
+                log_visualize(
+                    role_play_session.user_agent.role_name,
+                    conversation_meta
+                    + "["
+                    + role_play_session.assistant_agent.system_message.content
+                    + "]\n\n"
+                    + user_response.msg.content,
+                )
                 if role_play_session.user_agent.info:
                     seminar_conclusion = user_response.msg.content
                     break
@@ -177,16 +221,21 @@ class Phase(ABC):
         # conduct self reflection
         if need_reflect:
             if seminar_conclusion in [None, ""]:
-                seminar_conclusion = "<INFO> " + self.self_reflection(task_prompt, role_play_session, phase_name,
-                                                                      chat_env)
+                seminar_conclusion = "<INFO> " + self.self_reflection(
+                    task_prompt, role_play_session, phase_name, chat_env
+                )
             if "recruiting" in phase_name:
-                if "Yes".lower() not in seminar_conclusion.lower() and "No".lower() not in seminar_conclusion.lower():
-                    seminar_conclusion = "<INFO> " + self.self_reflection(task_prompt, role_play_session,
-                                                                          phase_name,
-                                                                          chat_env)
+                if (
+                    "Yes".lower() not in seminar_conclusion.lower()
+                    and "No".lower() not in seminar_conclusion.lower()
+                ):
+                    seminar_conclusion = "<INFO> " + self.self_reflection(
+                        task_prompt, role_play_session, phase_name, chat_env
+                    )
             elif seminar_conclusion in [None, ""]:
-                seminar_conclusion = "<INFO> " + self.self_reflection(task_prompt, role_play_session, phase_name,
-                                                                      chat_env)
+                seminar_conclusion = "<INFO> " + self.self_reflection(
+                    task_prompt, role_play_session, phase_name, chat_env
+                )
         else:
             seminar_conclusion = assistant_response.msg.content
 
@@ -194,11 +243,13 @@ class Phase(ABC):
         seminar_conclusion = seminar_conclusion.split("<INFO>")[-1]
         return seminar_conclusion
 
-    def self_reflection(self,
-                        task_prompt: str,
-                        role_play_session: RolePlaying,
-                        phase_name: str,
-                        chat_env: ChatEnv) -> str:
+    def self_reflection(
+        self,
+        task_prompt: str,
+        role_play_session: RolePlaying,
+        phase_name: str,
+        chat_env: ChatEnv,
+    ) -> str:
         """
 
         Args:
@@ -213,7 +264,11 @@ class Phase(ABC):
         """
         assistant_messages = role_play_session.assistant_agent.memory.retrieve()
         user_messages = role_play_session.user_agent.memory.retrieve()
-        messages = assistant_messages if len(assistant_messages) >= len(user_messages) else user_messages
+        messages = (
+            assistant_messages
+            if len(assistant_messages) >= len(user_messages)
+            else user_messages
+        )
 
         formatted_messages = []
         for message in messages:
@@ -221,7 +276,7 @@ class Phase(ABC):
                 # ContextRecord object
                 formatted_message = "{}: {}".format(
                     message.memory_record.message.role_name,
-                    message.memory_record.message.content.replace("\n\n", "\n")
+                    message.memory_record.message.content.replace("\n\n", "\n"),
                 )
             elif isinstance(message, str):
                 # String message
@@ -229,8 +284,7 @@ class Phase(ABC):
             else:
                 # Assume BaseMessage object
                 formatted_message = "{}: {}".format(
-                    message.role_name,
-                    message.content.replace("\n\n", "\n")
+                    message.role_name, message.content.replace("\n\n", "\n")
                 )
             formatted_messages.append(formatted_message)
         messages = "\n\n".join(formatted_messages)
@@ -248,20 +302,21 @@ class Phase(ABC):
 
         # Reflections actually is a special phase between CEO and counselor
         # They read the whole chatting history of this phase and give refined conclusion of this phase
-        reflected_content = \
-            self.chatting(chat_env=chat_env,
-                          task_prompt=task_prompt,
-                          assistant_role_name="Chief Executive Officer",
-                          user_role_name="Counselor",
-                          phase_prompt=self.reflection_prompt,
-                          phase_name="Reflection",
-                          assistant_role_prompt=self.ceo_prompt,
-                          user_role_prompt=self.counselor_prompt,
-                          placeholders={"conversations": messages, "question": question},
-                          need_reflect=False,
-                          memory=chat_env.memory,
-                          chat_turn_limit=1,
-                          model_type=self.model_type)
+        reflected_content = self.chatting(
+            chat_env=chat_env,
+            task_prompt=task_prompt,
+            assistant_role_name="Chief Executive Officer",
+            user_role_name="Counselor",
+            phase_prompt=self.reflection_prompt,
+            phase_name="Reflection",
+            assistant_role_prompt=self.ceo_prompt,
+            user_role_prompt=self.counselor_prompt,
+            placeholders={"conversations": messages, "question": question},
+            need_reflect=False,
+            memory=chat_env.memory,
+            chat_turn_limit=1,
+            model_type=self.model_type,
+        )
 
         if "recruiting" in phase_name:
             if "Yes".lower() in reflected_content.lower():
@@ -321,20 +376,21 @@ class Phase(ABC):
 
         """
         self.update_phase_env(chat_env)
-        self.seminar_conclusion = \
-            self.chatting(chat_env=chat_env,
-                          task_prompt=chat_env.env_dict['task_prompt'],
-                          need_reflect=need_reflect,
-                          assistant_role_name=self.assistant_role_name,
-                          user_role_name=self.user_role_name,
-                          phase_prompt=self.phase_prompt,
-                          phase_name=self.phase_name,
-                          assistant_role_prompt=self.assistant_role_prompt,
-                          user_role_prompt=self.user_role_prompt,
-                          chat_turn_limit=chat_turn_limit,
-                          placeholders=self.phase_env,
-                          memory=chat_env.memory,
-                          model_type=self.model_type)
+        self.seminar_conclusion = self.chatting(
+            chat_env=chat_env,
+            task_prompt=chat_env.env_dict["task_prompt"],
+            need_reflect=need_reflect,
+            assistant_role_name=self.assistant_role_name,
+            user_role_name=self.user_role_name,
+            phase_prompt=self.phase_prompt,
+            phase_name=self.phase_name,
+            assistant_role_prompt=self.assistant_role_prompt,
+            user_role_prompt=self.user_role_prompt,
+            chat_turn_limit=chat_turn_limit,
+            placeholders=self.phase_env,
+            memory=chat_env.memory,
+            model_type=self.model_type,
+        )
         chat_env = self.update_chat_env(chat_env)
         return chat_env
 
@@ -348,7 +404,12 @@ class DemandAnalysis(Phase):
 
     def update_chat_env(self, chat_env) -> ChatEnv:
         if len(self.seminar_conclusion) > 0:
-            chat_env.env_dict['modality'] = self.seminar_conclusion.split("<INFO>")[-1].lower().replace(".", "").strip()
+            chat_env.env_dict["modality"] = (
+                self.seminar_conclusion.split("<INFO>")[-1]
+                .lower()
+                .replace(".", "")
+                .strip()
+            )
         return chat_env
 
 
@@ -357,18 +418,27 @@ class LanguageChoose(Phase):
         super().__init__(**kwargs)
 
     def update_phase_env(self, chat_env):
-        self.phase_env.update({"task": chat_env.env_dict['task_prompt'],
-                               "description": chat_env.env_dict['task_description'],
-                               "modality": chat_env.env_dict['modality'],
-                               "ideas": chat_env.env_dict['ideas']})
+        self.phase_env.update(
+            {
+                "task": chat_env.env_dict["task_prompt"],
+                "description": chat_env.env_dict["task_description"],
+                "modality": chat_env.env_dict["modality"],
+                "ideas": chat_env.env_dict["ideas"],
+            }
+        )
 
     def update_chat_env(self, chat_env) -> ChatEnv:
         if len(self.seminar_conclusion) > 0 and "<INFO>" in self.seminar_conclusion:
-            chat_env.env_dict['language'] = self.seminar_conclusion.split("<INFO>")[-1].lower().replace(".", "").strip()
+            chat_env.env_dict["language"] = (
+                self.seminar_conclusion.split("<INFO>")[-1]
+                .lower()
+                .replace(".", "")
+                .strip()
+            )
         elif len(self.seminar_conclusion) > 0:
-            chat_env.env_dict['language'] = self.seminar_conclusion
+            chat_env.env_dict["language"] = self.seminar_conclusion
         else:
-            chat_env.env_dict['language'] = "Python"
+            chat_env.env_dict["language"] = "Python"
         return chat_env
 
 
@@ -377,14 +447,21 @@ class Coding(Phase):
         super().__init__(**kwargs)
 
     def update_phase_env(self, chat_env):
-        gui = "" if not chat_env.config.gui_design \
+        gui = (
+            ""
+            if not chat_env.config.gui_design
             else "The software should be equipped with graphical user interface (GUI) so that user can visually and graphically use it; so you must choose a GUI framework (e.g., in Python, you can implement GUI via tkinter, Pygame, Flexx, PyGUI, etc,)."
-        self.phase_env.update({"task": chat_env.env_dict['task_prompt'],
-                               "description": chat_env.env_dict['task_description'],
-                               "modality": chat_env.env_dict['modality'],
-                               "ideas": chat_env.env_dict['ideas'],
-                               "language": chat_env.env_dict['language'],
-                               "gui": gui})
+        )
+        self.phase_env.update(
+            {
+                "task": chat_env.env_dict["task_prompt"],
+                "description": chat_env.env_dict["task_description"],
+                "modality": chat_env.env_dict["modality"],
+                "ideas": chat_env.env_dict["ideas"],
+                "language": chat_env.env_dict["language"],
+                "gui": gui,
+            }
+        )
 
     def update_chat_env(self, chat_env) -> ChatEnv:
         chat_env.update_codes(self.seminar_conclusion)
@@ -392,7 +469,10 @@ class Coding(Phase):
             raise ValueError("No Valid Codes.")
         chat_env.rewrite_codes("Finish Coding")
         log_visualize(
-            "**[Software Info]**:\n\n {}".format(get_info(chat_env.env_dict['directory'], self.log_filepath)))
+            "**[Software Info]**:\n\n {}".format(
+                get_info(chat_env.env_dict["directory"], self.log_filepath)
+            )
+        )
         return chat_env
 
 
@@ -401,15 +481,22 @@ class ArtDesign(Phase):
         super().__init__(**kwargs)
 
     def update_phase_env(self, chat_env):
-        self.phase_env = {"task": chat_env.env_dict['task_prompt'],
-                          "description": chat_env.env_dict['task_description'],
-                          "language": chat_env.env_dict['language'],
-                          "codes": chat_env.get_codes()}
+        self.phase_env = {
+            "task": chat_env.env_dict["task_prompt"],
+            "description": chat_env.env_dict["task_description"],
+            "language": chat_env.env_dict["language"],
+            "codes": chat_env.get_codes(),
+        }
 
     def update_chat_env(self, chat_env) -> ChatEnv:
-        chat_env.proposed_images = chat_env.get_proposed_images_from_message(self.seminar_conclusion)
+        chat_env.proposed_images = chat_env.get_proposed_images_from_message(
+            self.seminar_conclusion
+        )
         log_visualize(
-            "**[Software Info]**:\n\n {}".format(get_info(chat_env.env_dict['directory'], self.log_filepath)))
+            "**[Software Info]**:\n\n {}".format(
+                get_info(chat_env.env_dict["directory"], self.log_filepath)
+            )
+        )
         return chat_env
 
 
@@ -418,19 +505,27 @@ class ArtIntegration(Phase):
         super().__init__(**kwargs)
 
     def update_phase_env(self, chat_env):
-        self.phase_env = {"task": chat_env.env_dict['task_prompt'],
-                          "language": chat_env.env_dict['language'],
-                          "codes": chat_env.get_codes(),
-                          "images": "\n".join(
-                              ["{}: {}".format(filename, chat_env.proposed_images[filename]) for
-                               filename in sorted(list(chat_env.proposed_images.keys()))])}
+        self.phase_env = {
+            "task": chat_env.env_dict["task_prompt"],
+            "language": chat_env.env_dict["language"],
+            "codes": chat_env.get_codes(),
+            "images": "\n".join(
+                [
+                    "{}: {}".format(filename, chat_env.proposed_images[filename])
+                    for filename in sorted(list(chat_env.proposed_images.keys()))
+                ]
+            ),
+        }
 
     def update_chat_env(self, chat_env) -> ChatEnv:
         chat_env.update_codes(self.seminar_conclusion)
         chat_env.rewrite_codes("Finish Art Integration")
         # chat_env.generate_images_from_codes()
         log_visualize(
-            "**[Software Info]**:\n\n {}".format(get_info(chat_env.env_dict['directory'], self.log_filepath)))
+            "**[Software Info]**:\n\n {}".format(
+                get_info(chat_env.env_dict["directory"], self.log_filepath)
+            )
+        )
         return chat_env
 
 
@@ -439,29 +534,48 @@ class CodeComplete(Phase):
         super().__init__(**kwargs)
 
     def update_phase_env(self, chat_env):
-        self.phase_env.update({"task": chat_env.env_dict['task_prompt'],
-                               "modality": chat_env.env_dict['modality'],
-                               "ideas": chat_env.env_dict['ideas'],
-                               "language": chat_env.env_dict['language'],
-                               "codes": chat_env.get_codes(),
-                               "unimplemented_file": ""})
+        self.phase_env.update(
+            {
+                "task": chat_env.env_dict["task_prompt"],
+                "modality": chat_env.env_dict["modality"],
+                "ideas": chat_env.env_dict["ideas"],
+                "language": chat_env.env_dict["language"],
+                "codes": chat_env.get_codes(),
+                "unimplemented_file": "",
+            }
+        )
         unimplemented_file = ""
-        for filename in self.phase_env['pyfiles']:
-            code_content = open(os.path.join(chat_env.env_dict['directory'], filename)).read()
-            lines = [line.strip() for line in code_content.split("\n") if line.strip() == "pass"]
-            if len(lines) > 0 and self.phase_env['num_tried'][filename] < self.phase_env['max_num_implement']:
+        for filename in self.phase_env["pyfiles"]:
+            code_content = open(
+                os.path.join(chat_env.env_dict["directory"], filename)
+            ).read()
+            lines = [
+                line.strip()
+                for line in code_content.split("\n")
+                if line.strip() == "pass"
+            ]
+            if (
+                len(lines) > 0
+                and self.phase_env["num_tried"][filename]
+                < self.phase_env["max_num_implement"]
+            ):
                 unimplemented_file = filename
                 break
-        self.phase_env['num_tried'][unimplemented_file] += 1
-        self.phase_env['unimplemented_file'] = unimplemented_file
+        self.phase_env["num_tried"][unimplemented_file] += 1
+        self.phase_env["unimplemented_file"] = unimplemented_file
 
     def update_chat_env(self, chat_env) -> ChatEnv:
         chat_env.update_codes(self.seminar_conclusion)
         if len(chat_env.codes.codebooks.keys()) == 0:
             raise ValueError("No Valid Codes.")
-        chat_env.rewrite_codes("Code Complete #" + str(self.phase_env["cycle_index"]) + " Finished")
+        chat_env.rewrite_codes(
+            "Code Complete #" + str(self.phase_env["cycle_index"]) + " Finished"
+        )
         log_visualize(
-            "**[Software Info]**:\n\n {}".format(get_info(chat_env.env_dict['directory'], self.log_filepath)))
+            "**[Software Info]**:\n\n {}".format(
+                get_info(chat_env.env_dict["directory"], self.log_filepath)
+            )
+        )
         return chat_env
 
 
@@ -471,15 +585,18 @@ class CodeReviewComment(Phase):
 
     def update_phase_env(self, chat_env):
         self.phase_env.update(
-            {"task": chat_env.env_dict['task_prompt'],
-             "modality": chat_env.env_dict['modality'],
-             "ideas": chat_env.env_dict['ideas'],
-             "language": chat_env.env_dict['language'],
-             "codes": chat_env.get_codes(),
-             "images": ", ".join(chat_env.incorporated_images)})
+            {
+                "task": chat_env.env_dict["task_prompt"],
+                "modality": chat_env.env_dict["modality"],
+                "ideas": chat_env.env_dict["ideas"],
+                "language": chat_env.env_dict["language"],
+                "codes": chat_env.get_codes(),
+                "images": ", ".join(chat_env.incorporated_images),
+            }
+        )
 
     def update_chat_env(self, chat_env) -> ChatEnv:
-        chat_env.env_dict['review_comments'] = self.seminar_conclusion
+        chat_env.env_dict["review_comments"] = self.seminar_conclusion
         return chat_env
 
 
@@ -488,20 +605,29 @@ class CodeReviewModification(Phase):
         super().__init__(**kwargs)
 
     def update_phase_env(self, chat_env):
-        self.phase_env.update({"task": chat_env.env_dict['task_prompt'],
-                               "modality": chat_env.env_dict['modality'],
-                               "ideas": chat_env.env_dict['ideas'],
-                               "language": chat_env.env_dict['language'],
-                               "codes": chat_env.get_codes(),
-                               "comments": chat_env.env_dict['review_comments']})
+        self.phase_env.update(
+            {
+                "task": chat_env.env_dict["task_prompt"],
+                "modality": chat_env.env_dict["modality"],
+                "ideas": chat_env.env_dict["ideas"],
+                "language": chat_env.env_dict["language"],
+                "codes": chat_env.get_codes(),
+                "comments": chat_env.env_dict["review_comments"],
+            }
+        )
 
     def update_chat_env(self, chat_env) -> ChatEnv:
         if "```".lower() in self.seminar_conclusion.lower():
             chat_env.update_codes(self.seminar_conclusion)
-            chat_env.rewrite_codes("Review #" + str(self.phase_env["cycle_index"]) + " Finished")
+            chat_env.rewrite_codes(
+                "Review #" + str(self.phase_env["cycle_index"]) + " Finished"
+            )
             log_visualize(
-                "**[Software Info]**:\n\n {}".format(get_info(chat_env.env_dict['directory'], self.log_filepath)))
-        self.phase_env['modification_conclusion'] = self.seminar_conclusion
+                "**[Software Info]**:\n\n {}".format(
+                    get_info(chat_env.env_dict["directory"], self.log_filepath)
+                )
+            )
+        self.phase_env["modification_conclusion"] = self.seminar_conclusion
         return chat_env
 
 
@@ -510,18 +636,27 @@ class CodeReviewHuman(Phase):
         super().__init__(**kwargs)
 
     def update_phase_env(self, chat_env):
-        self.phase_env.update({"task": chat_env.env_dict['task_prompt'],
-                               "modality": chat_env.env_dict['modality'],
-                               "ideas": chat_env.env_dict['ideas'],
-                               "language": chat_env.env_dict['language'],
-                               "codes": chat_env.get_codes()})
+        self.phase_env.update(
+            {
+                "task": chat_env.env_dict["task_prompt"],
+                "modality": chat_env.env_dict["modality"],
+                "ideas": chat_env.env_dict["ideas"],
+                "language": chat_env.env_dict["language"],
+                "codes": chat_env.get_codes(),
+            }
+        )
 
     def update_chat_env(self, chat_env) -> ChatEnv:
         if "```".lower() in self.seminar_conclusion.lower():
             chat_env.update_codes(self.seminar_conclusion)
-            chat_env.rewrite_codes("Human Review #" + str(self.phase_env["cycle_index"]) + " Finished")
+            chat_env.rewrite_codes(
+                "Human Review #" + str(self.phase_env["cycle_index"]) + " Finished"
+            )
             log_visualize(
-                "**[Software Info]**:\n\n {}".format(get_info(chat_env.env_dict['directory'], self.log_filepath)))
+                "**[Software Info]**:\n\n {}".format(
+                    get_info(chat_env.env_dict["directory"], self.log_filepath)
+                )
+            )
         return chat_env
 
     def execute(self, chat_env, chat_turn_limit, need_reflect) -> ChatEnv:
@@ -544,27 +679,29 @@ class CodeReviewHuman(Phase):
                 provided_comments = ["exit"]
                 break
             provided_comments.append(user_input)
-        self.phase_env["comments"] = '\n'.join(provided_comments)
+        self.phase_env["comments"] = "\n".join(provided_comments)
         log_visualize(
-            f"**[User Provided Comments]**\n\n In the #{self.phase_env['cycle_index']} of total {self.phase_env['cycle_num']} comments: \n\n" +
-            self.phase_env["comments"])
+            f"**[User Provided Comments]**\n\n In the #{self.phase_env['cycle_index']} of total {self.phase_env['cycle_num']} comments: \n\n"
+            + self.phase_env["comments"]
+        )
         if self.phase_env["comments"].strip().lower() == "exit":
             return chat_env
 
-        self.seminar_conclusion = \
-            self.chatting(chat_env=chat_env,
-                          task_prompt=chat_env.env_dict['task_prompt'],
-                          need_reflect=need_reflect,
-                          assistant_role_name=self.assistant_role_name,
-                          user_role_name=self.user_role_name,
-                          phase_prompt=self.phase_prompt,
-                          phase_name=self.phase_name,
-                          assistant_role_prompt=self.assistant_role_prompt,
-                          user_role_prompt=self.user_role_prompt,
-                          chat_turn_limit=chat_turn_limit,
-                          placeholders=self.phase_env,
-                          memory=chat_env.memory,
-                          model_type=self.model_type)
+        self.seminar_conclusion = self.chatting(
+            chat_env=chat_env,
+            task_prompt=chat_env.env_dict["task_prompt"],
+            need_reflect=need_reflect,
+            assistant_role_name=self.assistant_role_name,
+            user_role_name=self.user_role_name,
+            phase_prompt=self.phase_prompt,
+            phase_name=self.phase_name,
+            assistant_role_prompt=self.assistant_role_prompt,
+            user_role_prompt=self.user_role_prompt,
+            chat_turn_limit=chat_turn_limit,
+            placeholders=self.phase_env,
+            memory=chat_env.memory,
+            model_type=self.model_type,
+        )
         chat_env = self.update_chat_env(chat_env)
         return chat_env
 
@@ -576,48 +713,60 @@ class TestErrorSummary(Phase):
     def update_phase_env(self, chat_env):
         chat_env.generate_images_from_codes()
         (exist_bugs_flag, test_reports) = chat_env.exist_bugs()
-        self.phase_env.update({"task": chat_env.env_dict['task_prompt'],
-                               "modality": chat_env.env_dict['modality'],
-                               "ideas": chat_env.env_dict['ideas'],
-                               "language": chat_env.env_dict['language'],
-                               "codes": chat_env.get_codes(),
-                               "test_reports": test_reports,
-                               "exist_bugs_flag": exist_bugs_flag})
+        self.phase_env.update(
+            {
+                "task": chat_env.env_dict["task_prompt"],
+                "modality": chat_env.env_dict["modality"],
+                "ideas": chat_env.env_dict["ideas"],
+                "language": chat_env.env_dict["language"],
+                "codes": chat_env.get_codes(),
+                "test_reports": test_reports,
+                "exist_bugs_flag": exist_bugs_flag,
+            }
+        )
         log_visualize("**[Test Reports]**:\n\n{}".format(test_reports))
 
     def update_chat_env(self, chat_env) -> ChatEnv:
-        chat_env.env_dict['error_summary'] = self.seminar_conclusion
-        chat_env.env_dict['test_reports'] = self.phase_env['test_reports']
+        chat_env.env_dict["error_summary"] = self.seminar_conclusion
+        chat_env.env_dict["test_reports"] = self.phase_env["test_reports"]
 
         return chat_env
 
     def execute(self, chat_env, chat_turn_limit, need_reflect) -> ChatEnv:
         self.update_phase_env(chat_env)
-        if "ModuleNotFoundError" in self.phase_env['test_reports']:
-            chat_env.fix_module_not_found_error(self.phase_env['test_reports'])
+        if "ModuleNotFoundError" in self.phase_env["test_reports"]:
+            chat_env.fix_module_not_found_error(self.phase_env["test_reports"])
             log_visualize(
-                f"Software Test Engineer found ModuleNotFoundError:\n{self.phase_env['test_reports']}\n")
+                f"Software Test Engineer found ModuleNotFoundError:\n{self.phase_env['test_reports']}\n"
+            )
             pip_install_content = ""
-            for match in re.finditer(r"No module named '(\S+)'", self.phase_env['test_reports'], re.DOTALL):
+            for match in re.finditer(
+                r"No module named '(\S+)'", self.phase_env["test_reports"], re.DOTALL
+            ):
                 module = match.group(1)
-                pip_install_content += "{}\n```{}\n{}\n```\n".format("cmd", "bash", f"pip install {module}")
-                log_visualize(f"Programmer resolve ModuleNotFoundError by:\n{pip_install_content}\n")
+                pip_install_content += "{}\n```{}\n{}\n```\n".format(
+                    "cmd", "bash", f"pip install {module}"
+                )
+                log_visualize(
+                    f"Programmer resolve ModuleNotFoundError by:\n{pip_install_content}\n"
+                )
             self.seminar_conclusion = "nothing need to do"
         else:
-            self.seminar_conclusion = \
-                self.chatting(chat_env=chat_env,
-                              task_prompt=chat_env.env_dict['task_prompt'],
-                              need_reflect=need_reflect,
-                              assistant_role_name=self.assistant_role_name,
-                              user_role_name=self.user_role_name,
-                              phase_prompt=self.phase_prompt,
-                              phase_name=self.phase_name,
-                              assistant_role_prompt=self.assistant_role_prompt,
-                              user_role_prompt=self.user_role_prompt,
-                              memory=chat_env.memory,
-                              chat_turn_limit=chat_turn_limit,
-                              placeholders=self.phase_env,
-                              model_type=self.model_type)
+            self.seminar_conclusion = self.chatting(
+                chat_env=chat_env,
+                task_prompt=chat_env.env_dict["task_prompt"],
+                need_reflect=need_reflect,
+                assistant_role_name=self.assistant_role_name,
+                user_role_name=self.user_role_name,
+                phase_prompt=self.phase_prompt,
+                phase_name=self.phase_name,
+                assistant_role_prompt=self.assistant_role_prompt,
+                user_role_prompt=self.user_role_prompt,
+                memory=chat_env.memory,
+                chat_turn_limit=chat_turn_limit,
+                placeholders=self.phase_env,
+                model_type=self.model_type,
+            )
         chat_env = self.update_chat_env(chat_env)
         return chat_env
 
@@ -627,21 +776,29 @@ class TestModification(Phase):
         super().__init__(**kwargs)
 
     def update_phase_env(self, chat_env):
-        self.phase_env.update({"task": chat_env.env_dict['task_prompt'],
-                               "modality": chat_env.env_dict['modality'],
-                               "ideas": chat_env.env_dict['ideas'],
-                               "language": chat_env.env_dict['language'],
-                               "test_reports": chat_env.env_dict['test_reports'],
-                               "error_summary": chat_env.env_dict['error_summary'],
-                               "codes": chat_env.get_codes()
-                               })
+        self.phase_env.update(
+            {
+                "task": chat_env.env_dict["task_prompt"],
+                "modality": chat_env.env_dict["modality"],
+                "ideas": chat_env.env_dict["ideas"],
+                "language": chat_env.env_dict["language"],
+                "test_reports": chat_env.env_dict["test_reports"],
+                "error_summary": chat_env.env_dict["error_summary"],
+                "codes": chat_env.get_codes(),
+            }
+        )
 
     def update_chat_env(self, chat_env) -> ChatEnv:
         if "```".lower() in self.seminar_conclusion.lower():
             chat_env.update_codes(self.seminar_conclusion)
-            chat_env.rewrite_codes("Test #" + str(self.phase_env["cycle_index"]) + " Finished")
+            chat_env.rewrite_codes(
+                "Test #" + str(self.phase_env["cycle_index"]) + " Finished"
+            )
             log_visualize(
-                "**[Software Info]**:\n\n {}".format(get_info(chat_env.env_dict['directory'], self.log_filepath)))
+                "**[Software Info]**:\n\n {}".format(
+                    get_info(chat_env.env_dict["directory"], self.log_filepath)
+                )
+            )
         return chat_env
 
 
@@ -650,17 +807,24 @@ class EnvironmentDoc(Phase):
         super().__init__(**kwargs)
 
     def update_phase_env(self, chat_env):
-        self.phase_env.update({"task": chat_env.env_dict['task_prompt'],
-                               "modality": chat_env.env_dict['modality'],
-                               "ideas": chat_env.env_dict['ideas'],
-                               "language": chat_env.env_dict['language'],
-                               "codes": chat_env.get_codes()})
+        self.phase_env.update(
+            {
+                "task": chat_env.env_dict["task_prompt"],
+                "modality": chat_env.env_dict["modality"],
+                "ideas": chat_env.env_dict["ideas"],
+                "language": chat_env.env_dict["language"],
+                "codes": chat_env.get_codes(),
+            }
+        )
 
     def update_chat_env(self, chat_env) -> ChatEnv:
         chat_env._update_requirements(self.seminar_conclusion)
         chat_env.rewrite_requirements()
         log_visualize(
-            "**[Software Info]**:\n\n {}".format(get_info(chat_env.env_dict['directory'], self.log_filepath)))
+            "**[Software Info]**:\n\n {}".format(
+                get_info(chat_env.env_dict["directory"], self.log_filepath)
+            )
+        )
         return chat_env
 
 
@@ -669,12 +833,16 @@ class Manual(Phase):
         super().__init__(**kwargs)
 
     def update_phase_env(self, chat_env):
-        self.phase_env.update({"task": chat_env.env_dict['task_prompt'],
-                               "modality": chat_env.env_dict['modality'],
-                               "ideas": chat_env.env_dict['ideas'],
-                               "language": chat_env.env_dict['language'],
-                               "codes": chat_env.get_codes(),
-                               "requirements": chat_env.get_requirements()})
+        self.phase_env.update(
+            {
+                "task": chat_env.env_dict["task_prompt"],
+                "modality": chat_env.env_dict["modality"],
+                "ideas": chat_env.env_dict["ideas"],
+                "language": chat_env.env_dict["language"],
+                "codes": chat_env.get_codes(),
+                "requirements": chat_env.get_requirements(),
+            }
+        )
 
     def update_chat_env(self, chat_env) -> ChatEnv:
         chat_env._update_manuals(self.seminar_conclusion)

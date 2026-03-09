@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import base64
 import os
@@ -41,9 +41,7 @@ class OpenAIImageToolkit(BaseToolkit):
     )
     def __init__(
         self,
-        model: Optional[
-            Literal["gpt-image-1", "dall-e-3", "dall-e-2"]
-        ] = "gpt-image-1",
+        model: Optional[Literal["gpt-image-1", "dall-e-3", "dall-e-2"]] = "gpt-image-1",
         timeout: Optional[float] = None,
         api_key: Optional[str] = None,
         url: Optional[str] = None,
@@ -63,9 +61,7 @@ class OpenAIImageToolkit(BaseToolkit):
             Literal["auto", "low", "medium", "high", "standard", "hd"]
         ] = "standard",
         response_format: Optional[Literal["url", "b64_json"]] = "b64_json",
-        background: Optional[
-            Literal["transparent", "opaque", "auto"]
-        ] = "auto",
+        background: Optional[Literal["transparent", "opaque", "auto"]] = "auto",
         style: Optional[Literal["vivid", "natural"]] = None,
         working_directory: Optional[str] = "image_save",
     ):
@@ -133,9 +129,7 @@ class OpenAIImageToolkit(BaseToolkit):
             image = Image.open(image_buffer)
             return image
         except Exception as e:
-            logger.error(
-                f"An error occurred while converting base64 to image: {e}"
-            )
+            logger.error(f"An error occurred while converting base64 to image: {e}")
             return None
 
     def _build_base_params(self, prompt: str, n: Optional[int] = None) -> dict:
@@ -222,10 +216,10 @@ class OpenAIImageToolkit(BaseToolkit):
 
         for i, image_data in enumerate(response.data):
             # check if response has URL or base64 data
-            if hasattr(image_data, 'url') and image_data.url:
+            if hasattr(image_data, "url") and image_data.url:
                 image_url = image_data.url
                 results.append(f"Image URL: {image_url}")
-            elif hasattr(image_data, 'b64_json') and image_data.b64_json:
+            elif hasattr(image_data, "b64_json") and image_data.b64_json:
                 image_b64 = image_data.b64_json
 
                 # Save the image from base64
@@ -254,9 +248,7 @@ class OpenAIImageToolkit(BaseToolkit):
                     logger.error(error_msg)
                     return error_msg
             else:
-                error_msg = (
-                    f"No valid image data (URL or base64) found in image {i+1}"
-                )
+                error_msg = f"No valid image data (URL or base64) found in image {i+1}"
                 logger.error(error_msg)
                 results.append(error_msg)
 
@@ -265,12 +257,8 @@ class OpenAIImageToolkit(BaseToolkit):
             if count == 1:
                 return f"Image {operation} successfully. {results[0]}"
             else:
-                return (
-                    f"{count} images {operation} successfully:\n"
-                    + "\n".join(
-                        f"  {i+1}. {result}"
-                        for i, result in enumerate(results)
-                    )
+                return f"{count} images {operation} successfully:\n" + "\n".join(
+                    f"  {i+1}. {result}" for i, result in enumerate(results)
                 )
         else:
             error_msg = "No valid image data found in any response"

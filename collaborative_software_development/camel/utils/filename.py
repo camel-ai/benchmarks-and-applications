@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,24 +10,24 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import platform
 import re
 import unicodedata
 
 MAX_FILENAME_LENGTH = 255
 WINDOWS_RESERVED = {
-    'CON',
-    'PRN',
-    'AUX',
-    'NUL',
-    'COM1',
-    'COM2',
-    'COM3',
-    'COM4',
-    'LPT1',
-    'LPT2',
-    'LPT3',
+    "CON",
+    "PRN",
+    "AUX",
+    "NUL",
+    "COM1",
+    "COM2",
+    "COM3",
+    "COM4",
+    "LPT1",
+    "LPT2",
+    "LPT3",
 }
 
 
@@ -50,9 +50,7 @@ def sanitize_filename(
         str: A sanitized filename safe for most platforms.
     """
     if max_length < 1:
-        raise ValueError(
-            f"`max_length` must be greater than " f"0, got {max_length}"
-        )
+        raise ValueError(f"`max_length` must be greater than " f"0, got {max_length}")
 
     if not url_name:
         return default
@@ -60,14 +58,14 @@ def sanitize_filename(
     # Normalize Unicode characters by removing characters
     # such as accents and special characters:
     # café☕.txt -> cafe.txt
-    url_name = unicodedata.normalize('NFKD', url_name)
-    url_name = url_name.encode('ASCII', 'ignore').decode('ASCII')
+    url_name = unicodedata.normalize("NFKD", url_name)
+    url_name = url_name.encode("ASCII", "ignore").decode("ASCII")
 
     # Replace special characters such as:
     # Separators: my/file:name*.txt -> my_file_name.txt etc.
-    url_name = re.sub(r'[\\/:*?"<>|.]', '_', url_name)
-    url_name = re.sub(r'_+', '_', url_name)  # Collapse multiple underscores
-    url_name = url_name.strip('_')  # Remove leading/trailing underscores
+    url_name = re.sub(r'[\\/:*?"<>|.]', "_", url_name)
+    url_name = re.sub(r"_+", "_", url_name)  # Collapse multiple underscores
+    url_name = url_name.strip("_")  # Remove leading/trailing underscores
 
     # Handle empty result if all characters are invalid:
     if not url_name:

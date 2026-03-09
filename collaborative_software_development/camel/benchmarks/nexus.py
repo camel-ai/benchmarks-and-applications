@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import ast
 import json
@@ -68,7 +68,7 @@ with the proper arguments that best answers the given prompt.
 
 Respond with nothing but the function call ONLY, such that I can \
 directly execute your function call without any post processing \
-necessary from my end. Do not use variables. 
+necessary from my end. Do not use variables.
 If there are more than two function calls, separate them with a semicolon (;).
 
 {tools}
@@ -136,9 +136,7 @@ class NexusBenchmark(BaseBenchmark):
                     data = pd.read_csv(file_path)
                     for _, sample in data.iterrows():
                         dataset.append(
-                            NexusSample(
-                                sample["Input"], "".join(sample["Output"])
-                            )
+                            NexusSample(sample["Input"], "".join(sample["Output"]))
                         )
                     continue
 
@@ -149,9 +147,7 @@ class NexusBenchmark(BaseBenchmark):
             r"""Load datasets from Parquet files."""
             dataset = []
             if not data_dir.exists():
-                raise FileNotFoundError(
-                    f"Data directory '{data_dir}' does not exist."
-                )
+                raise FileNotFoundError(f"Data directory '{data_dir}' does not exist.")
 
             for file_name in os.listdir(data_dir):
                 file_path = data_dir / file_name
@@ -164,9 +160,7 @@ class NexusBenchmark(BaseBenchmark):
 
             return dataset
 
-        def _process_parquet_data(
-            data: pd.DataFrame, dataset_name: str
-        ) -> List:
+        def _process_parquet_data(data: pd.DataFrame, dataset_name: str) -> List:
             r"""Process data from Parquet files based on dataset name."""
             dataset: List = []
             dataset_handlers = {
@@ -180,9 +174,7 @@ class NexusBenchmark(BaseBenchmark):
             }
 
             if dataset_name not in dataset_handlers:
-                logger.warning(
-                    f"No specific handler for dataset: {dataset_name}"
-                )
+                logger.warning(f"No specific handler for dataset: {dataset_name}")
                 return dataset
 
             handler = dataset_handlers[dataset_name]
@@ -290,15 +282,15 @@ class NexusBenchmark(BaseBenchmark):
 
         logger.info(f"Running Nexus Function Calling benchmark on {task}.")
         self.load(task)
-        datas = self._data
+        data_items = self._data
 
         # Shuffle and subset data if necessary
         if randomize:
-            random.shuffle(datas)
+            random.shuffle(data_items)
         if subset:
-            datas = datas[:subset]
+            data_items = data_items[:subset]
 
-        logger.info(f"Number of tasks: {len(datas)}")
+        logger.info(f"Number of tasks: {len(data_items)}")
 
         # Initialize results storage
         self._results = []
@@ -306,7 +298,7 @@ class NexusBenchmark(BaseBenchmark):
         # Process samples
         tools = construct_tool_descriptions(task)
         with open(self.save_to, "w") as f:
-            for sample in tqdm(datas, desc="Running"):
+            for sample in tqdm(data_items, desc="Running"):
                 prompt = construct_prompt(input=sample.input, tools=tools)
                 ground_truth_call = sample.output
                 try:
@@ -343,9 +335,7 @@ class NexusBenchmark(BaseBenchmark):
 
                 agent.reset()
 
-                json_str = json.dumps(
-                    self._results[-1], indent=2, ensure_ascii=False
-                )
+                json_str = json.dumps(self._results[-1], indent=2, ensure_ascii=False)
                 f.write(json_str + "\n")
                 f.flush()
 
@@ -388,16 +378,15 @@ def construct_tool_descriptions(dataset_name: str) -> str:
 
     # Construct tool descriptions
     tools = [
-        NexusTool(tool["function_calls"], tool["descriptions"])
-        for tool in dataset
+        NexusTool(tool["function_calls"], tool["descriptions"]) for tool in dataset
     ]
 
     # Generate the tool prompt
     tool_prompt = "".join(
         f"Function:\ndef {tool.function_calls}:\n"
-        + "\"\"\"\n"
+        + '"""\n'
         + f"{tool.descriptions}\n"
-        + "\"\"\"\n"
+        + '"""\n'
         for tool in tools
     )
 
@@ -445,8 +434,7 @@ def parse_function_call(
             return [evaluate_arg(el) for el in arg.elts]
         elif isinstance(arg, ast.Dict):  # Handle dictionary literals
             return {
-                evaluate_arg(k): evaluate_arg(v)
-                for k, v in zip(arg.keys, arg.values)
+                evaluate_arg(k): evaluate_arg(v) for k, v in zip(arg.keys, arg.values)
             }
         elif isinstance(arg, ast.Tuple):  # Handle tuple literals
             return tuple(evaluate_arg(el) for el in arg.elts)
@@ -460,21 +448,17 @@ def parse_function_call(
         # Parse the string into an AST
         parsed_calls = call.split(";")
         for single_call in parsed_calls:
-            tree = ast.parse(single_call, mode='eval')
+            tree = ast.parse(single_call, mode="eval")
 
             # Ensure it's a function call
             if isinstance(tree.body, ast.Call):
                 # Extract function name
-                if isinstance(
-                    tree.body.func, ast.Name
-                ):  # Simple function call
+                if isinstance(tree.body.func, ast.Name):  # Simple function call
                     func_name = tree.body.func.id
                 elif isinstance(
                     tree.body.func, ast.Attribute
                 ):  # Attribute function call
-                    func_name = (
-                        f"{tree.body.func.value.id}.{tree.body.func.attr}"  # type: ignore[attr-defined]
-                    )
+                    func_name = f"{tree.body.func.value.id}.{tree.body.func.attr}"  # type: ignore[attr-defined]
                 else:
                     raise ValueError(f"Unsupported function call: {call}")
 

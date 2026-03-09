@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import random
 import time
@@ -82,8 +82,7 @@ class EvolInstructPipeline:
             return random.choice(strategy_methods)
 
         logger.warning(
-            f"Invalid evolution method: {method_key}. "
-            f"Using random selection."
+            f"Invalid evolution method: {method_key}. " f"Using random selection."
         )
         return random.choice(list(self.templates.EVOL_METHODS))
 
@@ -109,9 +108,7 @@ class EvolInstructPipeline:
 
         if isinstance(method, list):
             for method_spec in method:
-                candidate_methods.append(
-                    self._resolve_evolution_method(method_spec)
-                )
+                candidate_methods.append(self._resolve_evolution_method(method_spec))
         elif isinstance(method, str):
             if method.upper() in self.templates.STRATEGY:
                 strategy = self.templates.STRATEGY[method.upper()]
@@ -298,9 +295,7 @@ class EvolInstructPipeline:
                 ),
             )
 
-            best_candidate = cast(
-                str, scored_results[best_index]["instruction"]
-            )
+            best_candidate = cast(str, scored_results[best_index]["instruction"])
 
             if keep_original:
                 results[iteration] = [

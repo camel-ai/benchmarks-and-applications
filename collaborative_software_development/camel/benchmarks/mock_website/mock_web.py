@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import argparse
 import json
 import logging
@@ -27,10 +27,10 @@ import requests
 
 
 def setup_dispatcher_logging():
-    log_formatter = logging.Formatter('%(asctime)s %(levelname)s: %(message)s')
-    log_file = 'dispatcher.log'
+    log_formatter = logging.Formatter("%(asctime)s %(levelname)s: %(message)s")
+    log_file = "dispatcher.log"
 
-    logger = logging.getLogger('dispatcher')
+    logger = logging.getLogger("dispatcher")
     logger.setLevel(logging.INFO)
 
     # File Handler
@@ -56,12 +56,10 @@ def download_website_assets(project_name: str):
 
     # Check if assets already exist
     project_dir = project_name
-    templates_path = os.path.join(project_dir, 'templates')
-    static_path = os.path.join(project_dir, 'static')
+    templates_path = os.path.join(project_dir, "templates")
+    static_path = os.path.join(project_dir, "static")
     if os.path.exists(templates_path) and os.path.exists(static_path):
-        log.info(
-            "Templates and static folders already exist. Skipping download."
-        )
+        log.info("Templates and static folders already exist. Skipping download.")
         return True
 
     log.info(f"Attempting to download assets for project: {project_name}")
@@ -101,7 +99,7 @@ def download_website_assets(project_name: str):
             return False
 
         # Copy templates and static folders into project root
-        for folder in ['templates', 'static']:
+        for folder in ["templates", "static"]:
             src = os.path.join(project_assets_path, folder)
             # Destination is now inside the project folder
             dst = os.path.join(".", project_name, folder)
@@ -124,7 +122,7 @@ def download_website_assets(project_name: str):
 def enqueue_output(stream, queue):
     # If `stream` is from a subprocess opened with `text=True`,
     # then `readline()` returns strings, and `''` is the sentinel for EOF.
-    for line in iter(stream.readline, ''):
+    for line in iter(stream.readline, ""):
         queue.put(line)
     stream.close()
 
@@ -137,30 +135,30 @@ def run_project(project_name: str, port: int):
         return
 
     # Load task configuration
-    task_file = 'task.json'
+    task_file = "task.json"
     if not os.path.exists(task_file):
         log.error(f"'{task_file}' not found. Aborting.")
         return
-    with open(task_file, 'r') as f:
+    with open(task_file, "r") as f:
         task_data = json.load(f)
     products = task_data.get("products", [])
     ground_truth = task_data.get("ground_truth_cart", [])
 
     # Prepare project-specific files
     project_dir = project_name
-    app_path = os.path.join(project_dir, 'app.py')
+    app_path = os.path.join(project_dir, "app.py")
     if not os.path.exists(app_path):
         log.error(f"Application file not found: {app_path}. Aborting.")
         return
 
     # Write the products to a file inside the project directory
-    with open(os.path.join(project_dir, 'products.json'), 'w') as f:
+    with open(os.path.join(project_dir, "products.json"), "w") as f:
         json.dump(products, f)
     log.info(f"Wrote products.json to '{project_dir}'.")
 
     # Start the web server app
     # Use sys.executable to ensure we use the same python interpreter
-    cmd = [sys.executable, app_path, '--port', str(port)]
+    cmd = [sys.executable, app_path, "--port", str(port)]
     process = subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,
@@ -213,7 +211,7 @@ def run_project(project_name: str, port: int):
                 r_check = requests.get(f"{base_url}/task/check")
                 r_check.raise_for_status()
                 status = r_check.json()
-                if status.get('completed', False):
+                if status.get("completed", False):
                     log.info(
                         "Task completion reported by API. "
                         "Proceeding to final report and shutdown."
@@ -232,9 +230,7 @@ def run_project(project_name: str, port: int):
             time.sleep(2)  # Wait for 2 seconds before polling again
 
     except KeyboardInterrupt:
-        log.info(
-            "\nCtrl+C detected. Shutting down and checking final task status."
-        )
+        log.info("\nCtrl+C detected. Shutting down and checking final task status.")
 
     except requests.exceptions.RequestException as e:
         log.error(f"Failed to communicate with the web app: {e}")
@@ -247,8 +243,8 @@ def run_project(project_name: str, port: int):
             r.raise_for_status()
             result = r.json()
             log.info(f"Final task check result: {result}")
-            success = result.get('completed', False)
-            op_steps = result.get('steps', 0)
+            success = result.get("completed", False)
+            op_steps = result.get("steps", 0)
         except requests.exceptions.RequestException as e:
             log.error(f"Could not get final task status: {e}")
             success = False
@@ -279,16 +275,16 @@ def main():
         description="Dispatcher for running mock website benchmarks."
     )
     parser.add_argument(
-        '--project',
+        "--project",
         type=str,
-        default='shopping_mall',
-        help='The name of the project to run (e.g., shopping_mall).',
+        default="shopping_mall",
+        help="The name of the project to run (e.g., shopping_mall).",
     )
     parser.add_argument(
-        '--port',
+        "--port",
         type=int,
         default=5001,
-        help='Port to run the project web server on.',
+        help="Port to run the project web server on.",
     )
     args = parser.parse_args()
 

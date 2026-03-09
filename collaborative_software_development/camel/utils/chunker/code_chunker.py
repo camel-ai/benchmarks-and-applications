@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import re
 from typing import TYPE_CHECKING, List, Optional
 
@@ -48,13 +48,13 @@ class CodeChunker(BaseChunker):
         self.tokenizer = get_model_encoding(model_name)
         self.remove_image = remove_image
         self.struct_pattern = re.compile(
-            r'^\s*(?:(def|class|function)\s+\w+|'
-            r'(public|private|protected)\s+[\w<>]+\s+\w+\s*\(|'
-            r'\b(interface|enum|namespace)\s+\w+|'
-            r'#\s*(region|endregion)\b)'
+            r"^\s*(?:(def|class|function)\s+\w+|"
+            r"(public|private|protected)\s+[\w<>]+\s+\w+\s*\(|"
+            r"\b(interface|enum|namespace)\s+\w+|"
+            r"#\s*(region|endregion)\b)"
         )
         self.image_pattern = re.compile(
-            r'!\[.*?\]\((?:data:image/[^;]+;base64,[a-zA-Z0-9+/]+=*|[^)]+)\)'
+            r"!\[.*?\]\((?:data:image/[^;]+;base64,[a-zA-Z0-9+/]+=*|[^)]+)\)"
         )
 
     def count_tokens(self, text: str):

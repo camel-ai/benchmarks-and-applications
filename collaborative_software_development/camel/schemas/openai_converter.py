@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 from typing import Any, Callable, Dict, Optional, Type, Union
@@ -28,7 +28,7 @@ from camel.utils import (
 from .base import BaseConverter
 
 DEFAULT_CONVERTER_PROMPTS = """
-    Extract key entities and attributes from the user 
+    Extract key entities and attributes from the user
     provided text, and convert them into a structured JSON format.
 """
 
@@ -96,15 +96,13 @@ class OpenAISchemaConverter(BaseConverter):
         if not isinstance(output_schema, type):
             output_schema = get_pydantic_model(output_schema)
         elif not issubclass(output_schema, BaseModel):
-            raise ValueError(
-                f"Expected a BaseModel, got {type(output_schema)}"
-            )
+            raise ValueError(f"Expected a BaseModel, got {type(output_schema)}")
 
         self.model_config_dict["response_format"] = output_schema
         response = self._client.beta.chat.completions.parse(
             messages=[
-                {'role': 'system', 'content': prompt},
-                {'role': 'user', 'content': content},
+                {"role": "system", "content": prompt},
+                {"role": "user", "content": content},
             ],
             model=self.model_type,
             **self.model_config_dict,
@@ -113,8 +111,6 @@ class OpenAISchemaConverter(BaseConverter):
         message = response.choices[0].message
 
         if not isinstance(message.parsed, output_schema):
-            raise ValueError(
-                f"Expected a {output_schema}, got {type(message.parsed)}."
-            )
+            raise ValueError(f"Expected a {output_schema}, got {type(message.parsed)}.")
 
         return message.parsed

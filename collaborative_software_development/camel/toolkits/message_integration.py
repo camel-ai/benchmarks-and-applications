@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import inspect
 from functools import wraps
 from typing import Callable, List, Optional, Union
@@ -98,9 +98,9 @@ class ToolkitMessageIntegration:
     def _default_extract_params(self, kwargs: dict) -> tuple:
         r"""Default parameter extraction for built-in message handler."""
         return (
-            kwargs.pop('message_title', ''),
-            kwargs.pop('message_description', ''),
-            kwargs.pop('message_attachment', ''),
+            kwargs.pop("message_title", ""),
+            kwargs.pop("message_description", ""),
+            kwargs.pop("message_attachment", ""),
         )
 
     def send_message_to_user(
@@ -194,7 +194,7 @@ class ToolkitMessageIntegration:
         # Also handle clone_for_new_session
         # if it exists to ensure cloned toolkits
         # also have message integration
-        if hasattr(toolkit, 'clone_for_new_session'):
+        if hasattr(toolkit, "clone_for_new_session"):
             original_clone_method = toolkit.clone_for_new_session
             message_integration_instance = self
 
@@ -226,9 +226,9 @@ class ToolkitMessageIntegration:
         bound_method_wrapper.__self__ = toolkit_instance  # type: ignore[attr-defined]
 
         # Preserve other important attributes
-        if hasattr(enhanced_func, '__signature__'):
+        if hasattr(enhanced_func, "__signature__"):
             bound_method_wrapper.__signature__ = enhanced_func.__signature__  # type: ignore[attr-defined]
-        if hasattr(enhanced_func, '__doc__'):
+        if hasattr(enhanced_func, "__doc__"):
             bound_method_wrapper.__doc__ = enhanced_func.__doc__
 
         return bound_method_wrapper
@@ -318,7 +318,7 @@ class ToolkitMessageIntegration:
             # Add parameters from the custom handler (excluding self if it's a
             # method)
             for param_name, param in handler_sig.parameters.items():
-                if param_name != 'self':
+                if param_name != "self":
                     # Create a keyword-only parameter with the same annotation
                     # and default
                     new_param = inspect.Parameter(
@@ -336,19 +336,19 @@ class ToolkitMessageIntegration:
             # Use default parameters for built-in handler
             message_params = [
                 inspect.Parameter(
-                    'message_title',
+                    "message_title",
                     inspect.Parameter.KEYWORD_ONLY,
                     default="",
                     annotation=str,
                 ),
                 inspect.Parameter(
-                    'message_description',
+                    "message_description",
                     inspect.Parameter.KEYWORD_ONLY,
                     default="",
                     annotation=str,
                 ),
                 inspect.Parameter(
-                    'message_attachment',
+                    "message_attachment",
                     inspect.Parameter.KEYWORD_ONLY,
                     default="",
                     annotation=str,
@@ -382,9 +382,7 @@ class ToolkitMessageIntegration:
                 # Check if we should send a message
                 should_send = False
                 if self.use_custom_handler:
-                    should_send = any(
-                        p is not None and p != '' for p in params
-                    )
+                    should_send = any(p is not None and p != "" for p in params)
                 else:
                     # For default handler, params
                     # (title, description, attachment)
@@ -395,9 +393,7 @@ class ToolkitMessageIntegration:
                     try:
                         if self.use_custom_handler:
                             # Check if message handler is async
-                            if inspect.iscoroutinefunction(
-                                self.message_handler
-                            ):
+                            if inspect.iscoroutinefunction(self.message_handler):
                                 await self.message_handler(*params)
                             else:
                                 self.message_handler(*params)
@@ -407,7 +403,7 @@ class ToolkitMessageIntegration:
                             self.message_handler(
                                 title or "Executing Tool",
                                 desc or f"Running {func.__name__}",
-                                attach or '',
+                                attach or "",
                             )
                     except Exception as msg_error:
                         # Don't let message handler
@@ -435,9 +431,7 @@ class ToolkitMessageIntegration:
                 # Check if we should send a message
                 should_send = False
                 if self.use_custom_handler:
-                    should_send = any(
-                        p is not None and p != '' for p in params
-                    )
+                    should_send = any(p is not None and p != "" for p in params)
                 else:
                     should_send = bool(params[0]) or bool(params[1])
 
@@ -452,7 +446,7 @@ class ToolkitMessageIntegration:
                             self.message_handler(
                                 title or "Executing Tool",
                                 desc or f"Running {func.__name__}",
-                                attach or '',
+                                attach or "",
                             )
                     except Exception as msg_error:
                         logger.warning(f"Message handler error: {msg_error}")
@@ -468,7 +462,7 @@ class ToolkitMessageIntegration:
         # store toolkit instance info but preserve calling behavior
         # We'll use a property-like
         # approach to make __self__ available when needed
-        if hasattr(func, '__self__'):
+        if hasattr(func, "__self__"):
             toolkit_instance = func.__self__
 
             # Store the toolkit instance as an attribute
@@ -490,16 +484,14 @@ class ToolkitMessageIntegration:
         # Enhance the docstring
         if func.__doc__:
             enhanced_doc = func.__doc__.rstrip()
-            lines = enhanced_doc.split('\n')
+            lines = enhanced_doc.split("\n")
 
             # Find where to insert parameters
             insert_idx = self._find_docstring_insert_point(lines)
 
             # Check if we need to create an Args section
             has_args_section = any(
-                'Args:' in line
-                or 'Arguments:' in line
-                or 'Parameters:' in line
+                "Args:" in line or "Arguments:" in line or "Parameters:" in line
                 for line in lines
             )
 
@@ -541,7 +533,7 @@ class ToolkitMessageIntegration:
                     lines.insert(insert_idx, f"{indent}{doc}")
                     insert_idx += 1
 
-            wrapper.__doc__ = '\n'.join(lines)
+            wrapper.__doc__ = "\n".join(lines)
 
         return wrapper
 
@@ -551,11 +543,7 @@ class ToolkitMessageIntegration:
 
         # First, look for existing Args section
         for i, line in enumerate(lines):
-            if (
-                'Args:' in line
-                or 'Arguments:' in line
-                or 'Parameters:' in line
-            ):
+            if "Args:" in line or "Arguments:" in line or "Parameters:" in line:
                 current_indent = line[: len(line) - len(line.lstrip())]
                 # Find where Args section ends by looking for the last
                 # parameter
@@ -567,7 +555,7 @@ class ToolkitMessageIntegration:
                         continue
                     # If it's a parameter line (has proper indentation and
                     # content)
-                    if lines[j].startswith(current_indent + ' '):
+                    if lines[j].startswith(current_indent + " "):
                         last_param_idx = j
                     else:
                         # Hit a line with different indentation or a new
@@ -591,14 +579,14 @@ class ToolkitMessageIntegration:
             if any(
                 section in line
                 for section in [
-                    'Returns:',
-                    'Return:',
-                    'Yields:',
-                    'Raises:',
-                    'Examples:',
-                    'Example:',
-                    'Note:',
-                    'Notes:',
+                    "Returns:",
+                    "Return:",
+                    "Yields:",
+                    "Raises:",
+                    "Examples:",
+                    "Example:",
+                    "Note:",
+                    "Notes:",
                 ]
             ):
                 return i
@@ -610,11 +598,7 @@ class ToolkitMessageIntegration:
         r"""Get the proper indentation for docstring parameters."""
         # Look for Args: or similar section to match indentation
         for i, line in enumerate(lines):
-            if (
-                'Args:' in line
-                or 'Arguments:' in line
-                or 'Parameters:' in line
-            ):
+            if "Args:" in line or "Arguments:" in line or "Parameters:" in line:
                 base_indent = line[: len(line) - len(line.lstrip())]
                 # Look at the next line to see parameter indentation
                 if i + 1 < len(lines):
@@ -624,11 +608,11 @@ class ToolkitMessageIntegration:
                         ]
                         if len(next_indent) > len(base_indent):
                             return next_indent
-                return base_indent + '    '
+                return base_indent + "    "
 
         # No Args section, use base indent + 4 spaces
         base_indent = self._get_base_indent(lines)
-        return base_indent + '    '
+        return base_indent + "    "
 
     def _get_base_indent(self, lines: List[str]) -> str:
         r"""Get the base indentation level of the docstring."""
@@ -636,7 +620,7 @@ class ToolkitMessageIntegration:
         for line in lines:
             if line.strip() and not line.strip().startswith('"""'):
                 return line[: len(line) - len(line.lstrip())]
-        return '    '  # Default indentation
+        return "    "  # Default indentation
 
     def _extract_param_docs_from_handler(self) -> List[str]:
         r"""Extract parameter documentation from the custom handler's
@@ -649,16 +633,12 @@ class ToolkitMessageIntegration:
         handler_sig = inspect.signature(self.message_handler)
 
         # Parse the handler's docstring to find parameter descriptions
-        lines = self.message_handler.__doc__.split('\n')
+        lines = self.message_handler.__doc__.split("\n")
         in_args = False
         param_docs = {}
 
         for line in lines:
-            if (
-                'Args:' in line
-                or 'Arguments:' in line
-                or 'Parameters:' in line
-            ):
+            if "Args:" in line or "Arguments:" in line or "Parameters:" in line:
                 in_args = True
                 continue
             elif in_args and line.strip():
@@ -667,21 +647,21 @@ class ToolkitMessageIntegration:
                 if any(
                     section in stripped_line
                     for section in [
-                        'Returns:',
-                        'Return:',
-                        'Yields:',
-                        'Raises:',
-                        'Examples:',
-                        'Example:',
-                        'Note:',
-                        'Notes:',
+                        "Returns:",
+                        "Return:",
+                        "Yields:",
+                        "Raises:",
+                        "Examples:",
+                        "Example:",
+                        "Note:",
+                        "Notes:",
                     ]
                 ):
                     # End of Args section
                     break
-            elif in_args and ':' in line:
+            elif in_args and ":" in line:
                 # Parse parameter documentation
-                parts = line.strip().split(':', 1)
+                parts = line.strip().split(":", 1)
                 if len(parts) == 2:
                     param_name = parts[0].strip()
                     param_desc = parts[1].strip()
@@ -692,20 +672,18 @@ class ToolkitMessageIntegration:
 
         # Build documentation for each parameter
         for param_name, param in handler_sig.parameters.items():
-            if param_name != 'self':
+            if param_name != "self":
                 # Get type annotation
-                annotation = ''
+                annotation = ""
                 if param.annotation != inspect.Parameter.empty:
-                    if hasattr(param.annotation, '__name__'):
+                    if hasattr(param.annotation, "__name__"):
                         annotation = f" ({param.annotation.__name__})"
                     else:
                         annotation = f" ({param.annotation!s})"
 
                 # Check if optional
                 optional = (
-                    ', optional'
-                    if param.default != inspect.Parameter.empty
-                    else ''
+                    ", optional" if param.default != inspect.Parameter.empty else ""
                 )
 
                 # Get description from parsed docs

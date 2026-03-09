@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 
 from typing import Any, Dict, List, Optional, Type, Union
@@ -137,9 +137,7 @@ class ChatAgentOpenAPIServer:
         self.response_format_registry = response_format_registry or {}
         self._setup_routes()
 
-    def _parse_input_message_for_step(
-        self, raw: Union[str, dict]
-    ) -> BaseMessage:
+    def _parse_input_message_for_step(self, raw: Union[str, dict]) -> BaseMessage:
         r"""Parses raw input into a BaseMessage object.
 
         Args:
@@ -154,9 +152,7 @@ class ChatAgentOpenAPIServer:
             if isinstance(raw.get("role_type"), str):
                 raw["role_type"] = RoleType(raw["role_type"].lower())
             return BaseMessage(**raw)
-        raise HTTPException(
-            status_code=400, detail="Unsupported input format."
-        )
+        raise HTTPException(status_code=400, detail="Unsupported input format.")
 
     def _resolve_response_format_for_step(
         self, name: Optional[str]
@@ -262,12 +258,8 @@ class ChatAgentOpenAPIServer:
                 raise HTTPException(status_code=404, detail="Agent not found.")
 
             agent = self.agents[agent_id]
-            input_message = self._parse_input_message_for_step(
-                request.input_message
-            )
-            format_cls = self._resolve_response_format_for_step(
-                request.response_format
-            )
+            input_message = self._parse_input_message_for_step(request.input_message)
+            format_cls = self._resolve_response_format_for_step(request.response_format)
 
             try:
                 response = await agent.astep(
@@ -320,12 +312,8 @@ class ChatAgentOpenAPIServer:
                 raise HTTPException(status_code=404, detail="Agent not found.")
 
             agent = self.agents[agent_id]
-            input_message = self._parse_input_message_for_step(
-                request.input_message
-            )
-            format_cls = self._resolve_response_format_for_step(
-                request.response_format
-            )
+            input_message = self._parse_input_message_for_step(request.input_message)
+            format_cls = self._resolve_response_format_for_step(request.response_format)
             try:
                 response = agent.step(
                     input_message=input_message, response_format=format_cls

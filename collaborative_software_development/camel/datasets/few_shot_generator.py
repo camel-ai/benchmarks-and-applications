@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import asyncio
 from datetime import datetime
@@ -29,24 +29,24 @@ from .static_dataset import StaticDataset
 
 logger = get_logger(__name__)
 
-SYSTEM_PROMPT = """**You are an advanced data generation assistant.**  
-Your goal is to generate high-quality synthetic data points based on 
-provided examples. Your output must be well-structured, 
-logically sound, and formatted correctly. 
+SYSTEM_PROMPT = """**You are an advanced data generation assistant.**
+Your goal is to generate high-quality synthetic data points based on
+provided examples. Your output must be well-structured,
+logically sound, and formatted correctly.
 
 **Instructions:**
-1. **Follow the Structure**  
-   Each data point must include:  
-   - **Question**: A clear, well-formed query.  
-   - **Rationale**: A step-by-step, executable reasoning process ending 
-   with `print(final_answer)`.  
-   - **Final Answer**: The correct, concise result.  
+1. **Follow the Structure**
+   Each data point must include:
+   - **Question**: A clear, well-formed query.
+   - **Rationale**: A step-by-step, executable reasoning process ending
+   with `print(final_answer)`.
+   - **Final Answer**: The correct, concise result.
 
-2. **Ensure Logical Consistency**  
-   - The `rationale` must be code that runs correctly.  
-   - The `final_answer` should match the printed output.  
+2. **Ensure Logical Consistency**
+   - The `rationale` must be code that runs correctly.
+   - The `final_answer` should match the printed output.
 
-3. **Output Format (Strict)**  
+3. **Output Format (Strict)**
 ```
 Question: [Generated question]
 Rationale: [Code that solves the question, ending in a print statement,
@@ -106,9 +106,7 @@ class FewShotGenerator(BaseGenerator):
         Returns:
             str: Formatted prompt with examples.
         """
-        prompt = (
-            "Generate a new datapoint similar to the following examples:\n\n"
-        )
+        prompt = "Generate a new datapoint similar to the following examples:\n\n"
         for i, example in enumerate(examples, 1):
             prompt += f"Example {i}:\n"
             prompt += f"Question: {example.question}\n"
@@ -171,9 +169,7 @@ class FewShotGenerator(BaseGenerator):
 
         while len(valid_data_points) < n and retries < max_retries:
             try:
-                examples = [
-                    self.seed_dataset.sample() for _ in range(num_examples)
-                ]
+                examples = [self.seed_dataset.sample() for _ in range(num_examples)]
                 prompt = self._construct_prompt(examples)
 
                 # Create a simplified version of DataPoint that omits metadata
@@ -181,8 +177,7 @@ class FewShotGenerator(BaseGenerator):
                 # support type Dict[str, Any]
                 class DataPointSimplified(BaseModel):
                     question: str = Field(
-                        description="The primary question or issue to "
-                        "be addressed."
+                        description="The primary question or issue to " "be addressed."
                     )
                     final_answer: str = Field(description="The final answer.")
                     rationale: str = Field(
@@ -192,9 +187,7 @@ class FewShotGenerator(BaseGenerator):
 
                 try:
                     agent_output = (
-                        self.agent.step(
-                            prompt, response_format=DataPointSimplified
-                        )
+                        self.agent.step(prompt, response_format=DataPointSimplified)
                         .msgs[0]
                         .parsed
                     )
@@ -226,8 +219,7 @@ class FewShotGenerator(BaseGenerator):
                     )
                     if not verifier_response or not verifier_response.result:
                         raise ValueError(
-                            "Verifier unsuccessful, response: "
-                            f"{verifier_response}"
+                            "Verifier unsuccessful, response: " f"{verifier_response}"
                         )
                 except (ValueError, AttributeError, asyncio.TimeoutError) as e:
                     error_msg = (
@@ -236,8 +228,7 @@ class FewShotGenerator(BaseGenerator):
                         else f"Verifier issue: {e}"
                     )
                     logger.warning(
-                        f"{error_msg}, retrying... "
-                        f"({retries + 1}/{max_retries})"
+                        f"{error_msg}, retrying... " f"({retries + 1}/{max_retries})"
                     )
                     retries += 1
                     continue

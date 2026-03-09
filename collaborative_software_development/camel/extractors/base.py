@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import asyncio
 from abc import ABC, abstractmethod
@@ -86,13 +86,13 @@ class BaseExtractor:
         """
 
         self._metadata = {
-            'cache_templates': cache_templates,
-            'max_cache_size': max_cache_size,
-            'extraction_timeout': extraction_timeout,
-            'batch_size': batch_size,
-            'monitoring_interval': monitoring_interval,
-            'cpu_threshold': cpu_threshold,
-            'memory_threshold': memory_threshold,
+            "cache_templates": cache_templates,
+            "max_cache_size": max_cache_size,
+            "extraction_timeout": extraction_timeout,
+            "batch_size": batch_size,
+            "monitoring_interval": monitoring_interval,
+            "cpu_threshold": cpu_threshold,
+            "memory_threshold": memory_threshold,
             **kwargs,
         }
 
@@ -155,15 +155,13 @@ class BaseExtractor:
                 state).
         """
         if not self._is_setup:
-            logger.debug(
-                f"{self.__class__.__name__} not initialized, skipping cleanup"
-            )
+            logger.debug(f"{self.__class__.__name__} not initialized, skipping cleanup")
             return
 
         errors = []
         try:
             # Clear template cache
-            if hasattr(self, '_template_cache'):
+            if hasattr(self, "_template_cache"):
                 try:
                     self._template_cache.clear()
                 except Exception as e:
@@ -176,15 +174,11 @@ class BaseExtractor:
                     metrics = self._batch_processor.get_performance_metrics()
                     logger.info(f"Batch processor final metrics: {metrics}")
                 except Exception as e:
-                    errors.append(
-                        f"Failed to get batch processor metrics: {e}"
-                    )
+                    errors.append(f"Failed to get batch processor metrics: {e}")
 
             # Preserve init config in metadata
             if not errors:
-                logger.info(
-                    f"{self.__class__.__name__} cleaned up successfully"
-                )
+                logger.info(f"{self.__class__.__name__} cleaned up successfully")
 
         except Exception as e:
             errors.append(f"Unexpected error during cleanup: {e}")
@@ -240,18 +234,14 @@ class BaseExtractor:
             RuntimeError: If extractor is not initialized.
         """
         if not self._is_setup:
-            raise RuntimeError(
-                "Extractor must be initialized before extraction"
-            )
+            raise RuntimeError("Extractor must be initialized before extraction")
         if not response or not response.strip():
             raise ValueError("Empty or whitespace-only response")
 
         current_input = response  # Initial input
 
         for stage in self._pipeline:
-            stage_success = (
-                False  # Track if any strategy in the stage succeeds
-            )
+            stage_success = False  # Track if any strategy in the stage succeeds
 
             for strategy in stage:
                 try:
@@ -277,9 +267,7 @@ class BaseExtractor:
                     )
 
             if not stage_success:
-                logger.debug(
-                    "No strategy in stage succeeded, stopping extraction."
-                )
+                logger.debug("No strategy in stage succeeded, stopping extraction.")
                 return None  # Stop processing if the stage fails
 
         return current_input  # Final processed output

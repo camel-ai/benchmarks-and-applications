@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 import asyncio
@@ -50,9 +50,7 @@ class Worker(BaseNode, ABC):
         return f"Worker node {self.node_id} ({self.description})"
 
     @abstractmethod
-    async def _process_task(
-        self, task: Task, dependencies: List[Task]
-    ) -> TaskState:
+    async def _process_task(self, task: Task, dependencies: List[Task]) -> TaskState:
         r"""Processes a task based on its dependencies.
 
         Returns:
@@ -148,9 +146,7 @@ class Worker(BaseNode, ABC):
                     continue
 
             except Exception as e:
-                logger.error(
-                    f"Error in worker {self.node_id} listen loop: {e}"
-                )
+                logger.error(f"Error in worker {self.node_id} listen loop: {e}")
                 await asyncio.sleep(0.1)
                 continue
 

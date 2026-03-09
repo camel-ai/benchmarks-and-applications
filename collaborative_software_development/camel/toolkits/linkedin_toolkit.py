@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 import os
@@ -52,17 +52,17 @@ class LinkedInToolkit(BaseToolkit):
             Exception: If the post creation fails due to
                        an error response from LinkedIn API.
         """
-        url = 'https://api.linkedin.com/v2/ugcPosts'
+        url = "https://api.linkedin.com/v2/ugcPosts"
         urn = self.get_profile(include_id=True)
 
         headers = {
-            'X-Restli-Protocol-Version': '2.0.0',
-            'Content-Type': 'application/json',
-            'Authorization': f'Bearer {self._access_token}',
+            "X-Restli-Protocol-Version": "2.0.0",
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self._access_token}",
         }
 
         post_data = {
-            "author": urn['id'],
+            "author": urn["id"],
             "lifecycleState": "PUBLISHED",
             "specificContent": {
                 "com.linkedin.ugc.ShareContent": {
@@ -70,9 +70,7 @@ class LinkedInToolkit(BaseToolkit):
                     "shareMediaCategory": "NONE",
                 }
             },
-            "visibility": {
-                "com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC"
-            },
+            "visibility": {"com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC"},
         }
 
         response = requests.post(
@@ -82,8 +80,8 @@ class LinkedInToolkit(BaseToolkit):
         )
         if response.status_code == 201:
             post_response = response.json()
-            post_id = post_response.get('id', None)  # Get the ID of the post
-            return {'Post ID': post_id, 'Text': text}
+            post_id = post_response.get("id", None)  # Get the ID of the post
+            return {"Post ID": post_id, "Text": text}
         else:
             raise Exception(
                 f"Failed to create post. Status code: {response.status_code}, "
@@ -115,9 +113,7 @@ class LinkedInToolkit(BaseToolkit):
             f"with the following ID: {post_id}"
         )
 
-        confirm = input(
-            "Are you sure you want to delete this post? (yes/no): "
-        )
+        confirm = input("Are you sure you want to delete this post? (yes/no): ")
         if confirm.lower() != "yes":
             return "Execution cancelled by the user."
 
@@ -162,8 +158,8 @@ class LinkedInToolkit(BaseToolkit):
         """
         headers = {
             "Authorization": f"Bearer {self._access_token}",
-            'Connection': 'Keep-Alive',
-            'Content-Type': 'application/json',
+            "Connection": "Keep-Alive",
+            "Content-Type": "application/json",
             "X-Restli-Protocol-Version": "2.0.0",
         }
 
@@ -181,20 +177,20 @@ class LinkedInToolkit(BaseToolkit):
 
         json_response = response.json()
 
-        locale = json_response.get('locale', {})
-        country = locale.get('country', 'N/A')
-        language = locale.get('language', 'N/A')
+        locale = json_response.get("locale", {})
+        country = locale.get("country", "N/A")
+        language = locale.get("language", "N/A")
 
         profile_report = {
             "Country": country,
             "Language": language,
-            "First Name": json_response.get('given_name'),
-            "Last Name": json_response.get('family_name'),
-            "Email": json_response.get('email'),
+            "First Name": json_response.get("given_name"),
+            "Last Name": json_response.get("family_name"),
+            "Email": json_response.get("email"),
         }
 
         if include_id:
-            profile_report['id'] = f"urn:li:person:{json_response['sub']}"
+            profile_report["id"] = f"urn:li:person:{json_response['sub']}"
 
         return profile_report
 

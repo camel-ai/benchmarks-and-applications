@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 from typing import TYPE_CHECKING, Optional
 
@@ -32,7 +32,7 @@ class TelegramBot:
         telegram_token (str, optional): The bot token.
     """
 
-    @dependencies_required('telebot')
+    @dependencies_required("telebot")
     def __init__(
         self,
         chat_agent: ChatAgent,
@@ -41,7 +41,7 @@ class TelegramBot:
         self.chat_agent = chat_agent
 
         if not telegram_token:
-            self.token = os.getenv('TELEGRAM_TOKEN')
+            self.token = os.getenv("TELEGRAM_TOKEN")
             if not self.token:
                 raise ValueError(
                     "`TELEGRAM_TOKEN` not found in environment variables. "
@@ -62,7 +62,7 @@ class TelegramBot:
         print("Telegram bot is running...")
         self.bot.infinity_polling()
 
-    def on_message(self, message: 'Message') -> None:
+    def on_message(self, message: "Message") -> None:
         r"""Handles incoming messages from the user.
 
         Args:

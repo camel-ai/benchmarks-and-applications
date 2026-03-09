@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 import pickle
@@ -70,11 +70,11 @@ class FaissStorage(BaseVectorStorage):
           for search speed, memory usage, and accuracy.
     """
 
-    @dependencies_required('faiss')
+    @dependencies_required("faiss")
     def __init__(
         self,
         vector_dim: int,
-        index_type: str = 'Flat',
+        index_type: str = "Flat",
         collection_name: Optional[str] = None,
         storage_path: Optional[str] = None,
         distance: VectorDistance = VectorDistance.COSINE,
@@ -99,9 +99,7 @@ class FaissStorage(BaseVectorStorage):
 
         self.vector_dim = vector_dim
         self.index_type = index_type
-        self.collection_name = (
-            collection_name or self._generate_collection_name()
-        )
+        self.collection_name = collection_name or self._generate_collection_name()
         self.storage_path = storage_path
         self.distance = distance
         self.nlist = nlist
@@ -139,9 +137,7 @@ class FaissStorage(BaseVectorStorage):
         r"""Returns the path to the metadata file"""
         if self.storage_path is None:
             raise ValueError("Storage path is not set.")
-        return os.path.join(
-            self.storage_path, f"{self.collection_name}.metadata"
-        )
+        return os.path.join(self.storage_path, f"{self.collection_name}.metadata")
 
     def _create_index(self):
         r"""Creates a new FAISS index based on specified parameters.
@@ -163,19 +159,19 @@ class FaissStorage(BaseVectorStorage):
             raise ValueError(f"Unsupported distance metric: {self.distance}")
 
         # Create the appropriate index based on index_type
-        if self.index_type == 'Flat':
+        if self.index_type == "Flat":
             if metric == faiss.METRIC_INNER_PRODUCT:
                 index = faiss.IndexFlatIP(self.vector_dim)
             else:
                 index = faiss.IndexFlatL2(self.vector_dim)
-        elif self.index_type.startswith('IVF'):
+        elif self.index_type.startswith("IVF"):
             # IVF requires a quantizer (often a flat index)
             quantizer = faiss.IndexFlatL2(self.vector_dim)
-            if 'Flat' in self.index_type:
+            if "Flat" in self.index_type:
                 index = faiss.IndexIVFFlat(
                     quantizer, self.vector_dim, self.nlist, metric
                 )
-            elif 'PQ' in self.index_type:
+            elif "PQ" in self.index_type:
                 # M value for PQ, typically a divisor of vector_dim
                 m = self.vector_dim // 4  # default setting
                 nbits = 8  # typically 8 bits per sub-vector
@@ -183,16 +179,14 @@ class FaissStorage(BaseVectorStorage):
                     quantizer, self.vector_dim, self.nlist, m, nbits
                 )
             else:
-                raise ValueError(
-                    f"Unsupported IVF index type: {self.index_type}"
-                )
+                raise ValueError(f"Unsupported IVF index type: {self.index_type}")
 
             # IVF indexes need to be trained before use
             # This is a placeholder since actual training requires data
             # Number of clusters to search (trade-off between speed and
             # accuracy)
             index.nprobe = 10
-        elif self.index_type == 'HNSW':
+        elif self.index_type == "HNSW":
             index = faiss.IndexHNSWFlat(self.vector_dim, self.m, metric)
         else:
             raise ValueError(f"Unsupported index type: {self.index_type}")
@@ -219,7 +213,7 @@ class FaissStorage(BaseVectorStorage):
             "distance": self.distance,
         }
 
-        with open(self._get_metadata_path(), 'wb') as f:
+        with open(self._get_metadata_path(), "wb") as f:
             pickle.dump(metadata, f)
 
         logger.info(f"Saved FAISS index and metadata to {self.storage_path}")
@@ -240,7 +234,7 @@ class FaissStorage(BaseVectorStorage):
                 self._index = faiss.read_index(index_path)
 
                 # Load the metadata
-                with open(metadata_path, 'rb') as f:
+                with open(metadata_path, "rb") as f:
                     metadata = pickle.load(f)
 
                 # Verify metadata structure before assigning
@@ -252,9 +246,7 @@ class FaissStorage(BaseVectorStorage):
                     "vector_dim",
                 ]
                 if not all(key in metadata for key in required_keys):
-                    missing_keys = [
-                        key for key in required_keys if key not in metadata
-                    ]
+                    missing_keys = [key for key in required_keys if key not in metadata]
                     raise ValueError(
                         f"Metadata is missing required keys: {missing_keys}"
                     )
@@ -272,9 +264,7 @@ class FaissStorage(BaseVectorStorage):
                         f"({self.vector_dim})."
                     )
 
-                logger.info(
-                    f"Loaded FAISS index and metadata from {self.storage_path}"
-                )
+                logger.info(f"Loaded FAISS index and metadata from {self.storage_path}")
             except Exception as e:
                 logger.error(f"Failed to load index from disk: {e}")
                 # Initialize a new index
@@ -302,11 +292,9 @@ class FaissStorage(BaseVectorStorage):
             return
 
         # Check if the index needs training (for IVF indexes)
-        if self.index_type.startswith('IVF') and not self._index.is_trained:
+        if self.index_type.startswith("IVF") and not self._index.is_trained:
             # For IVF indexes, we need to train with vectors before adding
-            vectors = np.array(
-                [record.vector for record in records], dtype=np.float32
-            )
+            vectors = np.array([record.vector for record in records], dtype=np.float32)
             try:
                 self._index.train(vectors)
             except Exception as e:
@@ -400,9 +388,7 @@ class FaissStorage(BaseVectorStorage):
             if os.path.exists(metadata_path):
                 os.remove(metadata_path)
 
-            logger.info(
-                f"Deleted FAISS index and metadata from {self.storage_path}"
-            )
+            logger.info(f"Deleted FAISS index and metadata from {self.storage_path}")
 
     def delete(
         self,
@@ -446,8 +432,7 @@ class FaissStorage(BaseVectorStorage):
                 id
                 for id, payload in self._payloads.items()
                 if all(
-                    payload.get(key) == value
-                    for key, value in payload_filter.items()
+                    payload.get(key) == value for key, value in payload_filter.items()
                 )
             ]
         else:
@@ -459,7 +444,7 @@ class FaissStorage(BaseVectorStorage):
             return
 
         # Check if the index supports removal
-        if hasattr(self._index, 'remove_ids'):
+        if hasattr(self._index, "remove_ids"):
             # Convert IDs to indices
             indices_to_remove = np.array(
                 [
@@ -508,16 +493,14 @@ class FaissStorage(BaseVectorStorage):
 
             # Get all vectors and IDs that should be kept
             keep_ids = [
-                id
-                for id in self._id_to_index.keys()
-                if id not in ids_to_delete
+                id for id in self._id_to_index.keys() if id not in ids_to_delete
             ]
 
             # Create a new index
             new_index = self._create_index()
 
             # If it's an IVF index and there are vectors to train on, train it
-            if self.index_type.startswith('IVF') and keep_ids:
+            if self.index_type.startswith("IVF") and keep_ids:
                 train_vectors = np.vstack(
                     [self._vectors[id].reshape(1, -1) for id in keep_ids]
                 )
@@ -595,8 +578,8 @@ class FaissStorage(BaseVectorStorage):
 
         # For IVF indexes, set the number of clusters to probe (higher = more
         # accurate but slower)
-        if hasattr(self._index, 'nprobe'):
-            nprobe = kwargs.get('nprobe', 10)  # Default to 10
+        if hasattr(self._index, "nprobe"):
+            nprobe = kwargs.get("nprobe", 10)  # Default to 10
             self._index.nprobe = nprobe
 
         # Determine how many results to fetch initially when using filters
@@ -606,7 +589,7 @@ class FaissStorage(BaseVectorStorage):
             # enough after filtering
             # This is a simple heuristic - multiply by 2 or by a user-provided
             # factor
-            fetch_factor = kwargs.get('fetch_factor', 2)
+            fetch_factor = kwargs.get("fetch_factor", 2)
             fetch_k = min(int(k * fetch_factor), self._index.ntotal)
         else:
             fetch_k = min(k, self._index.ntotal)

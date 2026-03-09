@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 # Enables postponed evaluation of annotations (for string-based type hints)
 from __future__ import annotations
@@ -52,7 +52,7 @@ class JinaEmbedding(BaseEmbedding[Union[str, Image.Image]]):
             L2 norm. (default: :obj:`False`)
     """
 
-    @api_keys_required([("api_key", 'JINA_API_KEY')])
+    @api_keys_required([("api_key", "JINA_API_KEY")])
     def __init__(
         self,
         model_type: EmbeddingModelType = EmbeddingModelType.JINA_EMBEDDINGS_V3,
@@ -79,11 +79,11 @@ class JinaEmbedding(BaseEmbedding[Union[str, Image.Image]]):
         self.task = task
         self.late_chunking = late_chunking
         self.normalized = normalized
-        self.url = 'https://api.jina.ai/v1/embeddings'
+        self.url = "https://api.jina.ai/v1/embeddings"
         self.headers = {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'Authorization': f'Bearer {self._api_key}',
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": f"Bearer {self._api_key}",
         }
 
     def embed_list(

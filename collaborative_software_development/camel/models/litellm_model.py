@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import uuid
 from typing import Any, Dict, List, Optional, Type, Union
@@ -66,7 +66,7 @@ class LiteLLMModel(BaseModelBackend):
 
     # NOTE: Currently stream mode is not supported.
 
-    @dependencies_required('litellm')
+    @dependencies_required("litellm")
     def __init__(
         self,
         model_type: Union[ModelType, str],
@@ -88,9 +88,7 @@ class LiteLLMModel(BaseModelBackend):
         self.client = completion
         self.kwargs = kwargs
 
-    def _convert_response_from_litellm_to_openai(
-        self, response
-    ) -> ChatCompletion:
+    def _convert_response_from_litellm_to_openai(self, response) -> ChatCompletion:
         r"""Converts a response from the LiteLLM format to the OpenAI format.
 
         Parameters:
@@ -157,7 +155,7 @@ class LiteLLMModel(BaseModelBackend):
     async def _arun(self) -> None:  # type: ignore[override]
         raise NotImplementedError
 
-    @observe(as_type='generation')
+    @observe(as_type="generation")
     def _run(
         self,
         messages: List[OpenAIMessage],
@@ -176,9 +174,9 @@ class LiteLLMModel(BaseModelBackend):
 
         request_config = self.model_config_dict.copy()
         if tools:
-            request_config['tools'] = tools
+            request_config["tools"] = tools
         if response_format:
-            request_config['response_format'] = response_format
+            request_config["response_format"] = response_format
 
         update_current_observation(
             input={

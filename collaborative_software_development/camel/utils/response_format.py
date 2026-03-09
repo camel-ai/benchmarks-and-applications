@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 from __future__ import annotations
 
@@ -52,9 +52,7 @@ def get_pydantic_model(
             f"{input_data.__name__.capitalize()}Model",
             **{
                 name: (param.annotation, ...)
-                for name, param in inspect.signature(
-                    input_data
-                ).parameters.items()
+                for name, param in inspect.signature(input_data).parameters.items()
             },
         )
         return WrapperClass
@@ -94,19 +92,14 @@ def model_from_json_schema(
         json_type = field_schema.get("type", "string")
         # Handle nested objects recursively.
         if json_type == "object" and "properties" in field_schema:
-            py_type = model_from_json_schema(
-                f"{name}_{field_name}", field_schema
-            )
+            py_type = model_from_json_schema(f"{name}_{field_name}", field_schema)
         elif json_type == "array":
             # Process array items if available.
             items_schema = field_schema.get("items", {"type": "string"})
             items_type: Type[Any] = TYPE_MAPPING.get(
                 items_schema.get("type", "string"), str
             )
-            if (
-                items_schema.get("type") == "object"
-                and "properties" in items_schema
-            ):
+            if items_schema.get("type") == "object" and "properties" in items_schema:
                 items_type = model_from_json_schema(
                     f"{name}_{field_name}_item", items_schema
                 )

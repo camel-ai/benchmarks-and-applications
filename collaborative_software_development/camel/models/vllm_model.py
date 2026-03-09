@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import subprocess
 from typing import Any, Dict, Optional, Union
@@ -98,8 +98,7 @@ class VLLMModel(OpenAICompatibleModel):
             )
             self._url = "http://localhost:8000/v1"
             logger.info(
-                f"vllm server started on {self._url} "
-                f"for {self._model_type} model."
+                f"vllm server started on {self._url} " f"for {self._model_type} model."
             )
         except Exception as e:
             logger.error(f"Failed to start vllm server: {e}.")

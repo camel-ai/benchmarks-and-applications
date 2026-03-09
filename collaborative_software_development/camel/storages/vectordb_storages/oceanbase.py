@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 import logging
@@ -57,7 +57,7 @@ class OceanBaseStorage(BaseVectorStorage):
         ImportError: If `pyobvector` package is not installed.
     """
 
-    @dependencies_required('pyobvector')
+    @dependencies_required("pyobvector")
     def __init__(
         self,
         vector_dim: int,
@@ -106,9 +106,7 @@ class OceanBaseStorage(BaseVectorStorage):
             ]
 
             # Create table
-            self._client.create_table(
-                table_name=self.table_name, columns=columns
-            )
+            self._client.create_table(table_name=self.table_name, columns=columns)
 
             # Create vector index
             index_params: IndexParams = IndexParams()
@@ -248,9 +246,7 @@ class OceanBaseStorage(BaseVectorStorage):
                 for id_val in non_numeric_ids:
                     self._client.delete(
                         self.table_name,
-                        where_clause=[
-                            text(f"metadata->>'$.._id' = '{id_val}'")
-                        ],
+                        where_clause=[text(f"metadata->>'$.._id' = '{id_val}'")],
                     )
         except Exception as e:
             error_msg = f"Failed to delete records from OceanBase: {e}"
@@ -270,9 +266,7 @@ class OceanBaseStorage(BaseVectorStorage):
             )
             count: int = result.fetchone()[0]
 
-            return VectorDBStatus(
-                vector_dim=self.vector_dim, vector_count=count
-            )
+            return VectorDBStatus(vector_dim=self.vector_dim, vector_count=count)
         except Exception as e:
             error_msg = f"Failed to get status from OceanBase: {e}"
             logger.error(error_msg)
@@ -341,25 +335,17 @@ class OceanBaseStorage(BaseVectorStorage):
                     if isinstance(vector, str):
                         # If vector is a string, try to parse it
                         try:
-                            if vector.startswith('[') and vector.endswith(']'):
+                            if vector.startswith("[") and vector.endswith("]"):
                                 # Remove brackets and split by commas
                                 vector = [
-                                    float(x.strip())
-                                    for x in vector[1:-1].split(',')
+                                    float(x.strip()) for x in vector[1:-1].split(",")
                                 ]
                         except (ValueError, TypeError) as e:
-                            logger.warning(
-                                f"Failed to parse vector string: {e}"
-                            )
+                            logger.warning(f"Failed to parse vector string: {e}")
 
                     # Ensure we have a proper vector
-                    if (
-                        not isinstance(vector, list)
-                        or len(vector) != self.vector_dim
-                    ):
-                        logger.warning(
-                            f"Invalid vector format, using zeros: {vector}"
-                        )
+                    if not isinstance(vector, list) or len(vector) != self.vector_dim:
+                        logger.warning(f"Invalid vector format, using zeros: {vector}")
                         vector = [0.0] * self.vector_dim
 
                     # Ensure metadata is a dictionary

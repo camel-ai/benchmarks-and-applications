@@ -1,11 +1,23 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import re
 import os
-import time
 from colorama import Fore
 
 
-class Documents():
-    def __init__(self, generated_content = "", parse = True, predifined_filename = None):
+class Documents:
+    def __init__(self, generated_content="", parse=True, predifined_filename=None):
         self.directory: str = None
         self.generated_content = generated_content
         self.docbooks = {}
@@ -21,14 +33,22 @@ class Documents():
             else:
                 self.docbooks[predifined_filename] = self.generated_content
 
-    def _update_docs(self, generated_content, parse = True, predifined_filename = ""):
+    def _update_docs(self, generated_content, parse=True, predifined_filename=""):
         new_docs = Documents(generated_content, parse, predifined_filename)
         for key in new_docs.docbooks.keys():
-            if key not in self.docbooks.keys() or self.docbooks[key] != new_docs.docbooks[key]:
+            if (
+                key not in self.docbooks.keys()
+                or self.docbooks[key] != new_docs.docbooks[key]
+            ):
                 print("{} updated.".format(key))
-                print(Fore.WHITE + "------Old:\n{}\n------New:\n{}".format(self.docbooks[key] if key in self.docbooks.keys() else "# None", new_docs.docbooks[key]))
+                print(
+                    Fore.WHITE
+                    + "------Old:\n{}\n------New:\n{}".format(
+                        self.docbooks[key] if key in self.docbooks.keys() else "# None",
+                        new_docs.docbooks[key],
+                    )
+                )
                 self.docbooks[key] = new_docs.docbooks[key]
-
 
     def _rewrite_docs(self):
         directory = self.directory
@@ -36,9 +56,11 @@ class Documents():
             os.mkdir(directory)
             print("{} Created.".format(directory))
         for filename in self.docbooks.keys():
-            with open(os.path.join(directory, filename), "w", encoding="utf-8") as writer:
+            with open(
+                os.path.join(directory, filename), "w", encoding="utf-8"
+            ) as writer:
                 writer.write(self.docbooks[filename])
-                print(os.path.join(directory, filename), "Writen")
+                print(os.path.join(directory, filename), "Written")
 
     def _get_docs(self):
         content = ""

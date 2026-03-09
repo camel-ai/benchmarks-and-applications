@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 import time
@@ -161,9 +161,9 @@ class AgentCommunicationToolkit(BaseToolkit):
         # Remove common patterns: _01, _123, _agent, etc.
         import re
 
-        clean_id = re.sub(r'_\d+$', '', clean_id)  # Remove trailing _numbers
-        clean_id = re.sub(r'_agent$', '', clean_id)  # Remove trailing _agent
-        clean_id = re.sub(r'^agent_', '', clean_id)  # Remove leading agent_
+        clean_id = re.sub(r"_\d+$", "", clean_id)  # Remove trailing _numbers
+        clean_id = re.sub(r"_agent$", "", clean_id)  # Remove trailing _agent
+        clean_id = re.sub(r"^agent_", "", clean_id)  # Remove leading agent_
 
         # Try to match cleaned ID
         for registered_id in self.agents.keys():
@@ -231,14 +231,10 @@ class AgentCommunicationToolkit(BaseToolkit):
             try:
                 metadata = json.loads(metadata_json)
                 if not isinstance(metadata, dict):
-                    logger.warning(
-                        "Metadata must be a JSON object, using empty dict"
-                    )
+                    logger.warning("Metadata must be a JSON object, using empty dict")
                     metadata = {}
             except json.JSONDecodeError:
-                logger.warning(
-                    "Invalid JSON in metadata_json, using empty dict"
-                )
+                logger.warning("Invalid JSON in metadata_json, using empty dict")
                 metadata = {}
 
         # Create message
@@ -259,17 +255,14 @@ class AgentCommunicationToolkit(BaseToolkit):
         # Deliver message (with or without response)
         return self._deliver_message(agent_message, self.get_response)
 
-    def _deliver_message(
-        self, message: AgentMessage, get_response: bool
-    ) -> str:
+    def _deliver_message(self, message: AgentMessage, get_response: bool) -> str:
         r"""Deliver a message to the target agent, optionally getting a
         response.
         """
         try:
             target_agent = self.agents[message.receiver_id]
             logger.info(
-                f"Delivering message {message.id} to agent "
-                f"{message.receiver_id}"
+                f"Delivering message {message.id} to agent " f"{message.receiver_id}"
             )
 
             self._add_to_history(message)
@@ -286,7 +279,7 @@ class AgentCommunicationToolkit(BaseToolkit):
 
             if get_response:
                 # Extract and return response content
-                if hasattr(response, 'msgs') and response.msgs:
+                if hasattr(response, "msgs") and response.msgs:
                     response_content = response.msgs[0].content
                 else:
                     response_content = str(response)
@@ -356,9 +349,7 @@ class AgentCommunicationToolkit(BaseToolkit):
             exclude_set.add(sender_id)  # Don't send to self
 
         target_agents = [
-            agent_id
-            for agent_id in self.agents.keys()
-            if agent_id not in exclude_set
+            agent_id for agent_id in self.agents.keys() if agent_id not in exclude_set
         ]
 
         if not target_agents:
@@ -380,9 +371,7 @@ class AgentCommunicationToolkit(BaseToolkit):
         logger.info(f"Broadcast sent to {len(target_agents)} agents")
         return "Broadcast completed. Results:\n" + "\n".join(results)
 
-    def get_message_history(
-        self, agent_id: str, limit: Optional[int] = None
-    ) -> str:
+    def get_message_history(self, agent_id: str, limit: Optional[int] = None) -> str:
         r"""Retrieves the message history for a specific agent.
 
         This function allows you to see the messages sent and received by a
@@ -418,7 +407,7 @@ class AgentCommunicationToolkit(BaseToolkit):
         formatted_history = []
         for msg in history:
             timestamp_str = time.strftime(
-                '%Y-%m-%d %H:%M:%S', time.localtime(msg.timestamp)
+                "%Y-%m-%d %H:%M:%S", time.localtime(msg.timestamp)
             )
             formatted_history.append(
                 f"[{timestamp_str}] {msg.sender_id} -> {msg.receiver_id}: "
@@ -427,8 +416,7 @@ class AgentCommunicationToolkit(BaseToolkit):
 
         return (
             f"Message history for {agent_id} "
-            f"({len(formatted_history)} messages):\n"
-            + "\n".join(formatted_history)
+            f"({len(formatted_history)} messages):\n" + "\n".join(formatted_history)
         )
 
     def get_conversation_thread(self, message_id: str) -> str:
@@ -468,16 +456,11 @@ class AgentCommunicationToolkit(BaseToolkit):
 
         formatted_thread = []
         for msg in thread_messages:
-            timestamp_str = time.strftime(
-                '%H:%M:%S', time.localtime(msg.timestamp)
-            )
-            formatted_thread.append(
-                f"[{timestamp_str}] {msg.sender_id}: {msg.content}"
-            )
+            timestamp_str = time.strftime("%H:%M:%S", time.localtime(msg.timestamp))
+            formatted_thread.append(f"[{timestamp_str}] {msg.sender_id}: {msg.content}")
 
-        return (
-            f"Conversation thread ({len(formatted_thread)} messages):\n"
-            + "\n".join(formatted_thread)
+        return f"Conversation thread ({len(formatted_thread)} messages):\n" + "\n".join(
+            formatted_thread
         )
 
     def list_available_agents(self) -> str:
@@ -501,7 +484,7 @@ class AgentCommunicationToolkit(BaseToolkit):
             msg_count = len(self._message_history.get(agent_id, []))
 
             # Check if agent has pause support
-            has_pause = hasattr(agent, 'pause_event')
+            has_pause = hasattr(agent, "pause_event")
 
             status_info = f"Messages: {msg_count}"
             if has_pause:
@@ -509,9 +492,7 @@ class AgentCommunicationToolkit(BaseToolkit):
 
             agent_info.append(f"  - {agent_id}: {status_info}")
 
-        return f"Available agents ({len(self.agents)}):\n" + "\n".join(
-            agent_info
-        )
+        return f"Available agents ({len(self.agents)}):\n" + "\n".join(agent_info)
 
     def remove_agent(self, agent_id: str) -> str:
         r"""Remove an agent from the communication registry.
@@ -546,9 +527,7 @@ class AgentCommunicationToolkit(BaseToolkit):
         Returns:
             str: Detailed status information including metrics and queue state.
         """
-        total_messages = sum(
-            len(history) for history in self._message_history.values()
-        )
+        total_messages = sum(len(history) for history in self._message_history.values())
 
         status_info = [
             "AgentCommunicationToolkit Status:",
@@ -562,23 +541,17 @@ class AgentCommunicationToolkit(BaseToolkit):
     def _add_to_history(self, message: AgentMessage) -> None:
         r"""Add a message to the history with size management."""
         # Add to sender's history
-        sender_history = self._message_history.setdefault(
-            message.sender_id, []
-        )
+        sender_history = self._message_history.setdefault(message.sender_id, [])
         sender_history.append(message)
 
         # Add to receiver's history
-        receiver_history = self._message_history.setdefault(
-            message.receiver_id, []
-        )
+        receiver_history = self._message_history.setdefault(message.receiver_id, [])
         receiver_history.append(message)
 
         # Trim history if needed
         for agent_id, history in self._message_history.items():
             if len(history) > self.max_message_history:
-                self._message_history[agent_id] = history[
-                    -self.max_message_history :
-                ]
+                self._message_history[agent_id] = history[-self.max_message_history :]
 
     def _update_conversation_thread(self, parent_id: str, new_id: str) -> None:
         r"""Update conversation threading."""

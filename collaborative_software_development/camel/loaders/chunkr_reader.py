@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 import os
@@ -72,7 +72,7 @@ class ChunkrReader:
     ) -> None:
         from chunkr_ai import Chunkr
 
-        self._api_key = api_key or os.getenv('CHUNKR_API_KEY')
+        self._api_key = api_key or os.getenv("CHUNKR_API_KEY")
         self._chunkr = Chunkr(api_key=self._api_key)
 
     async def submit_task(
@@ -95,12 +95,8 @@ class ChunkrReader:
         )
 
         try:
-            task = await self._chunkr.create_task(
-                file=file_path, config=chunkr_config
-            )
-            logger.info(
-                f"Task submitted successfully. Task ID: {task.task_id}"
-            )
+            task = await self._chunkr.create_task(file=file_path, config=chunkr_config)
+            logger.info(f"Task submitted successfully. Task ID: {task.task_id}")
             return task.task_id
         except Exception as e:
             logger.error(f"Failed to submit task: {e}")
@@ -123,9 +119,7 @@ class ChunkrReader:
             task = await self._chunkr.get_task(task_id)
         except Exception as e:
             logger.error(f"Failed to get task by task id: {task_id}: {e}")
-            raise ValueError(
-                f"Failed to get task by task id: {task_id}: {e}"
-            ) from e
+            raise ValueError(f"Failed to get task by task id: {task_id}: {e}") from e
 
         try:
             await task.poll()
@@ -133,9 +127,7 @@ class ChunkrReader:
                 logger.info(f"Task {task_id} completed successfully.")
                 return self._pretty_print_response(task.json())
             elif task.status == Status.FAILED:
-                logger.warning(
-                    f"Task {task_id} encountered an error: {task.message}"
-                )
+                logger.warning(f"Task {task_id} encountered an error: {task.message}")
                 return None
             else:
                 logger.warning(f"Task {task_id} was manually cancelled.")
@@ -157,9 +149,7 @@ class ChunkrReader:
 
         return json.dumps(
             response_json,
-            default=lambda o: o.isoformat()
-            if isinstance(o, datetime)
-            else None,
+            default=lambda o: o.isoformat() if isinstance(o, datetime) else None,
             indent=4,
         )
 

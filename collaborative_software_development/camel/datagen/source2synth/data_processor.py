@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import random
 from typing import Any, Dict, List, Optional, Sequence
@@ -51,9 +51,7 @@ class UserDataProcessor:
         self.config = config or ProcessorConfig()
         self.rng = random.Random(self.config.seed)
         self.multi_hop_agent = (
-            self.config.hop_generating_agent
-            if self.config.use_ai_model
-            else None
+            self.config.hop_generating_agent if self.config.use_ai_model else None
         )
 
     def process_text(
@@ -73,8 +71,8 @@ class UserDataProcessor:
         # Convert text to standard format
         raw_data = [
             {
-                'text': text,
-                'source': source,
+                "text": text,
+                "source": source,
             }
         ]
 
@@ -112,8 +110,8 @@ class UserDataProcessor:
 
         raw_data = [
             {
-                'text': text,
-                'source': source,
+                "text": text,
+                "source": source,
             }
             for text, source in zip(texts, sources)
         ]
@@ -174,7 +172,7 @@ class ExampleConstructor:
 
         for data in tqdm(raw_data, desc="Constructing examples"):
             # 1. Text preprocessing
-            processed_text = self._preprocess_text(data.get('text', ''))
+            processed_text = self._preprocess_text(data.get("text", ""))
             if not processed_text:
                 continue
 
@@ -186,12 +184,12 @@ class ExampleConstructor:
 
             # 4. Add metadata
             example = {
-                'text': processed_text,
-                'qa_pairs': qa_pairs,
-                'metadata': {
-                    'source': data.get('source', 'unknown'),
-                    'timestamp': data.get('timestamp', ''),
-                    'complexity': self._calculate_complexity(qa_pairs),
+                "text": processed_text,
+                "qa_pairs": qa_pairs,
+                "metadata": {
+                    "source": data.get("source", "unknown"),
+                    "timestamp": data.get("timestamp", ""),
+                    "complexity": self._calculate_complexity(qa_pairs),
                 },
             }
 
@@ -211,21 +209,18 @@ class ExampleConstructor:
                 checks.
         """
         if not isinstance(text, str):
-            return ''
+            return ""
 
         # 1. Basic cleaning
         text = text.strip()
 
         # 2. Length check
-        if (
-            len(text) < self.config.min_length
-            or len(text) > self.config.max_length
-        ):
-            return ''
+        if len(text) < self.config.min_length or len(text) > self.config.max_length:
+            return ""
 
         # 3. Quality check
         if not self._check_text_quality(text):
-            return ''
+            return ""
 
         return text
 
@@ -239,7 +234,7 @@ class ExampleConstructor:
             bool: True if text passes quality checks, False otherwise.
         """
         # 1. Basic quality check
-        if text.count('.') < 2:  # Must have at least 2 sentences
+        if text.count(".") < 2:  # Must have at least 2 sentences
             return False
 
         # 2. Special character ratio check
@@ -262,7 +257,7 @@ class ExampleConstructor:
                 premise, intermediate, conclusion, and related contexts.
         """
         # Split into sentences
-        sentences = [s.strip() for s in text.split('.') if s.strip()]
+        sentences = [s.strip() for s in text.split(".") if s.strip()]
         info_pairs = []
 
         # Extract combinations of multiple related sentences
@@ -270,12 +265,12 @@ class ExampleConstructor:
             if len(sentences[i]) > 10 and len(sentences[i + 1]) > 10:
                 info_pairs.append(
                     {
-                        'premise': sentences[i],
-                        'intermediate': sentences[i + 1],
-                        'conclusion': sentences[i + 2]
+                        "premise": sentences[i],
+                        "intermediate": sentences[i + 1],
+                        "conclusion": sentences[i + 2]
                         if i + 2 < len(sentences)
-                        else '',
-                        'related_contexts': [
+                        else "",
+                        "related_contexts": [
                             s
                             for j, s in enumerate(sentences)
                             if j != i and j != i + 1 and len(s) > 10
@@ -332,25 +327,23 @@ class ExampleConstructor:
         complexities = []
         for qa in qa_pairs:
             # 1. Number of reasoning steps
-            reasoning_steps_count = len(qa.get('reasoning_steps', []))
+            reasoning_steps_count = len(qa.get("reasoning_steps", []))
 
             # 2. Number of supporting facts
-            supporting_facts_count = len(qa.get('supporting_facts', []))
+            supporting_facts_count = len(qa.get("supporting_facts", []))
 
             # 3. Question length
-            question_length = len(qa.get('question', '').split())
+            question_length = len(qa.get("question", "").split())
 
             # 4. Answer length
-            answer_length = len(qa.get('answer', '').split())
+            answer_length = len(qa.get("answer", "").split())
 
             # Calculate complexity of a single QA pair
             qa_complexity = (
-                min(reasoning_steps_count / 3, 1.0)
-                * 0.4  # Weight for reasoning steps
+                min(reasoning_steps_count / 3, 1.0) * 0.4  # Weight for reasoning steps
                 + min(supporting_facts_count / 3, 1.0)
                 * 0.3  # Weight for supporting facts
-                + min(question_length / 20, 1.0)
-                * 0.15  # Weight for question length
+                + min(question_length / 20, 1.0) * 0.15  # Weight for question length
                 + min(answer_length / 50, 1.0) * 0.15
                 # Weight for answer length
             )
@@ -381,9 +374,7 @@ class DataCurator:
         self.config = config
         self.rng = rng
 
-    def curate_dataset(
-        self, examples: List[Dict[str, Any]]
-    ) -> List[Dict[str, Any]]:
+    def curate_dataset(self, examples: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         r"""Manage and curate a dataset through multiple filtering stages.
 
         Args:
@@ -397,8 +388,7 @@ class DataCurator:
         # 1. Quality filtering
         quality_filtered = self._quality_filter(examples)
         logger.info(
-            f"Remaining examples after quality filtering:"
-            f" {len(quality_filtered)}"
+            f"Remaining examples after quality filtering:" f" {len(quality_filtered)}"
         )
 
         # 2. Complexity filtering
@@ -410,9 +400,7 @@ class DataCurator:
 
         # 3. Deduplication
         deduplicated = self._remove_duplicates(complexity_filtered)
-        logger.info(
-            f"Remaining examples after deduplication: {len(deduplicated)}"
-        )
+        logger.info(f"Remaining examples after deduplication: {len(deduplicated)}")
 
         # 4. Sample to target size
         final_dataset = self._sample_dataset(deduplicated)
@@ -420,9 +408,7 @@ class DataCurator:
 
         return final_dataset
 
-    def _quality_filter(
-        self, examples: List[Dict[str, Any]]
-    ) -> List[Dict[str, Any]]:
+    def _quality_filter(self, examples: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         r"""Filter examples based on quality criteria.
 
         Args:
@@ -435,11 +421,11 @@ class DataCurator:
 
         for example in examples:
             # 1. Check QA pair quality
-            qa_quality = self._check_qa_quality(example.get('qa_pairs', []))
+            qa_quality = self._check_qa_quality(example.get("qa_pairs", []))
 
             # 2. Check text quality
             text_quality = (
-                len(example.get('text', '').split()) >= 20
+                len(example.get("text", "").split()) >= 20
             )  # At least 20 words
 
             if qa_quality and text_quality:
@@ -461,14 +447,11 @@ class DataCurator:
 
         for qa in qa_pairs:
             # 1. Length check
-            if (
-                len(qa.get('question', '')) < 10
-                or len(qa.get('answer', '')) < 5
-            ):
+            if len(qa.get("question", "")) < 10 or len(qa.get("answer", "")) < 5:
                 return False
 
             # 2. QA pair duplication check
-            if qa.get('question', '') == qa.get('answer', ''):
+            if qa.get("question", "") == qa.get("answer", ""):
                 return False
 
         return True
@@ -490,7 +473,7 @@ class DataCurator:
         return [
             example
             for example in examples
-            if example.get('metadata', {}).get('complexity', 0)
+            if example.get("metadata", {}).get("complexity", 0)
             >= self.config.complexity_threshold
         ]
 
@@ -510,8 +493,8 @@ class DataCurator:
 
         for example in examples:
             # Use text and QA pair combination as unique identifier
-            text = example.get('text', '')
-            qa_str = str(example.get('qa_pairs', []))
+            text = example.get("text", "")
+            qa_str = str(example.get("qa_pairs", []))
 
             identifier = hash(text + qa_str)
 
@@ -521,9 +504,7 @@ class DataCurator:
 
         return unique_examples
 
-    def _sample_dataset(
-        self, examples: List[Dict[str, Any]]
-    ) -> List[Dict[str, Any]]:
+    def _sample_dataset(self, examples: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         r"""Sample examples to match target dataset size.
 
         Args:

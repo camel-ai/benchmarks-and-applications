@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import json
 import logging
 import re
@@ -64,7 +64,7 @@ class TiDBStorage(BaseVectorStorage):
         ImportError: If `pytidb` package is not installed.
     """
 
-    @dependencies_required('pytidb')
+    @dependencies_required("pytidb")
     def __init__(
         self,
         vector_dim: int,
@@ -154,7 +154,7 @@ class TiDBStorage(BaseVectorStorage):
             str: A unique, valid table name.
         """
         timestamp = datetime.now().isoformat()
-        transformed_name = re.sub(r'[^a-zA-Z0-9_]', '_', timestamp)
+        transformed_name = re.sub(r"[^a-zA-Z0-9_]", "_", timestamp)
         valid_name = "vectors_" + transformed_name
         return valid_name
 
@@ -170,7 +170,7 @@ class TiDBStorage(BaseVectorStorage):
         columns = self._table.columns()
         dim_value = None
         for col in columns:
-            match = re.search(r'vector\((\d+)\)', col.column_type)
+            match = re.search(r"vector\((\d+)\)", col.column_type)
             if match:
                 dim_value = int(match.group(1))
                 break
@@ -187,9 +187,7 @@ class TiDBStorage(BaseVectorStorage):
             "vector_dim": dim_value,
         }
 
-    def _validate_and_convert_vectors(
-        self, records: List[VectorRecord]
-    ) -> List[Any]:
+    def _validate_and_convert_vectors(self, records: List[VectorRecord]) -> List[Any]:
         r"""Validates and converts VectorRecord instances to VectorDBRecord
         instances.
 
@@ -261,8 +259,7 @@ class TiDBStorage(BaseVectorStorage):
         """
         self._table.delete({"id": {"$in": ids}})
         logger.debug(
-            f"Successfully deleted vectors from TiDB table "
-            f"<{self.collection_name}>"
+            f"Successfully deleted vectors from TiDB table " f"<{self.collection_name}>"
         )
 
     def status(self) -> VectorDBStatus:
@@ -295,18 +292,16 @@ class TiDBStorage(BaseVectorStorage):
             List[VectorDBQueryResult]: A list of vectors retrieved from the
                 storage based on similarity to the query vector.
         """
-        rows = (
-            self._table.search(query.query_vector).limit(query.top_k).to_list()
-        )
+        rows = self._table.search(query.query_vector).limit(query.top_k).to_list()
 
         query_results = []
         for row in rows:
             query_results.append(
                 VectorDBQueryResult.create(
-                    similarity=float(row['similarity_score']),
-                    id=str(row['id']),
-                    payload=row['payload'],
-                    vector=row['vector'],
+                    similarity=float(row["similarity_score"]),
+                    id=str(row["id"]),
+                    payload=row["payload"],
+                    vector=row["vector"],
                 )
             )
         return query_results

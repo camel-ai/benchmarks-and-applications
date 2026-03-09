@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import asyncio
 import logging
@@ -107,12 +107,9 @@ class Crawl4AI:
                 if depth < max_depth and result.links:
                     for _, links in result.links.items():
                         for link in links:
-                            if (
-                                'href' in link
-                                and link['href'] not in visited_urls
-                            ):
-                                visited_urls.add(link['href'])
-                                await queue.put((link['href'], depth + 1))
+                            if "href" in link and link["href"] not in visited_urls:
+                                visited_urls.add(link["href"])
+                                await queue.put((link["href"], depth + 1))
 
             except Exception as e:
                 logger.error("Error crawling %s: %s", url, e)
@@ -162,7 +159,7 @@ class Crawl4AI:
         url: str,
         response_format: BaseModel,
         api_key: Optional[str] = None,
-        llm_provider: str = 'ollama/llama3',
+        llm_provider: str = "ollama/llama3",
         **kwargs,
     ) -> Any:
         r"""Extract structured data from a URL using an LLM.
@@ -203,9 +200,7 @@ class Crawl4AI:
                 url, extraction_strategy=extraction_strategy, **kwargs
             )
         except ValidationError as e:
-            raise ValidationError(
-                f"Extracted data does not match schema: {e}"
-            ) from e
+            raise ValidationError(f"Extracted data does not match schema: {e}") from e
         except Exception as e:
             raise RuntimeError(e) from e
 

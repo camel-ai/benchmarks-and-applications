@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 # Enables postponed evaluation of annotations (for string-based type hints)
 from __future__ import annotations
@@ -36,9 +36,7 @@ class VisionLanguageEmbedding(BaseEmbedding[Union[str, Image.Image]]):
         RuntimeError: If an unsupported model type is specified.
     """
 
-    def __init__(
-        self, model_name: str = "openai/clip-vit-base-patch32"
-    ) -> None:
+    def __init__(self, model_name: str = "openai/clip-vit-base-patch32") -> None:
         r"""Initializes the: obj: `VisionLanguageEmbedding` class with a
         specified model and return the dimension of embeddings.
 
@@ -95,10 +93,10 @@ class VisionLanguageEmbedding(BaseEmbedding[Union[str, Image.Image]]):
             raise ValueError("Input objs list is empty.")
 
         image_processor_kwargs: Optional[dict] = kwargs.get(
-            'image_processor_kwargs', {}
+            "image_processor_kwargs", {}
         )
-        tokenizer_kwargs: Optional[dict] = kwargs.get('tokenizer_kwargs', {})
-        model_kwargs: Optional[dict] = kwargs.get('model_kwargs', {})
+        tokenizer_kwargs: Optional[dict] = kwargs.get("tokenizer_kwargs", {})
+        model_kwargs: Optional[dict] = kwargs.get("model_kwargs", {})
 
         result_list = []
         for obj in objs:
@@ -113,9 +111,7 @@ class VisionLanguageEmbedding(BaseEmbedding[Union[str, Image.Image]]):
                     **image_processor_kwargs,
                 )
                 image_feature = (
-                    self.model.get_image_features(
-                        **image_input, **model_kwargs
-                    )
+                    self.model.get_image_features(**image_input, **model_kwargs)
                     .squeeze(dim=0)
                     .tolist()
                 )
@@ -150,7 +146,7 @@ class VisionLanguageEmbedding(BaseEmbedding[Union[str, Image.Image]]):
             int: The dimensionality of the embedding for the current model.
         """
         if self.dim is None:
-            text = 'dimension'
+            text = "dimension"
             inputs = self.processor(text=[text], return_tensors="pt")
             self.dim = self.model.get_text_features(**inputs).shape[1]
         return self.dim

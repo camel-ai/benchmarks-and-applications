@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import ast
 import json
 import logging
@@ -85,7 +85,7 @@ class CohereModel(BaseModelBackend):
 
     @api_keys_required(
         [
-            ("api_key", 'COHERE_API_KEY'),
+            ("api_key", "COHERE_API_KEY"),
         ]
     )
     def __init__(
@@ -121,7 +121,7 @@ class CohereModel(BaseModelBackend):
             **kwargs,
         )
 
-    def _to_openai_response(self, response: 'ChatResponse') -> ChatCompletion:
+    def _to_openai_response(self, response: "ChatResponse") -> ChatCompletion:
         if response.usage and response.usage.tokens:
             input_tokens = response.usage.tokens.input_tokens or 0
             output_tokens = response.usage.tokens.output_tokens or 0
@@ -225,9 +225,7 @@ class CohereModel(BaseModelBackend):
                 else:
                     arguments = function_call.get("arguments")  # type: ignore[attr-defined]
                     arguments_dict = ast.literal_eval(arguments)
-                    arguments_json = json.dumps(
-                        arguments_dict, ensure_ascii=False
-                    )
+                    arguments_json = json.dumps(arguments_dict, ensure_ascii=False)
 
                     assis_tool_call_id = str(uuid.uuid4())
                     tool_call_id = assis_tool_call_id
@@ -265,9 +263,7 @@ class CohereModel(BaseModelBackend):
                 tokenization style.
         """
         if not self._token_counter:
-            self._token_counter = OpenAITokenCounter(
-                model=ModelType.GPT_4O_MINI
-            )
+            self._token_counter = OpenAITokenCounter(model=ModelType.GPT_4O_MINI)
         return self._token_counter
 
     def _prepare_request(
@@ -283,7 +279,7 @@ class CohereModel(BaseModelBackend):
         # not support them
         if tools:
             for tool in tools:
-                function_dict = tool.get('function', {})
+                function_dict = tool.get("function", {})
                 function_dict.pop("strict", None)
             request_config["tools"] = tools
         elif response_format:
@@ -331,9 +327,7 @@ class CohereModel(BaseModelBackend):
 
         from cohere.core.api_error import ApiError
 
-        request_config = self._prepare_request(
-            messages, response_format, tools
-        )
+        request_config = self._prepare_request(messages, response_format, tools)
 
         cohere_messages = self._to_cohere_chatmessage(messages)
 
@@ -412,9 +406,7 @@ class CohereModel(BaseModelBackend):
 
         from cohere.core.api_error import ApiError
 
-        request_config = self._prepare_request(
-            messages, response_format, tools
-        )
+        request_config = self._prepare_request(messages, response_format, tools)
 
         cohere_messages = self._to_cohere_chatmessage(messages)
 

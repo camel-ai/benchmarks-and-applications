@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import re
 
@@ -32,20 +32,20 @@ class AlpacaItem(BaseModel):
     instruction: str = Field(description="The instruction/question/prompt")
     input: str = Field(
         description="Optional context or input for the task."
-        " For example, when the instruction is \"Summarize the "
-        "following article\", the input is the article."
+        ' For example, when the instruction is "Summarize the '
+        'following article", the input is the article.'
     )
     output: str = Field(description="The response/answer to the instruction")
 
-    @field_validator('instruction', 'output')
+    @field_validator("instruction", "output")
     def no_section_markers(cls, value: str) -> str:
         r"""Ensures fields don't contain section markers like '###
         Response:'
         """
         if (
-            '### Response' in value
-            or '### Instruction' in value
-            or '### Input' in value
+            "### Response" in value
+            or "### Instruction" in value
+            or "### Input" in value
         ):
             raise ValueError("Field cannot contain section markers")
         return value.strip()
@@ -77,23 +77,20 @@ class AlpacaItem(BaseModel):
             ValueError: text doesn't match expected format or sections missing
         """
         # Strip and standardize newlines
-        text = text.strip().replace('\r\n', '\n')
+        text = text.strip().replace("\r\n", "\n")
 
         # Try to extract sections using regex
         instruction_match = re.search(
-            r'###\s*Instruction:\s*\n(.+?)(?=\n###|\Z)', text, re.DOTALL
+            r"###\s*Instruction:\s*\n(.+?)(?=\n###|\Z)", text, re.DOTALL
         )
-        input_match = re.search(
-            r'###\s*Input:\s*\n(.+?)(?=\n###|\Z)', text, re.DOTALL
-        )
+        input_match = re.search(r"###\s*Input:\s*\n(.+?)(?=\n###|\Z)", text, re.DOTALL)
         response_match = re.search(
-            r'###\s*Response:\s*\n(.+?)(?=\n###|\Z)', text, re.DOTALL
+            r"###\s*Response:\s*\n(.+?)(?=\n###|\Z)", text, re.DOTALL
         )
 
         if not instruction_match or not response_match:
             raise ValueError(
-                "Text must contain '### Instruction:'"
-                " and '### Response:' sections"
+                "Text must contain '### Instruction:'" " and '### Response:' sections"
             )
 
         return cls(

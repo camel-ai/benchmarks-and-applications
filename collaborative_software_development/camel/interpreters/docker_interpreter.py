@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import io
 import shlex
@@ -144,9 +144,9 @@ class DockerInterpreter(BaseInterpreter):
         filename = str(uuid.uuid4())
         # create a tar in memory
         tar_stream = io.BytesIO()
-        with tarfile.open(fileobj=tar_stream, mode='w') as tar:
+        with tarfile.open(fileobj=tar_stream, mode="w") as tar:
             tarinfo = tarfile.TarInfo(name=filename)
-            encoded_content = content.encode('utf-8')
+            encoded_content = content.encode("utf-8")
             tarinfo.size = len(encoded_content)
             tar.addfile(tarinfo, io.BytesIO(encoded_content))
         tar_stream.seek(0)
@@ -166,9 +166,7 @@ class DockerInterpreter(BaseInterpreter):
     ) -> str:
         code_type = self._check_code_type(code_type)
         commands = shlex.split(
-            self._CODE_EXECUTE_CMD_MAPPING[code_type].format(
-                file_name=file.as_posix()
-            )
+            self._CODE_EXECUTE_CMD_MAPPING[code_type].format(file_name=file.as_posix())
         )
         if self._container is None:
             raise InterpreterError(
@@ -234,8 +232,7 @@ class DockerInterpreter(BaseInterpreter):
         # Print code for security checking
         if self.require_confirm:
             logger.info(
-                f"The following {code_type} code will run on your "
-                f"computer: {code}"
+                f"The following {code_type} code will run on your " f"computer: {code}"
             )
             while True:
                 choice = input("Running code? [Y/n]:").lower()

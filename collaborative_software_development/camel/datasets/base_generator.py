@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import abc
 import asyncio
@@ -70,9 +70,7 @@ class BaseGenerator(abc.ABC, IterableDataset):
                 data_points = [DataPoint(**item) for item in raw_data]
                 self._data.extend(data_points)
             except ValidationError as e:
-                raise ValueError(
-                    f"Failed to create DataPoint from JSONL data: {e}"
-                )
+                raise ValueError(f"Failed to create DataPoint from JSONL data: {e}")
 
     @abc.abstractmethod
     async def generate_new(self, n: int, **kwargs) -> None:
@@ -268,7 +266,7 @@ class BaseGenerator(abc.ABC, IterableDataset):
 
         raw_data = []
         logger.debug(f"Loading JSONL from {file_path}")
-        with file_path.open('r', encoding='utf-8') as f:
+        with file_path.open("r", encoding="utf-8") as f:
             for line_number, line in enumerate(f, start=1):
                 line = line.strip()
                 if not line:
@@ -286,7 +284,5 @@ class BaseGenerator(abc.ABC, IterableDataset):
                         f"got {type(record).__name__}"
                     )
                 raw_data.append(record)
-        logger.info(
-            f"Successfully loaded {len(raw_data)} items from {file_path}"
-        )
+        logger.info(f"Successfully loaded {len(raw_data)} items from {file_path}")
         return raw_data

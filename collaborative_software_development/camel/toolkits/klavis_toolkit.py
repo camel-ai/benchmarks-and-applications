@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 import urllib.parse
@@ -79,15 +79,13 @@ class KlavisToolkit(BaseToolkit):
         """
         url = f"{self.base_url}{endpoint}"
         headers = {
-            'accept': 'application/json',
-            'Authorization': f'Bearer {self.api_key}',
+            "accept": "application/json",
+            "Authorization": f"Bearer {self.api_key}",
         }
         if additional_headers:
             headers.update(additional_headers)
 
-        logger.debug(
-            f"Making {method} request to {url} with payload: {payload}"
-        )
+        logger.debug(f"Making {method} request to {url} with payload: {payload}")
 
         try:
             response = requests.request(
@@ -126,9 +124,9 @@ class KlavisToolkit(BaseToolkit):
             "userId": user_id,
             "platformName": platform_name,
         }
-        headers = {'Content-Type': 'application/json'}
+        headers = {"Content-Type": "application/json"}
         return self._request(
-            'POST', endpoint, payload=payload, additional_headers=headers
+            "POST", endpoint, payload=payload, additional_headers=headers
         )
 
     def get_server_instance(self, instance_id: str) -> Dict[str, Any]:
@@ -142,7 +140,7 @@ class KlavisToolkit(BaseToolkit):
             Dict[str, Any]: Details about the server instance.
         """
         endpoint = f"/mcp-server/instance/get/{instance_id}"
-        return self._request('GET', endpoint)
+        return self._request("GET", endpoint)
 
     def delete_auth_data(self, instance_id: str) -> Dict[str, Any]:
         r"""Delete authentication metadata for a specific server
@@ -156,7 +154,7 @@ class KlavisToolkit(BaseToolkit):
             Dict[str, Any]: Status response for the operation.
         """
         endpoint = f"/mcp-server/instance/delete-auth/{instance_id}"
-        return self._request('DELETE', endpoint)
+        return self._request("DELETE", endpoint)
 
     def delete_server_instance(self, instance_id: str) -> Dict[str, Any]:
         r"""Completely removes a server connection instance.
@@ -168,7 +166,7 @@ class KlavisToolkit(BaseToolkit):
             Dict[str, Any]: Status response for the operation.
         """
         endpoint = f"/mcp-server/instance/delete/{instance_id}"
-        return self._request('DELETE', endpoint)
+        return self._request("DELETE", endpoint)
 
     def get_all_servers(self) -> Dict[str, Any]:
         r"""Get all MCP servers with their basic information.
@@ -177,11 +175,9 @@ class KlavisToolkit(BaseToolkit):
             Dict[str, Any]: Information about all available MCP servers.
         """
         endpoint = "/mcp-server/servers"
-        return self._request('GET', endpoint)
+        return self._request("GET", endpoint)
 
-    def set_auth_token(
-        self, instance_id: str, auth_token: str
-    ) -> Dict[str, Any]:
+    def set_auth_token(self, instance_id: str, auth_token: str) -> Dict[str, Any]:
         r"""Sets an authentication token for a specific instance.
 
         Args:
@@ -193,9 +189,9 @@ class KlavisToolkit(BaseToolkit):
         """
         endpoint = "/mcp-server/instance/set-auth-token"
         payload = {"instanceId": instance_id, "authToken": auth_token}
-        headers = {'Content-Type': 'application/json'}
+        headers = {"Content-Type": "application/json"}
         return self._request(
-            'POST', endpoint, payload=payload, additional_headers=headers
+            "POST", endpoint, payload=payload, additional_headers=headers
         )
 
     def list_tools(self, server_url: str) -> Dict[str, Any]:
@@ -209,9 +205,9 @@ class KlavisToolkit(BaseToolkit):
             Dict[str, Any]: Response containing the list of tools or an error.
         """
 
-        encoded_server_url = urllib.parse.quote(server_url, safe='')
+        encoded_server_url = urllib.parse.quote(server_url, safe="")
         endpoint = f"/mcp-server/list-tools/{encoded_server_url}"
-        return self._request('GET', endpoint)
+        return self._request("GET", endpoint)
 
     def call_tool(
         self,
@@ -247,9 +243,9 @@ class KlavisToolkit(BaseToolkit):
             # Explicitly setting to empty dict based on schema interpretation
             payload["toolArgs"] = {}
 
-        headers = {'Content-Type': 'application/json'}
+        headers = {"Content-Type": "application/json"}
         return self._request(
-            'POST', endpoint, payload=payload, additional_headers=headers
+            "POST", endpoint, payload=payload, additional_headers=headers
         )
 
     def get_tools(self) -> List[FunctionTool]:

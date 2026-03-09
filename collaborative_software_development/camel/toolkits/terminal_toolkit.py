@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import atexit
 import os
@@ -101,7 +101,7 @@ class TerminalToolkit(BaseToolkit):
         self.interactive = interactive
 
         self.python_executable = sys.executable
-        self.is_macos = platform.system() == 'Darwin'
+        self.is_macos = platform.system() == "Darwin"
         self.initial_env_path: Optional[str] = None
         self.initial_env_prepared = False
         self.uv_path: Optional[str] = None
@@ -119,9 +119,7 @@ class TerminalToolkit(BaseToolkit):
 
         if not os.path.exists(self.working_dir):
             os.makedirs(self.working_dir, exist_ok=True)
-        self._update_terminal_output(
-            f"Working directory set to: {self.working_dir}\n"
-        )
+        self._update_terminal_output(f"Working directory set to: {self.working_dir}\n")
         if self.safe_mode:
             self._update_terminal_output(
                 "Safe mode enabled: Write operations can only "
@@ -192,9 +190,7 @@ class TerminalToolkit(BaseToolkit):
         r"""Create a new Python virtual environment."""
         try:
             if self.cloned_env_path is None:
-                self._update_terminal_output(
-                    "Error: No environment path specified\n"
-                )
+                self._update_terminal_output("Error: No environment path specified\n")
                 return
 
             if os.path.exists(self.cloned_env_path):
@@ -213,9 +209,7 @@ class TerminalToolkit(BaseToolkit):
                 uv_command = self.uv_path if self.uv_path else "uv"
 
                 # Get current Python version
-                current_version = (
-                    f"{sys.version_info.major}.{sys.version_info.minor}"
-                )
+                current_version = f"{sys.version_info.major}.{sys.version_info.minor}"
 
                 subprocess.run(
                     [
@@ -232,14 +226,12 @@ class TerminalToolkit(BaseToolkit):
                 )
 
                 # Get the python path from the new environment
-                if self.os_type == 'Windows':
+                if self.os_type == "Windows":
                     python_path = os.path.join(
                         self.cloned_env_path, "Scripts", "python.exe"
                     )
                 else:
-                    python_path = os.path.join(
-                        self.cloned_env_path, "bin", "python"
-                    )
+                    python_path = os.path.join(self.cloned_env_path, "bin", "python")
 
                 # Install pip and setuptools using uv
                 subprocess.run(
@@ -271,19 +263,15 @@ class TerminalToolkit(BaseToolkit):
 
                 # Create virtual environment with pip. On macOS, use
                 # symlinks=False to avoid dyld library loading issues
-                venv.create(
-                    self.cloned_env_path, with_pip=True, symlinks=False
-                )
+                venv.create(self.cloned_env_path, with_pip=True, symlinks=False)
 
                 # Ensure pip is properly available by upgrading it
-                if self.os_type == 'Windows':
+                if self.os_type == "Windows":
                     python_path = os.path.join(
                         self.cloned_env_path, "Scripts", "python.exe"
                     )
                 else:
-                    python_path = os.path.join(
-                        self.cloned_env_path, "bin", "python"
-                    )
+                    python_path = os.path.join(self.cloned_env_path, "bin", "python")
 
                 # Verify python executable exists
                 if os.path.exists(python_path):
@@ -303,13 +291,11 @@ class TerminalToolkit(BaseToolkit):
                         timeout=60,
                     )
                     self._update_terminal_output(
-                        "New Python environment created successfully "
-                        "with pip!\n"
+                        "New Python environment created successfully " "with pip!\n"
                     )
                 else:
                     self._update_terminal_output(
-                        f"Warning: Python executable not found "
-                        f"at {python_path}\n"
+                        f"Warning: Python executable not found " f"at {python_path}\n"
                     )
 
         except subprocess.CalledProcessError as e:
@@ -323,9 +309,7 @@ class TerminalToolkit(BaseToolkit):
                 "Pip upgrade timed out, but environment may still be usable\n"
             )
         except Exception as e:
-            self._update_terminal_output(
-                f"Failed to create environment: {e!s}\n"
-            )
+            self._update_terminal_output(f"Failed to create environment: {e!s}\n")
             logger.error(f"Failed to create environment: {e}")
 
     def _is_uv_environment(self) -> bool:
@@ -356,7 +340,7 @@ class TerminalToolkit(BaseToolkit):
             self._update_terminal_output("uv not found, installing...\n")
 
             # Install uv using the official installer script
-            if self.os_type in ['Darwin', 'Linux']:
+            if self.os_type in ["Darwin", "Linux"]:
                 # Use curl to download and execute the installer
                 install_cmd = "curl -LsSf https://astral.sh/uv/install.sh | sh"
                 result = subprocess.run(
@@ -386,11 +370,11 @@ class TerminalToolkit(BaseToolkit):
                     )
                     return True
 
-            elif self.os_type == 'Windows':
+            elif self.os_type == "Windows":
                 # Use PowerShell to install uv on Windows
                 install_cmd = (
                     "powershell -ExecutionPolicy Bypass -c "
-                    "\"irm https://astral.sh/uv/install.ps1 | iex\""
+                    '"irm https://astral.sh/uv/install.ps1 | iex"'
                 )
                 result = subprocess.run(
                     install_cmd,
@@ -432,14 +416,11 @@ class TerminalToolkit(BaseToolkit):
         essential tools.
         """
         try:
-            self.initial_env_path = os.path.join(
-                self.working_dir, ".initial_env"
-            )
+            self.initial_env_path = os.path.join(self.working_dir, ".initial_env")
 
             if os.path.exists(self.initial_env_path):
                 self._update_terminal_output(
-                    f"Using existing initial environment"
-                    f": {self.initial_env_path}\n"
+                    f"Using existing initial environment" f": {self.initial_env_path}\n"
                 )
                 self.initial_env_prepared = True
                 return
@@ -462,9 +443,7 @@ class TerminalToolkit(BaseToolkit):
                 self._setup_initial_env_with_venv()
 
             self.initial_env_prepared = True
-            self._update_terminal_output(
-                "Initial environment prepared successfully!\n"
-            )
+            self._update_terminal_output("Initial environment prepared successfully!\n")
 
         except Exception as e:
             self._update_terminal_output(
@@ -497,14 +476,12 @@ class TerminalToolkit(BaseToolkit):
             )
 
             # Get the python path from the new environment
-            if self.os_type == 'Windows':
+            if self.os_type == "Windows":
                 python_path = os.path.join(
                     self.initial_env_path, "Scripts", "python.exe"
                 )
             else:
-                python_path = os.path.join(
-                    self.initial_env_path, "bin", "python"
-                )
+                python_path = os.path.join(self.initial_env_path, "bin", "python")
 
             # Install essential packages using uv
             essential_packages = [
@@ -560,10 +537,8 @@ class TerminalToolkit(BaseToolkit):
             )
 
             # Get pip path
-            if self.os_type == 'Windows':
-                pip_path = os.path.join(
-                    self.initial_env_path, "Scripts", "pip.exe"
-                )
+            if self.os_type == "Windows":
+                pip_path = os.path.join(self.initial_env_path, "Scripts", "pip.exe")
             else:
                 pip_path = os.path.join(self.initial_env_path, "bin", "pip")
 
@@ -620,8 +595,7 @@ class TerminalToolkit(BaseToolkit):
                 node_version = node_result.stdout.decode().strip()
                 npm_version = npm_result.stdout.decode().strip()
                 self._update_terminal_output(
-                    f"Node.js {node_version} and npm {npm_version} "
-                    "are available\n"
+                    f"Node.js {node_version} and npm {npm_version} " "are available\n"
                 )
             else:
                 self._update_terminal_output(
@@ -648,11 +622,11 @@ class TerminalToolkit(BaseToolkit):
                     while True:
                         output = self.output_queue.get_nowait()
                         if isinstance(output, bytes):
-                            output = output.decode('utf-8', errors='replace')
+                            output = output.decode("utf-8", errors="replace")
                         self.terminal.insert(tk.END, output)
                         self.terminal.see(tk.END)
                 except queue.Empty:
-                    if hasattr(self, 'root') and self.root:
+                    if hasattr(self, "root") and self.root:
                         self.root.after(100, update_terminal)
 
             self.root = tk.Tk()
@@ -664,10 +638,10 @@ class TerminalToolkit(BaseToolkit):
             self.terminal = scrolledtext.ScrolledText(
                 self.root,
                 wrap=tk.WORD,
-                bg='black',
-                fg='white',
-                font=('Consolas', 10),
-                insertbackground='white',  # Cursor color
+                bg="black",
+                fg="white",
+                font=("Consolas", 10),
+                insertbackground="white",  # Cursor color
             )
             self.terminal.pack(fill=tk.BOTH, expand=True)
 
@@ -706,8 +680,8 @@ class TerminalToolkit(BaseToolkit):
         try:
             # If it is macOS or if we have a log_file (fallback mode),
             # write to file
-            if self.is_macos or hasattr(self, 'log_file'):
-                if hasattr(self, 'log_file'):
+            if self.is_macos or hasattr(self, "log_file"):
+                if hasattr(self, "log_file"):
                     with open(self.log_file, "a") as f:
                         f.write(output)
                 # Ensure the agent also receives the output
@@ -715,7 +689,7 @@ class TerminalToolkit(BaseToolkit):
                 return
 
             # For other cases, try to update the GUI (if it exists)
-            if hasattr(self, 'root') and self.root:
+            if hasattr(self, "root") and self.root:
                 self.output_queue.put(output)
 
             # Always send to agent queue
@@ -755,9 +729,7 @@ class TerminalToolkit(BaseToolkit):
             )
         return None
 
-    def _copy_external_file_to_workdir(
-        self, external_file: str
-    ) -> Optional[str]:
+    def _copy_external_file_to_workdir(self, external_file: str) -> Optional[str]:
         r"""Copy external file to working directory.
 
         Args:
@@ -810,22 +782,20 @@ class TerminalToolkit(BaseToolkit):
         base_cmd = parts[0].lower()
 
         # Handle special commands
-        if base_cmd in ['cd', 'chdir']:
+        if base_cmd in ["cd", "chdir"]:
             # Check if cd command attempts to leave the working directory
             if len(parts) > 1:
-                target_dir = parts[1].strip('"\'')
+                target_dir = parts[1].strip("\"'")
                 if (
-                    target_dir.startswith('/')
-                    or target_dir.startswith('\\')
-                    or ':' in target_dir
+                    target_dir.startswith("/")
+                    or target_dir.startswith("\\")
+                    or ":" in target_dir
                 ):
                     # Absolute path
                     abs_path = os.path.abspath(target_dir)
                 else:
                     # Relative path
-                    abs_path = os.path.abspath(
-                        os.path.join(exec_dir, target_dir)
-                    )
+                    abs_path = os.path.abspath(os.path.join(exec_dir, target_dir))
 
                 if not self._is_path_within_working_dir(abs_path):
                     return False, (
@@ -835,31 +805,25 @@ class TerminalToolkit(BaseToolkit):
 
         # Check file operation commands
         elif base_cmd in [
-            'rm',
-            'del',
-            'rmdir',
-            'rd',
-            'deltree',
-            'erase',
-            'unlink',
-            'shred',
-            'srm',
-            'wipe',
-            'remove',
+            "rm",
+            "del",
+            "rmdir",
+            "rd",
+            "deltree",
+            "erase",
+            "unlink",
+            "shred",
+            "srm",
+            "wipe",
+            "remove",
         ]:
             # Check targets of delete commands
             for _, part in enumerate(parts[1:], 1):
-                if part.startswith('-') or part.startswith(
-                    '/'
-                ):  # Skip options
+                if part.startswith("-") or part.startswith("/"):  # Skip options
                     continue
 
-                target = part.strip('"\'')
-                if (
-                    target.startswith('/')
-                    or target.startswith('\\')
-                    or ':' in target
-                ):
+                target = part.strip("\"'")
+                if target.startswith("/") or target.startswith("\\") or ":" in target:
                     # Absolute path
                     abs_path = os.path.abspath(target)
                 else:
@@ -874,41 +838,37 @@ class TerminalToolkit(BaseToolkit):
 
         # Check write/modify commands
         elif base_cmd in [
-            'touch',
-            'mkdir',
-            'md',
-            'echo',
-            'cat',
-            'cp',
-            'copy',
-            'mv',
-            'move',
-            'rename',
-            'ren',
-            'write',
-            'output',
+            "touch",
+            "mkdir",
+            "md",
+            "echo",
+            "cat",
+            "cp",
+            "copy",
+            "mv",
+            "move",
+            "rename",
+            "ren",
+            "write",
+            "output",
         ]:
             # Check for redirection symbols
             full_cmd = command.lower()
-            if '>' in full_cmd:
+            if ">" in full_cmd:
                 # Find the file path after redirection
-                redirect_parts = command.split('>')
+                redirect_parts = command.split(">")
                 if len(redirect_parts) > 1:
-                    output_file = (
-                        redirect_parts[1].strip().split()[0].strip('"\'')
-                    )
+                    output_file = redirect_parts[1].strip().split()[0].strip("\"'")
                     if (
-                        output_file.startswith('/')
-                        or output_file.startswith('\\')
-                        or ':' in output_file
+                        output_file.startswith("/")
+                        or output_file.startswith("\\")
+                        or ":" in output_file
                     ):
                         # Absolute path
                         abs_path = os.path.abspath(output_file)
                     else:
                         # Relative path
-                        abs_path = os.path.abspath(
-                            os.path.join(exec_dir, output_file)
-                        )
+                        abs_path = os.path.abspath(os.path.join(exec_dir, output_file))
 
                     if not self._is_path_within_working_dir(abs_path):
                         return False, (
@@ -917,22 +877,20 @@ class TerminalToolkit(BaseToolkit):
                         )
 
             # For cp/mv commands, check target paths
-            if base_cmd in ['cp', 'copy', 'mv', 'move']:
+            if base_cmd in ["cp", "copy", "mv", "move"]:
                 # Simple handling, assuming the last parameter is the target
                 if len(parts) > 2:
-                    target = parts[-1].strip('"\'')
+                    target = parts[-1].strip("\"'")
                     if (
-                        target.startswith('/')
-                        or target.startswith('\\')
-                        or ':' in target
+                        target.startswith("/")
+                        or target.startswith("\\")
+                        or ":" in target
                     ):
                         # Absolute path
                         abs_path = os.path.abspath(target)
                     else:
                         # Relative path
-                        abs_path = os.path.abspath(
-                            os.path.join(exec_dir, target)
-                        )
+                        abs_path = os.path.abspath(os.path.join(exec_dir, target))
 
                     if not self._is_path_within_working_dir(abs_path):
                         return False, (
@@ -942,20 +900,20 @@ class TerminalToolkit(BaseToolkit):
 
         # Check dangerous commands
         elif base_cmd in [
-            'sudo',
-            'su',
-            'chmod',
-            'chown',
-            'chgrp',
-            'passwd',
-            'mkfs',
-            'fdisk',
-            'dd',
-            'shutdown',
-            'reboot',
-            'halt',
-            'poweroff',
-            'init',
+            "sudo",
+            "su",
+            "chmod",
+            "chown",
+            "chgrp",
+            "passwd",
+            "mkfs",
+            "fdisk",
+            "dd",
+            "shutdown",
+            "reboot",
+            "halt",
+            "poweroff",
+            "init",
         ]:
             return False, (
                 f"Safety restriction: Command '{base_cmd}' may affect system "
@@ -963,31 +921,26 @@ class TerminalToolkit(BaseToolkit):
             )
 
         # Check network commands
-        elif base_cmd in ['ssh', 'telnet', 'ftp', 'sftp', 'nc', 'netcat']:
+        elif base_cmd in ["ssh", "telnet", "ftp", "sftp", "nc", "netcat"]:
             return False, (
-                f"Safety restriction: Network command '{base_cmd}' "
-                f"is prohibited"
+                f"Safety restriction: Network command '{base_cmd}' " f"is prohibited"
             )
 
         # Add copy functionality - copy from external to working directory
-        elif base_cmd == 'safecopy':
+        elif base_cmd == "safecopy":
             # Custom command: safecopy <source file> <target file>
             if len(parts) != 3:
                 return False, "Usage: safecopy <source file> <target file>"
 
-            source = parts[1].strip('\'"')
-            target = parts[2].strip('\'"')
+            source = parts[1].strip("'\"")
+            target = parts[2].strip("'\"")
 
             # Check if source file exists
             if not os.path.exists(source):
                 return False, f"Source file does not exist: {source}"
 
             # Ensure target is within working directory
-            if (
-                target.startswith('/')
-                or target.startswith('\\')
-                or ':' in target
-            ):
+            if target.startswith("/") or target.startswith("\\") or ":" in target:
                 # Absolute path
                 abs_target = os.path.abspath(target)
             else:
@@ -1001,10 +954,10 @@ class TerminalToolkit(BaseToolkit):
                 )
 
             # Replace with safe copy command
-            if self.os_type == 'Windows':
-                return True, f"copy \"{source}\" \"{abs_target}\""
+            if self.os_type == "Windows":
+                return True, f'copy "{source}" "{abs_target}"'
             else:
-                return True, f"cp \"{source}\" \"{abs_target}\""
+                return True, f'cp "{source}" "{abs_target}"'
 
         return True, command
 
@@ -1053,21 +1006,15 @@ class TerminalToolkit(BaseToolkit):
         try:
             self._update_terminal_output(f"\n$ {command}\n")
 
-            if command.startswith('python') or command.startswith('pip'):
+            if command.startswith("python") or command.startswith("pip"):
                 python_path = None
                 pip_path = None
 
                 # Try cloned environment first
-                if self.cloned_env_path and os.path.exists(
-                    self.cloned_env_path
-                ):
-                    if self.os_type == 'Windows':
-                        base_path = os.path.join(
-                            self.cloned_env_path, "Scripts"
-                        )
-                        python_candidate = os.path.join(
-                            base_path, "python.exe"
-                        )
+                if self.cloned_env_path and os.path.exists(self.cloned_env_path):
+                    if self.os_type == "Windows":
+                        base_path = os.path.join(self.cloned_env_path, "Scripts")
+                        python_candidate = os.path.join(base_path, "python.exe")
                         pip_candidate = os.path.join(base_path, "pip.exe")
                     else:
                         base_path = os.path.join(self.cloned_env_path, "bin")
@@ -1091,13 +1038,9 @@ class TerminalToolkit(BaseToolkit):
                     and self.initial_env_path
                     and os.path.exists(self.initial_env_path)
                 ):
-                    if self.os_type == 'Windows':
-                        base_path = os.path.join(
-                            self.initial_env_path, "Scripts"
-                        )
-                        python_candidate = os.path.join(
-                            base_path, "python.exe"
-                        )
+                    if self.os_type == "Windows":
+                        base_path = os.path.join(self.initial_env_path, "Scripts")
+                        python_candidate = os.path.join(base_path, "python.exe")
                         pip_candidate = os.path.join(base_path, "pip.exe")
                     else:
                         base_path = os.path.join(self.initial_env_path, "bin")
@@ -1120,15 +1063,15 @@ class TerminalToolkit(BaseToolkit):
                     pip_path = f'"{python_path}" -m pip'
 
                 # Ensure we have valid paths before replacement
-                if python_path and command.startswith('python'):
-                    command = command.replace('python', f'"{python_path}"', 1)
-                elif pip_path and command.startswith('pip'):
-                    command = command.replace('pip', pip_path, 1)
+                if python_path and command.startswith("python"):
+                    command = command.replace("python", f'"{python_path}"', 1)
+                elif pip_path and command.startswith("pip"):
+                    command = command.replace("pip", pip_path, 1)
 
             if not self.interactive:
                 # Use preexec_fn to create a new process group on Unix systems
                 preexec_fn = None
-                if self.os_type in ['Darwin', 'Linux']:
+                if self.os_type in ["Darwin", "Linux"]:
                     preexec_fn = os.setsid
 
                 proc = subprocess.Popen(
@@ -1143,7 +1086,7 @@ class TerminalToolkit(BaseToolkit):
                     universal_newlines=True,
                     env=os.environ.copy(),
                     preexec_fn=preexec_fn,
-                    errors='replace',  # Handle non-UTF-8 characters
+                    errors="replace",  # Handle non-UTF-8 characters
                 )
 
                 self.shell_sessions[id]["process"] = proc
@@ -1160,7 +1103,7 @@ class TerminalToolkit(BaseToolkit):
                     return output
                 except subprocess.TimeoutExpired:
                     # Kill the entire process group on Unix systems
-                    if self.os_type in ['Darwin', 'Linux']:
+                    if self.os_type in ["Darwin", "Linux"]:
                         try:
                             os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
                             # Give it a short time to terminate
@@ -1184,9 +1127,7 @@ class TerminalToolkit(BaseToolkit):
                     output = stdout or ""
                     if stderr:
                         output += f"\nStderr Output:\n{stderr}"
-                    error_msg = (
-                        f"\nCommand timed out after {self.timeout} seconds"
-                    )
+                    error_msg = f"\nCommand timed out after {self.timeout} seconds"
                     output += error_msg
                     self.shell_sessions[id]["output"] = output
                     self.shell_sessions[id]["running"] = False
@@ -1194,7 +1135,7 @@ class TerminalToolkit(BaseToolkit):
                     return output
 
             # Interactive mode with real-time streaming via PTY
-            if self.os_type not in ['Darwin', 'Linux']:
+            if self.os_type not in ["Darwin", "Linux"]:
                 return (
                     "Interactive mode is not supported on "
                     f"{self.os_type} due to PTY limitations."
@@ -1250,18 +1191,14 @@ class TerminalToolkit(BaseToolkit):
                         break
 
                     # Use select to wait for I/O on stdin or master PTY
-                    r, _, _ = select.select(
-                        [sys.stdin, master_fd], [], [], 0.1
-                    )
+                    r, _, _ = select.select([sys.stdin, master_fd], [], [], 0.1)
 
                     if master_fd in r:
                         try:
                             data = os.read(master_fd, 1024)
                             if not data:
                                 break
-                            decoded_data = data.decode(
-                                'utf-8', errors='replace'
-                            )
+                            decoded_data = data.decode("utf-8", errors="replace")
                             # Echo to user's terminal and log
                             self._update_terminal_output(decoded_data)
                             output_lines.append(decoded_data)
@@ -1279,9 +1216,7 @@ class TerminalToolkit(BaseToolkit):
 
             finally:
                 if original_settings is not None:
-                    termios.tcsetattr(
-                        sys.stdin, termios.TCSADRAIN, original_settings
-                    )
+                    termios.tcsetattr(sys.stdin, termios.TCSADRAIN, original_settings)
                 if master_fd:
                     os.close(master_fd)
 
@@ -1296,10 +1231,7 @@ class TerminalToolkit(BaseToolkit):
             import traceback
 
             detailed_error = traceback.format_exc()
-            return (
-                f"Error: {error_msg}\n\n"
-                f"Detailed information: {detailed_error}"
-            )
+            return f"Error: {error_msg}\n\n" f"Detailed information: {detailed_error}"
 
     # Mark shell_exec to skip automatic timeout wrapping
     shell_exec._manual_timeout = True  # type: ignore[attr-defined]
@@ -1378,22 +1310,18 @@ class TerminalToolkit(BaseToolkit):
             return f"Process in session '{id}' is not running"
 
         try:
-            if hasattr(process, 'communicate'):
+            if hasattr(process, "communicate"):
                 # Use communicate with timeout
                 stdout, stderr = process.communicate(timeout=seconds)
 
                 if stdout:
                     stdout_str = (
-                        stdout.decode('utf-8')
-                        if isinstance(stdout, bytes)
-                        else stdout
+                        stdout.decode("utf-8") if isinstance(stdout, bytes) else stdout
                     )
                     session["output"] += stdout_str
                 if stderr:
                     stderr_str = (
-                        stderr.decode('utf-8')
-                        if isinstance(stderr, bytes)
-                        else stderr
+                        stderr.decode("utf-8") if isinstance(stderr, bytes) else stderr
                     )
                     if stderr_str:
                         session["output"] += f"\nStderr Output:\n{stderr_str}"
@@ -1418,9 +1346,7 @@ class TerminalToolkit(BaseToolkit):
             logger.error(f"Error waiting for process: {e}")
             return f"Error waiting for process: {e!s}"
 
-    def shell_write_to_process(
-        self, id: str, input: str, press_enter: bool
-    ) -> str:
+    def shell_write_to_process(self, id: str, input: str, press_enter: bool) -> str:
         r"""Write input to a running process in a specified shell session.
 
         Sends a string of text to the standard input of a running process.
@@ -1452,25 +1378,20 @@ class TerminalToolkit(BaseToolkit):
 
         try:
             if not process.stdin or process.stdin.closed:
-                return (
-                    f"Cannot write to process in session '{id}': "
-                    f"stdin is closed"
-                )
+                return f"Cannot write to process in session '{id}': " f"stdin is closed"
 
             if press_enter:
                 input = input + "\n"
 
             # Write to stdin - handle encoding
-            if hasattr(process.stdin, 'write'):
+            if hasattr(process.stdin, "write"):
                 if isinstance(input, str):
                     process.stdin.write(input)
                 else:
-                    process.stdin.write(
-                        input.decode('utf-8', errors='replace')
-                    )
+                    process.stdin.write(input.decode("utf-8", errors="replace"))
             else:
                 # Fallback for byte mode
-                process.stdin.write(input.encode('utf-8', errors='replace'))
+                process.stdin.write(input.encode("utf-8", errors="replace"))
             process.stdin.flush()
 
             return f"Input sent to process in session '{id}'"
@@ -1551,10 +1472,7 @@ class TerminalToolkit(BaseToolkit):
             return "Error: Invalid session ID provided"
 
         # Prevent concurrent human takeovers
-        if (
-            hasattr(self, '_human_takeover_active')
-            and self._human_takeover_active
-        ):
+        if hasattr(self, "_human_takeover_active") and self._human_takeover_active:
             return "Error: Human takeover already in progress"
 
         try:
@@ -1597,17 +1515,13 @@ class TerminalToolkit(BaseToolkit):
                         try:
                             # Clear, descriptive prompt for user input
                             user_cmd = input(f"🧑‍💻 [{id}]> ")
-                            if (
-                                user_cmd.strip()
-                            ):  # Only count non-empty commands
+                            if user_cmd.strip():  # Only count non-empty commands
                                 command_count += 1
                         except EOFError:
                             # e.g. Ctrl_D / stdin closed, treat as exit.
                             break
                         except (KeyboardInterrupt, Exception) as e:
-                            logger.warning(
-                                f"Input error during human takeover: {e}"
-                            )
+                            logger.warning(f"Input error during human takeover: {e}")
                             error_occurred = True
                             break
 
@@ -1619,9 +1533,7 @@ class TerminalToolkit(BaseToolkit):
                             # Show the result immediately to the user
                             if exec_result.strip():
                                 print(exec_result)
-                            logger.info(
-                                f"Human command executed: {user_cmd[:50]}..."
-                            )
+                            logger.info(f"Human command executed: {user_cmd[:50]}...")
                             # Auto-exit after successful command
                             break
                         except Exception as e:
@@ -1669,8 +1581,7 @@ class TerminalToolkit(BaseToolkit):
                 return result_msg
             else:
                 timeout_msg = (
-                    f"Human takeover for session '{id}' timed out after 10 "
-                    "minutes"
+                    f"Human takeover for session '{id}' timed out after 10 " "minutes"
                 )
                 logger.warning(timeout_msg)
                 return timeout_msg
@@ -1699,18 +1610,16 @@ class TerminalToolkit(BaseToolkit):
         logger.info("TerminalToolkit cleanup initiated")
 
         # Clean up all processes in shell sessions
-        if hasattr(self, 'shell_sessions'):
+        if hasattr(self, "shell_sessions"):
             for session_id, session in self.shell_sessions.items():
                 process = session.get("process")
                 if process is not None and session.get("running", False):
                     try:
-                        logger.info(
-                            f"Terminating process in session '{session_id}'"
-                        )
+                        logger.info(f"Terminating process in session '{session_id}'")
 
                         # Close process input/output streams if open
                         if (
-                            hasattr(process, 'stdin')
+                            hasattr(process, "stdin")
                             and process.stdin
                             and not process.stdin.closed
                         ):
@@ -1741,26 +1650,25 @@ class TerminalToolkit(BaseToolkit):
                         )
 
         # Clean up file output if it exists
-        if hasattr(self, 'log_file') and self.is_macos:
+        if hasattr(self, "log_file") and self.is_macos:
             try:
                 logger.info(f"Final terminal log saved to: {self.log_file}")
             except Exception as e:
                 logger.error(f"Error logging file information: {e}")
 
         # Clean up initial environment if it exists
-        if hasattr(self, 'initial_env_path') and self.initial_env_path:
+        if hasattr(self, "initial_env_path") and self.initial_env_path:
             try:
                 if os.path.exists(self.initial_env_path):
                     shutil.rmtree(self.initial_env_path)
                     logger.info(
-                        f"Cleaned up initial environment: "
-                        f"{self.initial_env_path}"
+                        f"Cleaned up initial environment: " f"{self.initial_env_path}"
                     )
             except Exception as e:
                 logger.error(f"Error cleaning up initial environment: {e}")
 
         # Clean up GUI resources if they exist
-        if hasattr(self, 'root') and self.root:
+        if hasattr(self, "root") and self.root:
             try:
                 logger.info("Closing terminal GUI")
                 self.root.quit()

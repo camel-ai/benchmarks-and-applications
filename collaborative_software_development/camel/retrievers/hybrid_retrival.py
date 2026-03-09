@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from typing import Any, Collection, Dict, List, Optional, Sequence, Union
 
 from camel.embeddings import BaseEmbedding
@@ -102,51 +102,43 @@ class HybridRetriever(BaseRetriever):
 
         # Iterate over vector_retriever_results
         for rank, result in enumerate(vector_retriever_results, start=1):
-            text = result.get('text', None)  # type: ignore[attr-defined]
+            text = result.get("text", None)  # type: ignore[attr-defined]
             if text is None:
                 raise KeyError("Each result must contain a 'text' key")
 
             if text not in text_to_id:
                 text_to_id[text] = current_id
-                id_to_info[current_id] = {'text': text, 'vector_rank': rank}
+                id_to_info[current_id] = {"text": text, "vector_rank": rank}
                 current_id += 1
             else:
-                id_to_info[text_to_id[text]]['vector_rank'] = rank
+                id_to_info[text_to_id[text]]["vector_rank"] = rank
 
         # Iterate over bm25_retriever_results
         for rank, result in enumerate(bm25_retriever_results, start=1):
-            text = result['text']
+            text = result["text"]
             if text not in text_to_id:
                 text_to_id[text] = current_id
-                id_to_info[current_id] = {'text': text, 'bm25_rank': rank}
+                id_to_info[current_id] = {"text": text, "bm25_rank": rank}
                 current_id += 1
             else:
-                id_to_info[text_to_id[text]].setdefault('bm25_rank', rank)
+                id_to_info[text_to_id[text]].setdefault("bm25_rank", rank)
 
         vector_ranks = np.array(
-            [
-                info.get('vector_rank', float('inf'))
-                for info in id_to_info.values()
-            ]
+            [info.get("vector_rank", float("inf")) for info in id_to_info.values()]
         )
         bm25_ranks = np.array(
-            [
-                info.get('bm25_rank', float('inf'))
-                for info in id_to_info.values()
-            ]
+            [info.get("bm25_rank", float("inf")) for info in id_to_info.values()]
         )
 
         # Calculate RRF scores
-        vector_rrf_scores = vector_weight / (
-            rank_smoothing_factor + vector_ranks
-        )
+        vector_rrf_scores = vector_weight / (rank_smoothing_factor + vector_ranks)
         bm25_rrf_scores = bm25_weight / (rank_smoothing_factor + bm25_ranks)
         rrf_scores = vector_rrf_scores + bm25_rrf_scores
 
         for idx, (_, info) in enumerate(id_to_info.items()):
-            info['rrf_score'] = rrf_scores[idx]
+            info["rrf_score"] = rrf_scores[idx]
         sorted_results = sorted(
-            id_to_info.values(), key=lambda x: x['rrf_score'], reverse=True
+            id_to_info.values(), key=lambda x: x["rrf_score"], reverse=True
         )
         return sorted_results[:top_k]
 
@@ -205,11 +197,9 @@ class HybridRetriever(BaseRetriever):
             similarity_threshold=vector_retriever_similarity_threshold,
         )
         # if the number of results is less than top_k, return all results
-        with_score = [
-            info for info in vr_raw_results if 'similarity score' in info
-        ]
+        with_score = [info for info in vr_raw_results if "similarity score" in info]
         vector_retriever_results = sorted(
-            with_score, key=lambda x: x['similarity score'], reverse=True
+            with_score, key=lambda x: x["similarity score"], reverse=True
         )
 
         bm25_retriever_results = self.bm25.query(
@@ -231,7 +221,7 @@ class HybridRetriever(BaseRetriever):
             "Retrieved Context": (
                 all_retrieved_info
                 if return_detailed_info
-                else [item['text'] for item in all_retrieved_info]  # type: ignore[misc]
+                else [item["text"] for item in all_retrieved_info]  # type: ignore[misc]
             ),
         }
         return retrieved_info

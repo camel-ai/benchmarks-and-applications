@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import json
 import random
 from collections.abc import Sequence
@@ -136,11 +136,9 @@ class StaticDataset(Dataset):
         else:
             raise TypeError("Unsupported data type")
 
-        def create_datapoint(
-            item: Dict[str, Any], idx: int
-        ) -> Optional[DataPoint]:
+        def create_datapoint(item: Dict[str, Any], idx: int) -> Optional[DataPoint]:
             # Add type checks for required fields to make mypy happy
-            question = item.get('question')
+            question = item.get("question")
             if not isinstance(question, str):
                 if self._strict:
                     raise ValueError(
@@ -153,9 +151,9 @@ class StaticDataset(Dataset):
                     )
                     return None
 
-            rationale = item.get('rationale')
+            rationale = item.get("rationale")
 
-            final_answer = item.get('final_answer')
+            final_answer = item.get("final_answer")
             if not isinstance(final_answer, str):
                 if self._strict:
                     raise ValueError(
@@ -164,8 +162,7 @@ class StaticDataset(Dataset):
                     )
                 else:
                     logger.warning(
-                        f"Skipping sample at index {idx}: "
-                        "invalid 'final_answer'"
+                        f"Skipping sample at index {idx}: " "invalid 'final_answer'"
                     )
                     return None
 
@@ -174,13 +171,11 @@ class StaticDataset(Dataset):
                     question=question,
                     rationale=rationale,
                     final_answer=final_answer,
-                    metadata=item.get('metadata'),
+                    metadata=item.get("metadata"),
                 )
             except ValidationError as e:
                 if self._strict:
-                    raise ValueError(
-                        f"Sample at index {idx} validation error: {e}"
-                    )
+                    raise ValueError(f"Sample at index {idx} validation error: {e}")
                 else:
                     logger.warning(
                         f"Skipping invalid sample at index {idx} "
@@ -188,18 +183,14 @@ class StaticDataset(Dataset):
                     )
                     return None
 
-        unfiltered_data = [
-            create_datapoint(item, i) for i, item in enumerate(raw_data)
-        ]
+        unfiltered_data = [create_datapoint(item, i) for i, item in enumerate(raw_data)]
         return [dp for dp in unfiltered_data if dp is not None]
 
     def __len__(self) -> int:
         r"""Return the size of the dataset."""
         return self._length
 
-    def __getitem__(
-        self, idx: Union[int, slice]
-    ) -> Union[DataPoint, List[DataPoint]]:
+    def __getitem__(self, idx: Union[int, slice]) -> Union[DataPoint, List[DataPoint]]:
         r"""Retrieve a datapoint or a batch of datapoints by index or slice.
 
         Args:
@@ -214,8 +205,7 @@ class StaticDataset(Dataset):
         if isinstance(idx, int):
             if idx < 0 or idx >= self._length:
                 raise IndexError(
-                    f"Index {idx} out of bounds for dataset "
-                    f"of size {self._length}"
+                    f"Index {idx} out of bounds for dataset " f"of size {self._length}"
                 )
             return self.data[idx]
 
@@ -240,9 +230,7 @@ class StaticDataset(Dataset):
         idx = self._rng.randint(0, self._length - 1)
         sample = self[idx]
         if not isinstance(sample, DataPoint):
-            raise TypeError(
-                f"Expected DataPoint instance, got {type(sample).__name__}"
-            )
+            raise TypeError(f"Expected DataPoint instance, got {type(sample).__name__}")
         return sample
 
     @property
@@ -267,9 +255,7 @@ class StaticDataset(Dataset):
         """
         return [dict(item) for item in data]
 
-    def _init_from_pytorch_dataset(
-        self, data: Dataset
-    ) -> List[Dict[str, Any]]:
+    def _init_from_pytorch_dataset(self, data: Dataset) -> List[Dict[str, Any]]:
         r"""Convert a PyTorch dataset into a list of dictionaries.
 
         Args:
@@ -284,22 +270,17 @@ class StaticDataset(Dataset):
                 or contains non-dictionary elements.
         """
         if not isinstance(data, Sized):
-            raise TypeError(
-                f"{type(data).__name__} does not implement `__len__()`."
-            )
+            raise TypeError(f"{type(data).__name__} does not implement `__len__()`.")
         raw_data = []
 
         if not isinstance(data, Sequence):
-            raise TypeError(
-                f"{type(data).__name__} does not support indexing."
-            )
+            raise TypeError(f"{type(data).__name__} does not support indexing.")
 
         for i in range(len(data)):
             item = data[i]
             if not isinstance(item, dict):
                 raise TypeError(
-                    f"Item at index {i} is not a dict: "
-                    f"got {type(item).__name__}"
+                    f"Item at index {i} is not a dict: " f"got {type(item).__name__}"
                 )
             raw_data.append(dict(item))
         return raw_data
@@ -323,11 +304,9 @@ class StaticDataset(Dataset):
             raise FileNotFoundError(f"JSON file not found: {data}")
         try:
             logger.debug(f"Loading JSON from {data}")
-            with data.open('r', encoding='utf-8') as f:
+            with data.open("r", encoding="utf-8") as f:
                 loaded_data = json.load(f)
-            logger.info(
-                f"Successfully loaded {len(loaded_data)} items from {data}"
-            )
+            logger.info(f"Successfully loaded {len(loaded_data)} items from {data}")
         except json.JSONDecodeError as e:
             raise ValueError(f"Invalid JSON in file {data}: {e}")
         if not isinstance(loaded_data, list):
@@ -335,8 +314,7 @@ class StaticDataset(Dataset):
         for i, item in enumerate(loaded_data):
             if not isinstance(item, dict):
                 raise ValueError(
-                    f"Expected a dictionary at index {i}, "
-                    f"got {type(item).__name__}"
+                    f"Expected a dictionary at index {i}, " f"got {type(item).__name__}"
                 )
         return loaded_data
 
@@ -359,7 +337,7 @@ class StaticDataset(Dataset):
 
         raw_data = []
         logger.debug(f"Loading JSONL from {data}")
-        with data.open('r', encoding='utf-8') as f:
+        with data.open("r", encoding="utf-8") as f:
             for line_number, line in enumerate(f, start=1):
                 line = line.strip()
                 if not line:
@@ -368,8 +346,7 @@ class StaticDataset(Dataset):
                     record = json.loads(line)
                 except json.JSONDecodeError as e:
                     raise ValueError(
-                        f"Invalid JSON on line {line_number} in file "
-                        f"{data}: {e}"
+                        f"Invalid JSON on line {line_number} in file " f"{data}: {e}"
                     )
                 raw_data.append(record)
         logger.info(f"Successfully loaded {len(raw_data)} items from {data}")
@@ -382,9 +359,7 @@ class StaticDataset(Dataset):
                 )
         return raw_data
 
-    def _init_from_list(
-        self, data: List[Dict[str, Any]]
-    ) -> List[Dict[str, Any]]:
+    def _init_from_list(self, data: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         r"""Validate and convert a list of dictionaries into a dataset.
 
         Args:
@@ -400,8 +375,7 @@ class StaticDataset(Dataset):
         for i, item in enumerate(data):
             if not isinstance(item, dict):
                 raise ValueError(
-                    f"Expected a dictionary at index {i}, "
-                    f"got {type(item).__name__}"
+                    f"Expected a dictionary at index {i}, " f"got {type(item).__name__}"
                 )
         return data
 
@@ -432,11 +406,9 @@ class StaticDataset(Dataset):
 
         try:
             logger.debug(f"Saving dataset to {file_path}")
-            with file_path.open('w', encoding='utf-8') as f:
+            with file_path.open("w", encoding="utf-8") as f:
                 json.dump(data_dicts, f, ensure_ascii=False, indent=2)
-            logger.info(
-                f"Successfully saved {len(data_dicts)} items to {file_path}"
-            )
+            logger.info(f"Successfully saved {len(data_dicts)} items to {file_path}")
         except OSError as e:
             logger.error(f"Error saving dataset to {file_path}: {e}")
             raise

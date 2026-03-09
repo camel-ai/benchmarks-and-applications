@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 # Enables postponed evaluation of annotations (for string-based type hints)
 from __future__ import annotations
@@ -102,18 +102,18 @@ def extract_function_name(s: str) -> str:
         str: Pure function name (e.g., `click_id`, `scroll_up`, `visit_page`)
     """
     # 1. Strip leading/trailing whitespace and enclosing backticks or quotes
-    s = s.strip().strip('`"\'')
+    s = s.strip().strip("`\"'")
 
     # Strip any leading numeric prefix like " 12. " or "3.   "
-    s = re.sub(r'^\s*\d+\.\s*', '', s)
+    s = re.sub(r"^\s*\d+\.\s*", "", s)
 
     # 3. Match a Python-valid identifier followed by an opening parenthesis
-    match = re.match(r'^([A-Za-z_]\w*)\s*\(', s)
+    match = re.match(r"^([A-Za-z_]\w*)\s*\(", s)
     if match:
         return match.group(1)
 
     # 4. Fallback: take everything before the first space or '('
-    return re.split(r'[ (\n]', s, maxsplit=1)[0]
+    return re.split(r"[ (\n]", s, maxsplit=1)[0]
 
 
 class AsyncBaseBrowser:
@@ -178,7 +178,7 @@ class AsyncBaseBrowser:
         page_script_path = os.path.join(abs_dir_path, "page_script.js")
 
         try:
-            with open(page_script_path, "r", encoding='utf-8') as f:
+            with open(page_script_path, "r", encoding="utf-8") as f:
                 self.page_script = f.read()
             f.close()
         except FileNotFoundError:
@@ -317,14 +317,11 @@ class AsyncBaseBrowser:
         )
         user_confirmation = input(confirmation_message)
 
-        if user_confirmation.lower() not in ['y', 'yes']:
+        if user_confirmation.lower() not in ["y", "yes"]:
             return "User cancelled the video analysis."
 
         model = None
-        if (
-            hasattr(self, 'web_agent_model')
-            and self.web_agent_model is not None
-        ):
+        if hasattr(self, "web_agent_model") and self.web_agent_model is not None:
             model = self.web_agent_model
 
         video_analyzer = VideoAnalysisToolkit(model=model)
@@ -358,9 +355,7 @@ class AsyncBaseBrowser:
             # timestamp and 4 characters for the file extension:
             url_name = sanitize_filename(str(parsed_url.path), max_length=241)
             timestamp = datetime.datetime.now().strftime("%m%d%H%M%S")
-            file_path = os.path.join(
-                self.cache_dir, f"{url_name}_{timestamp}.png"
-            )
+            file_path = os.path.join(self.cache_dir, f"{url_name}_{timestamp}.png")
             with open(file_path, "wb") as f:
                 image.save(f, "PNG")
             f.close()
@@ -460,9 +455,7 @@ class AsyncBaseBrowser:
             logger.warning(f"Error evaluating page script: {e}")
 
         return visual_viewport_from_dict(
-            await self.page.evaluate(
-                "MultimodalWebSurfer.getVisualViewport();"
-            )
+            await self.page.evaluate("MultimodalWebSurfer.getVisualViewport();")
         )
 
     def get_visual_viewport(self) -> Coroutine[Any, Any, VisualViewport]:
@@ -485,9 +478,7 @@ class AsyncBaseBrowser:
 
         result = cast(
             Dict[str, Dict[str, Any]],
-            await self.page.evaluate(
-                "MultimodalWebSurfer.getInteractiveRects();"
-            ),
+            await self.page.evaluate("MultimodalWebSurfer.getInteractiveRects();"),
         )
 
         typed_results: Dict[str, InteractiveRegion] = {}
@@ -538,9 +529,7 @@ class AsyncBaseBrowser:
             # timestamp and 4 characters for the file extension:
             url_name = sanitize_filename(str(parsed_url.path), max_length=241)
             timestamp = datetime.datetime.now().strftime("%m%d%H%M%S")
-            file_path = os.path.join(
-                self.cache_dir, f"{url_name}_{timestamp}.png"
-            )
+            file_path = os.path.join(self.cache_dir, f"{url_name}_{timestamp}.png")
             with open(file_path, "wb") as f:
                 comp.save(f, "PNG")
             f.close()
@@ -604,12 +593,8 @@ class AsyncBaseBrowser:
 
         new_page = None
         try:
-            async with self.page.expect_event(
-                "popup", timeout=1000
-            ) as page_info:
-                box = cast(
-                    Dict[str, Union[int, float]], await target.bounding_box()
-                )
+            async with self.page.expect_event("popup", timeout=1000) as page_info:
+                box = cast(Dict[str, Union[int, float]], await target.bounding_box())
                 await self.page.mouse.click(
                     box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
                 )
@@ -626,9 +611,7 @@ class AsyncBaseBrowser:
 
         await self.wait_for_load()
 
-    def click_id(
-        self, identifier: Union[str, int]
-    ) -> Coroutine[Any, Any, None]:
+    def click_id(self, identifier: Union[str, int]) -> Coroutine[Any, Any, None]:
         r"""Click an element with the given identifier."""
         return self.async_click_id(identifier)
 
@@ -658,9 +641,7 @@ class AsyncBaseBrowser:
             target = self.page.locator(f"[__elementId='{identifier}']")
         except (TimeoutError, Exception) as e:  # type: ignore[misc]
             logger.debug(f"Error during download operation: {e}")
-            logger.warning(
-                f"Element with identifier '{identifier}' not found."
-            )
+            logger.warning(f"Element with identifier '{identifier}' not found.")
             return f"Element with identifier '{identifier}' not found."
 
         await target.scroll_into_view_if_needed()
@@ -669,9 +650,7 @@ class AsyncBaseBrowser:
         await self.wait_for_load()
 
         try:
-            async with self.page.expect_download(
-                timeout=5000
-            ) as download_info:
+            async with self.page.expect_download(timeout=5000) as download_info:
                 await target.click()
                 download = await download_info.value
                 file_name = download.suggested_filename
@@ -685,15 +664,11 @@ class AsyncBaseBrowser:
             logger.debug(f"Error during download operation: {e}")
             return f"Failed to download file with identifier '{identifier}'."
 
-    def download_file_id(
-        self, identifier: Union[str, int]
-    ) -> Coroutine[Any, Any, str]:
+    def download_file_id(self, identifier: Union[str, int]) -> Coroutine[Any, Any, str]:
         r"""Download a file with the given identifier."""
         return self.async_download_file_id(identifier)
 
-    async def async_fill_input_id(
-        self, identifier: Union[str, int], text: str
-    ) -> str:
+    async def async_fill_input_id(self, identifier: Union[str, int], text: str) -> str:
         r"""Asynchronously fill an input field with the given text, and then
             press Enter.
 
@@ -711,9 +686,7 @@ class AsyncBaseBrowser:
             target = self.page.locator(f"[__elementId='{identifier}']")
         except (TimeoutError, Exception) as e:  # type: ignore[misc]
             logger.debug(f"Error during fill operation: {e}")
-            logger.warning(
-                f"Element with identifier '{identifier}' not found."
-            )
+            logger.warning(f"Element with identifier '{identifier}' not found.")
             return f"Element with identifier '{identifier}' not found."
 
         await target.scroll_into_view_if_needed()
@@ -739,9 +712,7 @@ class AsyncBaseBrowser:
 
     async def async_scroll_to_bottom(self) -> str:
         r"""Asynchronously scroll to the bottom of the page."""
-        await self.page.evaluate(
-            "window.scrollTo(0, document.body.scrollHeight);"
-        )
+        await self.page.evaluate("window.scrollTo(0, document.body.scrollHeight);")
         await self.wait_for_load()
         return "Scrolled to the bottom of the page."
 
@@ -775,9 +746,7 @@ class AsyncBaseBrowser:
             target = self.page.locator(f"[__elementId='{identifier}']")
         except (TimeoutError, Exception) as e:  # type: ignore[misc]
             logger.debug(f"Error during hover operation: {e}")
-            logger.warning(
-                f"Element with identifier '{identifier}' not found."
-            )
+            logger.warning(f"Element with identifier '{identifier}' not found.")
             return f"Element with identifier '{identifier}' not found."
 
         await target.scroll_into_view_if_needed()
@@ -785,9 +754,7 @@ class AsyncBaseBrowser:
         await self.wait_for_load()
         return f"Hovered over element with identifier '{identifier}'."
 
-    def hover_id(
-        self, identifier: Union[str, int]
-    ) -> Coroutine[Any, Any, str]:
+    def hover_id(self, identifier: Union[str, int]) -> Coroutine[Any, Any, str]:
         r"""Hover over an element with the given identifier."""
         return self.async_hover_id(identifier)
 
@@ -945,9 +912,7 @@ class AsyncBaseBrowser:
                 )
                 stdout, stderr = await proc1.communicate()
                 if proc1.returncode != 0:
-                    raise RuntimeError(
-                        f"Failed to install browser: {stderr.decode()}"
-                    )
+                    raise RuntimeError(f"Failed to install browser: {stderr.decode()}")
 
                 if platform.system().lower() == "linux":
                     proc2 = await asyncio.create_subprocess_exec(
@@ -1105,12 +1070,10 @@ Here is a plan about how to solve the task step-by-step which you must follow:
             history=self.history[-self.history_window :],
         )
         # get current state
-        som_screenshot, _ = await self.browser.async_get_som_screenshot(
-            save_image=True
-        )
+        som_screenshot, _ = await self.browser.async_get_som_screenshot(save_image=True)
         img = _reload_image(som_screenshot)
         message = BaseMessage.make_user_message(
-            role_name='user', content=observe_prompt, image_list=[img]
+            role_name="user", content=observe_prompt, image_list=[img]
         )
         # Reset the history message of web_agent.
         self.web_agent.reset()
@@ -1130,15 +1093,11 @@ Here is a plan about how to solve the task step-by-step which you must follow:
             if action_match:
                 action_code = action_match.group(1)
             else:
-                logger.warning(
-                    f"Incomplete action_code detected: {action_code}"
-                )
+                logger.warning(f"Incomplete action_code detected: {action_code}")
                 if action_code.startswith("fill_input_id("):
                     parts = action_code.split(",", 1)
                     if len(parts) > 1:
-                        id_part = (
-                            parts[0].replace("fill_input_id(", "").strip()
-                        )
+                        id_part = parts[0].replace("fill_input_id(", "").strip()
                         action_code = (
                             f"fill_input_id({id_part}, "
                             f"'Please fill the text here.')"
@@ -1169,7 +1128,7 @@ Here is a plan about how to solve the task step-by-step which you must follow:
         def _fix_action_code(action_code: str) -> str:
             r"""Fix potential missing quotes in action code"""
 
-            match = re.match(r'(\w+)\((.*)\)', action_code)
+            match = re.match(r"(\w+)\((.*)\)", action_code)
             if not match:
                 return action_code
 
@@ -1192,7 +1151,7 @@ Here is a plan about how to solve the task step-by-step which you must follow:
                         current_arg += char
                     else:
                         current_arg += char
-                elif char == ',' and not in_quotes:
+                elif char == "," and not in_quotes:
                     args.append(current_arg.strip())
                     current_arg = ""
                 else:
@@ -1206,9 +1165,9 @@ Here is a plan about how to solve the task step-by-step which you must follow:
                 if (
                     (arg.startswith('"') and arg.endswith('"'))
                     or (arg.startswith("'") and arg.endswith("'"))
-                    or re.match(r'^-?\d+(\.\d+)?$', arg)
-                    or re.match(r'^-?\d+\.?\d*[eE][-+]?\d+$', arg)
-                    or re.match(r'^0[xX][0-9a-fA-F]+$', arg)
+                    or re.match(r"^-?\d+(\.\d+)?$", arg)
+                    or re.match(r"^-?\d+\.?\d*[eE][-+]?\d+$", arg)
+                    or re.match(r"^0[xX][0-9a-fA-F]+$", arg)
                 ):
                     fixed_args.append(arg)
 
@@ -1260,9 +1219,7 @@ Here is a plan about how to solve the task step-by-step which you must follow:
             raise RuntimeError("Got empty final answer from planning agent.")
         return response.msgs[0].content
 
-    async def _async_task_planning(
-        self, task_prompt: str, start_url: str
-    ) -> str:
+    async def _async_task_planning(self, task_prompt: str, start_url: str) -> str:
         r"""Generate a detailed plan for the given task."""
         planning_prompt = TASK_PLANNING_PROMPT_TEMPLATE.format(
             task_prompt=task_prompt, start_url=start_url
@@ -1374,17 +1331,15 @@ Here is a plan about how to solve the task step-by-step which you must follow:
                     if_need_replan,
                     replanned_schema,
                     # ruff: noqa: E501
-                ) = await self._async_task_replanning(
-                    task_prompt, detailed_plan
-                )
+                ) = await self._async_task_replanning(task_prompt, detailed_plan)
                 if if_need_replan:
                     detailed_plan = replanned_schema
                     logger.debug(f"Replanned schema: {replanned_schema}")
 
         if not task_completed:
             simulation_result = f"""
-                The task is not completed within the round limit. Please check 
-                the last round {self.history_window} information to see if 
+                The task is not completed within the round limit. Please check
+                the last round {self.history_window} information to see if
                 there is any useful information:
                 <history>{self.history[-self.history_window:]}</history>
             """

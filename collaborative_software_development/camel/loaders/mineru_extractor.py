@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 import time
@@ -201,9 +201,7 @@ class MinerU:
         start_time = time.time()
         while True:
             if time.time() - start_time > timeout:
-                raise TimeoutError(
-                    f"Task {task_id} timed out after {timeout}s"
-                )
+                raise TimeoutError(f"Task {task_id} timed out after {timeout}s")
 
             try:
                 status = (
@@ -216,13 +214,12 @@ class MinerU:
                     # Check batch status
                     all_done = True
                     failed_tasks = []
-                    for result in status.get('extract_result', []):
-                        if result.get('state') == 'failed':
+                    for result in status.get("extract_result", []):
+                        if result.get("state") == "failed":
                             failed_tasks.append(
-                                f"{result.get('data_id')}:"
-                                f" {result.get('err_msg')}"
+                                f"{result.get('data_id')}:" f" {result.get('err_msg')}"
                             )
-                        elif result.get('state') != 'done':
+                        elif result.get("state") != "done":
                             all_done = False
                             break
 
@@ -234,12 +231,10 @@ class MinerU:
                         return status
                 else:
                     # Check single task status
-                    state = status.get('state')
-                    if state == 'failed':
-                        raise RuntimeError(
-                            f"Task failed: {status.get('err_msg')}"
-                        )
-                    elif state == 'done':
+                    state = status.get("state")
+                    if state == "failed":
+                        raise RuntimeError(f"Task failed: {status.get('err_msg')}")
+                    elif state == "done":
                         return status
 
             except Exception as e:

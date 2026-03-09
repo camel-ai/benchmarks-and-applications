@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import asyncio
 import time
 from abc import ABC, abstractmethod
@@ -117,9 +117,7 @@ class BaseVerifier(ABC):
             self._is_setup = True
 
         except Exception as e:
-            error_msg = (
-                f"Failed to initialize {self.__class__.__name__}: {e!s}"
-            )
+            error_msg = f"Failed to initialize {self.__class__.__name__}: {e!s}"
             logger.error(error_msg, exc_info=True)
             await self.cleanup()
             raise RuntimeError(error_msg) from e
@@ -191,9 +189,7 @@ class BaseVerifier(ABC):
             asyncio.TimeoutError: If verification exceeds the time limit.
         """
         if not self._is_setup:
-            logger.warning(
-                f"{self.__class__.__name__} not set up, calling setup()"
-            )
+            logger.warning(f"{self.__class__.__name__} not set up, calling setup()")
             await self.setup()
 
         attempt = 0
@@ -203,9 +199,7 @@ class BaseVerifier(ABC):
             # Extract verifiable part of the proposed solution,
             # if verifier has been initialized with extractor.
             verifiable_solution = (
-                await self.extractor.extract(solution)
-                if self.extractor
-                else solution
+                await self.extractor.extract(solution) if self.extractor else solution
             )
 
             if not verifiable_solution:
@@ -249,8 +243,7 @@ class BaseVerifier(ABC):
                     return VerificationResult(
                         status=VerificationOutcome.TIMEOUT,
                         result="",
-                        error_message="Verification timed out "
-                        "after all retries.",
+                        error_message="Verification timed out " "after all retries.",
                         duration=time.time() - start_time,
                         metadata={"attempt": attempt},
                     )
@@ -299,9 +292,7 @@ class BaseVerifier(ABC):
             NotImplementedError: If the method is not implemented
                 in a subclass.
         """
-        raise NotImplementedError(
-            "Subclasses must implement _verify_implementation()"
-        )
+        raise NotImplementedError("Subclasses must implement _verify_implementation()")
 
     # TODO: check again
     async def verify_batch(
@@ -336,17 +327,15 @@ class BaseVerifier(ABC):
         """
 
         if not self._is_setup:
-            logger.warning(
-                f"{self.__class__.__name__} not set up, calling setup()"
-            )
+            logger.warning(f"{self.__class__.__name__} not set up, calling setup()")
             await self.setup()
 
         # Retrieve batch processing settings
         max_workers = getattr(
-            self._batch_processor, 'max_workers', self._max_parallel or 1
+            self._batch_processor, "max_workers", self._max_parallel or 1
         )
         batch_size = getattr(
-            self._batch_processor, 'batch_size', self._initial_batch_size or 10
+            self._batch_processor, "batch_size", self._initial_batch_size or 10
         )
         semaphore = asyncio.Semaphore(max(1, max_workers))
 
@@ -356,16 +345,10 @@ class BaseVerifier(ABC):
             start_time = time.time()
             try:
                 async with semaphore:
-                    verification_result = await self.verify(
-                        solution, reference_answer
-                    )
+                    verification_result = await self.verify(solution, reference_answer)
                 processing_time = time.time() - start_time
-                success = (
-                    verification_result.status == VerificationOutcome.SUCCESS
-                )
-                self._batch_processor.adjust_batch_size(
-                    success, processing_time
-                )
+                success = verification_result.status == VerificationOutcome.SUCCESS
+                self._batch_processor.adjust_batch_size(success, processing_time)
                 return verification_result
             except Exception as e:
                 processing_time = time.time() - start_time
@@ -394,17 +377,12 @@ class BaseVerifier(ABC):
                 batch_results = await asyncio.gather(*verification_tasks)
                 all_results.extend(batch_results)
             except Exception as e:
-                logger.error(
-                    f"Batch verification failed: {e!s}", exc_info=True
-                )
+                logger.error(f"Batch verification failed: {e!s}", exc_info=True)
                 if raise_on_error:
-                    raise RuntimeError(
-                        f"Batch verification failed: {e!s}"
-                    ) from e
+                    raise RuntimeError(f"Batch verification failed: {e!s}") from e
 
         if raise_on_error and any(
-            r.status
-            in {VerificationOutcome.ERROR, VerificationOutcome.TIMEOUT}
+            r.status in {VerificationOutcome.ERROR, VerificationOutcome.TIMEOUT}
             for r in all_results
         ):
             error_msg = "One or more verifications failed"

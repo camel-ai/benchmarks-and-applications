@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 import asyncio
@@ -105,9 +105,7 @@ class AgentPool:
                 return agent
 
             # Check if we can create new agents
-            total_agents = len(self._available_agents) + len(
-                self._in_use_agents
-            )
+            total_agents = len(self._available_agents) + len(self._in_use_agents)
             if total_agents < self.max_size:
                 agent = self._create_fresh_agent()
                 self._in_use_agents.add(id(agent))
@@ -216,9 +214,7 @@ class SingleAgentWorker(Worker):
         )
         self.use_structured_output_handler = use_structured_output_handler
         self.structured_handler = (
-            StructuredOutputHandler()
-            if use_structured_output_handler
-            else None
+            StructuredOutputHandler() if use_structured_output_handler else None
         )
         self.worker = worker
         self.use_agent_pool = use_agent_pool
@@ -264,9 +260,7 @@ class SingleAgentWorker(Worker):
             await self.agent_pool.return_agent(agent)
         # If not using pool, agent will be garbage collected
 
-    async def _process_task(
-        self, task: Task, dependencies: List[Task]
-    ) -> TaskState:
+    async def _process_task(self, task: Task, dependencies: List[Task]) -> TaskState:
         r"""Processes a task with its dependencies using an efficient agent
         management system.
 
@@ -299,21 +293,18 @@ class SingleAgentWorker(Worker):
 
             if self.use_structured_output_handler and self.structured_handler:
                 # Use structured output handler for prompt-based extraction
-                enhanced_prompt = (
-                    self.structured_handler.generate_structured_prompt(
-                        base_prompt=prompt,
-                        schema=TaskResult,
-                        examples=[
-                            {
-                                "content": "I have successfully completed the "
-                                "task...",
-                                "failed": False,
-                            }
-                        ],
-                        additional_instructions="Ensure you provide a clear "
-                        "description of what was done and whether the task "
-                        "succeeded or failed.",
-                    )
+                enhanced_prompt = self.structured_handler.generate_structured_prompt(
+                    base_prompt=prompt,
+                    schema=TaskResult,
+                    examples=[
+                        {
+                            "content": "I have successfully completed the " "task...",
+                            "failed": False,
+                        }
+                    ],
+                    additional_instructions="Ensure you provide a clear "
+                    "description of what was done and whether the task "
+                    "succeeded or failed.",
                 )
                 response = await worker_agent.astep(enhanced_prompt)
 
@@ -326,25 +317,19 @@ class SingleAgentWorker(Worker):
                     response_content = content
                 else:
                     # Regular ChatAgentResponse
-                    response_content = (
-                        response.msg.content if response.msg else ""
-                    )
+                    response_content = response.msg.content if response.msg else ""
 
-                task_result = (
-                    self.structured_handler.parse_structured_response(
-                        response_text=response_content,
-                        schema=TaskResult,
-                        fallback_values={
-                            "content": "Task processing failed",
-                            "failed": True,
-                        },
-                    )
+                task_result = self.structured_handler.parse_structured_response(
+                    response_text=response_content,
+                    schema=TaskResult,
+                    fallback_values={
+                        "content": "Task processing failed",
+                        "failed": True,
+                    },
                 )
             else:
                 # Use native structured output if supported
-                response = await worker_agent.astep(
-                    prompt, response_format=TaskResult
-                )
+                response = await worker_agent.astep(prompt, response_format=TaskResult)
 
                 # Handle streaming response for native output
                 if isinstance(response, AsyncStreamingChatAgentResponse):
@@ -362,9 +347,7 @@ class SingleAgentWorker(Worker):
                 else:
                     # Regular ChatAgentResponse
                     task_result = response.msg.parsed
-                    response_content = (
-                        response.msg.content if response.msg else ""
-                    )
+                    response_content = response.msg.content if response.msg else ""
 
             # Get token usage from the response
             if isinstance(response, AsyncStreamingChatAgentResponse):
@@ -377,9 +360,7 @@ class SingleAgentWorker(Worker):
                 usage_info = response.info.get("usage") or response.info.get(
                     "token_usage"
                 )
-            total_tokens = (
-                usage_info.get("total_tokens", 0) if usage_info else 0
-            )
+            total_tokens = usage_info.get("total_tokens", 0) if usage_info else 0
 
         except Exception as e:
             print(
@@ -399,9 +380,7 @@ class SingleAgentWorker(Worker):
 
         # Create worker attempt details with descriptive keys
         worker_attempt_details = {
-            "agent_id": getattr(
-                worker_agent, "agent_id", worker_agent.role_name
-            ),
+            "agent_id": getattr(worker_agent, "agent_id", worker_agent.role_name),
             "original_worker_id": getattr(
                 self.worker, "agent_id", self.worker.role_name
             ),

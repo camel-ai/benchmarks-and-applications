@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import os
 from typing import Any, Optional
@@ -54,7 +54,7 @@ class JinaURLReader:
         timeout: int = 30,
         **kwargs: Any,
     ) -> None:
-        api_key = api_key or os.getenv('JINA_API_KEY')
+        api_key = api_key or os.getenv("JINA_API_KEY")
         if not api_key:
             warn(
                 "JINA_API_KEY not set. This will result in a low rate limit "

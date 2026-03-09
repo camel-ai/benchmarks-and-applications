@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 from typing import Dict, List, Optional
@@ -74,9 +74,7 @@ class RolePlayingWorker(Worker):
         super().__init__(description)
         self.use_structured_output_handler = use_structured_output_handler
         self.structured_handler = (
-            StructuredOutputHandler()
-            if use_structured_output_handler
-            else None
+            StructuredOutputHandler() if use_structured_output_handler else None
         )
         self.summarize_agent_kwargs = summarize_agent_kwargs
         summ_sys_msg = BaseMessage.make_assistant_message(
@@ -86,10 +84,8 @@ class RolePlayingWorker(Worker):
             "are trying to solve a task. Your job is summarizing the result "
             "of the task based on the chat history.",
         )
-        summarize_agent_dict = (
-            summarize_agent_kwargs if summarize_agent_kwargs else {}
-        )
-        summarize_agent_dict['system_message'] = summ_sys_msg
+        summarize_agent_dict = summarize_agent_kwargs if summarize_agent_kwargs else {}
+        summarize_agent_dict["system_message"] = summ_sys_msg
         self.summarize_agent = ChatAgent(**summarize_agent_dict)
         self.chat_turn_limit = chat_turn_limit
         self.assistant_role_name = assistant_role_name
@@ -97,9 +93,7 @@ class RolePlayingWorker(Worker):
         self.assistant_agent_kwargs = assistant_agent_kwargs
         self.user_agent_kwargs = user_agent_kwargs
 
-    async def _process_task(
-        self, task: Task, dependencies: List[Task]
-    ) -> TaskState:
+    async def _process_task(self, task: Task, dependencies: List[Task]) -> TaskState:
         r"""Processes a task leveraging its dependencies through role-playing.
 
         This method orchestrates a role-playing session between an AI
@@ -138,12 +132,10 @@ class RolePlayingWorker(Worker):
         chat_history = []
         while n < self.chat_turn_limit:
             n += 1
-            assistant_response, user_response = await role_play_session.astep(
-                input_msg
-            )
+            assistant_response, user_response = await role_play_session.astep(input_msg)
 
             if assistant_response.terminated:
-                reason = assistant_response.info['termination_reasons']
+                reason = assistant_response.info["termination_reasons"]
                 print(
                     f"{Fore.GREEN}AI Assistant terminated. Reason: "
                     f"{reason}.{Fore.RESET}"
@@ -151,31 +143,26 @@ class RolePlayingWorker(Worker):
                 break
 
             if user_response.terminated:
-                reason = user_response.info['termination_reasons']
+                reason = user_response.info["termination_reasons"]
                 print(
-                    f"{Fore.GREEN}AI User terminated. Reason: {reason}."
-                    f"{Fore.RESET}"
+                    f"{Fore.GREEN}AI User terminated. Reason: {reason}." f"{Fore.RESET}"
                 )
                 break
 
             print(
-                f"{Fore.BLUE}AI User:\n\n{user_response.msg.content}"
-                f"{Fore.RESET}\n",
+                f"{Fore.BLUE}AI User:\n\n{user_response.msg.content}" f"{Fore.RESET}\n",
             )
             chat_history.append(f"AI User: {user_response.msg.content}")
 
             print(f"{Fore.GREEN}AI Assistant:{Fore.RESET}")
 
-            for func_record in assistant_response.info['tool_calls']:
+            for func_record in assistant_response.info["tool_calls"]:
                 print(func_record)
 
             print(
-                f"\n{Fore.GREEN}{assistant_response.msg.content}"
-                f"{Fore.RESET}\n",
+                f"\n{Fore.GREEN}{assistant_response.msg.content}" f"{Fore.RESET}\n",
             )
-            chat_history.append(
-                f"AI Assistant: {assistant_response.msg.content}"
-            )
+            chat_history.append(f"AI Assistant: {assistant_response.msg.content}")
 
             if "CAMEL_TASK_DONE" in user_response.msg.content:
                 break
@@ -192,23 +179,21 @@ class RolePlayingWorker(Worker):
         )
         if self.use_structured_output_handler and self.structured_handler:
             # Use structured output handler for prompt-based extraction
-            enhanced_prompt = (
-                self.structured_handler.generate_structured_prompt(
-                    base_prompt=prompt,
-                    schema=TaskResult,
-                    examples=[
-                        {
-                            "content": "The assistant successfully completed "
-                            "the task by...",
-                            "failed": False,
-                        }
-                    ],
-                    additional_instructions=(
-                        "Summarize the task execution based "
-                        "on the chat history, clearly indicating whether "
-                        "the task succeeded or failed."
-                    ),
-                )
+            enhanced_prompt = self.structured_handler.generate_structured_prompt(
+                base_prompt=prompt,
+                schema=TaskResult,
+                examples=[
+                    {
+                        "content": "The assistant successfully completed "
+                        "the task by...",
+                        "failed": False,
+                    }
+                ],
+                additional_instructions=(
+                    "Summarize the task execution based "
+                    "on the chat history, clearly indicating whether "
+                    "the task succeeded or failed."
+                ),
             )
             response = self.summarize_agent.step(enhanced_prompt)
             task_result = self.structured_handler.parse_structured_response(
@@ -221,9 +206,7 @@ class RolePlayingWorker(Worker):
             )
         else:
             # Use native structured output if supported
-            response = self.summarize_agent.step(
-                prompt, response_format=TaskResult
-            )
+            response = self.summarize_agent.step(prompt, response_format=TaskResult)
             if response.msg.parsed is None:
                 print(
                     f"{Fore.RED}Error in summarization: Invalid "

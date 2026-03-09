@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import io
 import json
 import logging
@@ -50,9 +50,7 @@ class DockerRuntime(BaseRuntime):
             Docker client.
     """
 
-    def __init__(
-        self, image: str, port: int = 8000, remove: bool = True, **kwargs
-    ):
+    def __init__(self, image: str, port: int = 8000, remove: bool = True, **kwargs):
         super().__init__()
 
         import docker
@@ -72,9 +70,7 @@ class DockerRuntime(BaseRuntime):
         self.remove = remove
 
         if not self.client.images.list(name=self.image):
-            logger.warning(
-                f"Image {self.image} not found. Pulling from Docker Hub."
-            )
+            logger.warning(f"Image {self.image} not found. Pulling from Docker Hub.")
             self.client.images.pull(self.image)
 
     def mount(self, path: str, mount_path: str) -> "DockerRuntime":
@@ -185,9 +181,7 @@ class DockerRuntime(BaseRuntime):
         mounts = []
         for local_path, mount_path in self.mounts.items():
             mounts.append(
-                Mount(
-                    target=str(mount_path), source=str(local_path), type="bind"
-                )
+                Mount(target=str(mount_path), source=str(local_path), type="bind")
             )
 
         container_params = {
@@ -222,9 +216,7 @@ class DockerRuntime(BaseRuntime):
             try:
                 with io.BytesIO() as tar_stream:
                     with tarfile.open(fileobj=tar_stream, mode="w") as tar:
-                        tar.add(
-                            local_path, arcname=os.path.basename(local_path)
-                        )
+                        tar.add(local_path, arcname=os.path.basename(local_path))
                     tar_stream.seek(0)
                     self.container.put_archive(
                         str(container_path), tar_stream.getvalue()
@@ -278,9 +270,7 @@ class DockerRuntime(BaseRuntime):
 
             # Create a wrapper that explicitly binds `func`
             @wraps(inner_func)
-            def wrapper(
-                *args, func=func, redirect_stdout=redirect_stdout, **kwargs
-            ):
+            def wrapper(*args, func=func, redirect_stdout=redirect_stdout, **kwargs):
                 for key, value in kwargs.items():
                     if isinstance(value, BaseModel):
                         kwargs[key] = value.model_dump()
@@ -295,14 +285,14 @@ class DockerRuntime(BaseRuntime):
                 )
                 if resp.status_code != 200:
                     logger.error(
-                        f"""ailed to execute function: 
-                        {func.get_function_name()}, 
-                        status code: {resp.status_code}, 
+                        f"""ailed to execute function:
+                        {func.get_function_name()},
+                        status code: {resp.status_code},
                         response: {resp.text}"""
                     )
                     return {
                         "error": f"""Failed to execute function:
-                        {func.get_function_name()}, 
+                        {func.get_function_name()},
                         response: {resp.text}"""
                     }
                 data = resp.json()
@@ -385,9 +375,7 @@ class DockerRuntime(BaseRuntime):
         """
         if not self.container:
             return self.build()
-        logger.warning(
-            "Container already exists. Returning existing container."
-        )
+        logger.warning("Container already exists. Returning existing container.")
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):

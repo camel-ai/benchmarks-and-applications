@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 import logging
@@ -202,41 +202,37 @@ class APIBenchBenchmark(BaseBenchmark):
             except FileNotFoundError:
                 raise FileNotFoundError(f"File not found: {file_path}")
             except json.JSONDecodeError as e:
-                raise ValueError(
-                    f"Error decoding JSON in file {file_path}: {e}"
-                )
+                raise ValueError(f"Error decoding JSON in file {file_path}: {e}")
 
         dataset_path = self.data_dir / dataset_name
         if not dataset_path.exists():
-            raise FileNotFoundError(
-                f"Dataset directory does not exist: {dataset_path}"
-            )
+            raise FileNotFoundError(f"Dataset directory does not exist: {dataset_path}")
 
-        for label in ['api', 'eval', 'questions']:
+        for label in ["api", "eval", "questions"]:
             file_name = dataset_mapping[dataset_name][label]
             file_path = (
                 dataset_path / file_name
-                if label == 'questions'
+                if label == "questions"
                 else self.data_dir / file_name
             )
 
             # Load data based on label type
-            if label in ['api', 'questions', 'eval']:
+            if label in ["api", "questions", "eval"]:
                 data = load_json_lines(file_path)
 
-                if label == 'eval':
+                if label == "eval":
                     # Extract 'api_data' specifically for eval label
-                    data = [item['api_data'] for item in data]
+                    data = [item["api_data"] for item in data]
 
                 self._data[label] = data
             else:
                 raise ValueError(f"Unknown label: {label}")
 
         ast_database = []
-        for data in self._data['api']:
-            ast_tree = ast_parse(data['api_call'])
+        for data in self._data["api"]:
+            ast_tree = ast_parse(data["api_call"])
             ast_database.append(ast_tree)
-        self._data['ast'] = ast_database
+        self._data["ast"] = ast_database
 
     def run(  # type: ignore[override]
         self,
@@ -264,30 +260,30 @@ class APIBenchBenchmark(BaseBenchmark):
 
         logger.info(f"Running APIBench benchmark on {dataset_name}.")
         self.load(dataset_name)
-        datas = self._data['questions']
+        data_items = self._data["questions"]
 
         # Shuffle and subset data if necessary
         if randomize:
-            random.shuffle(datas)
+            random.shuffle(data_items)
         if subset:
-            datas = datas[:subset]
+            data_items = data_items[:subset]
 
-        logger.info(f"Number of tasks: {len(datas)}")
+        logger.info(f"Number of tasks: {len(data_items)}")
 
         # Initialize results storage
         self._results = []
 
         with open(self.save_to, "w") as f:
-            for question in tqdm(datas, desc="Running"):
+            for question in tqdm(data_items, desc="Running"):
                 prompt = encode_question(question["text"], dataset_name)
                 try:
                     # Generate response
                     responses = agent.step(prompt)
                     response = responses.msgs[0].content
-                    api_database = self._data['api']
-                    qa_pairs = self._data['eval']
-                    ast_database = self._data['ast']
-                    question_id = question['question_id']
+                    api_database = self._data["api"]
+                    qa_pairs = self._data["eval"]
+                    ast_database = self._data["ast"]
+                    question_id = question["question_id"]
 
                     # Evaluate response
                     error, correct, hallucination = evaluate_response(
@@ -308,9 +304,7 @@ class APIBenchBenchmark(BaseBenchmark):
                         }
                     )
                 except Exception as e:
-                    logger.warning(
-                        f"Error in processing task: {question}: {e}"
-                    )
+                    logger.warning(f"Error in processing task: {question}: {e}")
                     self._results.append(
                         {
                             "question": question,
@@ -323,9 +317,7 @@ class APIBenchBenchmark(BaseBenchmark):
 
                 agent.reset()
 
-                json_str = json.dumps(
-                    self._results[-1], indent=2, ensure_ascii=False
-                )
+                json_str = json.dumps(self._results[-1], indent=2, ensure_ascii=False)
                 f.write(json_str + "\n")
                 f.flush()
 
@@ -364,9 +356,7 @@ def get_all_sub_trees(root_node):
                 ]
             )
         else:
-            sub_tree_sexp_list.append(
-                [str(cur_node), cur_depth, cur_node, None]
-            )
+            sub_tree_sexp_list.append([str(cur_node), cur_depth, cur_node, None])
         for child_node in cur_node.children:
             if len(child_node.children) != 0:
                 depth = cur_depth + 1
@@ -400,10 +390,7 @@ def get_args(node, dataset_name):
                 args_list.append(child.text)
     elif dataset_name == "tensorflowhub":
         for child in node.children[0].children[0].children[1].children:
-            if (
-                'model=' in child.text.decode()
-                or 'model =' in child.text.decode()
-            ):
+            if "model=" in child.text.decode() or "model =" in child.text.decode():
                 args_list.append(child.children[2].text)
             elif (
                 child.text.decode() != "("
@@ -413,10 +400,7 @@ def get_args(node, dataset_name):
                 args_list.append(child.text)
     elif dataset_name == "torchhub":
         for child in node.children[0].children[0].children[1].children:
-            if (
-                "repo_or_dir" in child.text.decode()
-                or "model" in child.text.decode()
-            ):
+            if "repo_or_dir" in child.text.decode() or "model" in child.text.decode():
                 args_list.append(child.children[2].text)
     return args_list
 
@@ -437,10 +421,7 @@ def ast_check(candidate_subtree_list, base_tree_list, dataset_name):
             continue
         ast_match = True
         for arg in args_list:
-            if (
-                arg.decode().lstrip("'").rstrip("'")
-                not in candidate_tree.text.decode()
-            ):
+            if arg.decode().lstrip("'").rstrip("'") not in candidate_tree.text.decode():
                 ast_match = False
                 break
         if ast_match:
@@ -477,9 +458,7 @@ def evaluate_response(
         # Search for a subtree
         ast_subtree_list = get_all_sub_trees(ast_tree)
         # Check which ast tree is matching
-        database_index = ast_check(
-            ast_subtree_list, ast_database, dataset_name
-        )
+        database_index = ast_check(ast_subtree_list, ast_database, dataset_name)
         # We cannot index this ast in our database
         if database_index == -1:
             halluncination = True
@@ -487,13 +466,13 @@ def evaluate_response(
         # We index our reference api_call
         ref_api_call = api_database[database_index]
         # Check for functionality
-        if ref_api_call['domain'] == qa_pairs[question_id - 1]['domain']:
+        if ref_api_call["domain"] == qa_pairs[question_id - 1]["domain"]:
             correct = True
             halluncination = False
         else:
             return None, False, False
     except Exception as e:
-        print(f'Error parsing response: {response}, error: {e}')
+        print(f"Error parsing response: {response}, error: {e}")
         return e, False, False
 
     return None, correct, halluncination

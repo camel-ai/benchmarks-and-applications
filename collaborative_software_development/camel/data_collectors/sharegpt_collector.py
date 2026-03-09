@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 from typing import Any, ClassVar, Dict, List, Literal, Optional, Union
@@ -117,9 +117,7 @@ class ShareGPTDataCollector(BaseDataCollector):
             role, message = _data.role, _data
 
             if role == "user":
-                conversations.append(
-                    {"from": "human", "value": message.message}
-                )
+                conversations.append({"from": "human", "value": message.message})
             elif role == "assistant":
                 if message.function_call:
                     conversations.append(
@@ -131,16 +129,12 @@ class ShareGPTDataCollector(BaseDataCollector):
                         }
                     )
                 else:
-                    conversations.append(
-                        {"from": "gpt", "value": message.message}
-                    )
+                    conversations.append({"from": "gpt", "value": message.message})
             elif role == "function" or role == "tool":
                 conversations.append(
                     {
                         "from": "observation",
-                        "value": json.dumps(
-                            message.message, ensure_ascii=False
-                        ),  # type: ignore[attr-defined]
+                        "value": json.dumps(message.message, ensure_ascii=False),  # type: ignore[attr-defined]
                     }
                 )
         data["conversations"] = conversations
@@ -182,24 +176,17 @@ class ShareGPTDataCollector(BaseDataCollector):
         )
         for _data in self.get_agent_history(str(self.agent_name)):
             role, message = _data.role, _data
-            prefix = (
-                f"{role}: " if role != "user" else "User: " + f"{_data.name}: "
-            )
+            prefix = f"{role}: " if role != "user" else "User: " + f"{_data.name}: "
             if message.function_call:
                 context.append(
-                    prefix
-                    + json.dumps(message.function_call, ensure_ascii=False)
+                    prefix + json.dumps(message.function_call, ensure_ascii=False)
                 )
 
             elif role == "function" or role == "tool":
-                context.append(
-                    prefix + json.dumps(message.message, ensure_ascii=False)
-                )  # type: ignore[attr-defined]
+                context.append(prefix + json.dumps(message.message, ensure_ascii=False))  # type: ignore[attr-defined]
             else:
                 context.append(prefix + str(message.message))
-        return converter.convert(
-            "\n".join(context), ShareGPTData, prompt
-        ).model_dump()
+        return converter.convert("\n".join(context), ShareGPTData, prompt).model_dump()
 
     @staticmethod
     def to_sharegpt_conversation(data: Dict[str, Any]) -> ShareGPTConversation:

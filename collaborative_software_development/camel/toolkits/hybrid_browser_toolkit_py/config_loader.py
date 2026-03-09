@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 """
 Configuration for browser automation including stealth mode and timeouts.
@@ -51,45 +51,45 @@ class BrowserConfig:
             Dict[str, int]: Timeout configuration in milliseconds.
         """
         return {
-            'default_timeout': int(
+            "default_timeout": int(
                 os.getenv(
-                    'HYBRID_BROWSER_DEFAULT_TIMEOUT',
+                    "HYBRID_BROWSER_DEFAULT_TIMEOUT",
                     BrowserConfig.DEFAULT_ACTION_TIMEOUT,
                 )
             ),
-            'short_timeout': int(
+            "short_timeout": int(
                 os.getenv(
-                    'HYBRID_BROWSER_SHORT_TIMEOUT',
+                    "HYBRID_BROWSER_SHORT_TIMEOUT",
                     BrowserConfig.DEFAULT_SHORT_TIMEOUT,
                 )
             ),
-            'navigation_timeout': int(
+            "navigation_timeout": int(
                 os.getenv(
-                    'HYBRID_BROWSER_NAVIGATION_TIMEOUT',
+                    "HYBRID_BROWSER_NAVIGATION_TIMEOUT",
                     BrowserConfig.DEFAULT_NAVIGATION_TIMEOUT,
                 )
             ),
-            'network_idle_timeout': int(
+            "network_idle_timeout": int(
                 os.getenv(
-                    'HYBRID_BROWSER_NETWORK_IDLE_TIMEOUT',
+                    "HYBRID_BROWSER_NETWORK_IDLE_TIMEOUT",
                     BrowserConfig.DEFAULT_NETWORK_IDLE_TIMEOUT,
                 )
             ),
-            'screenshot_timeout': int(
+            "screenshot_timeout": int(
                 os.getenv(
-                    'HYBRID_BROWSER_SCREENSHOT_TIMEOUT',
+                    "HYBRID_BROWSER_SCREENSHOT_TIMEOUT",
                     BrowserConfig.DEFAULT_SCREENSHOT_TIMEOUT,
                 )
             ),
-            'page_stability_timeout': int(
+            "page_stability_timeout": int(
                 os.getenv(
-                    'HYBRID_BROWSER_PAGE_STABILITY_TIMEOUT',
+                    "HYBRID_BROWSER_PAGE_STABILITY_TIMEOUT",
                     BrowserConfig.DEFAULT_PAGE_STABILITY_TIMEOUT,
                 )
             ),
-            'dom_content_loaded_timeout': int(
+            "dom_content_loaded_timeout": int(
                 os.getenv(
-                    'HYBRID_BROWSER_DOM_CONTENT_LOADED_TIMEOUT',
+                    "HYBRID_BROWSER_DOM_CONTENT_LOADED_TIMEOUT",
                     BrowserConfig.DEFAULT_DOM_CONTENT_LOADED_TIMEOUT,
                 )
             ),
@@ -103,9 +103,9 @@ class BrowserConfig:
             Dict[str, int]: Action limits configuration.
         """
         return {
-            'max_scroll_amount': int(
+            "max_scroll_amount": int(
                 os.getenv(
-                    'HYBRID_BROWSER_MAX_SCROLL_AMOUNT',
+                    "HYBRID_BROWSER_MAX_SCROLL_AMOUNT",
                     BrowserConfig.DEFAULT_MAX_SCROLL_AMOUNT,
                 )
             ),
@@ -119,9 +119,9 @@ class BrowserConfig:
             Dict[str, int]: Console Log limits configuration.
         """
         return {
-            'max_log_limit': int(
+            "max_log_limit": int(
                 os.getenv(
-                    'HYBRID_BROWSER_MAX_LOG_LIMIT',
+                    "HYBRID_BROWSER_MAX_LOG_LIMIT",
                     BrowserConfig.DEFAULT_MAX_LOG_LIMIT,
                 )
             ),
@@ -139,7 +139,7 @@ class BrowserConfig:
         """
         if override is not None:
             return override
-        return BrowserConfig.get_timeout_config()['default_timeout']
+        return BrowserConfig.get_timeout_config()["default_timeout"]
 
     @staticmethod
     def get_short_timeout(override: Optional[int] = None) -> int:
@@ -153,7 +153,7 @@ class BrowserConfig:
         """
         if override is not None:
             return override
-        return BrowserConfig.get_timeout_config()['short_timeout']
+        return BrowserConfig.get_timeout_config()["short_timeout"]
 
     @staticmethod
     def get_navigation_timeout(override: Optional[int] = None) -> int:
@@ -167,7 +167,7 @@ class BrowserConfig:
         """
         if override is not None:
             return override
-        return BrowserConfig.get_timeout_config()['navigation_timeout']
+        return BrowserConfig.get_timeout_config()["navigation_timeout"]
 
     @staticmethod
     def get_network_idle_timeout(override: Optional[int] = None) -> int:
@@ -181,7 +181,7 @@ class BrowserConfig:
         """
         if override is not None:
             return override
-        return BrowserConfig.get_timeout_config()['network_idle_timeout']
+        return BrowserConfig.get_timeout_config()["network_idle_timeout"]
 
     @staticmethod
     def get_max_scroll_amount(override: Optional[int] = None) -> int:
@@ -195,7 +195,7 @@ class BrowserConfig:
         """
         if override is not None:
             return override
-        return BrowserConfig.get_action_limits()['max_scroll_amount']
+        return BrowserConfig.get_action_limits()["max_scroll_amount"]
 
     @staticmethod
     def get_max_log_limit(override: Optional[int] = None) -> int:
@@ -209,7 +209,7 @@ class BrowserConfig:
         """
         if override is not None:
             return override
-        return BrowserConfig.get_log_limits()['max_log_limit']
+        return BrowserConfig.get_log_limits()["max_log_limit"]
 
     @staticmethod
     def get_screenshot_timeout(override: Optional[int] = None) -> int:
@@ -223,7 +223,7 @@ class BrowserConfig:
         """
         if override is not None:
             return override
-        return BrowserConfig.get_timeout_config()['screenshot_timeout']
+        return BrowserConfig.get_timeout_config()["screenshot_timeout"]
 
     @staticmethod
     def get_page_stability_timeout(override: Optional[int] = None) -> int:
@@ -237,7 +237,7 @@ class BrowserConfig:
         """
         if override is not None:
             return override
-        return BrowserConfig.get_timeout_config()['page_stability_timeout']
+        return BrowserConfig.get_timeout_config()["page_stability_timeout"]
 
     @staticmethod
     def get_dom_content_loaded_timeout(override: Optional[int] = None) -> int:
@@ -251,7 +251,7 @@ class BrowserConfig:
         """
         if override is not None:
             return override
-        return BrowserConfig.get_timeout_config()['dom_content_loaded_timeout']
+        return BrowserConfig.get_timeout_config()["dom_content_loaded_timeout"]
 
     @staticmethod
     def get_launch_args() -> List[str]:
@@ -261,24 +261,24 @@ class BrowserConfig:
             List[str]: Chrome command line arguments to avoid detection.
         """
         return [
-            '--disable-blink-features=AutomationControlled',
-            '--disable-features=VizDisplayCompositor',
-            '--disable-ipc-flooding-protection',
-            '--disable-renderer-backgrounding',
-            '--disable-backgrounding-occluded-windows',
-            '--disable-dev-shm-usage',
-            '--disable-extensions',
-            '--disable-plugins',
-            '--disable-default-apps',
-            '--disable-sync',
-            '--no-default-browser-check',
-            '--no-first-run',
-            '--no-sandbox',
-            '--disable-setuid-sandbox',
-            '--disable-web-security',
-            '--disable-features=TranslateUI',
-            '--disable-features=BlinkGenPropertyTrees',
-            '--disable-component-extensions-with-background-pages',
+            "--disable-blink-features=AutomationControlled",
+            "--disable-features=VizDisplayCompositor",
+            "--disable-ipc-flooding-protection",
+            "--disable-renderer-backgrounding",
+            "--disable-backgrounding-occluded-windows",
+            "--disable-dev-shm-usage",
+            "--disable-extensions",
+            "--disable-plugins",
+            "--disable-default-apps",
+            "--disable-sync",
+            "--no-default-browser-check",
+            "--no-first-run",
+            "--no-sandbox",
+            "--disable-setuid-sandbox",
+            "--disable-web-security",
+            "--disable-features=TranslateUI",
+            "--disable-features=BlinkGenPropertyTrees",
+            "--disable-component-extensions-with-background-pages",
         ]
 
     @staticmethod
@@ -289,16 +289,16 @@ class BrowserConfig:
             Dict[str, Any]: Browser context configuration options.
         """
         return {
-            'user_agent': (
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
-                'AppleWebKit/537.36 (KHTML, like Gecko) '
-                'Chrome/131.0.0.0 Safari/537.36'
+            "user_agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/131.0.0.0 Safari/537.36"
             ),
-            'viewport': {'width': 1920, 'height': 1080},
-            'locale': 'en-US',
-            'timezone_id': 'America/New_York',
-            'geolocation': {'latitude': 40.7128, 'longitude': -74.0060},
-            'permissions': ['geolocation'],
+            "viewport": {"width": 1920, "height": 1080},
+            "locale": "en-US",
+            "timezone_id": "America/New_York",
+            "geolocation": {"latitude": 40.7128, "longitude": -74.0060},
+            "permissions": ["geolocation"],
         }
 
     @staticmethod
@@ -309,25 +309,24 @@ class BrowserConfig:
             Dict[str, str]: HTTP headers to appear more like a real browser.
         """
         return {
-            'Accept': (
-                'text/html,application/xhtml+xml,application/xml;q=0.9,'
-                'image/avif,image/webp,image/apng,*/*;q=0.8,'
-                'application/signed-exchange;v=b3;q=0.7'
+            "Accept": (
+                "text/html,application/xhtml+xml,application/xml;q=0.9,"
+                "image/avif,image/webp,image/apng,*/*;q=0.8,"
+                "application/signed-exchange;v=b3;q=0.7"
             ),
-            'Accept-Language': 'en-US,en;q=0.9',
-            'Accept-Encoding': 'gzip, deflate, br, zstd',
-            'Cache-Control': 'max-age=0',
-            'Sec-Ch-Ua': (
-                '"Google Chrome";v="131", "Chromium";v="131", '
-                '"Not=A?Brand";v="24"'
+            "Accept-Language": "en-US,en;q=0.9",
+            "Accept-Encoding": "gzip, deflate, br, zstd",
+            "Cache-Control": "max-age=0",
+            "Sec-Ch-Ua": (
+                '"Google Chrome";v="131", "Chromium";v="131", ' '"Not=A?Brand";v="24"'
             ),
-            'Sec-Ch-Ua-Mobile': '?0',
-            'Sec-Ch-Ua-Platform': '"Windows"',
-            'Sec-Fetch-Dest': 'document',
-            'Sec-Fetch-Mode': 'navigate',
-            'Sec-Fetch-Site': 'none',
-            'Sec-Fetch-User': '?1',
-            'Upgrade-Insecure-Requests': '1',
+            "Sec-Ch-Ua-Mobile": "?0",
+            "Sec-Ch-Ua-Platform": '"Windows"',
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
+            "Upgrade-Insecure-Requests": "1",
         }
 
     @staticmethod
@@ -338,9 +337,9 @@ class BrowserConfig:
             Dict[str, Any]: Complete stealth configuration.
         """
         return {
-            'launch_args': BrowserConfig.get_launch_args(),
-            'context_options': BrowserConfig.get_context_options(),
-            'http_headers': BrowserConfig.get_http_headers(),
+            "launch_args": BrowserConfig.get_launch_args(),
+            "context_options": BrowserConfig.get_context_options(),
+            "http_headers": BrowserConfig.get_http_headers(),
         }
 
     @staticmethod
@@ -352,9 +351,9 @@ class BrowserConfig:
             Dict[str, Any]: Complete browser configuration.
         """
         return {
-            'timeouts': BrowserConfig.get_timeout_config(),
-            'action_limits': BrowserConfig.get_action_limits(),
-            'stealth': BrowserConfig.get_stealth_config(),
+            "timeouts": BrowserConfig.get_timeout_config(),
+            "action_limits": BrowserConfig.get_action_limits(),
+            "stealth": BrowserConfig.get_stealth_config(),
         }
 
 
@@ -419,9 +418,7 @@ class ConfigLoader:
         return BrowserConfig.get_page_stability_timeout(override)
 
     @classmethod
-    def get_dom_content_loaded_timeout(
-        cls, override: Optional[int] = None
-    ) -> int:
+    def get_dom_content_loaded_timeout(cls, override: Optional[int] = None) -> int:
         r"""Get DOM content loaded timeout with optional override."""
         return BrowserConfig.get_dom_content_loaded_timeout(override)
 

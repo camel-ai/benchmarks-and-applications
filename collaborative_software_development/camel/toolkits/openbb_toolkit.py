@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import logging
 from typing import List, Literal, Optional
@@ -78,9 +78,7 @@ class OpenBBToolkit(BaseToolkit):
 
         error_msg = f"Failed to {operation}"
         if format_args:
-            error_msg += ": " + ", ".join(
-                f"{k}={v}" for k, v in format_args.items()
-            )
+            error_msg += ": " + ", ".join(f"{k}={v}" for k, v in format_args.items())
         error_msg += f". Error: {error!s}"
 
         log_func(error_msg)
@@ -251,14 +249,14 @@ class OpenBBToolkit(BaseToolkit):
             params = {
                 k: v
                 for k, v in {
-                    'country': country,
-                    'exchange': exchange,
-                    'sector': sector,
-                    'industry': industry,
-                    'mktcap_min': mktcap_min,
-                    'mktcap_max': mktcap_max,
-                    'beta_min': beta_min,
-                    'beta_max': beta_max,
+                    "country": country,
+                    "exchange": exchange,
+                    "sector": sector,
+                    "industry": industry,
+                    "mktcap_min": mktcap_min,
+                    "mktcap_max": mktcap_max,
+                    "beta_min": beta_min,
+                    "beta_max": beta_max,
                 }.items()
                 if v is not None
             }
@@ -277,7 +275,7 @@ class OpenBBToolkit(BaseToolkit):
 
     def get_available_indices(
         self,
-        provider: Literal['fmp', 'yfinance'] = 'fmp',
+        provider: Literal["fmp", "yfinance"] = "fmp",
     ) -> List:
         r"""Get list of available market indices.
 
@@ -304,7 +302,7 @@ class OpenBBToolkit(BaseToolkit):
     def get_stock_quote(
         self,
         symbol: str,
-        provider: Literal['fmp', 'intrinio', 'yfinance'] = "fmp",
+        provider: Literal["fmp", "intrinio", "yfinance"] = "fmp",
     ) -> List:
         r"""Get current stock quote for a given symbol.
 
@@ -334,7 +332,7 @@ class OpenBBToolkit(BaseToolkit):
     def get_historical_data(
         self,
         symbol: str,
-        provider: Literal['fmp', 'polygon', 'tiingo', 'yfinance'] = "fmp",
+        provider: Literal["fmp", "polygon", "tiingo", "yfinance"] = "fmp",
         asset_type: Literal[
             "equity",
             "currency",
@@ -582,7 +580,7 @@ class OpenBBToolkit(BaseToolkit):
     def get_financial_metrics(
         self,
         symbol: str,
-        provider: Literal['fmp', 'intrinio', 'yfinance'] = "fmp",
+        provider: Literal["fmp", "intrinio", "yfinance"] = "fmp",
         period: Literal["annual", "quarter"] = "annual",
         limit: int = 5,
     ) -> List:

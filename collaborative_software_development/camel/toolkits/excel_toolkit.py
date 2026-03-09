@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 # Enables postponed evaluation of annotations (for string-based type hints)
 import os
@@ -84,7 +84,7 @@ class ExcelToolkit(BaseToolkit):
         """
         normalized_path = os.path.normpath(file_path)
 
-        if '..' in normalized_path.split(os.path.sep):
+        if ".." in normalized_path.split(os.path.sep):
             return False
 
         return True
@@ -100,7 +100,7 @@ class ExcelToolkit(BaseToolkit):
         """
         from tabulate import tabulate
 
-        md_table = tabulate(df, headers='keys', tablefmt='pipe')
+        md_table = tabulate(df, headers="keys", tablefmt="pipe")
         return str(md_table)
 
     def extract_excel_content(self, document_path: str) -> str:
@@ -126,8 +126,7 @@ class ExcelToolkit(BaseToolkit):
         from xls2xlsx import XLS2XLSX
 
         logger.debug(
-            f"Calling extract_excel_content with document_path"
-            f": {document_path}"
+            f"Calling extract_excel_content with document_path" f": {document_path}"
         )
 
         if not self._validate_file_path(document_path):
@@ -176,15 +175,12 @@ class ExcelToolkit(BaseToolkit):
                     for cell in row:
                         # Skip cells that don't have proper coordinates (like
                         # merged cells)
-                        if (
-                            not hasattr(cell, 'column_letter')
-                            or cell.value is None
-                        ):
+                        if not hasattr(cell, "column_letter") or cell.value is None:
                             continue
 
                         row_num = cell.row
                         # Use getattr with fallback for column_letter
-                        col_letter = getattr(cell, 'column_letter', 'A')
+                        col_letter = getattr(cell, "column_letter", "A")
 
                         cell_value = cell.value
 
@@ -215,7 +211,7 @@ class ExcelToolkit(BaseToolkit):
 
                 # Convert the sheet to a DataFrame and then to markdown
                 sheet_df = pd.read_excel(
-                    document_path, sheet_name=sheet, engine='openpyxl'
+                    document_path, sheet_name=sheet, engine="openpyxl"
                 )
                 markdown_content = self._convert_to_markdown(sheet_df)
 
@@ -233,10 +229,10 @@ class ExcelToolkit(BaseToolkit):
             Sheet Name: {sheet_info['sheet_name']}
             Cell information list:
             {sheet_info['cell_info_list']}
-            
+
             Markdown View of the content:
             {sheet_info['markdown_content']}
-            
+
             {'-'*40}
             """
 
@@ -285,7 +281,7 @@ class ExcelToolkit(BaseToolkit):
         if not filename:
             return "Error: Filename is required."
 
-        if not filename.endswith('.xlsx'):
+        if not filename.endswith(".xlsx"):
             return "Error: Filename must end with .xlsx extension."
 
         # Create full path in working directory
@@ -324,7 +320,7 @@ class ExcelToolkit(BaseToolkit):
         if filename is None:
             return "Error: Filename is required."
 
-        if not filename.endswith('.xlsx'):
+        if not filename.endswith(".xlsx"):
             return "Error: Filename must end with .xlsx extension."
 
         # Create full path in working directory
@@ -387,7 +383,7 @@ class ExcelToolkit(BaseToolkit):
         if not filename:
             return "Error: Filename is required."
 
-        if not filename.endswith('.xlsx'):
+        if not filename.endswith(".xlsx"):
             return "Error: Filename must end with .xlsx extension."
 
         # Create full path in working directory
@@ -431,10 +427,7 @@ class ExcelToolkit(BaseToolkit):
             str: Success message.
         """
         if not self.wb:
-            return (
-                "Error: Workbook not initialized. "
-                "Please create a workbook first."
-            )
+            return "Error: Workbook not initialized. " "Please create a workbook first."
 
         if sheet_name in self.wb.sheetnames:
             return f"Error: Sheet {sheet_name} already exists."
@@ -641,8 +634,7 @@ class ExcelToolkit(BaseToolkit):
             else:
                 ws[cell_reference] = value
             return (
-                f"Cell {cell_reference} updated successfully in sheet "
-                f"{sheet_name}."
+                f"Cell {cell_reference} updated successfully in sheet " f"{sheet_name}."
             )
         except Exception as e:
             logger.error(f"Failed to set cell value: {e}")
@@ -841,15 +833,14 @@ class ExcelToolkit(BaseToolkit):
 
         if sheet_name not in self.wb.sheetnames:
             return (
-                f"Error: Sheet {sheet_name} does not exist in the current "
-                "workbook."
+                f"Error: Sheet {sheet_name} does not exist in the current " "workbook."
             )
 
         # Validate filename
         if not csv_filename:
             return "Error: CSV filename is required."
 
-        if not csv_filename.endswith('.csv'):
+        if not csv_filename.endswith(".csv"):
             return "Error: CSV filename must end with .csv extension."
 
         # Create full path in working directory
@@ -871,9 +862,7 @@ class ExcelToolkit(BaseToolkit):
             # Write to CSV
             import csv
 
-            with open(
-                resolved_csv_path, 'w', newline='', encoding='utf-8'
-            ) as csvfile:
+            with open(resolved_csv_path, "w", newline="", encoding="utf-8") as csvfile:
                 writer = csv.writer(csvfile)
                 writer.writerows(data)
 
@@ -919,9 +908,7 @@ class ExcelToolkit(BaseToolkit):
         rows = []
 
         # Get all rows with data
-        for row in ws.iter_rows(
-            min_row=start_row, max_row=end_row, values_only=True
-        ):
+        for row in ws.iter_rows(min_row=start_row, max_row=end_row, values_only=True):
             # Skip completely empty rows
             if any(cell is not None for cell in row):
                 rows.append(list(row))

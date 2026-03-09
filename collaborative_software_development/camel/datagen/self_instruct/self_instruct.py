@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 import json
 import os
@@ -58,7 +58,7 @@ class SelfInstructPipeline:
         agent: ChatAgent,
         seed: str,
         num_machine_instructions: int = 5,
-        data_output_path: Optional[str] = './data_output.json',
+        data_output_path: Optional[str] = "./data_output.json",
         human_to_machine_ratio: tuple = (6, 2),
         instruction_filter: Optional[InstructionFilter] = None,
         filter_config: Optional[Dict[str, Dict[str, Any]]] = None,
@@ -103,7 +103,7 @@ class SelfInstructPipeline:
         """
 
         if os.path.exists(path):
-            with open(path, 'r') as f:
+            with open(path, "r") as f:
                 for line in f:
                     line = line.strip()
                     if line:
@@ -120,9 +120,7 @@ class SelfInstructPipeline:
         Returns:
             List[dict]: A list of sampled human tasks.
         """
-        return random.sample(
-            self.human_tasks, min(count, len(self.human_tasks))
-        )
+        return random.sample(self.human_tasks, min(count, len(self.human_tasks)))
 
     def sample_machine_tasks(self, count: int) -> List[dict]:
         r"""Sample a specified number of machine tasks.
@@ -139,7 +137,7 @@ class SelfInstructPipeline:
             sampled_tasks = self.machine_tasks.copy()
             placeholders_needed = count - available_machine_tasks
             sampled_tasks.extend(
-                [{'instruction': ""} for _ in range(placeholders_needed)]
+                [{"instruction": ""} for _ in range(placeholders_needed)]
             )
             return sampled_tasks
 
@@ -155,9 +153,7 @@ class SelfInstructPipeline:
             List: The prompt and a machine-generated instruction.
         """
 
-        sampled_human_tasks = self.sample_human_tasks(
-            self.human_to_machine_ratio[0]
-        )
+        sampled_human_tasks = self.sample_human_tasks(self.human_to_machine_ratio[0])
         sampled_machine_tasks = self.sample_machine_tasks(
             self.human_to_machine_ratio[1]
         )
@@ -202,9 +198,9 @@ class SelfInstructPipeline:
             SelfInstructTemplates.clf_template
             + f"Task: {instruction}\nIs it classification?"
             + "\nRespond in the following structured format:"
-            "\n{\n  \"answer\": true\n}\n"
+            '\n{\n  "answer": true\n}\n'
             "or\n"
-            "{\n  \"answer\": false\n}\n"
+            '{\n  "answer": false\n}\n'
         )
         response = self.agent.step(clf_prompt)
         self.agent.reset()
@@ -228,9 +224,9 @@ class SelfInstructPipeline:
         attempt_count = 0
         for instruction in self.machine_tasks:
             instance = self.generate_machine_instance(
-                instruction['instruction'], instruction['is_classification']
+                instruction["instruction"], instruction["is_classification"]
             )
-            instruction['instances'] = instance
+            instruction["instances"] = instance
             attempt_count += 1
             logger.info(
                 f"Attempt[Output]: Progress {attempt_count}/"
@@ -251,10 +247,8 @@ class SelfInstructPipeline:
             List[dict]: A list of generated instances in input-output format.
         """
         if classification:
-            prompt = (
-                SelfInstructTemplates.output_first_template_for_clf.format(
-                    instruction=instruction
-                )
+            prompt = SelfInstructTemplates.output_first_template_for_clf.format(
+                instruction=instruction
             )
         else:
             prompt = SelfInstructTemplates.input_first_template_for_gen.format(
@@ -270,9 +264,7 @@ class SelfInstructPipeline:
         else:
             return self.parse_non_classification_output(generated_text)
 
-    def parse_classification_output(
-        self, generated_text: str
-    ) -> List[Dict[str, str]]:
+    def parse_classification_output(self, generated_text: str) -> List[Dict[str, str]]:
         r"""Parse the generated text for classification tasks into input-output
         pairs.
 
@@ -346,7 +338,7 @@ class SelfInstructPipeline:
                 prev = i + 1
 
             elif line.startswith("Output:"):
-                instance_input = '\n'.join(lines[prev:i]).strip()
+                instance_input = "\n".join(lines[prev:i]).strip()
                 if instance_input.startswith("Input: "):
                     instance_input = instance_input[len("Input: ") :].strip()
                 else:
@@ -354,18 +346,14 @@ class SelfInstructPipeline:
 
                 instance_output = line[len("Output:") :].strip()
                 i += 1
-                while i < len(lines) and not lines[i].strip().startswith(
-                    "Example "
-                ):
-                    instance_output += '\n' + lines[i].strip()
+                while i < len(lines) and not lines[i].strip().startswith("Example "):
+                    instance_output += "\n" + lines[i].strip()
                     i += 1
                 i -= 1
 
                 instance_output = instance_output.strip()
 
-                instances.append(
-                    {"input": instance_input, "output": instance_output}
-                )
+                instances.append({"input": instance_input, "output": instance_output})
 
                 prev = i + 1
             i += 1
@@ -379,7 +367,7 @@ class SelfInstructPipeline:
         r"""Save the machine-generated tasks to the specified output path
         in JSON format.
         """
-        with open(self.data_output_path, 'w') as f:
+        with open(self.data_output_path, "w") as f:
             json.dump(self.machine_tasks, f, indent=4, ensure_ascii=False)
 
     def generate(self, timeout_minutes=600):
@@ -407,9 +395,9 @@ class SelfInstructPipeline:
                 )
                 break
             prompt, instruction = self.generate_machine_instruction()
-            existing_instructions = [
-                t["instruction"] for t in self.human_tasks
-            ] + [t["instruction"] for t in self.machine_tasks]
+            existing_instructions = [t["instruction"] for t in self.human_tasks] + [
+                t["instruction"] for t in self.machine_tasks
+            ]
             for f in self.instruction_filter.filters:
                 if isinstance(f, RougeSimilarityFilter):
                     f.existing_instructions = existing_instructions
@@ -417,9 +405,7 @@ class SelfInstructPipeline:
                 instruction_dict = {
                     "id": f"machine_task_{len(self.machine_tasks) + 1}",
                     "instruction": instruction,
-                    "is_classification": self.identify_instruction(
-                        instruction
-                    ),
+                    "is_classification": self.identify_instruction(instruction),
                 }
                 self.machine_tasks.append(instruction_dict)
                 logger.info(
@@ -440,6 +426,5 @@ class SelfInstructPipeline:
 class AgentResponse(BaseModel):
     answer: bool = Field(
         ...,
-        description="Indicates whether the task is "
-        "classification (True/False).",
+        description="Indicates whether the task is " "classification (True/False).",
     )

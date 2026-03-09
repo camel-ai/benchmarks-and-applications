@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import random
 import warnings
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
@@ -158,8 +158,7 @@ class CriticAgent(ChatAgent):
                     role_name=input_message.role_name,
                     role_type=input_message.role_type,
                     meta_dict=input_message.meta_dict,
-                    content="> Invalid choice. Please choose again.\n"
-                    + msg_content,
+                    content="> Invalid choice. Please choose again.\n" + msg_content,
                 )
                 i += 1
         warnings.warn(
@@ -222,7 +221,7 @@ class CriticAgent(ChatAgent):
             info={},
         )
 
-    def clone(self, with_memory: bool = False) -> 'CriticAgent':
+    def clone(self, with_memory: bool = False) -> "CriticAgent":
         r"""Creates a new instance of :obj:`CriticAgent` with the same
         configuration as the current instance.
 

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import copy
 import os
 from typing import Any, Callable, Dict, List, Optional, Type, Union
@@ -123,9 +123,7 @@ class AzureOpenAIModel(BaseModelBackend):
         self._azure_deployment_name = azure_deployment_name or os.environ.get(
             "AZURE_DEPLOYMENT_NAME"
         )
-        self._azure_ad_token = azure_ad_token or os.environ.get(
-            "AZURE_AD_TOKEN"
-        )
+        self._azure_ad_token = azure_ad_token or os.environ.get("AZURE_AD_TOKEN")
         self.azure_ad_token_provider = azure_ad_token_provider
         if self.api_version is None:
             raise ValueError(
@@ -251,9 +249,7 @@ class AzureOpenAIModel(BaseModelBackend):
                 self._request_parse(messages, response_format, tools)
             )
             if is_streaming:
-                return self._request_stream_parse(
-                    messages, response_format, tools
-                )
+                return self._request_stream_parse(messages, response_format, tools)
             else:
                 return self._request_parse(messages, response_format, tools)
         else:
@@ -316,9 +312,7 @@ class AzureOpenAIModel(BaseModelBackend):
                     messages, response_format, tools
                 )
             else:
-                return await self._arequest_parse(
-                    messages, response_format, tools
-                )
+                return await self._arequest_parse(messages, response_format, tools)
         else:
             result = await self._arequest_chat_completion(messages, tools)
 

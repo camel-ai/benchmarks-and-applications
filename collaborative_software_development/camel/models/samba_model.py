@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import json
 import os
 import time
@@ -94,7 +94,7 @@ class SambaModel(BaseModelBackend):
 
     @api_keys_required(
         [
-            ("api_key", 'SAMBA_API_KEY'),
+            ("api_key", "SAMBA_API_KEY"),
         ]
     )
     def __init__(
@@ -307,9 +307,7 @@ class SambaModel(BaseModelBackend):
             )
         raise RuntimeError(f"Unknown URL: {self._url}")
 
-    def _run_non_streaming(
-        self, messages: List[OpenAIMessage]
-    ) -> ChatCompletion:
+    def _run_non_streaming(self, messages: List[OpenAIMessage]) -> ChatCompletion:
         r"""Handles non-streaming inference with SambaNova's API.
 
         Args:
@@ -374,9 +372,7 @@ class SambaModel(BaseModelBackend):
                     "process_prompt": {"type": "bool", "value": "true"},
                     "repetition_penalty": {
                         "type": "float",
-                        "value": str(
-                            self.model_config_dict.get("repetition_penalty")
-                        ),
+                        "value": str(self.model_config_dict.get("repetition_penalty")),
                     },
                     "return_token_count_only": {
                         "type": "bool",
@@ -384,7 +380,7 @@ class SambaModel(BaseModelBackend):
                     },
                     "select_expert": {
                         "type": "str",
-                        "value": self.model_type.split('/')[1],
+                        "value": self.model_type.split("/")[1],
                     },
                     "stop_sequences": {
                         "type": "str",
@@ -392,9 +388,7 @@ class SambaModel(BaseModelBackend):
                     },
                     "temperature": {
                         "type": "float",
-                        "value": str(
-                            self.model_config_dict.get("temperature")
-                        ),
+                        "value": str(self.model_config_dict.get("temperature")),
                     },
                     "top_k": {
                         "type": "int",
@@ -418,10 +412,10 @@ class SambaModel(BaseModelBackend):
 
                 raw_text = response.text
                 # Split the string into two dictionaries
-                dicts = raw_text.split('}\n{')
+                dicts = raw_text.split("}\n{")
 
                 # Keep only the last dictionary
-                last_dict = '{' + dicts[-1]
+                last_dict = "{" + dicts[-1]
 
                 # Parse the dictionary
                 last_dict = json.loads(last_dict)
@@ -448,14 +442,10 @@ class SambaModel(BaseModelBackend):
             dict(
                 index=0,
                 message={
-                    "role": 'assistant',
-                    "content": samba_response['result']['responses'][0][
-                        'completion'
-                    ],
+                    "role": "assistant",
+                    "content": samba_response["result"]["responses"][0]["completion"],
                 },
-                finish_reason=samba_response['result']['responses'][0][
-                    'stop_reason'
-                ],
+                finish_reason=samba_response["result"]["responses"][0]["stop_reason"],
             )
         ]
 
@@ -470,9 +460,7 @@ class SambaModel(BaseModelBackend):
                 completion_tokens=0,
                 prompt_tokens=0,
                 total_tokens=int(
-                    samba_response['result']['responses'][0][
-                        'total_tokens_count'
-                    ]
+                    samba_response["result"]["responses"][0]["total_tokens_count"]
                 ),
             ),
         )
@@ -487,7 +475,7 @@ class SambaModel(BaseModelBackend):
         Returns:
             bool: Whether the model is in stream mode.
         """
-        return self.model_config_dict.get('stream', False)
+        return self.model_config_dict.get("stream", False)
 
     async def _arun_streaming(
         self, messages: List[OpenAIMessage]
@@ -605,9 +593,7 @@ class SambaModel(BaseModelBackend):
                     "process_prompt": {"type": "bool", "value": "true"},
                     "repetition_penalty": {
                         "type": "float",
-                        "value": str(
-                            self.model_config_dict.get("repetition_penalty")
-                        ),
+                        "value": str(self.model_config_dict.get("repetition_penalty")),
                     },
                     "return_token_count_only": {
                         "type": "bool",
@@ -623,9 +609,7 @@ class SambaModel(BaseModelBackend):
                     },
                     "temperature": {
                         "type": "float",
-                        "value": str(
-                            self.model_config_dict.get("temperature")
-                        ),
+                        "value": str(self.model_config_dict.get("temperature")),
                     },
                     "top_k": {
                         "type": "int",

@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -10,7 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ========= Copyright 2023-2024 @ CAMEL-AI.org. All Rights Reserved. =========
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import json
 import uuid
 from typing import ClassVar, Optional, Union
@@ -80,13 +80,13 @@ class Persona(BaseModel):
     @classmethod
     def model_json_schema(cls):
         schema = super().schema()
-        schema['properties']['id'] = {'type': 'string', 'format': 'uuid'}
+        schema["properties"]["id"] = {"type": "string", "format": "uuid"}
         return schema
 
     def dict(self, *args, **kwargs):
         # Output: {'name': 'Alice', 'description': None, 'text_to_persona_prompt': '...', 'persona_to_persona_prompt': '...', 'id': 'f47ac10b-58cc-4372-a567-0e02b2c3d479'}  # noqa: E501
         d = super().model_dump(*args, **kwargs)
-        d['id'] = str(self.id)
+        d["id"] = str(self.id)
         return d
 
     def json(self, *args, **kwargs):
