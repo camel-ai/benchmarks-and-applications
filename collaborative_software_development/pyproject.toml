@@ -1,0 +1,21 @@
+[project]
+name = "chatdev-reproduction"
+version = "0.1.0"
+description = "Reproduction package for ChatDev-style multi-agent software generation workflows."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "camel-ai",
+    "colorama",
+    "easydict",
+    "faiss-cpu",
+    "flask",
+    "markdown",
+    "numpy",
+    "openai",
+    "python-dotenv",
+    "pyyaml",
+    "requests",
+    "tenacity",
+    "tiktoken",
+]
