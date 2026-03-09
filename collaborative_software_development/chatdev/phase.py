@@ -190,7 +190,7 @@ class Phase(ABC):
                     + "]\n\n"
                     + assistant_response.msg.content,
                 )
-                if role_play_session.assistant_agent.info:
+                if assistant_response.info:
                     seminar_conclusion = assistant_response.msg.content
                     break
                 if assistant_response.terminated:
@@ -206,7 +206,7 @@ class Phase(ABC):
                     + "]\n\n"
                     + user_response.msg.content,
                 )
-                if role_play_session.user_agent.info:
+                if user_response.info:
                     seminar_conclusion = user_response.msg.content
                     break
                 if user_response.terminated:

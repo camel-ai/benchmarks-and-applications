@@ -27,13 +27,24 @@
 import argparse
 import logging
 import os
+import sys
 
-from camel.types import ModelType
-from chatdev.chat_chain import ChatChain
 from dotenv import load_dotenv
 
 root = os.path.dirname(__file__)
+venv_site_packages = os.path.join(root, ".venv", "Lib", "site-packages")
+if os.path.isdir(venv_site_packages):
+    sys.path.insert(0, venv_site_packages)
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 load_dotenv(os.path.join(root, ".env"))
+
+from camel.types import ModelType
+from chatdev.chat_chain import ChatChain
 
 try:
     import openai
