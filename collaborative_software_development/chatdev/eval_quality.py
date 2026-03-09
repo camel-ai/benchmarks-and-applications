@@ -1,4 +1,4 @@
-# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+﻿# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -91,7 +91,6 @@ def get_completeness(directory):
 def get_executability(directory, warmup_seconds=5, kill_grace=3):
     assert os.path.isdir(directory)
 
-    # 1) 找入口 main.py
     entry_path = None
     for root, _, files in os.walk(directory):
         if "main.py" in files:
@@ -102,17 +101,14 @@ def get_executability(directory, warmup_seconds=5, kill_grace=3):
 
     run_dir = os.path.dirname(entry_path)
 
-    # 2) 用当前解释器，且通过环境变量尽量禁用 reloader（不能改用户代码时尽力而为）
     py = sys.executable
     cmd = [py, os.path.basename(entry_path)]
     env = os.environ.copy()
     env.setdefault("FLASK_DEBUG", "0")
     env.setdefault("FLASK_ENV", "production")
-    # 这个能绕过一层 reloader 的父进程逻辑（很多情况下有效）
     env.setdefault("WERKZEUG_RUN_MAIN", "true")
-    env.setdefault("PYTHONUNBUFFERED", "1")  # 行缓冲打印更及时
+    env.setdefault("PYTHONUNBUFFERED", "1")
 
-    # 3) 启动（Windows：开新进程组，便于 taskkill /T）
     creationflags = subprocess.CREATE_NEW_PROCESS_GROUP
     proc = subprocess.Popen(
         cmd,
@@ -125,12 +121,10 @@ def get_executability(directory, warmup_seconds=5, kill_grace=3):
         creationflags=creationflags,
     )
 
-    # 4) 预热：给它启动时间；若期间崩溃就按退出码/错误判定
     start = time.time()
     while time.time() - start < warmup_seconds:
         rc = proc.poll()
         if rc is not None:
-            # 预热内提前退出：rc==0 通过；非0 失败（额外看 Traceback）
             try:
                 out, err = proc.communicate(timeout=kill_grace)
             except subprocess.TimeoutExpired:
@@ -144,7 +138,6 @@ def get_executability(directory, warmup_seconds=5, kill_grace=3):
             return 0.0
         time.sleep(0.15)
 
-    # 5) 到这步说明“活过了预热窗口”，视为成功启动 → 主动杀进程树
     subprocess.run(
         ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
         stdout=subprocess.DEVNULL,
@@ -152,11 +145,9 @@ def get_executability(directory, warmup_seconds=5, kill_grace=3):
         timeout=3,
     )
 
-    # 6) 给个宽限，收尾读取（如果子进程还占管道，避免死等）
     try:
         out, err = proc.communicate(timeout=kill_grace)
     except subprocess.TimeoutExpired:
-        # 不再继续等：关闭管道并返回（避免挂死）
         try:
             proc.stdout.close()
         except Exception:
@@ -167,7 +158,6 @@ def get_executability(directory, warmup_seconds=5, kill_grace=3):
             pass
         err = ""
 
-    # 7) 最终判定：只要没有致命回溯，视为通过
     if re.search(
         r"Traceback \(most recent call last\):", (err or ""), re.I
     ) or re.search(r"\b\w+Error:", (err or "")):
@@ -242,9 +232,8 @@ def main(warehouse_root):
         print(string, end="")
 
     directories = []
-    # 增加容错：检查 warehouse_root 是否真的存在
     if not os.path.exists(warehouse_root):
-        print(f"Error: 路径不存在 {warehouse_root}")
+        print(f"Error: Path does not exist: {warehouse_root}")
         return
 
     for directory in os.listdir(warehouse_root):
@@ -253,8 +242,6 @@ def main(warehouse_root):
     directories = [directory for directory in directories if os.path.isdir(directory)]
     print("len(directories):", len(directories))
 
-    # --- 修复开始 ---
-    # 将路径中的非法字符（反斜杠、冒号）替换为下划线
     suffix = (
         warehouse_root.replace("\\", "_")
         .replace("/", "_")
@@ -264,18 +251,15 @@ def main(warehouse_root):
 
     tsv_file = __file__.replace(".py", ".{}.tsv".format(suffix))
 
-    # 确保 tsv 文件所在的父目录存在，而不是把 tsv 文件创建成一个文件夹
     tsv_dir = os.path.dirname(tsv_file)
     if not os.path.exists(tsv_dir):
         os.makedirs(tsv_dir, exist_ok=True)
-    # --- 修复结束 ---
 
     print("tsv_file:", tsv_file)
 
     counter = 0
     completeness_list, executability_list, consistency_list = [], [], []
 
-    # 确保文件可以写入
     try:
         with open(tsv_file, "a", encoding="utf-8") as writer:
             for i, directory in enumerate(directories):
@@ -300,7 +284,7 @@ def main(warehouse_root):
                     ),
                 )
     except IOError as e:
-        print(f"无法写入文件 {tsv_file}: {e}")
+        print(f"Unable to write file {tsv_file}: {e}")
 
 
 if __name__ == "__main__":
