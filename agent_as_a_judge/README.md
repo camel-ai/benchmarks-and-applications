@@ -26,13 +26,13 @@ The pipeline flows through four sequential agents — **Planner**, **Locator**, 
 
 ### Clone (Sparse Checkout)
 
-Since this repository is large, you can clone only this benchmark folder:
+Since this repository is large, you can clone this benchmark folder:
 
 ```bash
 git clone --filter=blob:none --sparse https://github.com/camel-ai/benchmarks_and_applications.git
 cd benchmarks_and_applications
-git sparse-checkout set camel_as_a_judge
-cd camel_as_a_judge
+git sparse-checkout set agent_as_a_judge
+cd agent_as_a_judge
 ```
 
 ### Install Dependencies
