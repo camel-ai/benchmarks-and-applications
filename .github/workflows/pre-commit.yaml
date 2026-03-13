@@ -98,8 +98,10 @@ jobs:
         else
           FILES=$(git diff --name-only --diff-filter=ACM HEAD~1 HEAD)
         fi
-        # Filter to text files only, exclude README_ZH.md
-        FILES=$(echo "$FILES" | grep -E '\.(py|sh|yaml|yml|json|md|toml|txt|cfg)$' | grep -v 'README_ZH.md' || true)
+        # Filter to text files only. A small allowlist is kept for
+        # multilingual benchmark assets that intentionally contain Chinese.
+        EXCLUDED_CHINESE_FILES='README_ZH\.md$|^customizable-role-playing/FURINA-Builder/configs/charactor_config_zh\.json$|^customizable-role-playing/Synthesizing/prompt_template/prompt\.py$|^customizable-role-playing/src/furina_bench/common/text\.py$'
+        FILES=$(echo "$FILES" | grep -E '\.(py|sh|yaml|yml|json|md|toml|txt|cfg)$' | grep -Ev "$EXCLUDED_CHINESE_FILES" || true)
         if [ -z "$FILES" ]; then
           echo "No relevant changed files to check."
           exit 0
@@ -115,7 +117,7 @@ jobs:
         if [ "$failed" -eq 1 ]; then
           echo ""
           echo "One or more changed files contain Chinese characters."
-          echo "Please use English in all files (except README_ZH.md)."
+          echo "Please use English in source files unless the file is on the multilingual asset allowlist."
           exit 1
         else
           echo "No Chinese characters found in changed files ✓"
