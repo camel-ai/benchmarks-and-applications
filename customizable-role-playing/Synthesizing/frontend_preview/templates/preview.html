@@ -579,15 +579,15 @@
             .content-area {
                 flex-direction: column;
             }
-            
+
             .browser-container, .selection-container {
                 min-width: 100%;
             }
-            
+
             .character-grid, .worldview-grid {
                 grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
             }
-            
+
             .modal-content {
                 width: 95%;
                 padding: 15px;
@@ -678,19 +678,19 @@
                 <span class="total-count">Total Character Count: <span id="total-character-count">Loading...</span></span>
             </div>
         </div>
-        
+
         <div class="content-area">
             <div class="browser-container">
                 <div id="worldview-characters-container">
                     <!-- Worldview and characters will be dynamically generated here -->
                 </div>
             </div>
-            
+
             <div class="selection-container">
                 <div class="worldview-selection">
                     <h2 class="section-title">Selected Worldview <span class="count" id="worldview-count">0</span></h2>
                     <div id="worldview-list"></div>
-                    
+
                     <div id="empty-worldview" class="empty-state">
                         <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -699,11 +699,11 @@
                         <p>Please select a worldview</p>
                     </div>
                 </div>
-                
+
                 <div class="character-selection">
                     <h2 class="section-title">Selected Characters <span class="count" id="character-count">0</span></h2>
                     <div id="character-list"></div>
-                    
+
                     <div id="empty-characters" class="empty-state">
                         <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -714,16 +714,16 @@
                         <p>Please select at least two characters</p>
                     </div>
                 </div>
-                
+
                 <div class="info-message error" id="error-message"></div>
-                
+
                 <div class="controls">
                     <button id="confirm-btn" class="btn btn-character">Confirm Selection</button>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <!-- Character details modal -->
     <div id="character-modal" class="modal-dialog character-modal">
         <div class="modal-overlay"></div>
@@ -741,7 +741,7 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Worldview details modal -->
     <div id="worldview-modal" class="modal-dialog worldview-modal">
         <div class="modal-overlay"></div>
@@ -767,10 +767,10 @@
             let currentWorldviewModalPath = null;
             const characters = new Set();
             let currentWorldview = null;
-            
+
             // Content cache
             const contentCache = {};
-            
+
             // DOM elements
             const worldviewCharactersContainer = document.getElementById('worldview-characters-container');
             const characterList = document.getElementById('character-list');
@@ -781,7 +781,7 @@
             const emptyWorldview = document.getElementById('empty-worldview');
             const errorMessage = document.getElementById('error-message');
             const totalCharacterCount = document.getElementById('total-character-count');
-            
+
             // Modal elements
             const characterModal = document.getElementById('character-modal');
             const worldviewModal = document.getElementById('worldview-modal');
@@ -791,13 +791,13 @@
             const worldviewModalBody = document.getElementById('worldview-modal-body');
             const characterAddBtn = document.getElementById('character-add-btn');
             const worldviewAddBtn = document.getElementById('worldview-add-btn');
-            
+
             // Initialize interface display
             characterList.style.display = 'none';
             worldviewList.style.display = 'none';
             emptyCharacters.style.display = 'flex';
             emptyWorldview.style.display = 'flex';
-            
+
             // Get character total
             fetch('/api/character-total')
                 .then(response => response.json())
@@ -813,14 +813,14 @@
                     totalCharacterCount.textContent = 'Get failed';
                     console.error('Get character total request failed:', error);
                 });
-            
+
             // Load tracking.json data
             fetch('/api/tracking')
                 .then(response => response.json())
                 .then(data => {
                     // Group characters by worldview path
                     const worldviewMap = new Map();
-                    
+
                     data.forEach(record => {
                         const worldviewPath = record.from_worldview;
                         if (!worldviewMap.has(worldviewPath)) {
@@ -832,7 +832,7 @@
                             characterCount: record.character_count
                         });
                     });
-                    
+
                     // Render worldviews and characters
                     worldviewMap.forEach((characters, worldviewPath) => {
                         renderWorldviewSection(worldviewPath, characters);
@@ -842,25 +842,25 @@
                     console.error('Load tracking.json failed:', error);
                     worldviewCharactersContainer.innerHTML = '<div class="empty-state"><p>Load file failed</p></div>';
                 });
-            
+
             // Render worldview area
             function renderWorldviewSection(worldviewPath, characters) {
                 const section = document.createElement('div');
                 section.className = 'worldview-section';
-                
+
                 const header = document.createElement('div');
                 header.className = 'worldview-header';
-                
+
                 const title = document.createElement('div');
                 title.className = 'worldview-title';
-                
+
                 // Extract timestamp
                 const timestamp = worldviewPath.match(/\d{8}_\d{6}/)?.[0] || '';
                 const formattedTimestamp = timestamp.replace('_', ' ');
-                
+
                 const nameSpan = document.createElement('span');
                 nameSpan.className = 'worldview-name';
-                
+
                 // Load worldview file content to get Name field
                 fetch(`/api/file-content?path=${encodeURIComponent(worldviewPath)}`)
                     .then(response => response.text())
@@ -881,30 +881,30 @@
                         console.error('Load worldview file failed:', error);
                         nameSpan.textContent = getNameFromPath(worldviewPath);
                     });
-                
+
                 const timestampSpan = document.createElement('span');
                 timestampSpan.className = 'worldview-timestamp';
                 timestampSpan.textContent = formattedTimestamp;
-                
+
                 title.appendChild(nameSpan);
                 title.appendChild(timestampSpan);
-                
+
                 // Add worldview click preview functionality
                 title.style.cursor = 'pointer';
                 title.addEventListener('click', function() {
                     showWorldviewModal(worldviewPath, nameSpan.textContent);
                 });
-                
+
                 const countBadge = document.createElement('span');
                 countBadge.className = 'character-count-badge';
                 countBadge.textContent = 'Loading...';
-                
+
                 header.appendChild(title);
                 header.appendChild(countBadge);
-                
+
                 const characterListDiv = document.createElement('div');
                 characterListDiv.className = 'character-list';
-                
+
                 // Load and render each character
                 let totalCharacterCount = 0;
                 const loadingPromises = characters.map(char => {
@@ -922,58 +922,58 @@
                             countBadge.textContent = `${totalCharacterCount} characters`;
                         });
                 });
-                
+
                 // Wait for all characters to load
                 Promise.all(loadingPromises).catch(error => {
                     console.error('Load characters failed:', error);
                     countBadge.textContent = 'Load failed';
                 });
-                
+
                 section.appendChild(header);
                 section.appendChild(characterListDiv);
                 worldviewCharactersContainer.appendChild(section);
             }
-            
+
             // Create character card
             function createCharacterCard(file, worldviewPath) {
                 const card = document.createElement('div');
                 card.className = 'character-card';
                 card.setAttribute('data-path', file.path);
                 card.setAttribute('data-worldview', worldviewPath);
-                
+
                 const nameEl = document.createElement('div');
                 nameEl.className = 'card-name';
                 nameEl.textContent = getNameFromPath(file.path);
-                
+
                 const typeEl = document.createElement('div');
                 typeEl.className = 'card-type';
                 typeEl.textContent = 'Character';
-                
+
                 card.appendChild(nameEl);
                 card.appendChild(typeEl);
-                
+
                 // Click event - show character details
                 card.addEventListener('click', function() {
                     showCharacterModal(file.path, nameEl.textContent);
                 });
-                
+
                 // Set selected state
                 if (characters.has(file.path)) {
                     card.classList.add('selected');
                 }
-                
+
                 return card;
             }
-            
+
             // 显示角色详情模态框
             function showCharacterModal(path, name) {
                 currentCharacterModalPath = path;
                 characterModalTitle.textContent = name;
                 characterModalBody.textContent = 'Loading...';
-                
+
                 // Show modal
                 characterModal.style.display = 'flex';
-                
+
                 // Load file content
                 fetchFileContent(path)
                     .then(content => {
@@ -984,16 +984,16 @@
                         characterModalBody.textContent = `Load failed: ${error}`;
                     });
             }
-            
+
             // Show worldview details modal
             function showWorldviewModal(path, name) {
                 currentWorldviewModalPath = path;
                 worldviewModalTitle.textContent = name;
                 worldviewModalBody.textContent = 'Loading...';
-                
+
                 // Show modal
                 worldviewModal.style.display = 'flex';
-                
+
                 // Load file content
                 fetchFileContent(path)
                     .then(content => {
@@ -1004,7 +1004,7 @@
                         worldviewModalBody.textContent = `Load failed: ${error}`;
                     });
             }
-            
+
             // Update character add button state
             function updateCharacterAddButton() {
                 if (characters.has(currentCharacterModalPath)) {
@@ -1015,7 +1015,7 @@
                     characterAddBtn.disabled = false;
                 }
             }
-            
+
             // Update worldview add button state
             function updateWorldviewAddButton() {
                 if (currentWorldview === currentWorldviewModalPath) {
@@ -1026,19 +1026,19 @@
                     worldviewAddBtn.disabled = false;
                 }
             }
-            
+
             // Extract name from path
             function getNameFromPath(path) {
                 const filename = path.split('/').pop();
                 return filename ? filename.replace('.yaml', '').replace(/_/g, ' ') : path;
             }
-            
+
             // Get file content
             function fetchFileContent(path) {
                 if (contentCache[path]) {
                     return Promise.resolve(contentCache[path]);
                 }
-                
+
                 return fetch(`/api/file-content?path=${encodeURIComponent(path)}`)
                     .then(response => response.text())
                     .then(content => {
@@ -1046,7 +1046,7 @@
                         return content;
                     });
             }
-            
+
             // Modal event handling
             document.querySelectorAll('.modal-overlay, .modal-close, .modal-close-btn').forEach(el => {
                 el.addEventListener('click', function() {
@@ -1054,40 +1054,40 @@
                     worldviewModal.style.display = 'none';
                 });
             });
-            
+
             // Prevent modal content area click bubbling
             document.querySelectorAll('.modal-content').forEach(el => {
                 el.addEventListener('click', function(e) {
                     e.stopPropagation();
                 });
             });
-            
+
             // Character add button event
             characterAddBtn.addEventListener('click', function() {
                 if (!currentCharacterModalPath) return;
-                
+
                 const name = characterModalTitle.textContent;
                 const content = characterModalBody.textContent;
-                
+
                 if (addCharacter(currentCharacterModalPath, name, content)) {
                     this.textContent = 'Added';
                     this.disabled = true;
                 }
             });
-            
+
             // Worldview add button event
             worldviewAddBtn.addEventListener('click', function() {
                 if (!currentWorldviewModalPath) return;
-                
+
                 const name = worldviewModalTitle.textContent;
                 const content = worldviewModalBody.textContent;
-                
+
                 if (addWorldview(currentWorldviewModalPath, name, content)) {
                     this.textContent = 'Current Selected';
                     this.disabled = true;
                 }
             });
-            
+
             // Confirm selection button
             document.getElementById('confirm-btn').addEventListener('click', function() {
                 // Verify selection
@@ -1095,12 +1095,12 @@
                     showError('Please select a worldview');
                     return;
                 }
-                
+
                 if (characters.size < 2) {
                     showError('Please select at least two characters');
                     return;
                 }
-                
+
                 // Submit selection request
                 fetch('/api/confirm-selection', {
                     method: 'POST',
@@ -1140,7 +1140,7 @@
                             </div>
                         `;
                         document.body.appendChild(successModal);
-                        
+
                         // 3 seconds later automatically disappear
                         setTimeout(() => {
                             successModal.style.opacity = '0';
@@ -1155,7 +1155,7 @@
                     showError('Save failed: ' + error);
                 });
             });
-            
+
             // Keyboard event handling
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape') {
@@ -1167,4 +1167,3 @@
     </script>
 </body>
 </html>
-
