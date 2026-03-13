@@ -1,0 +1,70 @@
+[tool.poetry]
+name = "camel-as-a-judge"
+version = "0.1.0"
+description = "A multi-agent evaluation framework using CAMEL-AI for evaluating AI agent outputs with AST/Graph analysis, multi-strategy trajectory search, and multimodal capabilities."
+authors = ["CAMEL-AI Team"]
+readme = "README.md"
+license = "Apache License 2.0"
+keywords = [
+    "multi-agent-systems",
+    "llm-evaluation",
+    "agent-as-a-judge",
+]
+packages = [
+    { include = "camel" },
+]
+repository = "https://github.com/camel-ai/benchmarks_and_applications.git"
+
+[tool.poetry.dependencies]
+python = ">=3.10.0,<3.13"
+camel-ai = ">=0.2.0"
+python-dotenv = ">=1.0.0"
+rich = ">=13.0.0"
+openai = ">=1.0.0"
+numpy = ">=1.24.0"
+requests = ">=2.31.0"
+tqdm = ">=4.65.0"
+shortuuid = ">=1.0.0"
+PyYAML = ">=6.0"
+
+# Trajectory search
+sentence-transformers = { version = ">=2.2.0", optional = true }
+rank-bm25 = { version = ">=0.2.2", optional = true }
+rapidfuzz = { version = ">=3.0.0", optional = true }
+spacy = { version = ">=3.7.0", optional = true }
+
+# Code analysis
+networkx = { version = ">=3.0", optional = true }
+tree-sitter-languages = { version = ">=1.8.0", optional = true }
+grep-ast = { version = ">=0.3.0", optional = true }
+
+# Multimodal support
+opencv-python = { version = ">=4.8.0", optional = true }
+Pillow = { version = ">=10.0.0", optional = true }
+PyMuPDF = { version = ">=1.23.0", optional = true }
+pdf2image = { version = ">=1.16.0", optional = true }
+python-docx = { version = ">=1.0.0", optional = true }
+python-pptx = { version = ">=0.6.0", optional = true }
+
+# Benchmarking (MT-Bench)
+fschat = { version = ">=0.2.0", extras = ["model_worker", "webui"], optional = true }
+anthropic = { version = ">=0.18.0", optional = true }
+pandas = { version = ">=2.0.0", optional = true }
+gradio = { version = ">=4.0.0", optional = true }
+torch = { version = ">=2.0.0", optional = true }
+
+[tool.poetry.extras]
+trajectory = ["sentence-transformers", "rank-bm25", "rapidfuzz", "spacy"]
+code-analysis = ["networkx", "tree-sitter-languages", "grep-ast"]
+multimodal = ["opencv-python", "Pillow", "PyMuPDF", "pdf2image", "python-docx", "python-pptx"]
+benchmarking = ["fschat", "anthropic", "pandas", "gradio", "torch"]
+all = [
+    "sentence-transformers", "rank-bm25", "rapidfuzz", "spacy",
+    "networkx", "tree-sitter-languages", "grep-ast",
+    "opencv-python", "Pillow", "PyMuPDF", "pdf2image", "python-docx", "python-pptx",
+    "fschat", "anthropic", "pandas", "gradio", "torch",
+]
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

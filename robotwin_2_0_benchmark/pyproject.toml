@@ -1,0 +1,41 @@
+[tool.poetry]
+name = "camel-robotwin-2-0-benchmark"
+version = "0.1.0"
+description = "Training-free dual-arm manipulation agent evaluated on RoboTwin 2.0 using the CAMEL framework"
+authors = ["CAMEL-AI"]
+readme = "README.md"
+license = "Apache License 2.0"
+keywords = [
+    "multi-agent-systems",
+    "robotic-manipulation",
+    "vision-language-model",
+    "dual-arm",
+]
+repository = "https://github.com/camel-ai/benchmarks_and_applications.git"
+
+[tool.poetry.dependencies]
+python = ">=3.10.0,<3.12"
+# Core agent framework
+camel-ai = {version = "*", extras = ["all"]}
+# Math / geometry
+numpy = ">=1.24"
+scipy = ">=1.10"
+transforms3d = ">=0.4"
+# HTTP client used by toolkit to call GraspNet service
+requests = ">=2.28"
+# Colorized logging
+termcolor = ">=2.0"
+# GraspNet service dependencies (optional — only needed when running graspnet_service/)
+fastapi = {version = ">=0.100", optional = true}
+uvicorn = {version = ">=0.20", optional = true}
+sqlalchemy = {version = ">=2.0", optional = true}
+streamlit = {version = ">=1.28", optional = true}
+open3d = {version = ">=0.17", optional = true}
+torch = {version = ">=2.0", optional = true}
+
+[tool.poetry.extras]
+graspnet = ["fastapi", "uvicorn", "sqlalchemy", "streamlit", "open3d", "torch"]
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
