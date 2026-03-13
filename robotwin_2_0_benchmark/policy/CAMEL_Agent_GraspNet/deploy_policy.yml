@@ -1,0 +1,24 @@
+# RoboTwin standard fields
+task_name: null
+policy_name: CAMEL_Agent_GraspNet
+task_config: null
+ckpt_setting: null
+seed: 0
+instruction_type: unseen
+
+# Model configuration
+# API credentials (OPENAI_API_KEY, OPENAI_API_BASE_URL) must be set as
+# environment variables — do NOT hard-code them here.
+model:
+  type: 'gpt-4o-2024-11-20'    # Any OpenAI-compatible model ID
+  CAMEL_MODEL_LOG_ENABLED: true
+
+# Agent settings
+agent:
+  max_history: 50
+  verbose: true
+
+# Task execution settings
+task:
+  timeout_seconds: 300
+  auto_complete_detection: true
