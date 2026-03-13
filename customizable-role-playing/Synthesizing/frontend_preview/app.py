@@ -70,7 +70,7 @@ def get_tracking():
         else:
             return jsonify([])
     except Exception as e:
-        return jsonify({"error": f"读取tracking.json失败: {str(e)}"}), 500
+        return jsonify({"error": f"Failed to read tracking.json: {str(e)}"}), 500
 
 
 @app.route("/api/separated-characters")
@@ -146,12 +146,12 @@ def get_file_content():
     if not file_path:
         return "No file path provided", 400
 
-    # 确保路径安全，防止目录遍历攻击
+    # Ensure the path is safe and prevent directory traversal.
     path = Path(file_path)
     if not path.exists() or not path.is_file():
         return f"File {file_path} does not exist", 404
 
-    # 确保文件在允许的目录下
+    # Ensure the file stays inside the allowed directories.
     allowed_paths = [CHARACTER_SCENE_POOL_PATH, WORLDVIEW_PATH]
     if not any(str(path).startswith(allowed_path) for allowed_path in allowed_paths):
         return (

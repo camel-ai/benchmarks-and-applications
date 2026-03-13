@@ -89,7 +89,7 @@ def load_character_profiles(paths: List[str]) -> List[str]:
         if path_expansions:
             expanded_paths.extend(path_expansions)
         else:
-            print(f"警告: 路径 '{path}' 未匹配到任何文件")
+            print(f"Warning: Path '{path}' did not match any files")
 
     # Ensure expanded_paths only contains YAML files
     yaml_files = [

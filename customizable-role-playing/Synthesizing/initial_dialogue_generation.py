@@ -97,7 +97,7 @@ def generate_dialogue(
             response = get_llm_response(prompt, model_name, temperature=temperature)
             result = extract_json_from_string(response)
 
-            # 检查结果类型
+            # Check the parsed result type before formatting it.
             if isinstance(result, str):
                 print(
                     "Warning: Returned a string instead of a JSON object, try to manually parse"
@@ -123,13 +123,16 @@ def generate_dialogue(
             if attempt == max_attempts - 1:
                 # Last attempt failed, return error information
                 return json.dumps(
-                    {"error": f"无法生成有效对话: {str(e)}", "attempts": attempt + 1},
+                    {
+                        "error": f"Failed to generate a valid dialogue: {str(e)}",
+                        "attempts": attempt + 1,
+                    },
                     ensure_ascii=False,
                     indent=4,
                 )
 
     # Should not reach here
-    return json.dumps({"error": "未知错误"}, ensure_ascii=False, indent=4)
+    return json.dumps({"error": "Unknown error"}, ensure_ascii=False, indent=4)
 
 
 def save_dialogue(dialogue: str, filename: str):
@@ -193,7 +196,7 @@ def load_character_profiles(paths: List[str]) -> List[str]:
         if path_expansions:
             expanded_paths.extend(path_expansions)
         else:
-            print(f"警告: 路径 '{path}' 未匹配到任何文件")
+            print(f"Warning: Path '{path}' did not match any files")
 
     # Ensure expanded_paths only contains YAML files
     yaml_files = [
