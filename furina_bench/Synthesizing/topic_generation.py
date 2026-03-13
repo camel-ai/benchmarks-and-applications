@@ -1,4 +1,17 @@
-#1 GENERATE AND SAMPLE BEST_TOPIC
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# 1 GENERATE AND SAMPLE BEST_TOPIC
 from datetime import datetime
 import json
 import os
@@ -11,7 +24,10 @@ BASE_DIR = Path(__file__).resolve().parent
 PROMPT_DIR = BASE_DIR / "prompt_template"
 
 scoring_topics_template = read_json_to_string(PROMPT_DIR / "scoring_topics.json")
-initializing_topics_template = read_json_to_string(PROMPT_DIR / "initializing_topics.json")
+initializing_topics_template = read_json_to_string(
+    PROMPT_DIR / "initializing_topics.json"
+)
+
 
 def initialize_topics(model_name: str, temperature: float) -> str:
     """
@@ -40,6 +56,7 @@ def initialize_topics(model_name: str, temperature: float) -> str:
         print(f"Failed to initialize themes: {e}")
         return json.dumps([])
 
+
 def scoring_topics(topics: str, model_name: str) -> str:
     """
     Score and reason the theme list.
@@ -49,7 +66,7 @@ def scoring_topics(topics: str, model_name: str) -> str:
     Returns:
         JSON string with score and reason
     """
-    criteria = f"""
+    criteria = """
     1. The theme must be original and unrelated to existing and published literary works/film works/game works/animation works/network novels, etc.
     2. The theme can be a completely fictional worldview, or a real worldview, or a combination of real worldview and fictional worldview, and can be imagined.
     3. The theme needs to show a certain depth and breadth of thinking.
@@ -72,6 +89,7 @@ def scoring_topics(topics: str, model_name: str) -> str:
         print(f"Failed to score themes: {e}")
         return json.dumps([])
 
+
 def extract_json_from_response(response: str) -> List[Dict[str, Any]]:
     """
     Extract the json part from the string returned by LLM and parse it.
@@ -92,6 +110,7 @@ def extract_json_from_response(response: str) -> List[Dict[str, Any]]:
         print(f"Failed to parse the content returned by LLM: {e}")
         return []
 
+
 def get_topic_with_score(topics_with_score: List[Dict[str, Any]]) -> Dict[str, Any]:
     """
     Select the theme with the highest score.
@@ -104,6 +123,7 @@ def get_topic_with_score(topics_with_score: List[Dict[str, Any]]) -> Dict[str, A
         return {}
     return max(topics_with_score, key=lambda x: x["score"])
 
+
 def save_to_file(data: Any, filename: str) -> None:
     """
     Save data to file.
@@ -113,11 +133,12 @@ def save_to_file(data: Any, filename: str) -> None:
     Returns:
         None
     """
-    with open(filename, 'w', encoding='utf-8') as f:
+    with open(filename, "w", encoding="utf-8") as f:
         if isinstance(data, (dict, list)):
             json.dump(data, f, ensure_ascii=False, indent=2)
         else:
             f.write(str(data))
+
 
 def extract_topics(topics_json: str) -> List[str]:
     """
@@ -131,17 +152,20 @@ def extract_topics(topics_json: str) -> List[str]:
         if isinstance(topics_json, str):
             topics_data = json.loads(topics_json)
         else:
-            topics_data = topics_json  # if it is already a list or dictionary, use it directly
-        
+            topics_data = (
+                topics_json  # if it is already a list or dictionary, use it directly
+            )
+
         topics_list = []
         for item in topics_data:
             if "topic" in item:
                 topics_list.append(item["topic"])
-        
+
         return topics_list
     except Exception as e:
         print(f"Failed to extract topics: {e}")
         return []
+
 
 def generate_topic(model: str, temperature: float) -> str:
     """
@@ -156,7 +180,7 @@ def generate_topic(model: str, temperature: float) -> str:
     print(f"Temperature coefficient for generating theme: {temperature}")
     # Initialize timestamp
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    
+
     try:
         topics = initialize_topics(model, temperature)
         print("\nGenerated themes:")
@@ -165,13 +189,13 @@ def generate_topic(model: str, temperature: float) -> str:
         os.makedirs("raw_topics", exist_ok=True)
         os.makedirs("scored_topics", exist_ok=True)
         os.makedirs("best_topic", exist_ok=True)
-        
+
         save_to_file(topics, f"raw_topics/topics_raw_{timestamp}.json")
 
         # Extract topic list
         topics_list = extract_topics(topics)
         topics_str = json.dumps(topics_list, ensure_ascii=False)
-        
+
         scored_topics = scoring_topics(topics_str, model)
         print("\nScoring results:")
         print(scored_topics)
@@ -187,7 +211,6 @@ def generate_topic(model: str, temperature: float) -> str:
     except Exception as e:
         print(f"An error occurred during execution: {e}")
         return None
-
 
 
 if __name__ == "__main__":

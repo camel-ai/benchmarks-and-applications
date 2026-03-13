@@ -2,11 +2,14 @@
 .venv/
 venv/
 __pycache__/
+.cache/
 *.py[cod]
 *.log
 
 FURINA-Bench/results/
 FURINA-Builder/results/
+FURINA-Bench/datasets/*.json
+FURINA-Builder/character_scene_pool/**/*.json
 
 Synthesizing/__pycache__/
 Synthesizing/selected_characters.json

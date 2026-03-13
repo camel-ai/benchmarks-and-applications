@@ -1,3 +1,16 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 import argparse
@@ -275,12 +288,16 @@ Score: <1, 2, 3, 4, or 5>
         dialogue = data_point.get("dialogue", [])
         history = build_dialogue_history(dialogue, dialogue_index)
         rp_prompt = self.create_rp_prompt(data_point, dialogue_item, history)
-        test_response, thinking_count = self.test_client.generate_response_with_thinking_count(
-            rp_prompt
+        test_response, thinking_count = (
+            self.test_client.generate_response_with_thinking_count(rp_prompt)
         )
-        baseline_response = dialogue_item.get("baseline", dialogue_item.get("message", ""))
+        baseline_response = dialogue_item.get(
+            "baseline", dialogue_item.get("message", "")
+        )
         dimension = dialogue_item.get("dimension", "CR")
-        dimension_strategy = EVALUATION_STRATEGY.get(dimension, EVALUATION_STRATEGY["CR"])
+        dimension_strategy = EVALUATION_STRATEGY.get(
+            dimension, EVALUATION_STRATEGY["CR"]
+        )
         character_profiles = list(data_point.get("character_profiles", {}).values())
 
         judge_response_1, explanation_1, score_1, points_1 = self._evaluate_pair(
@@ -343,7 +360,9 @@ Score: <1, 2, 3, 4, or 5>
 
         for result in all_results:
             dimension = result["dimension"]
-            stats = dimension_stats.setdefault(dimension, {"total_points": 0.0, "count": 0})
+            stats = dimension_stats.setdefault(
+                dimension, {"total_points": 0.0, "count": 0}
+            )
             stats["total_points"] += result["total_points"]
             stats["count"] += 1
 
@@ -354,7 +373,9 @@ Score: <1, 2, 3, 4, or 5>
         dimension_summary = {}
 
         for dimension, stats in dimension_stats.items():
-            avg_score = stats["total_points"] / stats["count"] if stats["count"] else 0.0
+            avg_score = (
+                stats["total_points"] / stats["count"] if stats["count"] else 0.0
+            )
             weighted_score = avg_score * average_evaluations_per_dimension
             weighted_total += weighted_score
             dimension_max_score = stats["count"] * max_score * 2
@@ -362,7 +383,9 @@ Score: <1, 2, 3, 4, or 5>
                 "total_points": stats["total_points"],
                 "count": stats["count"],
                 "avg_score": avg_score,
-                "original_weight": stats["count"] / total_evaluations if total_evaluations else 0.0,
+                "original_weight": stats["count"] / total_evaluations
+                if total_evaluations
+                else 0.0,
                 "weighted_score": weighted_score,
                 "final_score": (
                     (stats["total_points"] / dimension_max_score) * 100
@@ -438,7 +461,9 @@ Score: <1, 2, 3, 4, or 5>
         all_results: list[dict[str, Any]] = []
 
         try:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=len(data_chunks)) as executor:
+            with concurrent.futures.ThreadPoolExecutor(
+                max_workers=len(data_chunks)
+            ) as executor:
                 future_to_chunk = {
                     executor.submit(self._process_data_chunk, chunk, index): index
                     for index, chunk in enumerate(data_chunks)
@@ -448,7 +473,9 @@ Score: <1, 2, 3, 4, or 5>
                     try:
                         all_results.extend(future.result())
                     except Exception as exc:
-                        print(f"There is an error when processing chunk {chunk_id}: {exc}")
+                        print(
+                            f"There is an error when processing chunk {chunk_id}: {exc}"
+                        )
         finally:
             if self.progress_bar:
                 self.progress_bar.close()
@@ -456,7 +483,9 @@ Score: <1, 2, 3, 4, or 5>
 
         return self._build_summary(all_results, concurrency_used=len(data_chunks))
 
-    def evaluate_benchmark(self, benchmark_data: list[dict[str, Any]]) -> dict[str, Any]:
+    def evaluate_benchmark(
+        self, benchmark_data: list[dict[str, Any]]
+    ) -> dict[str, Any]:
         print(f"Total {len(benchmark_data)} data points...")
         all_results: list[dict[str, Any]] = []
         for data_point in tqdm(benchmark_data, desc="Evaluation Progress"):
@@ -485,7 +514,9 @@ def save_summary(results: dict[str, Any], summary_path: str) -> None:
         "max_possible_score": results["max_possible_score"],
         "weighted_total_score": results["weighted_total_score"],
         "final_score": results["final_score"],
-        "average_evaluations_per_dimension": results["average_evaluations_per_dimension"],
+        "average_evaluations_per_dimension": results[
+            "average_evaluations_per_dimension"
+        ],
         "dimension_breakdown": results["dimension_breakdown"],
     }
 
@@ -558,15 +589,29 @@ def main(argv: list[str] | None = None) -> int:
         default=str(project_path("FURINA-Bench", "configs", "models.yaml")),
         help="Path to model configuration YAML file",
     )
-    parser.add_argument("--test_model", required=True, help="Test model name from config")
-    parser.add_argument("--judge_model", required=True, help="Judge model name from config")
-    parser.add_argument("--dataset", required=True, help="Path to the dataset JSON file")
-    parser.add_argument("--output", required=True, help="Output file path for detailed results")
-    parser.add_argument("--summary", required=True, help="Summary file path for final scores")
-    parser.add_argument("--concurrency", type=int, default=1, help="Number of worker threads")
+    parser.add_argument(
+        "--test_model", required=True, help="Test model name from config"
+    )
+    parser.add_argument(
+        "--judge_model", required=True, help="Judge model name from config"
+    )
+    parser.add_argument(
+        "--dataset", required=True, help="Path to the dataset JSON file"
+    )
+    parser.add_argument(
+        "--output", required=True, help="Output file path for detailed results"
+    )
+    parser.add_argument(
+        "--summary", required=True, help="Summary file path for final scores"
+    )
+    parser.add_argument(
+        "--concurrency", type=int, default=1, help="Number of worker threads"
+    )
     args = parser.parse_args(argv)
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+    )
 
     try:
         evaluator = build_evaluator(args.config, args.test_model, args.judge_model)
@@ -584,14 +629,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.concurrency == 1:
         results = evaluator.evaluate_benchmark(benchmark_data)
     else:
-        results = evaluator.evaluate_benchmark_concurrent(benchmark_data, args.concurrency)
+        results = evaluator.evaluate_benchmark_concurrent(
+            benchmark_data, args.concurrency
+        )
 
     output_path = resolve_path(args.output, project_path("FURINA-Bench"))
     save_json(output_path, results)
     save_summary(results, args.summary)
     _print_result_summary(results, args)
     print(f"\nDetailed results saved to: {output_path}")
-    print(f"Summary saved to: {resolve_path(args.summary, project_path('FURINA-Bench'))}")
+    print(
+        f"Summary saved to: {resolve_path(args.summary, project_path('FURINA-Bench'))}"
+    )
     return 0
 
 

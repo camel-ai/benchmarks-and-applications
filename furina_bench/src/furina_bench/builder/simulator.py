@@ -1,3 +1,16 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 from __future__ import annotations
 
 import argparse
@@ -270,8 +283,7 @@ Here are some examples:
         dialogue_history: list[dict[str, Any]],
     ) -> str:
         history_text = "\n".join(
-            f"{item['character']}: {item['message']}"
-            for item in dialogue_history
+            f"{item['character']}: {item['message']}" for item in dialogue_history
         )
         return f"""Your task is to predict the next speaker for a role-playing group chat. Choose a name from this list: {all_characters}. If it is unclear, output "random". If the scene should finish, output "<END CHAT>".
 
@@ -298,7 +310,9 @@ Next speaker:"""
         character_profiles: list[dict[str, Any]],
         include_dimension: bool,
     ) -> str:
-        dimension_line = "criteria: <CR or FR or RR or CA or PA>\n" if include_dimension else ""
+        dimension_line = (
+            "criteria: <CR or FR or RR or CA or PA>\n" if include_dimension else ""
+        )
         return f"""You are a judge for an AI NPC system. Compare two responses according to the provided chat criteria.
 
 {critique}
@@ -339,7 +353,9 @@ choice: <model1 or model2 or tie>
         include_dimension = dimension == "None"
         prompt = self.build_judge_prompt(
             history,
-            CRITIQUE if include_dimension else self.dimension_answer.get(dimension, CRITIQUE),
+            CRITIQUE
+            if include_dimension
+            else self.dimension_answer.get(dimension, CRITIQUE),
             response1,
             response2,
             character_profiles,
@@ -449,7 +465,9 @@ choice: <model1 or model2 or tie>
         return ScenarioState(
             target_name=target_name,
             world_view=plot_copy.get("scenario", {}).get("world_view", ""),
-            current_situation=plot_copy.get("scenario", {}).get("Current_Situation", ""),
+            current_situation=plot_copy.get("scenario", {}).get(
+                "Current_Situation", ""
+            ),
             original_script=format_dialogue_history(original_dialogues),
             key_characters=key_characters,
             character_profiles=character_profiles,
@@ -510,12 +528,16 @@ choice: <model1 or model2 or tie>
             state.character_motivations.get(state.target_name, ""),
             history,
         )
-        response1, thinking_count = self.model1_client.generate_response_with_thinking_count(
-            prompt,
+        response1, thinking_count = (
+            self.model1_client.generate_response_with_thinking_count(
+                prompt,
+            )
         )
         response2 = self.model2_client.generate_response(prompt)
         if not response1 or not response2:
-            raise RuntimeError("Failed to generate model responses for the target character.")
+            raise RuntimeError(
+                "Failed to generate model responses for the target character."
+            )
 
         clean_response1 = extract_character_response(response1)
         clean_response2 = extract_character_response(response2)
@@ -582,7 +604,9 @@ choice: <model1 or model2 or tie>
         )
         response = self.characters_client.generate_response(prompt)
         if not response:
-            raise RuntimeError(f"Failed to generate response for supporting speaker '{speaker}'.")
+            raise RuntimeError(
+                f"Failed to generate response for supporting speaker '{speaker}'."
+            )
 
         entry = {
             "character": speaker,
@@ -626,7 +650,11 @@ choice: <model1 or model2 or tie>
             if next_speaker == "<END CHAT>":
                 break
             if next_speaker == "random":
-                next_speaker = random.choice(state.all_characters) if state.all_characters else None
+                next_speaker = (
+                    random.choice(state.all_characters)
+                    if state.all_characters
+                    else None
+                )
             if not next_speaker:
                 break
 
@@ -696,8 +724,12 @@ choice: <model1 or model2 or tie>
                 )
         finalize_dimension_results(dimension_results)
 
-        total_model1_wins = sum(stats["model1_wins"] for stats in dimension_results.values())
-        total_model2_wins = sum(stats["model2_wins"] for stats in dimension_results.values())
+        total_model1_wins = sum(
+            stats["model1_wins"] for stats in dimension_results.values()
+        )
+        total_model2_wins = sum(
+            stats["model2_wins"] for stats in dimension_results.values()
+        )
         total_ties = sum(stats["ties"] for stats in dimension_results.values())
         total_evaluations = total_model1_wins + total_model2_wins + total_ties
 
@@ -709,12 +741,24 @@ choice: <model1 or model2 or tie>
             "model1_wins": total_model1_wins,
             "model2_wins": total_model2_wins,
             "ties": total_ties,
-            "model1_raw_win_rate": total_model1_wins / total_evaluations if total_evaluations else 0.0,
-            "model1_raw_tie_rate": total_ties / total_evaluations if total_evaluations else 0.0,
-            "model1_raw_lose_rate": total_model2_wins / total_evaluations if total_evaluations else 0.0,
-            "model1_macro_win_rate": average([stats["model1_win_rate"] for stats in dimension_results.values()]),
-            "model1_macro_tie_rate": average([stats["model1_tie_rate"] for stats in dimension_results.values()]),
-            "model1_macro_lose_rate": average([stats["model1_lose_rate"] for stats in dimension_results.values()]),
+            "model1_raw_win_rate": total_model1_wins / total_evaluations
+            if total_evaluations
+            else 0.0,
+            "model1_raw_tie_rate": total_ties / total_evaluations
+            if total_evaluations
+            else 0.0,
+            "model1_raw_lose_rate": total_model2_wins / total_evaluations
+            if total_evaluations
+            else 0.0,
+            "model1_macro_win_rate": average(
+                [stats["model1_win_rate"] for stats in dimension_results.values()]
+            ),
+            "model1_macro_tie_rate": average(
+                [stats["model1_tie_rate"] for stats in dimension_results.values()]
+            ),
+            "model1_macro_lose_rate": average(
+                [stats["model1_lose_rate"] for stats in dimension_results.values()]
+            ),
             "model1_macro_arena_hard_score": average(
                 [stats["arena_hard_score"] for stats in dimension_results.values()],
                 default=0.5,
@@ -745,7 +789,9 @@ choice: <model1 or model2 or tie>
     def _build_overall_statistics(
         all_character_results: list[dict[str, Any]],
     ) -> dict[str, Any]:
-        total_evaluations = sum(item["total_evaluations"] for item in all_character_results)
+        total_evaluations = sum(
+            item["total_evaluations"] for item in all_character_results
+        )
         total_model1_wins = sum(item["model1_wins"] for item in all_character_results)
         total_model2_wins = sum(item["model2_wins"] for item in all_character_results)
         total_ties = sum(item["ties"] for item in all_character_results)
@@ -755,9 +801,15 @@ choice: <model1 or model2 or tie>
             "total_model1_wins": total_model1_wins,
             "total_model2_wins": total_model2_wins,
             "total_ties": total_ties,
-            "overall_win_rate": total_model1_wins / total_evaluations if total_evaluations else 0.0,
-            "overall_tie_rate": total_ties / total_evaluations if total_evaluations else 0.0,
-            "overall_lose_rate": total_model2_wins / total_evaluations if total_evaluations else 0.0,
+            "overall_win_rate": total_model1_wins / total_evaluations
+            if total_evaluations
+            else 0.0,
+            "overall_tie_rate": total_ties / total_evaluations
+            if total_evaluations
+            else 0.0,
+            "overall_lose_rate": total_model2_wins / total_evaluations
+            if total_evaluations
+            else 0.0,
             "macro_overall_win_rate": average(
                 [item["model1_macro_win_rate"] for item in all_character_results],
             ),
@@ -768,7 +820,10 @@ choice: <model1 or model2 or tie>
                 [item["model1_macro_lose_rate"] for item in all_character_results],
             ),
             "macro_overall_arena_hard_score": average(
-                [item["model1_macro_arena_hard_score"] for item in all_character_results],
+                [
+                    item["model1_macro_arena_hard_score"]
+                    for item in all_character_results
+                ],
                 default=0.5,
             ),
         }
@@ -799,10 +854,9 @@ choice: <model1 or model2 or tie>
             all_results = []
             scenario_index = 0
 
-            while (
-                not self.check_dimension_requirements(dimension_counts, min_n, dimension_names)
-                and scenario_index < len(shuffled_scenarios)
-            ):
+            while not self.check_dimension_requirements(
+                dimension_counts, min_n, dimension_names
+            ) and scenario_index < len(shuffled_scenarios):
                 try:
                     result = self.simulate_scenario_dialogue(
                         scenario_index,
@@ -843,15 +897,21 @@ choice: <model1 or model2 or tie>
 
 
 def main(argv: list[str] | None = None) -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+    )
 
     parser = argparse.ArgumentParser(description="Run FURINA-Builder simulation.")
-    parser.add_argument("--input_character_profile", required=True, help="Character profile JSON")
+    parser.add_argument(
+        "--input_character_profile", required=True, help="Character profile JSON"
+    )
     parser.add_argument("--output_file", required=True, help="Output file path")
     parser.add_argument("--script_dir_selection", required=True, choices=["zh", "en"])
     parser.add_argument("--min_n", type=int, required=True)
     parser.add_argument("--config", required=True, help="Model configuration file")
-    parser.add_argument("--dimension", required=True, help="Evaluation dimension YAML file")
+    parser.add_argument(
+        "--dimension", required=True, help="Evaluation dimension YAML file"
+    )
     parser.add_argument("--test_ratio", type=float, required=True)
     parser.add_argument("--max_turns", type=int, required=True)
     args = parser.parse_args(argv)

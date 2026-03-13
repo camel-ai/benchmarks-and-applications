@@ -1,3 +1,16 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 
 WORLDVIEW_TEMPLATE = """
 # 基本信息(Basic Information)
@@ -287,7 +300,7 @@ Abilities: Optional[Dict[str, Dict[str, Any]]]  # 能力和技能
 # 重要经历 (Significant Events)
 Significant_Events: Optional[List[Dict[str, Any]]]  # 重要经历
     # 每个事件包含:
-    
+
     # 幼年经历 (Childhood Event)
     Childhood_Event: Dict[str, Any]
         # - Event: str  # 事件描述
@@ -298,7 +311,7 @@ Significant_Events: Optional[List[Dict[str, Any]]]  # 重要经历
         # - Lessons_Learned: Optional[str]  # 学到的教训
         # - Current_Impact: str  # 对现在的影响
         # - Related_Trauma_Or_Strength: Optional[str]  # 相关创伤或优势
-    
+
     # 印象最深的事件 (Most Memorable Event)
     Most_Memorable_Event: Dict[str, Any]
         # - Event: str  # 事件描述
@@ -309,7 +322,7 @@ Significant_Events: Optional[List[Dict[str, Any]]]  # 重要经历
         # - Why_Memorable: str  # 为何难忘
         # - Current_Impact: str  # 对现在的影响
         # - Recurring_Thoughts: Optional[str]  # 反复出现的相关想法
-    
+
     # 人生目标影响最大的事件 (Life Goal Defining Event)
     Goal_Defining_Event: Dict[str, Any]
         # - Event: str  # 事件描述
@@ -321,7 +334,7 @@ Significant_Events: Optional[List[Dict[str, Any]]]  # 重要经历
         # - Goals_After: str  # 事件后的目标
         # - Current_Impact: str  # 对现在的影响
         # - Commitment_Level: str  # 对目标的承诺程度
-    
+
     # 对价值观影响最大的事件 (Value Shaping Event)
     Value_Shaping_Event: Dict[str, Any]
         # - Event: str  # 事件描述
@@ -332,7 +345,7 @@ Significant_Events: Optional[List[Dict[str, Any]]]  # 重要经历
         # - Values_After: List[str]  # 事件后的价值观
         # - Current_Impact: str  # 对现在的影响
         # - Related_Principles: List[str]  # 相关原则
-    
+
     # 和性格有关的事件 (Personality Influencing Event)
     Personality_Influencing_Event: Dict[str, Any]
         # - Event: str  # 事件描述
@@ -343,7 +356,7 @@ Significant_Events: Optional[List[Dict[str, Any]]]  # 重要经历
         # - Personality_After: List[str]  # 事件后的性格特点
         # - Current_Impact: str  # 对现在的影响
         # - Trigger_Situations: Optional[List[str]]  # 可能触发相关反应的情境
-    
+
     # 其他关键事件 (Other Key Events)
     Other_Key_Events: Optional[List[Dict[str, Any]]]
         # 每个事件同样包含:
@@ -406,7 +419,7 @@ Notable_Objects: Optional[List[Dict[str, Any]]]  # 场景中的重要可交互�
     # - Usage: str  # 交互/使用方式
     # - Condition: Optional[str]  # 当前状态
     # - Visible_To_Others: bool  # 是否为他人可见/知晓
-    
+
 Boundaries: str  # 场景的物理边界/限制
 
 # 世界观元素

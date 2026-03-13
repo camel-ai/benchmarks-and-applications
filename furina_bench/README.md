@@ -1,10 +1,10 @@
 # FURINA Bench
 
-FURINA Bench is an open-sourced role-playing benchmark for evaluating how well LLMs sustain character identity, respond within narrative context, and participate in multi-turn dialogue. This folder also includes the supporting benchmark builder and a synthesis pipeline for generating customizable character-scene data.
+FURINA Bench is an open-source role-playing benchmark built with CAMEL for evaluating long-horizon character fidelity, narrative grounding, and multi-turn dialogue quality. This project also includes a benchmark builder for constructing judgeable role-playing scenarios and a synthesis pipeline for generating new character-scene assets.
 
 ## Overview
 
-FURINA Bench is organized around three connected parts:
+FURINA Bench is organized around three connected components:
 
 - `FURINA-Bench`: benchmark datasets, evaluation configs, and evaluation scripts.
 - `FURINA-Builder`: multi-character simulation pipeline for generating and judging role-playing interactions.
@@ -63,23 +63,47 @@ furina_bench/
 |- FURINA-Bench/
 |- FURINA-Builder/
 |- Synthesizing/
+|- download_data.py
 |- pyproject.toml
 `- .env.example
 ```
 
-## Data
+## Data Hosting
 
-Included benchmark datasets:
+The large benchmark and builder JSON assets are hosted on Hugging Face to keep the Git repository lightweight:
 
-- `FURINA-Bench/datasets/furinabench_en.json`
-- `FURINA-Bench/datasets/furinabench_zh.json`
+- Dataset repository: [Tsumugii/FURINA](https://huggingface.co/datasets/Tsumugii/FURINA)
 
-Included builder inputs:
+Download all required assets into the default project layout:
 
-- `FURINA-Builder/character_scene_pool/en`
-- `FURINA-Builder/character_scene_pool/zh`
+```bash
+cd furina_bench
+python download_data.py
+```
+
+Download only one component:
+
+```bash
+python download_data.py --component bench
+python download_data.py --component builder
+```
+
+Download into a different checkout location:
+
+```bash
+python download_data.py --target-root /path/to/furina_bench
+```
+
+The downloader restores these paths:
+
+- `FURINA-Bench/datasets/`
+- `FURINA-Builder/character_scene_pool/`
+
+For the public dataset, a token is not required for download. If you use a gated mirror or want authenticated access, set `HF_TOKEN` before running the script.
 
 ## Run FURINA-Bench
+
+Download the benchmark data first, then run:
 
 ```bash
 cd FURINA-Bench
@@ -101,6 +125,8 @@ bash ./rp_evaluation_zh.sh
 ```
 
 ## Run FURINA-Builder
+
+Download the builder scene pool first, then run:
 
 ```bash
 cd FURINA-Builder
