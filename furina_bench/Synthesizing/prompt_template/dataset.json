@@ -1,0 +1,6 @@
+{
+    "worldview": "worldview.yaml",
+    "character_profiles": ["character_profile1.yaml", "character_profile2.yaml", "character_profile3.yaml"],
+    "scene": "scene.yaml",
+    "dialogue": "dialogue.json"
+}

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "furina-bench"
+version = "0.1.0"
+description = "A fully customizable role-playing benchmark, builder, and synthesis toolkit implemented in CAMEL Framework."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "camel-ai",
+  "Flask>=3.0.0",
+  "PyYAML>=6.0.1",
+  "python-dotenv>=1.0.0",
+  "tqdm>=4.66.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
