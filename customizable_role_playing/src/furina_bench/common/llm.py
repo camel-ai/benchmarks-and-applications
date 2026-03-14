@@ -187,7 +187,7 @@ def _load_camel_runtime() -> tuple[Any, Any, Any, Any]:
 
 
 class CamelChatClient:
-    """Thin CAMEL wrapper used across Builder, Bench, and Synthesizing."""
+    """Thin CAMEL wrapper used across Builder, Bench, and synthesis."""
 
     def __init__(self, config: ModelConfig, name: str = "assistant"):
         load_dotenv(project_path(".env"))

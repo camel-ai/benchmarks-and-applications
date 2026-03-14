@@ -6,9 +6,9 @@ FURINA Bench is an open-source role-playing benchmark built with CAMEL for evalu
 
 FURINA Bench is organized around three connected components:
 
-- `FURINA-Bench`: benchmark datasets, evaluation configs, and evaluation scripts.
-- `FURINA-Builder`: multi-character simulation pipeline for generating and judging role-playing interactions.
-- `Synthesizing`: pipeline for generating new worldviews, characters, scenes, and initial dialogues.
+- `furina-bench`: benchmark datasets, evaluation configs, and evaluation scripts.
+- `furina-builder`: multi-character simulation pipeline for generating and judging role-playing interactions.
+- `synthesis`: pipeline for generating new worldviews, characters, scenes, and initial dialogues.
 
 The benchmark focuses on five dialogue dimensions:
 
@@ -60,9 +60,9 @@ The project supports CAMEL-compatible model backends configured through environm
 ```text
 furina_bench/
 |- src/furina_bench/
-|- FURINA-Bench/
-|- FURINA-Builder/
-|- Synthesizing/
+|- furina-bench/
+|- furina-builder/
+|- synthesis/
 |- data_download.py
 |- pyproject.toml
 `- .env.example
@@ -96,17 +96,17 @@ python data_download.py --target-root /path/to/furina_bench
 
 The downloader restores these paths:
 
-- `FURINA-Bench/datasets/`
-- `FURINA-Builder/character_scene_pool/`
+- `furina-bench/datasets/`
+- `furina-builder/character_scene_pool/`
 
 For the public dataset, a token is not required for download. If you use a gated mirror or want authenticated access, set `HF_TOKEN` before running the script.
 
-## Run FURINA-Bench
+## Run furina-bench
 
 Download the benchmark data first, then run:
 
 ```bash
-cd FURINA-Bench
+cd furina-bench
 python rp_evaluation.py \
   --config ./configs/models.yaml \
   --test_model gpt-4o-mini \
@@ -124,12 +124,12 @@ bash ./rp_evaluation_en.sh
 bash ./rp_evaluation_zh.sh
 ```
 
-## Run FURINA-Builder
+## Run furina-builder
 
 Download the builder scene pool first, then run:
 
 ```bash
-cd FURINA-Builder
+cd furina-builder
 python rp_simulation.py \
   --input_character_profile ./configs/charactor_config_en.json \
   --output_file ./results/en_builder_eval.json \
@@ -148,11 +148,11 @@ bash ./rp_simulation_en.sh
 bash ./rp_simulation_zh.sh
 ```
 
-## Run the Synthesizing Pipeline
+## Run the synthesis Pipeline
 
 ```bash
-cd Synthesizing
-python synthesizing_character_scene_pool_pipeline.py \
+cd synthesis
+python synthesis_character_scene_pool_pipeline.py \
   --model gpt-4o \
   --temperature 1.0 \
   --num-characters 3
@@ -169,6 +169,6 @@ Then open `http://localhost:1210`.
 
 ## Outputs
 
-- Benchmark evaluation results are written under `FURINA-Bench/results/`.
-- Builder evaluation results are written under `FURINA-Builder/results/`.
-- Synthesis pipeline outputs are written under the corresponding folders inside `Synthesizing/`.
+- Benchmark evaluation results are written under `furina-bench/results/`.
+- Builder evaluation results are written under `furina-builder/results/`.
+- Synthesis pipeline outputs are written under the corresponding folders inside `synthesis/`.

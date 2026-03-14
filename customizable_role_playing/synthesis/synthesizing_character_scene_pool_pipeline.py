@@ -11,7 +11,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
-# SYNTHESIZING CHARACTER SCENE POOL PIPELINE
+# synthesis CHARACTER SCENE POOL PIPELINE
 import os
 import sys
 import json
@@ -39,8 +39,8 @@ from character_selector import integrate_with_dialogue_generation
 from utils import read_yaml_to_string
 
 
-class SynthesizingPipeline:
-    """Complete synthesizing pipeline class"""
+class synthesisPipeline:
+    """Complete synthesis pipeline class"""
 
     def __init__(
         self, model_name: str = "claude-3-7-sonnet-20250219", temperature: float = 1.0
@@ -328,7 +328,7 @@ class SynthesizingPipeline:
         Returns:
             Dict[str, str]: Result file paths for each step
         """
-        print("🚀 Start running complete character scene pool synthesizing pipeline")
+        print("🚀 Start running complete character scene pool synthesis pipeline")
         print(
             f"📋 Configuration: model={self.model_name}, temperature={self.temperature}, number of characters={num_characters}"
         )
@@ -417,21 +417,21 @@ class SynthesizingPipeline:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Complete character scene pool synthesizing pipeline",
+        description="Complete character scene pool synthesis pipeline",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
         Usage examples:
         # Basic usage
-        python synthesizing_character_scene_pool_pipeline.py
+        python synthesis_character_scene_pool_pipeline.py
 
         # Specify model and parameters
-        python synthesizing_character_scene_pool_pipeline.py --model claude-3-7-sonnet-20250219 --temperature 1.0 --num-characters 3
+        python synthesis_character_scene_pool_pipeline.py --model claude-3-7-sonnet-20250219 --temperature 1.0 --num-characters 3
 
         # Enable character selector
-        python synthesizing_character_scene_pool_pipeline.py --use-selector
+        python synthesis_character_scene_pool_pipeline.py --use-selector
 
         # Use different model
-        python synthesizing_character_scene_pool_pipeline.py --model gemini-2.5-pro-preview-06-05 --temperature 0.8
+        python synthesis_character_scene_pool_pipeline.py --model gemini-2.5-pro-preview-06-05 --temperature 0.8
         """,
     )
 
@@ -477,7 +477,7 @@ def main():
         os.chdir(args.output_dir)
 
     # Create and run pipeline
-    pipeline = SynthesizingPipeline(model_name=args.model, temperature=args.temperature)
+    pipeline = synthesisPipeline(model_name=args.model, temperature=args.temperature)
 
     try:
         pipeline.run_full_pipeline(

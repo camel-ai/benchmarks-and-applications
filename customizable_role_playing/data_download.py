@@ -25,12 +25,12 @@ DEFAULT_REPO_ID = "Tsumugii/FURINA"
 DEFAULT_COMPONENT = "all"
 DATA_COMPONENTS = {
     "bench": {
-        "patterns": ["FURINA-Bench/datasets/*"],
-        "destination": Path("FURINA-Bench/datasets"),
+        "patterns": ["furina-bench/datasets/*"],
+        "destination": Path("furina-bench/datasets"),
     },
     "builder": {
-        "patterns": ["FURINA-Builder/character_scene_pool/**"],
-        "destination": Path("FURINA-Builder/character_scene_pool"),
+        "patterns": ["furina-builder/character_scene_pool/**"],
+        "destination": Path("furina-builder/character_scene_pool"),
     },
 }
 

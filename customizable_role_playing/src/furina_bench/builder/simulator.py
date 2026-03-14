@@ -41,11 +41,11 @@ from furina_bench.common.text import (
 LOGGER = logging.getLogger(__name__)
 
 SCRIPT_DIRS = {
-    "en": project_path("FURINA-Builder", "character_scene_pool", "en"),
-    "zh": project_path("FURINA-Builder", "character_scene_pool", "zh"),
+    "en": project_path("furina-builder", "character_scene_pool", "en"),
+    "zh": project_path("furina-builder", "character_scene_pool", "zh"),
 }
 PUBLIC_ATTRIBUTE_PATH = project_path(
-    "FURINA-Builder",
+    "furina-builder",
     "configs",
     "character_public_attributes.yaml",
 )
@@ -88,11 +88,11 @@ class ScenarioState:
 
 
 class DialogueSimulator:
-    """Run FURINA-Builder simulations with shared CAMEL clients."""
+    """Run furina-builder simulations with shared CAMEL clients."""
 
     def __init__(self, config_path: str) -> None:
         self.config = load_mapping_file(
-            str(resolve_path(config_path, project_path("FURINA-Builder"))),
+            str(resolve_path(config_path, project_path("furina-builder"))),
         )
         self.model1_client = self._make_client("model1")
         self.model2_client = self._make_client("model2")
@@ -112,11 +112,11 @@ class DialogueSimulator:
 
     @staticmethod
     def load_character_profile(profile_path: str) -> list[dict[str, Any]]:
-        return load_json(resolve_path(profile_path, project_path("FURINA-Builder")))
+        return load_json(resolve_path(profile_path, project_path("furina-builder")))
 
     @staticmethod
     def load_evaluation_dimension(dimension_path: str) -> dict[str, Any]:
-        return load_yaml(resolve_path(dimension_path, project_path("FURINA-Builder")))
+        return load_yaml(resolve_path(dimension_path, project_path("furina-builder")))
 
     @staticmethod
     def check_dimension_requirements(
@@ -128,7 +128,7 @@ class DialogueSimulator:
 
     @staticmethod
     def _load_scenarios(script_dir: str) -> list[dict[str, Any]]:
-        resolved_dir = resolve_path(script_dir, project_path("FURINA-Builder"))
+        resolved_dir = resolve_path(script_dir, project_path("furina-builder"))
         scenarios = []
         for file_path in sorted(resolved_dir.glob("*.json")):
             try:
@@ -891,7 +891,7 @@ choice: <model1 or model2 or tie>
             "overall_statistics": self._build_overall_statistics(all_character_results),
             "character_results": all_character_results,
         }
-        output_path = resolve_path(output_file, project_path("FURINA-Builder"))
+        output_path = resolve_path(output_file, project_path("furina-builder"))
         save_json(output_path, output_data)
         return output_data
 
@@ -901,7 +901,7 @@ def main(argv: list[str] | None = None) -> int:
         level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
     )
 
-    parser = argparse.ArgumentParser(description="Run FURINA-Builder simulation.")
+    parser = argparse.ArgumentParser(description="Run furina-builder simulation.")
     parser.add_argument(
         "--input_character_profile", required=True, help="Character profile JSON"
     )

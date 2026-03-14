@@ -39,19 +39,19 @@ from furina_bench.common.text import (
 LOGGER = logging.getLogger(__name__)
 
 DEFAULT_RESPONSE_CRITERIA = project_path(
-    "FURINA-Bench",
+    "furina-bench",
     "configs",
     "customrpbench_response_criteria.yaml",
 )
 DEFAULT_EVALUATION_CRITERIA = project_path(
-    "FURINA-Bench",
+    "furina-bench",
     "configs",
     "customrpbench_evaluation_criteria.yaml",
 )
 
 
 def load_criteria_from_yaml(path: str) -> dict[str, Any]:
-    return load_yaml(resolve_path(path, project_path("FURINA-Bench")))
+    return load_yaml(resolve_path(path, project_path("furina-bench")))
 
 
 RESPONSE_STRATEGY = load_criteria_from_yaml(str(DEFAULT_RESPONSE_CRITERIA))
@@ -108,7 +108,7 @@ class PairwiseTurnEvaluation:
 
 
 class RPBenchmarkEvaluator:
-    """Evaluate FURINA-Bench with CAMEL-driven generation and pairwise judging."""
+    """Evaluate furina-bench with CAMEL-driven generation and pairwise judging."""
 
     def __init__(
         self,
@@ -497,7 +497,7 @@ Score: <1, 2, 3, 4, or 5>
 
 
 def load_benchmark_data(file_path: str) -> list[dict[str, Any]]:
-    data = load_json(resolve_path(file_path, project_path("FURINA-Bench")))
+    data = load_json(resolve_path(file_path, project_path("furina-bench")))
     if isinstance(data, list):
         return data
     if isinstance(data, dict) and "data" in data:
@@ -520,7 +520,7 @@ def save_summary(results: dict[str, Any], summary_path: str) -> None:
         "dimension_breakdown": results["dimension_breakdown"],
     }
 
-    summary_file = resolve_path(summary_path, project_path("FURINA-Bench"))
+    summary_file = resolve_path(summary_path, project_path("furina-bench"))
     if summary_file.exists():
         try:
             existing = load_json(summary_file)
@@ -583,10 +583,10 @@ def _print_result_summary(results: dict[str, Any], args: argparse.Namespace) -> 
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="FURINA-Bench evaluation")
+    parser = argparse.ArgumentParser(description="furina-bench evaluation")
     parser.add_argument(
         "--config",
-        default=str(project_path("FURINA-Bench", "configs", "models.yaml")),
+        default=str(project_path("furina-bench", "configs", "models.yaml")),
         help="Path to model configuration YAML file",
     )
     parser.add_argument(
@@ -633,13 +633,13 @@ def main(argv: list[str] | None = None) -> int:
             benchmark_data, args.concurrency
         )
 
-    output_path = resolve_path(args.output, project_path("FURINA-Bench"))
+    output_path = resolve_path(args.output, project_path("furina-bench"))
     save_json(output_path, results)
     save_summary(results, args.summary)
     _print_result_summary(results, args)
     print(f"\nDetailed results saved to: {output_path}")
     print(
-        f"Summary saved to: {resolve_path(args.summary, project_path('FURINA-Bench'))}"
+        f"Summary saved to: {resolve_path(args.summary, project_path('furina-bench'))}"
     )
     return 0
 

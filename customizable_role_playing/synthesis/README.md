@@ -1,4 +1,4 @@
-# Synthesizing Character-Scene Pool Pipeline
+# synthesis Character-Scene Pool Pipeline
 
 An end-to-end synthesis pipeline for generating role-playing scenarios that automatically creates worldviews, synthetic character profiles, scene settings, and initial dialogues at any scale.
 
@@ -15,9 +15,9 @@ This synthesis pipeline generates high-quality role-playing scenarios through fi
 ## 📁 Project Structure
 
 ```
-Synthesizing/
+synthesis/
 ├── README.md                                    # This document
-├── synthesizing_character_scene_pool_pipeline.py # Main pipeline script
+├── synthesis_character_scene_pool_pipeline.py # Main pipeline script
 ├── utils.py                                     # Common utility functions
 ├── prompt_template/                             # Prompt templates
 │   ├── dataset.json                            # Dataset template
@@ -80,14 +80,14 @@ QWEN_BASE_URL=
 #### Run Complete Pipeline from scratch
 
 ```bash
-python synthesizing_character_scene_pool_pipeline.py
+python synthesis_character_scene_pool_pipeline.py
 ```
 
 #### Custom Parameters
 
 Specify available model and parameters:
 ```bash
-python synthesizing_character_scene_pool_pipeline.py \
+python synthesis_character_scene_pool_pipeline.py \
     --model claude-3-7-sonnet-20250219 \
     --temperature 1.0 \
     --num-characters 3
@@ -95,7 +95,7 @@ python synthesizing_character_scene_pool_pipeline.py \
 
 Enable selector by activate interactive frontend preview:
 ```bash
-python synthesizing_character_scene_pool_pipeline.py --use-selector
+python synthesis_character_scene_pool_pipeline.py --use-selector
 ```
 
 An example of the Synthesized Character-Scene Pool Preview is shown below.
