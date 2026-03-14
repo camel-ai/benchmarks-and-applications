@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "popqa-benchmark"
+version = "0.1.0"
+description = "PopQA benchmark implementation for CAMEL benchmarks_and_applications"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "camel-ai>=0.2.16",
+    "datasets>=2.19.0",
+    "pydantic>=2.7.0",
+    "python-dotenv>=1.0.1",
+    "requests>=2.31.0",
+    "tqdm>=4.66.0"
+]
+
+[project.scripts]
+popqa-workforce = "popqa_benchmark.main:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
