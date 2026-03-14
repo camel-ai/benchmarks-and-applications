@@ -100,7 +100,7 @@ jobs:
         fi
         # Filter to text files only. A small allowlist is kept for
         # multilingual benchmark assets that intentionally contain Chinese.
-        EXCLUDED_CHINESE_FILES='README_ZH\.md$|^customizable-role-playing/FURINA-Builder/configs/charactor_config_zh\.json$|^customizable-role-playing/Synthesizing/prompt_template/prompt\.py$|^customizable-role-playing/src/furina_bench/common/text\.py$'
+        EXCLUDED_CHINESE_FILES='README_ZH\.md$|^customizable_role_playing/furina-builder/configs/charactor_config_zh\.json$|^customizable_role_playing/synthesis/prompt_template/prompt\.py$|^customizable_role_playing/src/furina_bench/common/text\.py$'
         FILES=$(echo "$FILES" | grep -E '\.(py|sh|yaml|yml|json|md|toml|txt|cfg)$' | grep -Ev "$EXCLUDED_CHINESE_FILES" || true)
         if [ -z "$FILES" ]; then
           echo "No relevant changed files to check."
