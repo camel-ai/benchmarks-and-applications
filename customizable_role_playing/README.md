@@ -63,7 +63,7 @@ furina_bench/
 |- FURINA-Bench/
 |- FURINA-Builder/
 |- Synthesizing/
-|- download_data.py
+|- data_download.py
 |- pyproject.toml
 `- .env.example
 ```
@@ -78,20 +78,20 @@ Download all required assets into the default project layout:
 
 ```bash
 cd furina_bench
-python download_data.py
+python data_download.py
 ```
 
 Download only one component:
 
 ```bash
-python download_data.py --component bench
-python download_data.py --component builder
+python data_download.py --component bench
+python data_download.py --component builder
 ```
 
 Download into a different checkout location:
 
 ```bash
-python download_data.py --target-root /path/to/furina_bench
+python data_download.py --target-root /path/to/furina_bench
 ```
 
 The downloader restores these paths:
