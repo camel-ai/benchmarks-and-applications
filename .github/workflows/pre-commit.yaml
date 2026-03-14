@@ -31,6 +31,36 @@ jobs:
     - name: Run pre-commit
       uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
 
+    - name: Check new root folders use snake_case naming
+      run: |
+        SKIP_DIRS="licenses .github example_benchmark"
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          NEW_DIRS=$(git diff --name-only --diff-filter=A origin/main...HEAD | cut -d'/' -f1 | sort -u)
+        else
+          NEW_DIRS=$(git diff --name-only --diff-filter=A HEAD~1 HEAD | cut -d'/' -f1 | sort -u)
+        fi
+        failed=0
+        for dir_name in $NEW_DIRS; do
+          if [ ! -d "$dir_name" ]; then
+            continue
+          fi
+          if echo "$SKIP_DIRS" | grep -qw "$dir_name"; then
+            continue
+          fi
+          if ! echo "$dir_name" | grep -qE '^[a-z][a-z0-9_]*$'; then
+            echo "::error::Folder '$dir_name' does not follow snake_case naming (only lowercase letters, digits, and underscores allowed)"
+            failed=1
+          else
+            echo "$dir_name: snake_case ✓"
+          fi
+        done
+        if [ "$failed" -eq 1 ]; then
+          echo ""
+          echo "One or more new root folders do not use snake_case naming."
+          echo "Please rename them using only lowercase letters, digits, and underscores (e.g., my_use_case)."
+          exit 1
+        fi
+
     - name: Check use case folder sizes (max 10 MB)
       run: |
         SKIP_DIRS="licenses .github example_benchmark"
