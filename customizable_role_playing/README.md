@@ -53,7 +53,7 @@ Create a `.env` file from the provided example:
 cp .env.example .env
 ```
 
-The project supports CAMEL-compatible model backends configured through environment variables, including `OpenAI`, `Anthropic`, `Gemini`, `DeepSeek`, and `Qwen`-compatible endpoints.
+The project supports CAMEL-compatible model backends configured through environment variables, including `OpenAI`, `Anthropic`, `Gemini`, `DeepSeek`, and `Qwen` compatible endpoints.
 
 ## Project Structure
 
