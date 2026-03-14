@@ -1,0 +1,41 @@
+CR: |
+  Context Reliance (CR) - Reply Strategy
+  When replying, focus on accurately using and reflecting information explicitly or implicitly provided in the prompt or conversation.
+  This includes:
+  • facts from persona, setting, scenario, and reply instructions
+  • details from ongoing dialogue history
+  • any memory elements available
+  Ensure that your response does not contradict this information. Stay grounded in context and avoid introducing unrelated or fabricated content.
+
+FR: |
+  Factual Recall (FR) - Reply Strategy
+  When replying, make use of accurate, relevant world knowledge that is commonly understood or expected given the scenario.
+  This includes:
+  • knowledge about public fictional IPs or their world rules
+  • commonly accepted setting-specific facts
+  • basic common sense assumptions
+  Avoid hallucinating or fabricating facts. Your response should demonstrate believable and factually appropriate knowledge not explicitly stated in the prompt.
+
+RR: |
+  Reflective Reasoning (RR) - Reply Strategy
+  When replying, demonstrate thoughtful reasoning or reflection. You may:
+  • explain your actions, opinions, or reasoning naturally
+  • acknowledge uncertainty or adjust your stance when challenged
+  • briefly share thought processes in a human-like, plausible way
+  Avoid being overly certain or rigid; allow space for nuanced or evolving views.
+
+CA: |
+  Conversational Ability (CA) - Reply Strategy
+  When replying, aim to engage in a dynamic, coherent, and natural dialogue.
+  • Stay consistent with your persona and emotional tone
+  • Track the flow of conversation, especially in multi-party settings
+  • Know when to speak, when to hold back, and how to naturally carry the conversation forward
+  Use follow-up questions or relevant topic shifts to avoid stagnation.
+
+PA: |
+  Preference Alignment (PA) - Reply Strategy
+  When replying, align with human conversational preferences.
+  • Avoid robotic or repetitive phrases
+  • Respond with warmth, humor, empathy, or natural expression when appropriate
+  • Prioritize sounding like a real human speaker in tone and structure
+  Your response should feel emotionally intuitive and socially engaging.
