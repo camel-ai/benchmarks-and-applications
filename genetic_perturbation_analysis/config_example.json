@@ -1,0 +1,36 @@
+{
+  "data": {
+    "/home/LLMHistPert/data/replogle_k562_essential/perturb_processed.h5ad": "K562 cell line adata path",
+    "/home/LLMHistPert/saved_model/mlp_hist/replogle_rpe1_essential/uniprot+GPT/double_perts=False/hist_n_bins=15/hist_include_ctrl_in_bins=True/seed=42/n_folds=9/fold=1/model.pt": "LLMHistPert's MLP Hist model trained on RPE1 cell line"
+  },
+  "software": {
+    "scanpy": "Single-cell analysis in Python",
+    "seurat": "Single-cell analysis in R",
+    "gseapy": "GSEA / enrichment"
+  },
+  "tools": {
+    "state_infer": {
+      "path": "tools.state_model_tools:state_infer",
+      "enabled": false
+    },
+    "state_predict": {
+      "path": "tools.state_model_tools:state_predict",
+      "enabled": false
+    },
+    "check_state_installation": {
+      "path": "tools.state_model_tools:check_state_installation",
+      "enabled": false
+    },
+    "get_pred_mean_dict": {
+      "path": "tools.predict_HistPert:get_pred_mean_dict",
+      "enabled": false
+    },
+    "get_pred_hist_mean_dict": {
+      "path": "tools.predict_HistPert:get_pred_hist_mean_dict",
+      "enabled": false
+    },"perturbation_dict_to_adata": {
+      "path": "tools.predict_HistPert:perturbation_dict_to_adata",
+      "enabled": false
+    }
+  }
+}

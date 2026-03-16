@@ -1,0 +1,37 @@
+[
+  {
+    "idx": 0,
+    "identifier_in_scene": "Zhen Huan",
+    "is_visible": true,
+    "static_features": "A young girl from ancient China with black hair and black eyes, aged 15, fair-skinned, and exceptionally beautiful. She wears a plain lavender palace dress with modest jewelry, appearing simple and elegant. She is intelligent and quick-witted.",
+    "dynamic_features": "realistic_human"
+  },
+  {
+    "idx": 1,
+    "identifier_in_scene": "Shen Meizhuang",
+    "is_visible": true,
+    "static_features": "A young girl from ancient China with black hair and black eyes, aged 16, graceful and dignified in appearance. She wears a rose-purple palace dress with elaborate head ornaments, exuding an elegant and composed demeanor.",
+    "dynamic_features": "realistic_human"
+  },
+  {
+    "idx": 2,
+    "identifier_in_scene": "Emperor",
+    "is_visible": true,
+    "static_features": "A middle-aged monarch from ancient China with black hair and black eyes, sporting a beard. He wears the attire of a Qing Dynasty emperor: a bright yellow dragon robe and a red hat.",
+    "dynamic_features": "realistic_human"
+  },
+  {
+    "idx": 3,
+    "identifier_in_scene": "An Lingrong",
+    "is_visible": true,
+    "static_features": "A young girl from ancient China with black hair and black eyes, aged 16, delicate and charming. She wears a plain pink palace dress with simple jewelry, appearing somewhat shabby.",
+    "dynamic_features": "realistic_human"
+  },
+  {
+    "idx": 4,
+    "identifier_in_scene": "Xia Yuejing",
+    "is_visible": true,
+    "static_features": "A young girl from ancient China with black hair and black eyes, aged 16, adorned with lavish jewelry. She wears a pink palace dress and has a haughty and domineering personality.",
+    "dynamic_features": "realistic_human"
+  }
+]
