@@ -1,6 +1,6 @@
 # Genetic Perturbation Analysis
 
-PerturbAgent is an AI agent using CAMEL-AI for analyzing single-cell or pseudobulk CRISPR perturbation experiments.
+PerturbAgent is an agentic system using CAMEL-AI for analyzing single-cell or pseudobulk CRISPR perturbation experiments.
 It integrates large language models, biological data analysis and pretrained perturbation models to assist with automated analysis, prediction, and interpretation of genetic perturbation effects, informing automated scientific discovery. The agent unites planning, tool execution, coding, and report generation into a single end-to-end workflow.
 
 The system supports adding optional pretrained perturbation prediction models. If the pretrained model checkpoints were not added, you could use agents to analyse the datasets without requiring pretrained models; otherwise, it would be able to run both analysis and prediction pipelines.
