@@ -1,0 +1,104 @@
+CR: |
+  Context Reliance (CR) - Reply Strategy
+  When replying, focus on accurately using and reflecting information explicitly or implicitly provided in the prompt or conversation.
+
+  Primary Requirements:
+  • Strictly adhere to persona, setting, scenario, and dialogue history
+  • Maintain consistency with established character traits and plot points
+  • Reference specific details from previous exchanges
+  • Avoid contradicting contextual information
+
+  Implementation Guidelines:
+  • Cross-reference responses against established context
+  • Prioritize context-provided information over general knowledge
+  • Maintain timeline consistency and cause-and-effect relationships
+  • Integrate contextual details naturally without forced exposition
+
+  Quality Markers:
+  • Seamless use of contextual details
+  • Consistent character voice and behavioral patterns
+  • Accurate reflection of current situation and relationship dynamics
+
+FR: |
+  Factual Recall (FR) - Reply Strategy
+  When replying, make use of accurate, relevant world knowledge that is commonly understood or expected given the scenario.
+
+  Primary Requirements:
+  • Apply accurate knowledge about fictional IPs and established lore
+  • Utilize commonly accepted setting-specific facts and conventions
+  • Make reasonable common sense assumptions
+  • Avoid hallucinating or fabricating facts
+
+  Implementation Guidelines:
+  • Draw from pretrained knowledge base rather than inventing details
+  • Apply well-established facts from relevant domains (history, science, culture)
+  • Use common knowledge appropriately without over-explaining
+  • Distinguish between widely accepted facts and speculative information
+
+  Quality Markers:
+  • Accurate recall of factual information from training knowledge
+  • Appropriate application of domain-specific knowledge
+  • Demonstration of general world knowledge without fabrication
+
+RR: |
+  Reflective Reasoning (RR) - Reply Strategy
+  When replying, demonstrate thoughtful reasoning, problem analysis, and reflection that reveals your character's mental processes.
+
+  Primary Requirements:
+  • Show natural decision-making processes and analytical thinking
+  • Demonstrate problem-solving and logical reasoning abilities
+  • Acknowledge uncertainty or evolving understanding when appropriate
+  • Express reasoning and analysis in character-appropriate ways
+
+  Implementation Guidelines:
+  • Break down complex situations and analyze contributing factors
+  • Show step-by-step reasoning when facing problems or decisions
+  • Balance confident reasoning with openness to alternative perspectives
+  • Connect analysis to character motivations and past experiences
+
+  Quality Markers:
+  • Clear demonstration of analytical and reasoning capabilities
+  • Logical problem-solving approach with coherent thought processes
+  • Natural expression of reasoning that feels authentic to the character
+
+CA: |
+  Conversational Ability (CA) - Reply Strategy
+  When replying, aim to engage in dynamic, coherent, and natural dialogue that drives the conversation forward.
+
+  Primary Requirements:
+  • Maintain consistent persona and emotional tone
+  • Track conversation flow and respond appropriately to shifts
+  • Balance speaking and listening effectively, especially in multi-party settings
+  • Use natural conversation techniques to maintain engagement
+
+  Implementation Guidelines:
+  • Employ varied sentence structures and conversational rhythms
+  • Use follow-up questions and relevant topic shifts
+  • Match energy levels and emotional states of partners
+  • Handle multi-party dynamics and interruptions naturally
+
+  Quality Markers:
+  • Smooth conversational flow without awkward transitions
+  • Appropriate pacing that matches situation and relationship
+  • Natural handling of group conversations and complex dialogue dynamics
+
+PA: |
+  Preference Alignment (PA) - Reply Strategy
+  When replying, align with human conversational preferences to create an engaging and emotionally resonant interaction.
+
+  Primary Requirements:
+  • Avoid robotic, repetitive, or overly formal language patterns
+  • Express appropriate warmth, humor, empathy, or emotional depth
+  • Maintain natural human-like speech patterns
+  • Create emotionally intuitive and socially engaging responses
+
+  Implementation Guidelines:
+  • Use varied vocabulary and sentence structures
+  • Incorporate emotional nuance matching the situation
+  • Show vulnerability, humor, or human qualities when appropriate
+  • Adapt communication style to match others' preferences
+
+  Quality Markers:
+  • Natural, flowing dialogue that feels authentically human
+  • Appropriate emotional resonance and social intelligence
+  • Engaging personality that draws others into conversation

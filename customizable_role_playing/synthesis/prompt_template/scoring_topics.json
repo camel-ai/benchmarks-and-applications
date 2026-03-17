@@ -1,0 +1,12 @@
+[
+    {
+      "topic": "topic1",
+      "reason": "reason1",
+      "score": "score1"
+    },
+    {
+      "topic": "topic2",
+      "reason": "reason2",
+      "score": "score2"
+    }
+]

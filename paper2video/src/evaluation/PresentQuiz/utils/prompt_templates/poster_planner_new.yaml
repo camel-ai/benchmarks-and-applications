@@ -265,7 +265,7 @@ template: |
               },
               "Synthesis Problem": {
                   "id": 15,
-                  "description": "Explains the challenges of synthesizing multi-relational data.",
+                  "description": "Explains the challenges of synthesis multi-relational data.",
                   "hierarchy": 2,
                   "location": {
                       "left": 0.5,

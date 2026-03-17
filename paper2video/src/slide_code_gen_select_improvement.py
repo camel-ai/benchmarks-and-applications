@@ -408,7 +408,7 @@ def make_grid_with_labels(
     gap: int = 16,
     rows: int = 2,
     cols: int = 3,
-    labels: Optional[Sequence[str]] = None,  # 默认自动 A..Z
+    labels: Optional[Sequence[str]] = None,  # A..Z
     bg_color: Tuple[int, int, int] = (255, 255, 255),
     font_path: Optional[str] = None,
     font_size: Optional[int] = None,

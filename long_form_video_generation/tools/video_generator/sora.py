@@ -142,7 +142,7 @@ class SoraVideoGenerator(BaseVideoGenerator):
             return False
 
         phrases = [
-            "写实人物",
+            "\u5199\u5b9e\u4eba\u7269",  # "realistic character" (Chinese API phrase)
             "realistic person",
             "real-person",
             "realistic human",
@@ -352,7 +352,8 @@ class SoraVideoGenerator(BaseVideoGenerator):
                                     )
                                     if (
                                         code == "model_not_found"
-                                        or "无可用渠道" in message
+                                        or "\u65e0\u53ef\u7528\u6e20\u9053"
+                                        in message  # "no available channel" (Chinese API error)
                                         or "model not found" in message.lower()
                                     ):
                                         raise ModelUnavailableError(

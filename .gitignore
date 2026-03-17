@@ -1,1 +1,29 @@
 .venv
+
+collaborative_software_development/.env
+collaborative_software_development/**/__pycache__/
+collaborative_software_development/WareHouse/*
+!collaborative_software_development/WareHouse/.gitkeep
+
+# Python cache files
+__pycache__/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

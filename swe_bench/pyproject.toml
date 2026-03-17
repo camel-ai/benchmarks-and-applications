@@ -1,0 +1,26 @@
+[tool.poetry]
+name = "swe_bench"
+version = "0.1.0"
+description = "SWE-bench integration with the CAMEL multi-agent framework"
+authors = ["CAMEL-AI.org"]
+readme = "README.md"
+license = "Apache License 2.0"
+keywords = [
+    "multi-agent-systems",
+    "benchmark",
+    "software-engineering",
+]
+repository = "https://github.com/camel-ai/benchmarks_and_applications.git"
+
+[tool.poetry.dependencies]
+python = ">=3.10.0,<3.13"
+camel-ai = {version = ">=0.2.0", extras = ["all"]}
+swebench = ">=2.1.0"
+docker = ">=7.0.0"
+tqdm = ">=4.60.0"
+numpy = ">=1.24.0"
+datasets = ">=2.18.0"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"

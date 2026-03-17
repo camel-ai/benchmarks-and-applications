@@ -12,8 +12,8 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-LLM Judge评估系统
-使用LLM作为评委，对AIME题目进行多维度质量评分
+LLM Judge Evaluation System
+Use LLM as judge to evaluate AIME problem quality in multiple dimensions
 """
 
 import json
@@ -28,133 +28,131 @@ from camel.types import ModelPlatformType, ModelType
 from dotenv import load_dotenv
 import sys
 
-# 确保可以导入上级模块
+# Ensure parent module can be imported
 sys.path.append(str(Path(__file__).parent.parent))
 
-# 加载环境变量（.env 可选）
+# Load environment variables (.env optional)
 load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
 
 
 class LLMJudge:
-    """LLM评委系统"""
+    """LLM Judge System"""
 
-    # 评分标准
+    # Evaluation criteria
     CRITERIA = {
         "clarity": {
-            "name": "清晰度 (Clarity)",
-            "description": "题目表述是否清晰，是否容易理解",
+            "name": "Clarity",
+            "description": "Is the problem statement clear and easy to understand?",
             "prompt": """
-评估这道AIME数学题的清晰度（1-10分）：
+Evaluate the clarity of this AIME math problem (score 1-10):
 
-题目：
+Problem:
 {problem}
 
-评分标准：
-- 10分: 表述非常清晰，逻辑严密，易于理解
-- 7-9分: 表述清晰，有少量可以改进的地方
-- 4-6分: 表述基本清晰，但有些地方不够明确
-- 1-3分: 表述混乱，难以理解
+Scoring criteria:
+- 10: Very clear statement, rigorous logic, easy to understand
+- 7-9: Clear statement, minor areas for improvement
+- 4-6: Basically clear, but some parts lack clarity
+- 1-3: Confusing statement, hard to understand
 
-请给出分数（1-10）和简短理由（不超过50字）。
-格式：分数|理由
+Please provide a score (1-10) and brief reason (max 50 words).
+Format: score|reason
 """,
         },
         "correctness": {
-            "name": "正确性 (Correctness)",
-            "description": "题目是否有数学错误，条件是否充分",
+            "name": "Correctness",
+            "description": "Are there mathematical errors? Are conditions sufficient?",
             "prompt": """
-评估这道AIME数学题的正确性（1-10分）：
+Evaluate the correctness of this AIME math problem (score 1-10):
 
-题目：
+Problem:
 {problem}
 
-答案：{answer}
+Answer: {answer}
 
-评分标准：
-- 10分: 题目完全正确，条件充分必要，答案唯一
-- 7-9分: 题目基本正确，有小瑕疵但不影响解答
-- 4-6分: 题目有明显问题（条件不足/过多，答案不唯一等）
-- 1-3分: 题目有严重错误，无法解答
+Scoring criteria:
+- 10: Completely correct, conditions are necessary and sufficient, unique answer
+- 7-9: Basically correct, minor flaws that don't affect solving
+- 4-6: Obvious problems (insufficient/excessive conditions, non-unique answer, etc.)
+- 1-3: Serious errors, unsolvable
 
-请给出分数（1-10）和简短理由（不超过50字）。
-格式：分数|理由
+Please provide a score (1-10) and brief reason (max 50 words).
+Format: score|reason
 """,
         },
         "difficulty": {
-            "name": "难度适配 (Difficulty Match)",
-            "description": "难度是否符合AIME标准（6-9/15）",
+            "name": "Difficulty Match",
+            "description": "Does difficulty match AIME standard (6-9/15)?",
             "prompt": """
-评估这道题目的难度是否符合AIME标准（1-10分）：
+Evaluate if this problem's difficulty matches AIME standard (score 1-10):
 
-题目：
+Problem:
 {problem}
 
-答案：{answer}
+Answer: {answer}
 
-AIME标准：
-- AIME题目难度通常在6-9/15范围
-- 需要多步推理和深入的数学知识
-- 不是简单的计算题，需要巧妙的方法
+AIME standard:
+- AIME problems typically have difficulty 6-9/15
+- Require multi-step reasoning and deep mathematical knowledge
+- Not simple computation, requires clever methods
 
-评分标准：
-- 10分: 难度完美匹配AIME标准，需要3-5步推理，有一定技巧性
-- 7-9分: 难度基本符合AIME标准，略有偏差
-- 4-6分: 难度偏简单（太直接）或偏难（过于复杂）
-- 1-3分: 难度严重不匹配AIME标准
+Scoring criteria:
+- 10: Perfect difficulty match, requires 3-5 steps of reasoning, has technique
+- 7-9: Basically matches AIME standard, slight deviation
+- 4-6: Too easy (too direct) or too hard (overly complex)
+- 1-3: Serious difficulty mismatch with AIME standard
 
-请给出分数（1-10）和简短理由（不超过50字）。
-格式：分数|理由
+Please provide a score (1-10) and brief reason (max 50 words).
+Format: score|reason
 """,
         },
         "answer_validity": {
-            "name": "答案有效性 (Answer Validity)",
-            "description": "答案是否为0-999的整数，是否唯一",
+            "name": "Answer Validity",
+            "description": "Is answer an integer 0-999? Is it unique?",
             "prompt": """
-评估这道题目的答案有效性（1-10分）：
+Evaluate the answer validity of this problem (score 1-10):
 
-题目：
+Problem:
 {problem}
 
-答案：{answer}
+Answer: {answer}
 
-评分标准：
-- 10分: 答案是0-999的整数，唯一且正确
-- 7-9分: 答案基本符合要求，有小问题
-- 4-6分: 答案不在0-999范围，或可能有多个答案
-- 1-3分: 答案明显错误或不是整数
+Scoring criteria:
+- 10: Answer is integer 0-999, unique and correct
+- 7-9: Answer basically meets requirements, minor issues
+- 4-6: Answer outside 0-999 range, or possibly multiple answers
+- 1-3: Answer clearly wrong or not an integer
 
-请给出分数（1-10）和简短理由（不超过50字）。
-格式：分数|理由
+Please provide a score (1-10) and brief reason (max 50 words).
+Format: score|reason
 """,
         },
         "completeness": {
-            "name": "完整性 (Completeness)",
-            "description": "题目条件是否完整，是否缺少关键信息",
+            "name": "Completeness",
+            "description": "Are problem conditions complete? Missing key information?",
             "prompt": """
-评估这道题目的完整性（1-10分）：
+Evaluate the completeness of this problem (score 1-10):
 
-题目：
+Problem:
 {problem}
 
-评分标准：
-- 10分: 条件完整，信息充分，可以唯一确定答案
-- 7-9分: 条件基本完整，有少量冗余或不足
-- 4-6分: 缺少关键条件或有过多冗余条件
-- 1-3分: 条件严重不足，无法解答
+Scoring criteria:
+- 10: Complete conditions, sufficient information, uniquely determines answer
+- 7-9: Basically complete conditions, minor redundancy or insufficiency
+- 4-6: Missing key conditions or excessive redundant conditions
+- 1-3: Severely insufficient conditions, unsolvable
 
-请给出分数（1-10）和简短理由（不超过50字）。
-格式：分数|理由
+Please provide a score (1-10) and brief reason (max 50 words).
+Format: score|reason
 """,
         },
     }
 
     def __init__(self, model_type: ModelType = None):
-        """初始化LLM Judge，使用与 test.py 一致的 AZURE 模型调用方式"""
-        # 优先从环境变量读取密钥，未设置则回退到本地测试用密钥（不建议生产使用）
+        """Initialize LLM Judge using AZURE model call method consistent with test.py"""
+        # Prioritize reading key from environment variables, fallback to local test key if not set (not recommended for production)
         api_key = os.environ.get("AZURE_OPENAI_API_KEY") or ""
-        deployment_name = (
-            "gpt-4o"  # 与 test.py 保持一致；如为自定义部署名，请在此处替换
-        )
+        deployment_name = "gpt-4o"  # Keep consistent with test.py; replace here if custom deployment name
         api_base = "https://eigentairesource.openai.azure.com/"
         api_version = "2024-12-01-preview"
 
@@ -169,61 +167,61 @@ AIME标准：
         self.judge_agent = ChatAgent(
             system_message=BaseMessage.make_assistant_message(
                 role_name="AIME Judge",
-                content="你是一位专业的数学竞赛评委，擅长评估AIME风格的数学题目质量。",
+                content="You are a professional mathematics competition judge skilled at evaluating the quality of AIME-style math problems.",
             ),
             model=self.model,
         )
 
     def judge_single_problem(self, problem: Dict[str, Any]) -> Dict[str, Any]:
-        """评估单个题目"""
+        """Evaluate a single problem"""
         scores = {}
         reasons = {}
 
         for criterion_key, criterion in self.CRITERIA.items():
             try:
-                # 构造prompt（只使用problem和answer）
+                # Construct prompt (only use problem and answer)
                 prompt = criterion["prompt"].format(
                     problem=problem.get("problem", "N/A"),
                     answer=problem.get("answer", "N/A"),
                 )
 
-                # 获取评分
+                # Get score
                 response = self.judge_agent.step(
                     BaseMessage.make_user_message(role_name="User", content=prompt)
                 )
 
-                # 解析响应
+                # Parse response
                 response_text = response.msg.content.strip()
 
-                # 尝试解析 "分数|理由" 格式
+                # Try to parse "score|reason" format
                 if "|" in response_text:
                     parts = response_text.split("|", 1)
                     score_str = parts[0].strip()
                     reason = parts[1].strip() if len(parts) > 1 else ""
                 else:
-                    # 尝试提取数字
+                    # Try to extract numbers
                     import re
 
                     numbers = re.findall(r"\d+", response_text)
                     score_str = numbers[0] if numbers else "5"
                     reason = response_text
 
-                # 提取分数
+                # Extract score
                 try:
                     score = float(score_str)
-                    score = max(1, min(10, score))  # 限制在1-10范围
+                    score = max(1, min(10, score))  # Limit to 1-10 range
                 except (TypeError, ValueError):
-                    score = 5.0  # 默认分数
+                    score = 5.0  # Default score
 
                 scores[criterion_key] = score
                 reasons[criterion_key] = reason
 
             except Exception as e:
-                print(f"⚠️ 评估 {criterion_key} 时出错: {e}")
+                print(f"⚠️ Error evaluating {criterion_key}: {e}")
                 scores[criterion_key] = 5.0
-                reasons[criterion_key] = f"评估失败: {str(e)}"
+                reasons[criterion_key] = f"Evaluation failed: {str(e)}"
 
-        # 计算总分
+        # Calculate total score
         total_score = np.mean(list(scores.values()))
 
         return {
@@ -234,16 +232,18 @@ AIME标准：
         }
 
     def judge_dataset(self, problems: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """评估整个数据集"""
-        print(f"\n🔍 开始评估 {len(problems)} 个题目...")
+        """Evaluate entire dataset"""
+        print(f"\n🔍 Starting evaluation of {len(problems)} problems...")
 
         results = []
         for i, problem in enumerate(problems, 1):
-            print(f"  评估题目 {i}/{len(problems)}: {problem.get('id', 'unknown')}")
+            print(
+                f"  Evaluating problem {i}/{len(problems)}: {problem.get('id', 'unknown')}"
+            )
             result = self.judge_single_problem(problem)
             results.append(result)
 
-        # 计算统计信息
+        # Calculate statistics
         all_scores = {criterion: [] for criterion in self.CRITERIA.keys()}
         all_scores["total"] = []
 
@@ -270,32 +270,32 @@ AIME标准：
 
 
 def load_problems(file_path: str) -> List[Dict[str, Any]]:
-    """加载题目数据"""
+    """Load problem data"""
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def save_judge_results(results: Dict[str, Any], output_file: str):
-    """保存评估结果"""
+    """Save evaluation results"""
     output_path = Path(output_file)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 
-    print(f"✅ 评估结果已保存: {output_path}")
+    print(f"✅ Evaluation results saved: {output_path}")
 
 
 def print_judge_summary(results: Dict[str, Any], dataset_name: str = "Dataset"):
-    """打印评估摘要"""
+    """Print evaluation summary"""
     print(f"\n{'='*60}")
-    print(f"{dataset_name} LLM Judge 评估结果")
+    print(f"{dataset_name} LLM Judge Evaluation Results")
     print(f"{'='*60}")
 
     stats = results["statistics"]
 
-    print(f"\n📊 评估统计 (共 {results['num_problems']} 个题目)")
-    print(f"\n{'维度':<20} {'平均分':<10} {'标准差':<10} {'最小值':<10} {'最大值':<10}")
+    print(f"\n📊 Evaluation Statistics ({results['num_problems']} problems)")
+    print(f"\n{'Dimension':<20} {'Mean':<10} {'Std Dev':<10} {'Min':<10} {'Max':<10}")
     print("-" * 60)
 
     for criterion_key in LLMJudge.CRITERIA.keys():
@@ -308,7 +308,7 @@ def print_judge_summary(results: Dict[str, Any], dataset_name: str = "Dataset"):
     print("-" * 60)
     total_stat = stats["total"]
     print(
-        f"{'总分':<20} {total_stat['mean']:.2f}      {total_stat['std']:.2f}      {total_stat['min']:.1f}      {total_stat['max']:.1f}"
+        f"{'Total Score':<20} {total_stat['mean']:.2f}      {total_stat['std']:.2f}      {total_stat['min']:.1f}      {total_stat['max']:.1f}"
     )
 
     print(f"\n{'='*60}")
@@ -318,42 +318,42 @@ def evaluate_all_datasets(
     generated_path: Path, aime_2024_path: Path, aime_2025_path: Path
 ) -> Dict[str, Any]:
     """
-    评估所有3个数据集: Generated, AIME 2024, AIME 2025
+    Evaluate all 3 datasets: Generated, AIME 2024, AIME 2025
 
     Args:
-        generated_path: 生成数据集路径
-        aime_2024_path: AIME 2024数据集路径
-        aime_2025_path: AIME 2025数据集路径
+        generated_path: Path to generated dataset
+        aime_2024_path: Path to AIME 2024 dataset
+        aime_2025_path: Path to AIME 2025 dataset
 
     Returns:
-        包含所有评估结果的字典
+        Dictionary containing all evaluation results
     """
     print("\n" + "=" * 80)
-    print("LLM Judge: 评估3个数据集")
+    print("LLM Judge: Evaluating 3 datasets")
     print("=" * 80)
 
-    # 创建Judge
+    # Create Judge
     judge = LLMJudge()
 
-    # 评估Generated数据集
-    print("\n📊 评估 Generated Dataset...")
+    # Evaluate Generated dataset
+    print("\n📊 Evaluating Generated Dataset...")
     generated_problems = load_problems(str(generated_path))
     generated_results = judge.judge_dataset(generated_problems)
     print_judge_summary(generated_results, "Generated Dataset")
 
-    # 评估AIME 2024
-    print("\n📊 评估 AIME 2024...")
+    # Evaluate AIME 2024
+    print("\n📊 Evaluating AIME 2024...")
     aime_2024_problems = load_problems(str(aime_2024_path))
     aime_2024_results = judge.judge_dataset(aime_2024_problems)
     print_judge_summary(aime_2024_results, "AIME 2024")
 
-    # 评估AIME 2025
-    print("\n📊 评估 AIME 2025...")
+    # Evaluate AIME 2025
+    print("\n📊 Evaluating AIME 2025...")
     aime_2025_problems = load_problems(str(aime_2025_path))
     aime_2025_results = judge.judge_dataset(aime_2025_problems)
     print_judge_summary(aime_2025_results, "AIME 2025")
 
-    # 汇总结果
+    # Aggregate results
     all_results = {
         "generated": generated_results,
         "aime_2024": aime_2024_results,
@@ -365,15 +365,15 @@ def evaluate_all_datasets(
         },
     }
 
-    # 保存结果
+    # Save results
     output_path = Path("evaluation/llm_judge_all_results.json")
     save_judge_results(all_results, str(output_path))
 
-    # 打印对比
+    # Print comparison
     print("\n" + "=" * 80)
-    print("📊 对比结果")
+    print("📊 Comparison Results")
     print("=" * 80)
-    print(f"\n{'数据集':<20} {'平均分':<10} {'标准差':<10}")
+    print(f"\n{'Dataset':<20} {'Mean Score':<10} {'Std Dev':<10}")
     print("-" * 40)
     print(
         f"{'Generated':<20} {all_results['comparison']['generated_avg']:.2f}      {generated_results['statistics']['total']['std']:.2f}"
@@ -390,32 +390,32 @@ def evaluate_all_datasets(
 
 
 def main():
-    """主函数"""
-    print("\n🎯 LLM Judge 评估系统")
+    """Main function"""
+    print("\n🎯 LLM Judge Evaluation System")
 
-    # 加载生成的数据
+    # Load generated data
     generated_file = "output/stage4_improved/improved_problems.json"
 
     if not Path(generated_file).exists():
-        print(f"❌ 找不到文件: {generated_file}")
-        print("请先运行: python run_full_pipeline.py")
+        print(f"❌ File not found: {generated_file}")
+        print("Please run first: python run_full_pipeline.py")
         return
 
     problems = load_problems(generated_file)
 
-    # 创建Judge
+    # Create Judge
     judge = LLMJudge()
 
-    # 评估数据集
+    # Evaluate dataset
     results = judge.judge_dataset(problems)
 
-    # 保存结果
+    # Save results
     save_judge_results(results, "evaluation/llm_judge_results.json")
 
-    # 打印摘要
+    # Print summary
     print_judge_summary(results, "Generated Dataset")
 
-    print("\n✅ 评估完成！")
+    print("\n✅ Evaluation complete!")
 
 
 if __name__ == "__main__":
