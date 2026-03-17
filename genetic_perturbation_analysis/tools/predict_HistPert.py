@@ -103,7 +103,6 @@ def get_pred_mean_dict(
         embedding_type=embedding_type, embeddings_dir=embedding_dir
     )
 
-    # 把所有有的perts存起来变成tensor
     import numpy as np
 
     adata_emb_ls = []
@@ -118,11 +117,9 @@ def get_pred_mean_dict(
     adata_emb_ls = np.array(adata_emb_ls)
     adata_emb_tensor = torch.Tensor(adata_emb_ls)
 
-    # 预测出来结果
     adata_mean_pred, adata_delta_pred = model(adata_emb_tensor)
     adata_mean_pred = adata_mean_pred.detach()
 
-    # 转成dict方便后面运算
     adata_mean_pred_dict = dict()
     for i, p in enumerate(adata_perts_remain):
         adata_mean_pred_dict[np.str_(p)] = adata_mean_pred[i, ...]
@@ -201,7 +198,6 @@ def get_pred_hist_mean_dict(
     # calculate expectations from pred hist
     adata_mean_pred = (adata_hist_pred * full_bin_mids).sum(axis=1)
 
-    # 转成dict方便后面运算
     adata_hist_mean_pred_dict = dict()
     for i, p in enumerate(adata_perts_remain):
         adata_hist_mean_pred_dict[np.str_(p)] = adata_mean_pred[i, ...]
@@ -394,7 +390,7 @@ class PerturbationEvaluator:
             true_expr = true_matrix[i]
 
             # if pred_ctrl is not None and true_ctrl is not None:
-            if true_ctrl is not None:  # 我改的
+            if true_ctrl is not None:
                 # print("true_ctrl", true_ctrl)
                 pred_fc = pred_expr - true_ctrl
                 true_fc = true_expr - true_ctrl
@@ -447,7 +443,7 @@ class PerturbationEvaluator:
 
             # Calculate fold changes
             # if pred_ctrl is not None and true_ctrl is not None:
-            if true_ctrl is not None:  # 我改的
+            if true_ctrl is not None:
                 pred_fc = pred_expr - true_ctrl
                 true_fc = true_expr - true_ctrl
             else:
@@ -486,7 +482,7 @@ class PerturbationEvaluator:
         # pred_ctrl = self._get_control_expression(pred_dict)
         true_ctrl = self._get_control_expression(true_dict)
 
-        if true_ctrl is not None:  # 我改的
+        if true_ctrl is not None:
             pred_effects = pred_matrix - true_ctrl
             true_effects = true_matrix - true_ctrl
         else:
@@ -571,7 +567,7 @@ class PerturbationEvaluator:
 
             # Calculate fold changes
             # if pred_ctrl is not None and true_ctrl is not None:
-            if true_ctrl is not None:  # 我改的
+            if true_ctrl is not None:
                 pred_fc = np.abs(pred_expr - true_ctrl)
                 true_fc = np.abs(true_expr - true_ctrl)
             else:
