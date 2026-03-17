@@ -1,0 +1,39 @@
+[tool.poetry]
+name = "genetic_perturbation_analysis"
+version = "0.1.0"
+description = "PerturbAgent: A CAMEL-based Agentic AI System for Genetic Perturbation Studies"
+authors = [
+    "Christine Kanglu Pei",
+    "Sally Sisi Qu",
+    "Philip Torr",
+    "Jonathan G. Hedley",
+    "Christian Schroeder De Witt"
+    ]
+readme = "README.md"
+license = "Apache License 2.0"
+keywords = [
+    "multi-agent-systems",
+    "genetic-perturbations",
+    "automated-scientific-discovery"
+]
+repository = "https://github.com/camel-ai/benchmarks_and_applications.git"
+
+[tool.poetry.dependencies]
+python = ">=3.10.0,<3.13"
+
+# CAMEL Framework
+camel-ai = {extras = ["all"], version = ">=0.2.89"}
+
+# LLM APIs
+openai = ">=2.8.1"
+
+# Data Processing
+pandas = ">=2.2.3"
+numpy = ">=1.26.4"
+
+# Utilities
+python-dotenv = ">=1.0.0"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
