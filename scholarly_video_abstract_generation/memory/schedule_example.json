@@ -1,0 +1,43 @@
+{
+  "low_examples": [
+    {
+      "scenario": "The Hemispheric Dichotomy",
+      "time_cost": "8 seconds",
+      "style": "General Video",
+      "audio_content": "We can see the Moon's hemispheric dichotomy—the stark contrast between the heavily cratered, sparsely mare-covered far side and the near side with its extensive maria (dark volcanic plains).",
+      "source": "Real_photo",
+      "prompt": "Moon near side far side comparison LROC high resolution maria highlands contrast (Adding '8K resolution' helps)"
+    },
+    {
+      "scenario": "Mathematical Framework for Lunar Dynamo",
+      "time_cost": "8 seconds",
+      "style": "Professional",
+      "audio_content": "The lunar dynamo's magnetic field strength can be modeled using Maxwell's equations, where the magnetic field B relates to the current density J through Ampere's law.",
+      "source": "Mathematical visualization",
+      "prompt": "Display Maxwell's equations and magnetic field visualization for lunar dynamo modeling"
+    },
+    {
+      "scenario": "Previous palaeomagnetic investigations",
+      "time_cost": "8 seconds",
+      "style": "Slides",
+      "audio_content": "This is the picture from the original paper, which means a lot.",
+      "source": "Fig.1",
+      "prompt": "Previous palaeomagnetic investigations using samples from Apollo and Chang'e-5 missions have revealed the Moon's magnetic history. However, these studies were limited to the nearside, leaving the farside largely unexplored."
+    },
+    {
+      "scenario": "Lunar Surface Environment",
+      "time_cost": "8 seconds",
+      "style": "Captioning",
+      "audio_content": "The lunar surface presents a harsh environment with extreme temperature variations, micrometeorite impacts, and solar radiation exposure.",
+      "source": "Real_photo",
+      "prompt": "Lunar surface close-up showing regolith texture craters rocks harsh environment high resolution"
+    }
+  ],
+  "high_examples":
+    { "demand":"Answering with following format:",
+      "NAME": "Implications for Lunar Dynamo Evolution \n",
+      "SCENE": "Discussion on how the findings refine the understanding of the Moon's dynamo evolution and its prolonged magnetic activity. \n",
+      "TIME_ALLOCATION": "~10 seconds"
+    },
+  "MANIM_examples":"def animate(self):\n    # IMPORTANT: Define left area center to avoid overlapping with RIGHT side text\n    left_area_center = LEFT * (config.frame_width / 6)\n    \n    # Title positioned in LEFT area center (RIGHT 1/3 is reserved for text)\n    title = Text(\"Research Framework\", font_size=20)\n    title.move_to(left_area_center + UP*2.0)\n    self.play(Write(title))\n    self.wait(1)\n    \n    # Data Collection box - positioned relative to left area\n    box1 = Rectangle(width=3.5, height=0.6, color=BLUE)\n    text1 = Text(\"Data Collection\", font_size=16).move_to(box1)\n    group1 = VGroup(box1, text1).next_to(title, DOWN, buff=0.3)\n    self.play(Create(box1), Write(text1))\n    self.wait(1)\n    \n    # Arrow connecting elements\n    arrow1 = Arrow(group1.get_bottom(), group1.get_bottom() + DOWN*0.25, buff=0, color=WHITE)\n    self.play(GrowArrow(arrow1))\n    \n    # Analysis box\n    box2 = Rectangle(width=3.5, height=0.6, color=GREEN)\n    text2 = Text(\"Analysis\", font_size=16).move_to(box2)\n    group2 = VGroup(box2, text2).next_to(arrow1, DOWN, buff=0.1)\n    self.play(Create(box2), Write(text2))\n    self.wait(1)\n    \n    # Formula - smaller font size (20 instead of 32) to fit in left area\n    formula = MathTex(r\"E = mc^2\", font_size=20)\n    formula.move_to(left_area_center + DOWN*1.5)\n    self.play(Write(formula))\n    self.wait(1)\n    \n    # Highlight the formula (correct way - use Indicate, NOT index access)\n    self.play(Indicate(formula, color=YELLOW))\n    self.wait(2)"
+}

@@ -1,0 +1,6 @@
+[project]
+name = "scholarly-video-abstract-generation"
+version = "0.1.0"
+description = "CAMEL-based pipeline for generating scholarly video abstracts from research papers."
+readme = "README.md"
+requires-python = ">=3.10"
