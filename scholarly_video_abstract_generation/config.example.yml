@@ -1,0 +1,44 @@
+GPT4_AZ:
+  API_KEY: "your_api_key_here"
+  BASE_URL: "your_base_url_here"
+  ENDPOINT: ""
+  API_VERSION: "2024-05-01-preview"
+  MAX_TOKENS: 8000
+  MODEL: "gpt-4.1"
+  TEMPERATURE: 0.0
+
+GEMINI:
+  API_KEY: "your_api_key_here"
+  BASE_URL: "your_base_url_here"
+  MAX_TOKENS: 8192
+  MODEL: "your_model_name_here"
+  TEMPERATURE: 0.0
+
+alibaba:
+  API_KEY: "your_api_key_here"
+  VOICE: "Cherry"
+  VOICE_MODEL: "your_voice_model_here"
+  T2V_MODEL: "your_video_model_here"
+  T2I_MODEL: "your_image_model_here"
+  VIDEO_SIZE: "1280*720"
+  IMAGE_SIZE: "1024*1024"
+
+sora:
+  API_KEY: "your_api_key_here"
+  BASE_URL: "your_base_url_here"
+  T2V_MODEL: "your_video_model_here"
+  ORIENTATION: "landscape"
+  SIZE: "large"
+
+nano-banana:
+  API_KEY: "your_api_key_here"
+  BASE_URL: "your_base_url_here"
+  T2I_MODEL: "your_image_model_here"
+  IMAGE_SIZE: "16x9"
+  IMAGE_QUALITY: "low"
+
+openai-tts:
+  API_KEY: "your_api_key_here"
+  BASE_URL: "your_base_url_here"
+  VOICE: "alloy"
+  MODEL: "tts-1"

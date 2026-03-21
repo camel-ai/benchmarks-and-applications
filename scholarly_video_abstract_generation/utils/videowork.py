@@ -1,0 +1,296 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+import os
+from PIL import Image
+from pathlib import Path
+
+# MoviePy 2.x: direct import from moviepy package
+from moviepy import (
+    VideoFileClip,
+    ImageClip,
+    concatenate_videoclips,
+    AudioFileClip,
+    CompositeVideoClip,
+    concatenate_audioclips,
+)
+
+try:
+    # MoviePy 2.x uses vfx.MultiplySpeed instead of speedx
+    from moviepy import vfx
+
+    MOVIEPY_2X = True
+except ImportError:
+    # MoviePy 1.x has speedx as a method
+    MOVIEPY_2X = False
+    vfx = None
+import numpy as np
+import re
+import base64
+import io
+from io import BytesIO
+import subprocess
+
+
+def add_silence(audio, target_duration):
+    """Pad silence at the end of the audio so that its total length matches the target duration"""
+    if audio.duration >= target_duration:
+        return audio
+
+    # MoviePy 1.0+ ：
+    silence_duration = target_duration - audio.duration
+
+    # ： = fps *
+    nsamples = int(silence_duration * audio.fps)
+    nchannels = audio.nchannels
+
+    # 0
+    silence_array = np.zeros((nsamples, nchannels))
+
+    #  AudioClip.from_array
+    from moviepy.audio.AudioClip import AudioArrayClip
+
+    silence = AudioArrayClip(silence_array, fps=audio.fps)
+
+    return concatenate_audioclips([audio, silence])
+
+
+def download_video(url: str, save_dir: str, custom_name=None):
+    Path(save_dir).mkdir(parents=True, exist_ok=True)
+    filename = custom_name
+    save_path = Path(save_dir) / filename
+    subprocess.run(["wget", "-O", str(save_path), url], check=True)
+    return str(save_path.resolve())
+
+
+def extract_key_frames(video_path):
+    clip = VideoFileClip(str(video_path))
+    duration = clip.duration
+
+    # key time
+    key_times = [duration / 4, duration / 2, 3 * duration / 4]
+
+    key_frames = []
+    last_valid_frame = None
+
+    for t in key_times:
+        try:
+            #
+            frame_np = clip.get_frame(t)  # numpy.ndarray (H, W, 3)
+            frame_img = Image.fromarray(frame_np)  # convert to PIL.Image
+            key_frames.append(frame_img)
+            last_valid_frame = frame_img
+        except Exception as e:
+            print(f"Error reading frame at {t:.2f} seconds: {e}")
+            key_frames.append(last_valid_frame)  # use useful frame
+
+    clip.close()
+    return key_frames
+
+
+def save_video(video_path, video):
+    clip = VideoFileClip(video)
+    clip.write_videofile(video_path, codec="libx264", fps=clip.fps)
+
+
+def convert_frame_to_base64(frame):
+    image = Image.fromarray(np.uint8(frame))
+    img_byte_arr = io.BytesIO()
+    image.save(img_byte_arr, format="JPEG")
+    img_byte_arr.seek(0)
+
+    b64code = base64.b64encode(img_byte_arr.read()).decode()
+    return f"data:image/jpeg;base64,{b64code}"
+
+
+def image_to_base64(image_paths):
+    result = []
+    for path in image_paths:
+        with Image.open(path) as img:
+            buffered = BytesIO()
+            img.save(buffered, format="PNG")
+            img_base64 = base64.b64encode(buffered.getvalue()).decode()
+            result.append(img_base64)
+    return result
+
+
+def image_to_images(image_paths):
+    """
+    Read images from disk and return a list of PIL.Image objects.
+    :param image_paths: list of image file paths
+    :return: list of PIL.Image
+    """
+    images = []
+    for path in image_paths:
+        img = Image.open(path).convert("RGB")  #  RGB
+        images.append(img)
+    return images
+
+
+def merge_video_audio(video_path, audio_path, text, path):
+    # Try to extract duration from text, fallback to default if failed
+    try:
+        match = re.search(r"\d+(?:\.\d+)?", str(text))
+        if match:
+            number = float(match.group())
+        else:
+            print(
+                f"Warning: Could not extract duration from '{text}' in merge_video_audio. Defaulting to 5 seconds."
+            )
+            number = 5.0
+    except Exception as e:
+        print(
+            f"Error parsing duration '{text}' in merge_video_audio: {e}. Defaulting to 5 seconds."
+        )
+        number = 5.0
+
+    video_path = str(video_path)
+    audio_path = str(audio_path)
+    path = str(path)
+    video = VideoFileClip(video_path)
+    audio = AudioFileClip(audio_path)
+
+    video_dur = video.duration
+    audio_dur = audio.duration
+    # compute speed
+    if video_dur > number:
+        speed = min(1.5, video_dur / number)
+    else:
+        speed = max(1 / 1.5, video_dur / number)
+
+    # Apply speed change (MoviePy 2.x compatible)
+    if MOVIEPY_2X:
+        video = video.with_effects([vfx.MultiplySpeed(speed)])
+    else:
+        video = video.speedx(speed)
+
+    audio_dur = audio.duration
+    # if audio is longer, make video longer
+    if audio_dur > video.duration:
+        if MOVIEPY_2X:
+            video = video.with_effects([vfx.MultiplySpeed(video.duration / audio_dur)])
+        else:
+            video = video.speedx(video.duration / audio_dur)
+    else:
+        audio = add_silence(audio, video.duration)
+
+    # MoviePy 2.x uses with_audio instead of set_audio
+    if MOVIEPY_2X:
+        final = video.with_audio(audio)
+    else:
+        final = video.set_audio(audio)
+    final.write_videofile(path, codec="libx264")
+    final.close()
+
+
+def image_to_video(image_path, audio_path, video_duration, output_path):
+    """
+    merge video and audio
+    :param image_path: video
+    :param audio_path: audio
+    :param video_duration: video duration
+    :param output_path: video output path
+    """
+    image_path = str(image_path)
+    audio_path = str(audio_path)
+    output_path = str(output_path)
+
+    # Try to extract duration from string, fallback to default if failed
+    try:
+        match = re.search(r"\d+(?:\.\d+)?", str(video_duration))
+        if match:
+            video_duration = float(match.group())
+        else:
+            print(
+                f"Warning: Could not extract duration from '{video_duration}'. Defaulting to 5 seconds."
+            )
+            video_duration = 5.0
+    except Exception as e:
+        print(
+            f"Error parsing duration '{video_duration}': {e}. Defaulting to 5 seconds."
+        )
+        video_duration = 5.0
+
+    video_duration = min(video_duration, 12)
+    video_duration = max(video_duration, 4)
+
+    # create ImageClip
+    image_clip = ImageClip(image_path, duration=video_duration)
+
+    # get the height/width
+    image_width, image_height = image_clip.size
+
+    # set the resolution
+    video_width, video_height = 1920, 1080
+
+    # compute position
+    x_center = (video_width - image_width) / 2
+    y_center = (video_height - image_height) / 2
+
+    # create ImageClip
+    centered_image_clip = image_clip.set_position((x_center, y_center))
+
+    # create a  CompositeVideoClip
+    video = CompositeVideoClip([centered_image_clip], size=(video_width, video_height))
+
+    # save temp document in the same directory as the final output to avoid conflicts
+    output_dir = os.path.dirname(output_path)
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
+        temp_video_path = os.path.join(output_dir, "temp_video.mp4")
+    else:
+        temp_video_path = "temp_video.mp4"
+    video.write_videofile(temp_video_path, fps=24)  #
+
+    # use merge_video_audio to adjust time duration
+    merge_video_audio(temp_video_path, audio_path, video_duration, output_path)
+
+    # close
+    video.close()
+    image_clip.close()
+
+
+def concatenate_videos(video_list, output_path):
+    """
+    。
+    :param video_list:
+    :param output_path:
+    """
+    #
+    clips = []
+    output_path = str(output_path)
+    # ，
+    for video_path in video_list:
+        video_path = str(video_path)
+        clip = VideoFileClip(video_path)
+        clips.append(clip)
+
+    #
+    final_clip = concatenate_videoclips(clips, method="compose")
+
+    #
+    final_clip.write_videofile(output_path, codec="libx264", fps=24)
+
+    #
+    for clip in clips:
+        clip.close()
+
+
+if __name__ == "__main__":
+    plan = {
+        "scenario": "1",
+        "prompt": "1",
+    }
+    video_path = extract_key_frames(
+        "C:\\Users\\87719\\Desktop\\AgenticIR-main\\output\\example\\scene_0\\videos\\1080p60\\scene.mp4"
+    )
