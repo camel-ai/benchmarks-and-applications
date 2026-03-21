@@ -31,7 +31,7 @@ class Sora:
         else:
             self.cfg = None
 
-        # 从sora配置块读取配置
+        # sora
         sora_cfg = self.cfg["sora"]
         self.api_key = sora_cfg["API_KEY"]
         self.base_url = sora_cfg["BASE_URL"]
@@ -43,9 +43,9 @@ class Sora:
 
         self.orientation = sora_cfg["ORIENTATION"]
         self.size = sora_cfg["SIZE"]
-        self.duration = 10  # 默认10秒
+        self.duration = 10  # 10
 
-        # API端点
+        # API
         self.create_url = f"{self.base_url}/sora/v1/video/create"
         self.feed_url = f"{self.base_url}/sora/v1/video/feed"
 
@@ -65,18 +65,18 @@ class Sora:
         images: list = None,
     ) -> Optional[str]:
         """
-        创建视频生成任务
+
 
         Args:
-            prompt: 视频生成提示词
-            model: 模型名称，默认使用配置中的T2V_MODEL
-            orientation: 视频方向（landscape/portrait），默认使用配置值
-            size: 视频尺寸（large/medium/small），默认使用配置值
-            duration: 视频时长（秒），默认10秒
-            images: 图片URL列表，默认空数组
+            prompt:
+            model: ，T2V_MODEL
+            orientation: （landscape/portrait），
+            size: （large/medium/small），
+            duration: （），10
+            images: URL，
 
         Returns:
-            任务ID，如果创建失败则返回None
+            ID，None
         """
         if model is None:
             model = self.model
@@ -118,13 +118,13 @@ class Sora:
 
     def check_task_status(self, task_id: str) -> Optional[str]:
         """
-        检查任务状态
+
 
         Args:
-            task_id: 任务ID
+            task_id: ID
 
         Returns:
-            如果任务完成，返回视频URL；如果失败返回None；如果还在处理中返回None
+            ，URL；None；None
         """
         status_url = f"{self.feed_url}/{task_id}"
         try:
@@ -147,7 +147,7 @@ class Sora:
                 print(f"Full error response: {data}")  # Added full response logging
                 return None
             else:
-                # pending, processing等状态
+                # pending, processing
                 return None
 
         except requests.exceptions.RequestException as e:
@@ -162,15 +162,15 @@ class Sora:
 
     def query(self, prompt: str, timeout: int = 1800, check_interval: int = 60):
         """
-        查询视频生成任务
+
 
         Args:
-            prompt: 视频生成提示词
-            timeout: 超时时间（秒），默认30分钟
-            check_interval: 检查间隔（秒），默认60秒（1分钟）
+            prompt:
+            timeout: （），30
+            check_interval: （），60（1）
 
         Returns:
-            视频URL，如果超时或失败则返回None
+            URL，None
         """
         print("Creating task...")
         task_id = self.create_task(prompt)
@@ -187,7 +187,7 @@ class Sora:
         max_consecutive_errors = 5
 
         while True:
-            # 检查超时
+            #
             elapsed_time = time.time() - start_time
             if elapsed_time > timeout:
                 print(
@@ -198,10 +198,10 @@ class Sora:
                 )
                 return None
 
-            # 检查任务状态
+            #
             try:
                 result_url = self.check_task_status(task_id)
-                consecutive_errors = 0  # 重置错误计数
+                consecutive_errors = 0  #
 
                 if result_url:
                     elapsed_time = time.time() - start_time
@@ -211,7 +211,7 @@ class Sora:
                     print(f"Video URL: {result_url}")
                     return result_url
 
-                # 检查状态是否有变化（用于显示进度）
+                # （）
                 status_url = f"{self.feed_url}/{task_id}"
                 response = requests.get(status_url, headers=self.headers, timeout=10)
                 if response.status_code == 200:
@@ -223,7 +223,7 @@ class Sora:
                         )
                         last_status = current_status
 
-                    # 如果任务失败，立即返回
+                    # ，
                     if current_status in ["failed", "FAILED"]:
                         error_msg = data.get("message", "Unknown error")
                         error_code = data.get("error_code", "N/A")
@@ -234,7 +234,7 @@ class Sora:
                         )
                         print(f"[DEBUG] Full response data: {data}")
 
-                        # 提供可能的原因分析
+                        #
                         if (
                             "content" in error_msg.lower()
                             or "filter" in error_msg.lower()
@@ -271,9 +271,9 @@ class Sora:
                     )
                     return None
 
-            # 显示进度
+            #
             elapsed_time = time.time() - start_time
-            if int(elapsed_time) % 30 == 0:  # 每30秒显示一次进度
+            if int(elapsed_time) % 30 == 0:  # 30
                 print(
                     f"[WAITING] Task {task_id} still processing... ({elapsed_time:.0f}s / {timeout}s)"
                 )

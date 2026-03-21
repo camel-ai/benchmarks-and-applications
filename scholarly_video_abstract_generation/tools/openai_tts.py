@@ -12,8 +12,8 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-OpenAI TTS 工具 - 作为Qwen TTS的替代方案
-使用OpenAI的text-to-speech API生成语音
+OpenAI TTS  - Qwen TTS
+OpenAItext-to-speech API
 """
 
 from pathlib import Path

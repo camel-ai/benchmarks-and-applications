@@ -12,8 +12,8 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-CAMEL 集成的 LLM 模块
-完全基于 CAMEL 框架实现
+CAMEL  LLM
+ CAMEL
 """
 
 from .camel_agents import Paper2VideoAgent, AgentFactory

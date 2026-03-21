@@ -13,7 +13,7 @@
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
 Hierarchical Multi-Modal Memory (HMM³)
-分层混合记忆管理系统 - 整合所有记忆层的统一接口
+ -
 """
 
 from pathlib import Path
@@ -28,19 +28,19 @@ from .procedural_memory import ProceduralMemory, ToolCallRecord, PlanningStrateg
 
 class HierarchicalMultiModalMemory:
     """
-    分层混合记忆管理系统（HMM³）
+    （HMM³）
 
-    整合四层记忆：
-    1. Episode Memory: 场景级结构化记忆
-    2. Semantic Memory: 语义向量记忆（RAG系统，外部提供）
-    3. Procedural Memory: 工具调用和策略记忆
-    4. Working Memory: 短期对话记忆（CAMEL ChatHistoryMemory）
+    ：
+    1. Episode Memory:
+    2. Semantic Memory: （RAG，）
+    3. Procedural Memory:
+    4. Working Memory: （CAMEL ChatHistoryMemory）
 
-    核心创新：
-    - 跨场景一致性维护（Episode Memory）
-    - 工具调用自适应优化（Procedural Memory）
-    - 多模态上下文融合（整合视觉、音频、文本特征）
-    - 分层记忆检索（根据任务类型选择合适的记忆层）
+    ：
+    - （Episode Memory）
+    - （Procedural Memory）
+    - （、、）
+    - （）
     """
 
     def __init__(
@@ -51,13 +51,13 @@ class HierarchicalMultiModalMemory:
         logger: Optional[logging.Logger] = None,
     ):
         """
-        初始化 HMM³ 记忆系统
+         HMM³
 
         Args:
-            storage_path: 存储根路径（例如: output/logs/hmm_memory）
-            token_counter: CAMEL模型的token计数器
-            token_limit: Token限制
-            logger: 日志记录器
+            storage_path: （: output/logs/hmm_memory）
+            token_counter: CAMELtoken
+            token_limit: Token
+            logger:
         """
         self.logger = logger or logging.getLogger(__name__)
         self.storage_path = Path(storage_path)
@@ -67,25 +67,25 @@ class HierarchicalMultiModalMemory:
         self.logger.info("Initializing HierarchicalMultiModalMemory (HMM³)")
         self.logger.info("=" * 60)
 
-        # Layer 1: Episode Memory（场景级记忆）
+        # Layer 1: Episode Memory（）
         self.episode_memory = EpisodeMemory(storage_path=self.storage_path / "episodes")
         self.logger.info("✓ Layer 1: Episode Memory initialized")
         self.logger.info(f"  - Storage: {self.storage_path / 'episodes'}")
 
-        # Layer 2: Semantic Memory（语义记忆）
-        # 注意：RAG系统在Preacher中已经初始化，这里不重复
-        # 通过 get_context_for_planning() 方法提供接口
+        # Layer 2: Semantic Memory（）
+        # ：RAGPreacher，
+        #  get_context_for_planning()
         self.logger.info("✓ Layer 2: Semantic Memory (external RAG)")
         self.logger.info("  - Will use external RAG system")
 
-        # Layer 3: Procedural Memory（程序性记忆）
+        # Layer 3: Procedural Memory（）
         self.procedural_memory = ProceduralMemory(
             storage_path=self.storage_path / "procedural"
         )
         self.logger.info("✓ Layer 3: Procedural Memory initialized")
         self.logger.info(f"  - Storage: {self.storage_path / 'procedural'}")
 
-        # Layer 4: Working Memory（工作记忆）
+        # Layer 4: Working Memory（）
         context_creator = ScoreBasedContextCreator(
             token_counter=token_counter,
             token_limit=token_limit,
@@ -100,14 +100,14 @@ class HierarchicalMultiModalMemory:
         self.logger.info("HMM³ initialization complete")
         self.logger.info("=" * 60)
 
-    # ============ Episode Memory接口 ============
+    # ============ Episode Memory ============
 
     def record_scene(self, episode: EpisodeMetadata):
         """
-        记录完成的场景
+
 
         Args:
-            episode: 场景元数据
+            episode:
         """
         self.episode_memory.add_episode(episode)
 
@@ -122,42 +122,42 @@ class HierarchicalMultiModalMemory:
         self.logger.info(f"✓ Recorded episode: {episode_summary}")
 
     def get_episode(self, scene_idx: int) -> Optional[EpisodeMetadata]:
-        """获取指定场景的记忆"""
+        """"""
         return self.episode_memory.get_episode(scene_idx)
 
     def get_style_consistency_prompt(self, current_scene_idx: int, n: int = 2) -> str:
         """
-        生成风格一致性提示（用于低层规划）
+        （）
 
         Args:
-            current_scene_idx: 当前场景索引
-            n: 参考的前序场景数量
+            current_scene_idx:
+            n:
 
         Returns:
-            格式化的风格参考文本
+
         """
         return self.episode_memory.get_style_consistency_context(current_scene_idx, n=n)
 
     def get_successful_generation_patterns(self, threshold: float = 0.8) -> List[Dict]:
         """
-        获取历史成功的生成模式
+
 
         Args:
-            threshold: 质量分数阈值
+            threshold:
 
         Returns:
-            成功模式列表
+
         """
         return self.episode_memory.get_successful_patterns(threshold=threshold)
 
-    # ============ Procedural Memory接口 ============
+    # ============ Procedural Memory ============
 
     def record_tool_usage(self, record: ToolCallRecord):
         """
-        记录工具调用
+
 
         Args:
-            record: 工具调用记录
+            record:
         """
         self.procedural_memory.record_tool_call(record)
 
@@ -165,15 +165,15 @@ class HierarchicalMultiModalMemory:
         self, tool_name: str, task_type: Optional[str] = None, min_quality: float = 0.8
     ) -> Optional[Dict]:
         """
-        获取推荐的工具参数（基于历史成功记录）
+        （）
 
         Args:
-            tool_name: 工具名称
-            task_type: 任务类型
-            min_quality: 最低质量要求
+            tool_name:
+            task_type:
+            min_quality:
 
         Returns:
-            推荐参数字典
+
         """
         return self.procedural_memory.get_best_tool_params(
             tool_name=tool_name, task_type=task_type, min_quality=min_quality
@@ -181,22 +181,22 @@ class HierarchicalMultiModalMemory:
 
     def suggest_tool_for_task(self, task_description: str) -> str:
         """
-        基于历史推荐工具
+
 
         Args:
-            task_description: 任务描述
+            task_description:
 
         Returns:
-            推荐的工具名称
+
         """
         return self.procedural_memory.recommend_tool_for_task(task_description)
 
     def record_planning_strategy(self, strategy: PlanningStrategy):
         """
-        记录规划策略
+
 
         Args:
-            strategy: 规划策略记录
+            strategy:
         """
         self.procedural_memory.record_planning_strategy(strategy)
 
@@ -204,66 +204,66 @@ class HierarchicalMultiModalMemory:
         self, paper_domain: str, min_quality: float = 0.8
     ) -> Optional[PlanningStrategy]:
         """
-        获取相似的成功规划策略
+
 
         Args:
-            paper_domain: 论文领域
-            min_quality: 最低质量要求
+            paper_domain:
+            min_quality:
 
         Returns:
-            成功的规划策略
+
         """
         return self.procedural_memory.get_similar_successful_plan(
             paper_domain=paper_domain, min_quality=min_quality
         )
 
-    # ============ Working Memory接口 ============
+    # ============ Working Memory ============
 
     def get_chat_memory(self) -> ChatHistoryMemory:
         """
-        获取CAMEL的ChatHistoryMemory（用于Agent）
+        CAMELChatHistoryMemory（Agent）
 
         Returns:
-            工作记忆实例
+
         """
         return self.working_memory
 
-    # ============ 综合查询接口（HMM³核心创新） ============
+    # ============ （HMM³） ============
 
     def get_context_for_planning(
         self,
         current_scene_idx: int,
         scene_description: str,
-        rag_system=None,  # 外部传入的RAG系统
+        rag_system=None,  # RAG
         include_tool_recommendations: bool = True,
     ) -> str:
         """
-        为规划生成综合上下文（HMM³的核心功能）
+        （HMM³）
 
-        整合：
-        1. 前序场景的风格信息（Episode Memory）
-        2. 论文相关内容（Semantic Memory/RAG）
-        3. 成功的历史模式（Procedural Memory）
-        4. 推荐的工具和参数（Procedural Memory）
+        ：
+        1. （Episode Memory）
+        2. （Semantic Memory/RAG）
+        3. （Procedural Memory）
+        4. （Procedural Memory）
 
         Args:
-            current_scene_idx: 当前场景索引
-            scene_description: 场景描述
-            rag_system: RAG系统实例（外部传入）
-            include_tool_recommendations: 是否包含工具推荐
+            current_scene_idx:
+            scene_description:
+            rag_system: RAG（）
+            include_tool_recommendations:
 
         Returns:
-            格式化的综合上下文文本
+
         """
         context_parts = []
 
-        # 1. Episode Memory: 风格一致性
+        # 1. Episode Memory:
         if current_scene_idx > 0:
             style_context = self.get_style_consistency_prompt(current_scene_idx, n=2)
             if style_context:
                 context_parts.append(style_context)
 
-        # 2. Semantic Memory: 论文内容（通过RAG）
+        # 2. Semantic Memory: （RAG）
         if rag_system:
             try:
                 paper_context = rag_system.get_context_for_scene(
@@ -275,16 +275,16 @@ class HierarchicalMultiModalMemory:
             except Exception as e:
                 self.logger.warning(f"RAG retrieval failed: {e}")
 
-        # 3. Procedural Memory: 成功模式
+        # 3. Procedural Memory:
         successful_patterns = self.get_successful_generation_patterns(threshold=0.8)
         if successful_patterns:
             context_parts.append("## Successful Generation Patterns (Historical)\n")
-            for i, pattern in enumerate(successful_patterns[:2], 1):  # 取前2个
+            for i, pattern in enumerate(successful_patterns[:2], 1):  # 2
                 context_parts.append(
                     f"{i}. Style: {pattern['style']}, Quality: {pattern['score']:.2f}"
                 )
 
-        # 4. Procedural Memory: 工具推荐
+        # 4. Procedural Memory:
         if include_tool_recommendations:
             recommended_tool = self.suggest_tool_for_task(scene_description)
             recommended_params = self.get_recommended_tool_params(
@@ -299,14 +299,14 @@ class HierarchicalMultiModalMemory:
 
         return "\n\n".join(context_parts)
 
-    # ============ 分析和报告 ============
+    # ============  ============
 
     def export_analytics(self) -> Dict[str, Any]:
         """
-        导出记忆系统分析报告
+
 
         Returns:
-            包含所有记忆层统计信息的字典
+
         """
         analytics = {
             "timestamp": str(Path(self.storage_path).stat().st_mtime),
@@ -324,10 +324,10 @@ class HierarchicalMultiModalMemory:
 
     def save_analytics_report(self, output_path: Optional[Path] = None):
         """
-        保存分析报告到文件
+
 
         Args:
-            output_path: 输出路径（默认为storage_path/analytics.json）
+            output_path: （storage_path/analytics.json）
         """
         if output_path is None:
             output_path = self.storage_path / "analytics.json"
@@ -341,10 +341,10 @@ class HierarchicalMultiModalMemory:
 
     def get_memory_summary(self) -> str:
         """
-        获取记忆系统简要摘要
+
 
         Returns:
-            格式化的摘要文本
+
         """
         return (
             f"HMM³ Memory Summary:\n"
@@ -355,7 +355,7 @@ class HierarchicalMultiModalMemory:
         )
 
     def clear_all(self):
-        """清空所有记忆（谨慎使用）"""
+        """（）"""
         self.logger.warning("Clearing all memory layers...")
         self.episode_memory.clear()
         self.procedural_memory.clear()

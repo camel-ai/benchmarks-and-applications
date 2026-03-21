@@ -47,17 +47,17 @@ def add_silence(audio, target_duration):
     if audio.duration >= target_duration:
         return audio
 
-    # MoviePy 1.0+ 兼容：创建静音音频数组
+    # MoviePy 1.0+ ：
     silence_duration = target_duration - audio.duration
 
-    # 创建静音音频数组：采样数 = fps * 时长
+    # ： = fps *
     nsamples = int(silence_duration * audio.fps)
     nchannels = audio.nchannels
 
-    # 创建全0数组表示静音
+    # 0
     silence_array = np.zeros((nsamples, nchannels))
 
-    # 使用 AudioClip.from_array 或直接设置
+    #  AudioClip.from_array
     from moviepy.audio.AudioClip import AudioArrayClip
 
     silence = AudioArrayClip(silence_array, fps=audio.fps)
@@ -85,7 +85,7 @@ def extract_key_frames(video_path):
 
     for t in key_times:
         try:
-            # 真正按时间点读取帧
+            #
             frame_np = clip.get_frame(t)  # numpy.ndarray (H, W, 3)
             frame_img = Image.fromarray(frame_np)  # convert to PIL.Image
             key_frames.append(frame_img)
@@ -132,7 +132,7 @@ def image_to_images(image_paths):
     """
     images = []
     for path in image_paths:
-        img = Image.open(path).convert("RGB")  # 统一为 RGB
+        img = Image.open(path).convert("RGB")  #  RGB
         images.append(img)
     return images
 
@@ -250,7 +250,7 @@ def image_to_video(image_path, audio_path, video_duration, output_path):
         temp_video_path = os.path.join(output_dir, "temp_video.mp4")
     else:
         temp_video_path = "temp_video.mp4"
-    video.write_videofile(temp_video_path, fps=24)  # 可以根据需要调整帧率
+    video.write_videofile(temp_video_path, fps=24)  #
 
     # use merge_video_audio to adjust time duration
     merge_video_audio(temp_video_path, audio_path, video_duration, output_path)
@@ -262,26 +262,26 @@ def image_to_video(image_path, audio_path, video_duration, output_path):
 
 def concatenate_videos(video_list, output_path):
     """
-    将视频列表中的视频按顺序拼接成一个长视频。
-    :param video_list: 视频文件路径列表
-    :param output_path: 输出视频路径
+    。
+    :param video_list:
+    :param output_path:
     """
-    # 创建一个空列表来存储视频剪辑
+    #
     clips = []
     output_path = str(output_path)
-    # 遍历视频列表，加载每个视频文件
+    # ，
     for video_path in video_list:
         video_path = str(video_path)
         clip = VideoFileClip(video_path)
         clips.append(clip)
 
-    # 按顺序拼接视频剪辑
+    #
     final_clip = concatenate_videoclips(clips, method="compose")
 
-    # 保存拼接后的视频
+    #
     final_clip.write_videofile(output_path, codec="libx264", fps=24)
 
-    # 关闭所有视频剪辑
+    #
     for clip in clips:
         clip.close()
 

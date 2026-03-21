@@ -32,14 +32,14 @@ def generate_mol_animation(pdb_file: str, output_mp4: str) -> None:
         print("   To enable this feature, install PyMOL separately.")
         return
 
-    # 尝试使用项目目录下的 ffmpeg
+    #  ffmpeg
     project_root = Path(__file__).parent.parent
     local_ffmpeg = project_root / "ffmpeg" / "bin" / "ffmpeg.exe"
 
     if local_ffmpeg.exists():
         ffmpeg_cmd = str(local_ffmpeg)
     else:
-        ffmpeg_cmd = "ffmpeg"  # 使用系统 PATH 中的 ffmpeg
+        ffmpeg_cmd = "ffmpeg"  #  PATH  ffmpeg
     cmd.reinitialize()
     cmd.load(pdb_file)
     cmd.bg_color("white")
@@ -69,14 +69,14 @@ def generate_mol_animation(pdb_file: str, output_mp4: str) -> None:
         )
     cmd.reinitialize()
     try:
-        # 检查 ffmpeg 是否可用
+        #  ffmpeg
         subprocess.run(
             [ffmpeg_cmd, "-version"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             check=True,
         )
-        # 合成视频
+        #
         subprocess.run(
             [
                 ffmpeg_cmd,

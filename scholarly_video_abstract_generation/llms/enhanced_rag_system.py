@@ -12,13 +12,13 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-增强的 RAG 系统实现 - 基于 CAMEL 技术报告
+ RAG  -  CAMEL
 
-核心改进:
-1. HybridRetriever: 向量检索 + BM25 关键词匹配 + RRF 融合
-2. 语义分段优化: 按段落/章节切分，保持上下文完整性
-3. 重排序器: 使用 Cohere Rerank API 提升 Top-K 精度（可选）
-4. 自动降级: 如果 BM25/Reranker 不可用，自动降级到纯向量检索
+:
+1. HybridRetriever:  + BM25  + RRF
+2. : /，
+3. :  Cohere Rerank API  Top-K （）
+4. :  BM25/Reranker ，
 """
 
 from pathlib import Path
@@ -34,7 +34,7 @@ from camel.embeddings import (
     SentenceTransformerEncoder,
 )
 
-# BM25 检索器（可选依赖）
+# BM25 （）
 try:
     from rank_bm25 import BM25Okapi
 
@@ -42,7 +42,7 @@ try:
 except ImportError:
     BM25_AVAILABLE = False
 
-# Cohere 重排序器（可选依赖）
+# Cohere （）
 try:
     import cohere
 
@@ -53,13 +53,13 @@ except ImportError:
 
 class EnhancedPaperRAGSystem:
     """
-    增强的论文 RAG 系统
+     RAG
 
-    特性:
-    - 混合检索 (Hybrid Retrieval): 向量 + BM25 + RRF 融合
-    - 语义分段 (Semantic Chunking): 按段落/章节切分
-    - 重排序 (Reranking): Cohere Rerank API (可选)
-    - 自动降级: 缺少依赖时自动降级到基础功能
+    :
+    -  (Hybrid Retrieval):  + BM25 + RRF
+    -  (Semantic Chunking): /
+    -  (Reranking): Cohere Rerank API ()
+    - :
     """
 
     def __init__(
@@ -68,7 +68,7 @@ class EnhancedPaperRAGSystem:
         embedding_model_name: str = "all-MiniLM-L6-v2",
         embedding_api_key: Optional[str] = None,
         embedding_base_url: Optional[str] = None,
-        chunk_size: int = 500,  # 减小 chunk_size 以保持语义完整性
+        chunk_size: int = 500,  #  chunk_size
         storage_path: Optional[Path] = None,
         enable_bm25: bool = True,
         enable_reranker: bool = False,
@@ -76,26 +76,26 @@ class EnhancedPaperRAGSystem:
         logger: Optional[logging.Logger] = None,
     ):
         """
-        初始化增强 RAG 系统
+         RAG
 
         Args:
-            embedding_model_type: 嵌入模型类型
-            embedding_model_name: 嵌入模型名称
-            embedding_api_key: API 密钥（仅API模式）
-            embedding_base_url: API 基础URL（仅API模式）
-            chunk_size: 分段大小（字符数）
-            storage_path: 向量数据库存储路径
-            enable_bm25: 是否启用 BM25 关键词检索
-            enable_reranker: 是否启用 Cohere 重排序
-            cohere_api_key: Cohere API Key（启用重排序时需要）
-            logger: 日志记录器
+            embedding_model_type:
+            embedding_model_name:
+            embedding_api_key: API （API）
+            embedding_base_url: API URL（API）
+            chunk_size: （）
+            storage_path:
+            enable_bm25:  BM25
+            enable_reranker:  Cohere
+            cohere_api_key: Cohere API Key（）
+            logger:
         """
         self.logger = logger or logging.getLogger(__name__)
         self.chunk_size = chunk_size
         self.storage_path = storage_path or Path("memory/vector_db_enhanced")
         self.storage_path.mkdir(parents=True, exist_ok=True)
 
-        # 初始化嵌入模型
+        #
         try:
             if embedding_model_type == "sentence-transformers":
                 self.embedding_model = SentenceTransformerEncoder(
@@ -112,7 +112,7 @@ class EnhancedPaperRAGSystem:
                     api_key=embedding_api_key,
                     url=embedding_base_url,
                 )
-                # 设置向量维度
+                #
                 if "text-embedding-3-large" in embedding_model_name:
                     vector_dim = 3072
                 elif "text-embedding-3-small" in embedding_model_name:
@@ -131,7 +131,7 @@ class EnhancedPaperRAGSystem:
             self.logger.error(f"❌ Failed to initialize embedding model: {e}")
             raise
 
-        # 初始化向量数据库
+        #
         try:
             self.vector_db = ChromaStorage(
                 vector_dim=vector_dim,
@@ -144,11 +144,11 @@ class EnhancedPaperRAGSystem:
             self.logger.error(f"❌ Failed to initialize vector database: {e}")
             raise
 
-        # 初始化 BM25 检索器（可选）
+        #  BM25 （）
         self.enable_bm25 = enable_bm25 and BM25_AVAILABLE
         self.bm25_index: Optional[BM25Okapi] = None
-        self.bm25_corpus: List[str] = []  # 存储原始文本
-        self.bm25_metadata: List[Dict[str, Any]] = []  # 存储元数据
+        self.bm25_corpus: List[str] = []  #
+        self.bm25_metadata: List[Dict[str, Any]] = []  #
 
         if enable_bm25:
             if BM25_AVAILABLE:
@@ -158,7 +158,7 @@ class EnhancedPaperRAGSystem:
                     "⚠️  BM25 not available (install: pip install rank-bm25). Falling back to vector-only retrieval."
                 )
 
-        # 初始化 Cohere 重排序器（可选）
+        #  Cohere （）
         self.enable_reranker = enable_reranker and COHERE_AVAILABLE
         self.cohere_client: Optional[Any] = None
 
@@ -183,7 +183,7 @@ class EnhancedPaperRAGSystem:
                     "⚠️  Cohere not available (install: pip install cohere). Reranking disabled."
                 )
 
-        # 确保 NLTK 数据可用
+        #  NLTK
         try:
             sent_tokenize("test")
         except LookupError:
@@ -191,11 +191,11 @@ class EnhancedPaperRAGSystem:
             nltk.download("punkt_tab", quiet=True)
             nltk.download("punkt", quiet=True)
 
-        # 打印配置总结
+        #
         self._log_configuration()
 
     def _log_configuration(self):
-        """打印当前配置"""
+        """"""
         config = {
             "Vector Search": "✅ Enabled",
             "BM25 Keyword Search": "✅ Enabled" if self.enable_bm25 else "❌ Disabled",
@@ -209,27 +209,27 @@ class EnhancedPaperRAGSystem:
 
     def semantic_chunk_text(self, text: str) -> List[str]:
         """
-        增强的语义分段 - 按段落和章节切分
+         -
 
-        优先级:
-        1. 检测章节标题（数字编号、# 标题、大写标题）
-        2. 按段落分段（双换行）
-        3. 按句子分段（如果段落过长）
+        :
+        1. （、# 、）
+        2. （）
+        3. （）
 
         Args:
-            text: 要分段的文本
+            text:
 
         Returns:
-            List[str]: 分段后的文本列表
+            List[str]:
         """
         chunks = []
 
-        # 1. 尝试按章节分段
+        # 1.
         section_pattern = r"\n(?=(?:\d+\.|\#{1,3}\s|[A-Z][A-Z\s]{3,})\s)"
         sections = re.split(section_pattern, text)
 
         for section in sections:
-            # 2. 在章节内按段落分段
+            # 2.
             paragraphs = section.split("\n\n")
 
             current_chunk = ""
@@ -238,15 +238,15 @@ class EnhancedPaperRAGSystem:
                 if not para:
                     continue
 
-                # 如果加上这段不超过 chunk_size
+                #  chunk_size
                 if len(current_chunk) + len(para) + 2 <= self.chunk_size:
                     current_chunk += para + "\n\n"
                 else:
-                    # 保存当前 chunk
+                    #  chunk
                     if current_chunk:
                         chunks.append(current_chunk.strip())
 
-                    # 如果单个段落超过 chunk_size，按句子切分
+                    #  chunk_size，
                     if len(para) > self.chunk_size:
                         sentences = sent_tokenize(para)
                         sentence_chunk = ""
@@ -262,7 +262,7 @@ class EnhancedPaperRAGSystem:
                     else:
                         current_chunk = para + "\n\n"
 
-            # 添加剩余的 chunk
+            #  chunk
             if current_chunk:
                 chunks.append(current_chunk.strip())
 
@@ -275,31 +275,31 @@ class EnhancedPaperRAGSystem:
         self, paper_text: str, paper_id: str, metadata: Optional[Dict[str, Any]] = None
     ) -> int:
         """
-        将论文内容索引到向量数据库和 BM25 索引
+         BM25
 
         Args:
-            paper_text: 论文文本内容
-            paper_id: 论文唯一标识符
-            metadata: 额外的元数据
+            paper_text:
+            paper_id:
+            metadata:
 
         Returns:
-            int: 索引的分段数量
+            int:
         """
         self.logger.info(f"📚 Indexing paper: {paper_id}")
 
-        # 1. 语义分段
+        # 1.
         chunks = self.semantic_chunk_text(paper_text)
 
-        # 2. 为每个分段生成嵌入并存储到向量数据库
+        # 2.
         indexed_count = 0
         vector_records = []
 
         for i, chunk in enumerate(chunks):
             try:
-                # 生成向量嵌入
+                #
                 embedding = self.embedding_model.embed(chunk)
 
-                # 创建元数据
+                #
                 chunk_metadata = {
                     "text": chunk,
                     "paper_id": paper_id,
@@ -308,14 +308,14 @@ class EnhancedPaperRAGSystem:
                     **(metadata or {}),
                 }
 
-                # 创建 VectorRecord
+                #  VectorRecord
                 record = VectorRecord(
                     id=f"{paper_id}_chunk_{i}", vector=embedding, payload=chunk_metadata
                 )
 
                 vector_records.append(record)
 
-                # 同时添加到 BM25 索引
+                #  BM25
                 if self.enable_bm25:
                     self.bm25_corpus.append(chunk)
                     self.bm25_metadata.append(chunk_metadata)
@@ -326,7 +326,7 @@ class EnhancedPaperRAGSystem:
                 self.logger.warning(f"⚠️  Failed to create record for chunk {i}: {e}")
                 continue
 
-        # 3. 批量添加到向量数据库
+        # 3.
         if vector_records:
             try:
                 self.vector_db.add(vector_records)
@@ -334,10 +334,10 @@ class EnhancedPaperRAGSystem:
                 self.logger.error(f"❌ Failed to add records to vector database: {e}")
                 raise
 
-        # 4. 重建 BM25 索引
+        # 4.  BM25
         if self.enable_bm25 and self.bm25_corpus:
             try:
-                # 分词（简单按空格分词，中文可使用 jieba）
+                # （， jieba）
                 tokenized_corpus = [doc.lower().split() for doc in self.bm25_corpus]
                 self.bm25_index = BM25Okapi(tokenized_corpus)
                 self.logger.info(
@@ -355,30 +355,30 @@ class EnhancedPaperRAGSystem:
         self, query: str, top_k: int = 10, paper_id: Optional[str] = None
     ) -> List[Tuple[str, float, Dict[str, Any]]]:
         """
-        纯向量检索
+
 
         Returns:
             List[Tuple[text, score, metadata]]
         """
         try:
-            # 生成查询嵌入
+            #
             query_embedding = self.embedding_model.embed(query)
 
-            # 构建查询对象
+            #
             query_obj = VectorDBQuery(
                 query_vector=query_embedding,
-                top_k=top_k * 2 if paper_id else top_k,  # 如果需要过滤，多检索一些
+                top_k=top_k * 2 if paper_id else top_k,  # ，
             )
 
-            # 执行检索
+            #
             query_results = self.vector_db.query(query_obj)
 
-            # 格式化结果
+            #
             results = []
             for result in query_results:
                 payload = result.record.payload or {}
 
-                # 如果指定了 paper_id，过滤
+                #  paper_id，
                 if paper_id and payload.get("paper_id") != paper_id:
                     continue
 
@@ -394,7 +394,7 @@ class EnhancedPaperRAGSystem:
         self, query: str, top_k: int = 10, paper_id: Optional[str] = None
     ) -> List[Tuple[str, float, Dict[str, Any]]]:
         """
-        BM25 关键词检索
+        BM25
 
         Returns:
             List[Tuple[text, score, metadata]]
@@ -403,18 +403,18 @@ class EnhancedPaperRAGSystem:
             return []
 
         try:
-            # 查询分词
+            #
             tokenized_query = query.lower().split()
 
-            # BM25 评分
+            # BM25
             scores = self.bm25_index.get_scores(tokenized_query)
 
-            # 获取 top_k 结果
+            #  top_k
             top_indices = sorted(
                 range(len(scores)), key=lambda i: scores[i], reverse=True
             )[: top_k * 2]
 
-            # 格式化结果
+            #
             results = []
             for idx in top_indices:
                 if idx >= len(self.bm25_corpus):
@@ -422,7 +422,7 @@ class EnhancedPaperRAGSystem:
 
                 metadata = self.bm25_metadata[idx]
 
-                # 如果指定了 paper_id，过滤
+                #  paper_id，
                 if paper_id and metadata.get("paper_id") != paper_id:
                     continue
 
@@ -441,40 +441,40 @@ class EnhancedPaperRAGSystem:
         k: int = 60,
     ) -> List[Tuple[str, float, Dict]]:
         """
-        Reciprocal Rank Fusion (RRF) 融合算法
+        Reciprocal Rank Fusion (RRF)
 
-        公式: RRF(d) = Σ 1 / (k + rank_i(d))
+        : RRF(d) = Σ 1 / (k + rank_i(d))
 
         Args:
-            vector_results: 向量检索结果
-            bm25_results: BM25 检索结果
-            k: RRF 常数（通常为 60）
+            vector_results:
+            bm25_results: BM25
+            k: RRF （ 60）
 
         Returns:
-            融合后的结果列表
+
         """
-        # 创建文档ID到内容的映射（使用chunk_index作为唯一标识）
+        # ID（chunk_index）
         doc_scores = {}
         doc_content = {}
 
-        # 处理向量检索结果
+        #
         for rank, (text, score, metadata) in enumerate(vector_results):
             doc_id = metadata.get("chunk_index", f"vec_{rank}")
             rrf_score = 1.0 / (k + rank)
             doc_scores[doc_id] = doc_scores.get(doc_id, 0) + rrf_score
             doc_content[doc_id] = (text, metadata)
 
-        # 处理 BM25 结果
+        #  BM25
         for rank, (text, score, metadata) in enumerate(bm25_results):
             doc_id = metadata.get("chunk_index", f"bm25_{rank}")
             rrf_score = 1.0 / (k + rank)
             doc_scores[doc_id] = doc_scores.get(doc_id, 0) + rrf_score
             doc_content[doc_id] = (text, metadata)
 
-        # 按 RRF 分数排序
+        #  RRF
         sorted_docs = sorted(doc_scores.items(), key=lambda x: x[1], reverse=True)
 
-        # 构建最终结果
+        #
         fused_results = []
         for doc_id, rrf_score in sorted_docs:
             if doc_id in doc_content:
@@ -487,24 +487,24 @@ class EnhancedPaperRAGSystem:
         self, query: str, documents: List[Tuple[str, float, Dict]], top_k: int = 5
     ) -> List[Tuple[str, float, Dict]]:
         """
-        使用 Cohere Rerank API 重排序
+         Cohere Rerank API
 
         Args:
-            query: 查询文本
-            documents: 待重排序的文档列表
-            top_k: 返回的结果数量
+            query:
+            documents:
+            top_k:
 
         Returns:
-            重排序后的文档列表
+
         """
         if not self.enable_reranker or self.cohere_client is None:
             return documents[:top_k]
 
         try:
-            # 提取文本
+            #
             texts = [doc[0] for doc in documents]
 
-            # 调用 Cohere Rerank API
+            #  Cohere Rerank API
             response = self.cohere_client.rerank(
                 model="rerank-multilingual-v2.0",
                 query=query,
@@ -512,14 +512,14 @@ class EnhancedPaperRAGSystem:
                 top_n=top_k,
             )
 
-            # 重新组织结果
+            #
             reranked = []
             for result in response.results:
                 idx = result.index
                 reranked.append(
                     (
                         documents[idx][0],  # text
-                        result.relevance_score,  # Cohere 的相关性分数
+                        result.relevance_score,  # Cohere
                         documents[idx][2],  # metadata
                     )
                 )
@@ -542,34 +542,34 @@ class EnhancedPaperRAGSystem:
         use_reranking: bool = True,
     ) -> List[Dict[str, Any]]:
         """
-        混合检索 + 可选重排序
+         +
 
-        检索策略:
-        1. 如果 use_hybrid=True 且 BM25 可用: 向量 + BM25 + RRF 融合
-        2. 否则: 纯向量检索
-        3. 如果 use_reranking=True 且 Cohere 可用: 对结果重排序
+        :
+        1.  use_hybrid=True  BM25 :  + BM25 + RRF
+        2. :
+        3.  use_reranking=True  Cohere :
 
         Args:
-            query: 查询文本
-            top_k: 返回的结果数量
-            paper_id: 如果指定，只在特定论文中检索
-            use_hybrid: 是否使用混合检索
-            use_reranking: 是否使用重排序
+            query:
+            top_k:
+            paper_id: ，
+            use_hybrid:
+            use_reranking:
 
         Returns:
-            List[Dict]: 检索结果列表
+            List[Dict]:
         """
         self.logger.info(f"🔍 Searching: '{query[:50]}...' (top_k={top_k})")
 
-        # 1. 向量检索
+        # 1.
         vector_results = self._vector_search(query, top_k=top_k * 2, paper_id=paper_id)
 
-        # 2. 混合检索（如果启用）
+        # 2. （）
         if use_hybrid and self.enable_bm25:
             bm25_results = self._bm25_search(query, top_k=top_k * 2, paper_id=paper_id)
 
             if bm25_results:
-                # RRF 融合
+                # RRF
                 fused_results = self._reciprocal_rank_fusion(
                     vector_results, bm25_results, k=60
                 )
@@ -581,13 +581,13 @@ class EnhancedPaperRAGSystem:
         else:
             fused_results = vector_results
 
-        # 3. 重排序（如果启用）
+        # 3. （）
         if use_reranking and self.enable_reranker:
             reranked = self._rerank(query, fused_results, top_k=top_k)
         else:
             reranked = fused_results[:top_k]
 
-        # 4. 格式化输出
+        # 4.
         formatted_results = []
         for text, score, metadata in reranked:
             formatted_results.append(
@@ -601,15 +601,15 @@ class EnhancedPaperRAGSystem:
         self, scene_description: str, paper_id: str, top_k: int = 3
     ) -> str:
         """
-        为场景获取相关的论文上下文（使用混合检索）
+        （）
 
         Args:
-            scene_description: 场景描述
-            paper_id: 论文ID
-            top_k: 检索数量
+            scene_description:
+            paper_id: ID
+            top_k:
 
         Returns:
-            str: 合并后的上下文文本
+            str:
         """
         results = self.search(
             query=scene_description,
@@ -622,25 +622,25 @@ class EnhancedPaperRAGSystem:
         if not results:
             return ""
 
-        # 合并检索结果
+        #
         context_parts = []
         for i, result in enumerate(results):
             context_parts.append(
-                f"[相关内容 {i + 1}] (相关度: {result['score']:.3f}):\n{result['text']}\n"
+                f"[ {i + 1}] (: {result['score']:.3f}):\n{result['text']}\n"
             )
 
         return "\n".join(context_parts)
 
     def clear_paper(self, paper_id: str):
-        """清除特定论文的索引"""
+        """"""
         try:
-            # 清除向量数据库
+            #
             ids_to_delete = [f"{paper_id}_chunk_{i}" for i in range(1000)]
             self.vector_db.delete(ids=ids_to_delete)
 
-            # 清除 BM25 索引
+            #  BM25
             if self.enable_bm25:
-                # 移除该论文的所有 chunks
+                #  chunks
                 new_corpus = []
                 new_metadata = []
                 for i, meta in enumerate(self.bm25_metadata):
@@ -651,7 +651,7 @@ class EnhancedPaperRAGSystem:
                 self.bm25_corpus = new_corpus
                 self.bm25_metadata = new_metadata
 
-                # 重建 BM25 索引
+                #  BM25
                 if self.bm25_corpus:
                     tokenized_corpus = [doc.lower().split() for doc in self.bm25_corpus]
                     self.bm25_index = BM25Okapi(tokenized_corpus)
@@ -662,10 +662,10 @@ class EnhancedPaperRAGSystem:
             self.logger.warning(f"⚠️  Failed to clear paper index: {e}")
 
     def get_stats(self) -> Dict[str, Any]:
-        """获取系统统计信息"""
+        """"""
         return {
             "total_chunks": len(self.bm25_corpus) if self.enable_bm25 else "N/A",
-            "vector_db_size": "N/A",  # ChromaStorage 没有直接方法获取
+            "vector_db_size": "N/A",  # ChromaStorage
             "bm25_enabled": self.enable_bm25,
             "reranker_enabled": self.enable_reranker,
             "chunk_size": self.chunk_size,

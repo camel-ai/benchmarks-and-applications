@@ -14,12 +14,12 @@
 """
 CAMEL Memory Management Module for Paper2Video
 
-提供分层混合记忆管理系统（HMM³）：
-1. Episode Memory: 场景级结构化记忆（原始 + 向量化）
-2. Procedural Memory: 工具调用和策略学习记忆
-3. Hierarchical Memory: 整合所有记忆层的统一接口
-4. Context Summarizer: 渐进式上下文总结
-5. Workflow Memory: 工作流记忆管理
+（HMM³）：
+1. Episode Memory: （ + ）
+2. Procedural Memory:
+3. Hierarchical Memory:
+4. Context Summarizer:
+5. Workflow Memory:
 """
 
 from .episode_memory import EpisodeMemory, EpisodeMetadata

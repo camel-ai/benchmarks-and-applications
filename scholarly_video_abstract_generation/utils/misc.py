@@ -66,7 +66,7 @@ def download_file(url: str, local_path: Path, chunk_size: int = 8192) -> Path:
     # if os.path.exists(local_path):
     #     return local_path
     local_path = Path(local_path)
-    local_path.parent.mkdir(parents=True, exist_ok=True)  # 自动创建目录
+    local_path.parent.mkdir(parents=True, exist_ok=True)  #
 
     with requests.get(url, stream=True, timeout=30) as r:
         r.raise_for_status()
@@ -103,7 +103,7 @@ def name_to_pdb_ids(name: str) -> list[str]:
         r.raise_for_status()
         return [hit["identifier"] for hit in r.json().get("result_set", [])]
     except Exception as e:
-        print(f"[WARN] 检索失败：{e}")
+        print(f"[WARN] ：{e}")
         return []
 
 
@@ -137,7 +137,7 @@ def download_pdb(pdb_id: str, dest_file: str) -> str | bool:
         return False
 
 
-# 示例
+#
 if __name__ == "__main__":
     name = "Q192T"
     ids = name_to_pdb_ids(name)

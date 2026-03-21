@@ -57,7 +57,7 @@ class Qwentts:
             audio_url = response["output"]["audio"]["url"]
             print(f"Audio generated successfully: {audio_url}")
 
-            # 确定输出路径
+            #
             if output_path is None:
                 temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".mp3")
                 output_path = Path(temp_file.name)

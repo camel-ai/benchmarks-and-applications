@@ -12,8 +12,8 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-Paper2Video 工具包基础类
-扩展 CAMEL BaseToolkit，添加工具能力描述和工具链支持
+Paper2Video
+ CAMEL BaseToolkit，
 """
 
 from typing import List, Dict, Any, Optional
@@ -22,14 +22,14 @@ from camel.toolkits import BaseToolkit
 
 class Paper2VideoBaseToolkit(BaseToolkit):
     """
-    Paper2Video 工具包基础类
-    扩展 CAMEL BaseToolkit，添加工具能力描述和工具链支持
+    Paper2Video
+     CAMEL BaseToolkit，
     """
 
-    # 工具能力描述，子类需要覆盖
+    # ，
     CAPABILITIES: Dict[str, Dict[str, Any]] = {
         "default": {
-            "description": "默认工具能力",
+            "description": "",
             "supported_tasks": [],
             "performance": "medium",
             "cost": "medium",
@@ -38,35 +38,35 @@ class Paper2VideoBaseToolkit(BaseToolkit):
 
     def __init__(self, timeout: Optional[float] = None):
         """
-        初始化工具包
+
 
         Args:
-            timeout: 工具包超时时间（秒）
+            timeout: （）
         """
         super().__init__(timeout=timeout)
 
     def get_capabilities(self) -> Dict[str, Dict[str, Any]]:
         """
-        获取工具包的能力描述
+
 
         Returns:
-            Dict[str, Dict[str, Any]]: 工具能力描述字典
+            Dict[str, Dict[str, Any]]:
         """
         return self.CAPABILITIES
 
     def execute_tool_chain(self, tool_chain: List[Dict[str, Any]], inputs: Any) -> Any:
         """
-        执行工具链
+
 
         Args:
-            tool_chain: 工具链配置，每个元素包含 tool_name 和 params
-            inputs: 初始输入数据
+            tool_chain: ， tool_name  params
+            inputs:
 
         Returns:
-            Any: 工具链执行结果
+            Any:
 
         Raises:
-            RuntimeError: 如果工具链执行失败
+            RuntimeError:
         """
         result = inputs
 
@@ -77,22 +77,22 @@ class Paper2VideoBaseToolkit(BaseToolkit):
             if not tool_name:
                 raise RuntimeError(f"Tool name not specified in step {i}")
 
-            # 检查工具是否存在
+            #
             if not hasattr(self, tool_name):
                 raise RuntimeError(
                     f"Tool {tool_name} not found in {self.__class__.__name__}"
                 )
 
-            # 获取工具函数
+            #
             tool_func = getattr(self, tool_name)
 
-            # 执行工具
+            #
             try:
-                # 将上一步的结果作为输入
+                #
                 if "inputs" in params:
                     params["inputs"] = result
                 else:
-                    # 如果工具不接受 inputs 参数，尝试将结果作为第一个参数
+                    #  inputs ，
                     result = tool_func(result, **params)
                     continue
 
@@ -106,13 +106,13 @@ class Paper2VideoBaseToolkit(BaseToolkit):
 
     def recommend_tool_chain(self, task_description: str) -> List[Dict[str, Any]]:
         """
-        根据任务描述推荐工具链
+
 
         Args:
-            task_description: 任务描述
+            task_description:
 
         Returns:
-            List[Dict[str, Any]]: 推荐的工具链配置
+            List[Dict[str, Any]]:
         """
-        # 默认返回空工具链，子类可以覆盖此方法实现智能推荐
+        # ，
         return []

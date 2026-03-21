@@ -192,13 +192,13 @@ class Preacher:
             silent=silent,
         )
 
-        # 创建 CAMEL Agent Factory
+        #  CAMEL Agent Factory
         self.agent_factory = AgentFactory(
             config_path=llm_config_path,
             logger=self.qa_logger,
         )
 
-        # 创建 Planner Agent（不使用记忆，每次独立调用）
+        #  Planner Agent（，）
         self.planner = self.agent_factory.create_agent(
             name="planner",
             model_name=self.plan_by,
@@ -206,7 +206,7 @@ class Preacher:
             use_memory=False,
         )
 
-        # 创建 Task Agent（用于任务分解）
+        #  Task Agent（）
         self.task_agent = self.agent_factory.create_task_agent(
             name="task_agent",
             model_name=self.plan_by,
@@ -214,7 +214,7 @@ class Preacher:
             use_memory=False,
         )
 
-        # 创建 Evaluator Agent（使用 CriticAgent，不使用记忆，每次独立评估）
+        #  Evaluator Agent（ CriticAgent，，）
         self.evaluator = self.agent_factory.create_critic_agent(
             name="evaluator",
             model_name=self.eval_by,
@@ -222,7 +222,7 @@ class Preacher:
             use_memory=False,
         )
 
-        # 创建 Art Agent（不使用记忆）
+        #  Art Agent（）
         self.art_agent = self.agent_factory.create_agent(
             name="art_agent",
             model_name=self.art_work,
@@ -230,7 +230,7 @@ class Preacher:
             use_memory=False,
         )
 
-        # 创建 ToolSelector Agent，用于动态选择最佳工具
+        #  ToolSelector Agent，
         self.tool_selector_agent = self.agent_factory.create_tool_selector_agent(
             name="tool_selector",
             model_name=self.plan_by,
@@ -238,12 +238,12 @@ class Preacher:
             use_memory=False,
         )
 
-        # ==================== 初始化原有工具（保留作为备用） ====================
-        self.workflow_logger.info("初始化原有工具（备用）...")
+        # ==================== （） ====================
+        self.workflow_logger.info("（）...")
         if self.audio_tool == "qwentts":
             self.audio_tool_legacy = Qwentts(config_path=llm_config_path)
 
-        # 初始化 OpenAI TTS 作为最终 fallback
+        #  OpenAI TTS  fallback
         if OPENAI_TTS_AVAILABLE:
             try:
                 import yaml
@@ -258,11 +258,11 @@ class Preacher:
                         ),
                     )
                     self.openai_tts.voice = config["openai-tts"].get("VOICE", "alloy")
-                    self.workflow_logger.info("[OK] OpenAI TTS 初始化完成（fallback）")
+                    self.workflow_logger.info("[OK] OpenAI TTS （fallback）")
                 else:
                     self.openai_tts = None
             except Exception as e:
-                self.workflow_logger.warning(f"OpenAI TTS 初始化失败: {e}")
+                self.workflow_logger.warning(f"OpenAI TTS : {e}")
                 self.openai_tts = None
         else:
             self.openai_tts = None
@@ -273,61 +273,61 @@ class Preacher:
         if self.captioning_tool == "nano-banana":
             self.captioning_tool_legacy = NanoBanana(config_path=llm_config_path)
 
-        # ==================== 初始化新的工具包 ====================
-        self.workflow_logger.info("初始化 CAMEL 工具包...")
+        # ====================  ====================
+        self.workflow_logger.info(" CAMEL ...")
 
-        # 视频生成工具包
+        #
         self.video_toolkit = VideoGenerationToolkit(
             config_path=llm_config_path,
         )
-        self.workflow_logger.info("[OK] VideoGenerationToolkit (Sora) 初始化完成")
+        self.workflow_logger.info("[OK] VideoGenerationToolkit (Sora) ")
 
-        # 音频生成工具包
+        #
         self.audio_toolkit = AudioGenerationToolkit(
             config_path=llm_config_path,
         )
-        self.workflow_logger.info("[OK] AudioGenerationToolkit (Qwen TTS) 初始化完成")
+        self.workflow_logger.info("[OK] AudioGenerationToolkit (Qwen TTS) ")
 
-        # 图像生成工具包
+        #
         self.image_toolkit = ImageGenerationToolkit(
             config_path=llm_config_path,
         )
-        self.workflow_logger.info("[OK] ImageGenerationToolkit (NanoBanana) 初始化完成")
+        self.workflow_logger.info("[OK] ImageGenerationToolkit (NanoBanana) ")
 
-        # 数学可视化工具包
+        #
         self.math_toolkit = MathVisualizationToolkit(
             config_path=llm_config_path,
         )
-        self.workflow_logger.info("[OK] MathVisualizationToolkit (Manim) 初始化完成")
+        self.workflow_logger.info("[OK] MathVisualizationToolkit (Manim) ")
 
-        # 视频评估工具包
+        #
         self.eval_toolkit = VideoEvaluationToolkit(
             evaluator_agent=self.evaluator,
         )
-        self.workflow_logger.info("[OK] VideoEvaluationToolkit 初始化完成")
+        self.workflow_logger.info("[OK] VideoEvaluationToolkit ")
 
-        # ==================== 初始化 RAG 系统 ====================
-        self.workflow_logger.info("初始化 RAG 系统...")
+        # ====================  RAG  ====================
+        self.workflow_logger.info(" RAG ...")
 
-        # 使用第三方 API 的 text-embedding-3-large 模型
-        # 获取嵌入模型配置（使用与 GPT4_AZ 相同的 API 配置）
+        #  API  text-embedding-3-large
+        # （ GPT4_AZ  API ）
         embedding_config = self.agent_factory.config_loader.get_model_config("GPT4_AZ")
 
         self.rag_system = PaperRAGSystem(
             embedding_model_type="openai-compatible",
-            embedding_model_name="text-embedding-3-large",  # 使用 text-embedding-3-large 模型
+            embedding_model_name="text-embedding-3-large",  #  text-embedding-3-large
             embedding_api_key=embedding_config["api_key"],
             embedding_base_url=embedding_config["url"],
             chunk_size=1000,
             storage_path=self.log_dir / "vector_db",
             logger=self.workflow_logger,
         )
-        self.workflow_logger.info("[OK] RAG 系统初始化完成")
+        self.workflow_logger.info("[OK] RAG ")
 
-        # 索引论文内容（如果有）
+        # （）
         if hasattr(self, "content_text") and self.content_text:
             self.paper_id = self.content_source.name
-            self.workflow_logger.info(f"开始索引论文内容: {self.paper_id}")
+            self.workflow_logger.info(f": {self.paper_id}")
 
             try:
                 num_chunks = self.rag_system.index_paper(
@@ -339,20 +339,18 @@ class Preacher:
                         "title": self.paper_id,
                     },
                 )
-                self.workflow_logger.info(
-                    f"[OK] 论文索引完成，共 {num_chunks} 个文本分段"
-                )
+                self.workflow_logger.info(f"[OK] ， {num_chunks} ")
             except Exception as e:
-                self.workflow_logger.warning(f"论文索引失败: {e}")
-                self.workflow_logger.warning("RAG 检索功能将不可用，但不影响其他功能")
+                self.workflow_logger.warning(f": {e}")
+                self.workflow_logger.warning("RAG ，")
         else:
-            self.workflow_logger.info("未找到论文内容，跳过 RAG 索引")
+            self.workflow_logger.info("， RAG ")
             self.paper_id = None
 
         self.workflow_logger.info("=" * 80)
-        self.workflow_logger.info("所有工具包和 RAG 系统初始化完成")
+        self.workflow_logger.info(" RAG ")
 
-        # ==================== 初始化 HMM³ 记忆系统 ====================
+        # ====================  HMM³  ====================
         from llms.memory import HierarchicalMultiModalMemory
 
         self.hmm_memory = HierarchicalMultiModalMemory(
@@ -362,14 +360,14 @@ class Preacher:
             logger=self.workflow_logger,
         )
 
-        # 将 Working Memory 注入到所有 Agent（启用记忆功能）
+        #  Working Memory  Agent（）
         shared_memory = self.hmm_memory.get_chat_memory()
         self.planner.memory = shared_memory
         self.art_agent.memory = shared_memory
         self.evaluator.memory = shared_memory
         self.task_agent.memory = shared_memory
 
-        self.workflow_logger.info("✓ HMM³ 记忆系统已集成到所有 Agent")
+        self.workflow_logger.info("✓ HMM³  Agent")
         self.workflow_logger.info("=" * 80)
 
         # example
@@ -405,74 +403,74 @@ class Preacher:
         if target.exists():
             return target
 
-        # 优先使用新的音频工具包
+        #
         try:
-            self.workflow_logger.info("使用 AudioGenerationToolkit 生成音频...")
+            self.workflow_logger.info(" AudioGenerationToolkit ...")
             result = self.audio_toolkit.generate_speech(
                 text=content, output_path=str(target)
             )
-            self.workflow_logger.info(f"[OK] 音频生成成功: {result}")
+            self.workflow_logger.info(f"[OK] : {result}")
         except Exception as e:
-            self.workflow_logger.warning(f"AudioToolkit 失败: {e}")
-            self.workflow_logger.warning("降级使用原有音频工具...")
-            # 降级到原有工具
+            self.workflow_logger.warning(f"AudioToolkit : {e}")
+            self.workflow_logger.warning("...")
+            #
             try:
                 result = self.audio_tool_legacy.return_audio(content)
             except Exception as e2:
-                # 如果Qwen TTS也失败，尝试OpenAI TTS
+                # Qwen TTS，OpenAI TTS
                 if hasattr(self, "openai_tts") and self.openai_tts is not None:
-                    self.workflow_logger.warning(f"Qwen TTS 也失败: {e2}")
-                    self.workflow_logger.warning("最终降级: 使用 OpenAI TTS...")
+                    self.workflow_logger.warning(f"Qwen TTS : {e2}")
+                    self.workflow_logger.warning(":  OpenAI TTS...")
                     result = self.openai_tts.return_audio(
                         content, output_dir=str(self.curr_scene_dir)
                     )
                 else:
-                    raise RuntimeError(f"所有音频生成方法都失败了. Qwen: {e2}")
+                    raise RuntimeError(f". Qwen: {e2}")
 
-        # 检查结果是 URL 还是本地路径
+        #  URL
         import shutil
 
         result_path = Path(str(result))
 
         if result_path.exists() and result_path.is_file():
-            # 如果是本地文件，直接复制到目标位置
+            # ，
             if return_url:
-                # 如果需要返回 URL，但我们只有本地文件，这通常用于 Talking Head
-                # Talking Head 可能需要上传文件或者直接使用本地路径
-                # 这里返回本地绝对路径的字符串形式
+                #  URL，， Talking Head
+                # Talking Head
+                #
                 return str(result_path.resolve())
 
-            # 检查源和目标是否相同（避免 SameFileError）
+            # （ SameFileError）
             if result_path.resolve() != target.resolve():
                 shutil.copy2(result_path, target)
             return target
         else:
-            # 假设是 URL，进行下载
+            #  URL，
             if return_url:
                 return result
             return Path(download_file(result, target))
 
     def _parse_duration(self, time_str: str) -> int:
         """
-        解析时长字符串，支持多种格式：
+        ，：
         - "8 seconds", "10s", "8 econd", "9", "10 sec"
-        返回整数秒数，默认 10 秒
+        ， 10
         """
         import re
 
         if not time_str:
             return 10
-        # 提取数字部分
+        #
         match = re.search(r"(\d+)", str(time_str))
         if match:
             return int(match.group(1))
-        return 10  # 默认值
+        return 10  #
 
     def run(
         self, high_plan: Optional[list[Subtask]] = None
     ) -> None:  # low_plan: Optional[list[Subtask]]=None, cache: Optional[Path]=None
         if high_plan is not None:
-            # 从文件加载
+            #
             with open(high_plan, "r", encoding="utf-8") as file:
                 try:
                     self.high_plan = json.load(file)
@@ -481,14 +479,14 @@ class Preacher:
                     content = file.read()
                     self.high_plan = extract_list_from_text(content)
         else:
-            # 生成高层规划（现在直接返回 list[dict]）
+            # （ list[dict]）
             self.high_plan = self.high_planning()
 
-        # high_plan 现在直接是 list[dict]，无需提取
+        # high_plan  list[dict]，
         if isinstance(self.high_plan, list):
             self.high_plan_list = self.high_plan
         else:
-            # 向后兼容：如果是字符串，尝试提取
+            # ：，
             try:
                 self.high_plan_list = extract_list_from_text(self.high_plan)
             except Exception as e:
@@ -512,29 +510,29 @@ class Preacher:
             self.scene_idx = i
             self.low_planning(self.high_plan_list[i])  # self.high_plan_list[i]
 
-        # 视频生成阶段 - 支持断点续传
+        #  -
         self.video_list = []
         start_scene = self.last_completed_scene + 1 if self.resume_mode else 0
 
         if self.resume_mode and start_scene > 0:
             print(f"\n{'=' * 60}")
-            print("  🔄 断点续传模式")
-            print(f"  从场景 {start_scene} 继续生成（已完成 {start_scene} 个场景）")
+            print("  🔄 ")
+            print(f"   {start_scene} （ {start_scene} ）")
             print(f"{'=' * 60}\n")
 
-            # 收集已完成的视频
+            #
             for i in range(start_scene):
                 scene_video = self.work_dir / f"scene_{i}" / f"scene{i}.mp4"
                 if os.path.exists(scene_video):
                     self.video_list.append(scene_video)
-                    self.workflow_logger.info(f"✓ 加载已完成场景 {i}: {scene_video}")
+                    self.workflow_logger.info(f"✓  {i}: {scene_video}")
 
         for i in range(
             start_scene, len(self.high_plan_list)
         ):  # len(self.high_plan_list)
             self.scene_idx = i
             print(f"\n{'=' * 60}")
-            print(f"  🎬 正在生成场景 {i + 1}/{len(self.high_plan_list)}")
+            print(f"  🎬  {i + 1}/{len(self.high_plan_list)}")
             print(f"{'=' * 60}\n")
 
             video_path = self.generate_(i)
@@ -543,33 +541,33 @@ class Preacher:
                 / f"scene_{self.scene_idx}"
                 / "scene{}.mp4".format(self.scene_idx)
             )
-            # 只添加成功生成的视频
+            #
             if video_path and os.path.exists(scene_video):
                 self.video_list.append(scene_video)
-                # 保存检查点
+                #
                 self._save_checkpoint(last_completed_scene=i)
-                self.workflow_logger.info(f"✓ 场景 {i} 生成成功，检查点已保存")
+                self.workflow_logger.info(f"✓  {i} ，")
             else:
-                self.workflow_logger.warning(f"跳过失败的场景 {i}")
+                self.workflow_logger.warning(f" {i}")
 
         if self.video_list:
             print(f"\n{'=' * 60}")
-            print(f"  🎞️  正在拼接 {len(self.video_list)} 个场景...")
+            print(f"  🎞️   {len(self.video_list)} ...")
             print(f"{'=' * 60}\n")
             concatenate_videos(self.video_list, self.final_video_path_)
-            # 任务完成，清除检查点
+            # ，
             self._clear_checkpoint()
         else:
-            self.workflow_logger.error("没有成功生成的视频，无法拼接")
+            self.workflow_logger.error("，")
 
     def high_planning(self) -> list:
         """
         Sets the initial plan.
 
-        使用 CAMEL 结构化输出，high_plan_by_llm 直接返回 list[dict]，
-        不再需要调用 setting_plan_format。
+         CAMEL ，high_plan_by_llm  list[dict]，
+         setting_plan_format。
         """
-        # 如果已存在规划文件，直接加载
+        # ，
         if os.path.exists(self.high_plan_path):
             with open(self.high_plan_path, "r", encoding="utf-8") as file:
                 try:
@@ -579,7 +577,7 @@ class Preacher:
                     )
                     return high_plan_legal
                 except json.JSONDecodeError:
-                    # 如果不是 JSON，尝试读取为文本
+                    #  JSON，
                     file.seek(0)
                     file.read()
                     self.workflow_logger.warning(
@@ -592,23 +590,23 @@ class Preacher:
             eval_results = None
             high_plan = None
             while not high_planning_success and (iter < self.max_high_plan_iteration):
-                # high_plan_by_llm 现在直接返回 list[dict]
+                # high_plan_by_llm  list[dict]
                 high_plan = self.high_plan_by_llm(eval_results, high_plan)
-                high_plan_legal = high_plan  # 不需要再格式化
+                high_plan_legal = high_plan  #
                 high_planning_success, eval_results = self.high_evaluate_by_llm(
                     high_plan_legal
                 )
                 iter += 1
         else:
-            # 直接获取结构化输出
+            #
             high_plan = self.high_plan_by_llm(eval_results=None, high_plan=None)
-            high_plan_legal = high_plan  # 已经是 list[dict]
+            high_plan_legal = high_plan  #  list[dict]
 
         self.workflow_logger.info(
             f"High Level Plan: {len(high_plan_legal)} scenes generated"
         )
 
-        # 保存为 JSON
+        #  JSON
         with open(self.high_plan_path, "w", encoding="utf-8") as f:
             json.dump(high_plan_legal, f, ensure_ascii=False, indent=2)
 
@@ -616,15 +614,15 @@ class Preacher:
 
     def high_plan_by_llm(self, eval_results=None, high_plan=None) -> list:
         """
-        使用 CAMEL 结构化输出生成高层规划
+         CAMEL
 
         Returns:
-            List[dict]: 场景列表，每个场景包含 SCENE, DESCRIPTION, TIME_ALLOCATION
+            List[dict]: ， SCENE, DESCRIPTION, TIME_ALLOCATION
         """
         import json
 
         if eval_results:
-            # 重新规划时，将现有规划转换为字符串
+            # ，
             if isinstance(high_plan, list):
                 high_plan_str = json.dumps(high_plan, ensure_ascii=False, indent=2)
             else:
@@ -640,7 +638,7 @@ class Preacher:
             if self.with_example:
                 prompt += " \n " + merge_dict_keys_values(self.high_example)
 
-        # 添加结构化输出指令
+        #
         prompt += """
 
 **OUTPUT FORMAT**: Return a JSON array of scenes. Each scene MUST have exactly these fields:
@@ -656,35 +654,35 @@ Example format:
 
 Return ONLY the JSON array, no other text."""
 
-        # 使用 CAMEL TaskAgent 进行任务分解和规划
+        #  CAMEL TaskAgent
         try:
             response_str = self.task_agent(
                 prompt=prompt,
                 content_text=self.content_text,
-                response_format=List[HighPlanItem],  # 直接使用 Pydantic 模型列表
+                response_format=List[HighPlanItem],  #  Pydantic
             )
 
-            # 如果返回的是 Pydantic 对象的 JSON 字符串
+            #  Pydantic  JSON
             if isinstance(response_str, str):
-                # 提取 JSON
+                #  JSON
                 import re
 
                 cleaned = re.sub(r"```(?:json)?\s*|\s*```", "", response_str).strip()
 
-                # 尝试解析
+                #
                 try:
                     result = json.loads(cleaned)
-                    # 如果是 {"scenes": [...]} 格式，提取 scenes
+                    #  {"scenes": [...]} ， scenes
                     if isinstance(result, dict) and "scenes" in result:
                         result = result["scenes"]
                 except json.JSONDecodeError:
-                    # 如果解析失败，尝试直接使用
+                    # ，
                     self.workflow_logger.warning(
                         f"JSON parsing failed, response: {response_str[:200]}"
                     )
                     result = []
             else:
-                # 如果返回的是 Pydantic 对象
+                #  Pydantic
                 if hasattr(response_str, "scenes"):
                     result = [scene.model_dump() for scene in response_str.scenes]
                 else:
@@ -699,12 +697,12 @@ Return ONLY the JSON array, no other text."""
             self.workflow_logger.error(
                 f"Structured output failed: {e}, falling back to text parsing"
             )
-            # 回退到原始方法
+            #
             response_str = self.planner(
                 prompt=prompt,
                 content_text=self.content_text,
             )
-            # 尝试解析
+            #
             import re
 
             cleaned = re.sub(r"```(?:json)?\s*|\s*```", "", response_str).strip()
@@ -720,7 +718,7 @@ Return ONLY the JSON array, no other text."""
     def high_evaluate_by_llm(self, high_plan) -> str:
         import json
 
-        # 如果 high_plan 是 list/dict，转换为 JSON 字符串
+        #  high_plan  list/dict， JSON
         if isinstance(high_plan, (list, dict)):
             high_plan_str = json.dumps(high_plan, ensure_ascii=False, indent=2)
         else:
@@ -732,8 +730,8 @@ Return ONLY the JSON array, no other text."""
             content_text=self.content_text,
         )
 
-        # 评估结果是文本，不是代码，不应使用 eval！
-        # 直接使用原始字符串
+        # ，， eval！
+        #
         eval_results = response_str
         success = classify_response(eval_results)
         self.workflow_logger.info(f"Eval_Results: {eval_results[:200]}...")
@@ -747,7 +745,7 @@ Return ONLY the JSON array, no other text."""
         if os.path.exists(plan_file):
             with open(plan_file, "r", encoding="utf-8") as file:
                 loaded_plan = json.load(file)
-                # 确保 scenario 和 time_cost 字段存在，即使从文件加载也保留
+                #  scenario  time_cost ，
                 if "scenario" not in loaded_plan:
                     loaded_plan["scenario"] = part_plan["SCENE"]
                 if "time_cost" not in loaded_plan:
@@ -762,7 +760,7 @@ Return ONLY the JSON array, no other text."""
             plan_idx = 2
             while plan_idx < 6 and iter < self.max_low_plan_iteration:
                 low_plan = self.low_plan_by_llm(part_plan, eval_results, low_plan_legal)
-                # 如果已经是 dict，直接使用，否则需要格式化
+                #  dict，，
                 if isinstance(low_plan, dict):
                     low_plan_legal = low_plan
                 else:
@@ -772,14 +770,14 @@ Return ONLY the JSON array, no other text."""
                 )
                 iter += 1
 
-            # 循环结束后，保存最后的规划（即使没有通过所有评估）
+            # ，（）
             if low_plan_legal:
                 extracted_plan = (
                     extract_dict(low_plan_legal)
                     if not isinstance(low_plan_legal, dict)
                     else low_plan_legal
                 )
-                # 确保 scenario 和 time_cost 字段存在
+                #  scenario  time_cost
                 if "scenario" not in extracted_plan or not extracted_plan["scenario"]:
                     extracted_plan["scenario"] = part_plan["SCENE"]
                 if "time_cost" not in extracted_plan or not extracted_plan["time_cost"]:
@@ -792,13 +790,13 @@ Return ONLY the JSON array, no other text."""
             low_plan = self.low_plan_by_llm(
                 part_plan, eval_results=None, low_plan_legal=None
             )
-            # 如果已经是 dict，直接使用，否则需要格式化
+            #  dict，，
             if isinstance(low_plan, dict):
                 low_plan_legal = low_plan
             else:
                 low_plan_legal = self.setting_plan_format(low_plan)
             extracted_plan = extract_dict(low_plan_legal)
-            # 确保 scenario 和 time_cost 字段存在
+            #  scenario  time_cost
             if "scenario" not in extracted_plan or not extracted_plan["scenario"]:
                 extracted_plan["scenario"] = part_plan["SCENE"]
             if "time_cost" not in extracted_plan or not extracted_plan["time_cost"]:
@@ -810,16 +808,16 @@ Return ONLY the JSON array, no other text."""
 
     def low_plan_by_llm(self, part_plan, eval_results, low_plan_legal) -> dict:
         """
-        使用 CAMEL 结构化输出生成低层规划
+         CAMEL
 
         Returns:
-            dict: 低层规划，包含 style, audio_content, source, prompt, scenario, time_cost
+            dict: ， style, audio_content, source, prompt, scenario, time_cost
         """
         import json
         import re
 
         if eval_results:
-            # 重新规划时，将现有规划转换为字符串
+            # ，
             if isinstance(low_plan_legal, dict):
                 low_plan_str = json.dumps(low_plan_legal, ensure_ascii=False, indent=2)
             else:
@@ -841,39 +839,33 @@ Return ONLY the JSON array, no other text."""
                     + merge_dict_keys_values(self.low_example)
                 )
 
-        # ==================== HMM³ 综合上下文：整合多层记忆 ====================
+        # ==================== HMM³ ： ====================
         if not eval_results and hasattr(self, "hmm_memory"):
             try:
                 scene_description = (
                     part_plan.get("SCENE", "") + " " + part_plan.get("DESCRIPTION", "")
                 )
-                self.workflow_logger.info(
-                    f"[HMM³] 生成综合上下文: {scene_description[:80]}..."
-                )
+                self.workflow_logger.info(f"[HMM³] : {scene_description[:80]}...")
 
-                # 使用 HMM³ 获取综合上下文（整合RAG + Episode + Procedural）
+                #  HMM³ （RAG + Episode + Procedural）
                 enhanced_context = self.hmm_memory.get_context_for_planning(
                     current_scene_idx=self.scene_idx,
                     scene_description=scene_description,
                     rag_system=self.rag_system if hasattr(self, "rag_system") else None,
-                    include_tool_recommendations=False,  # 在低层规划时不包含工具推荐
+                    include_tool_recommendations=False,  #
                 )
 
                 if enhanced_context:
                     prompt = f"""{prompt}
 
-# 综合参考上下文（HMM³整合）
+# （HMM³）
 {enhanced_context}
 """
-                    self.workflow_logger.info(
-                        f"[OK] HMM³ 上下文注入成功 ({len(enhanced_context)} 字符)"
-                    )
+                    self.workflow_logger.info(f"[OK] HMM³  ({len(enhanced_context)} )")
             except Exception as e:
-                self.workflow_logger.warning(
-                    f"HMM³ 上下文生成失败: {e}，使用基础提示词"
-                )
+                self.workflow_logger.warning(f"HMM³ : {e}，")
 
-        # 添加结构化输出指令
+        #
         prompt += """
 
 **OUTPUT FORMAT**: Return a JSON object with exactly these fields:
@@ -896,27 +888,27 @@ Example:
 
 Return ONLY the JSON object, no other text."""
 
-        # 使用 CAMEL 结构化输出
+        #  CAMEL
         try:
             response_str = self.planner(
                 prompt=prompt,
                 content_text=self.content_text,
-                response_format=LowPlanDetail,  # 使用 Pydantic 模型
+                response_format=LowPlanDetail,  #  Pydantic
             )
 
-            # 处理返回结果
+            #
             if isinstance(response_str, str):
                 cleaned = re.sub(r"```(?:json)?\s*|\s*```", "", response_str).strip()
                 try:
                     low_plan = json.loads(cleaned)
                 except json.JSONDecodeError as e:
                     self.workflow_logger.warning(f"JSON parsing failed: {e}")
-                    # 尝试修复
+                    #
                     cleaned = re.sub(r",\s*}", "}", cleaned)
                     cleaned = re.sub(r",\s*]", "]", cleaned)
                     low_plan = json.loads(cleaned)
             elif hasattr(response_str, "model_dump"):
-                # Pydantic 对象
+                # Pydantic
                 low_plan = response_str.model_dump()
             else:
                 low_plan = response_str
@@ -932,45 +924,45 @@ Return ONLY the JSON object, no other text."""
 
     def validate_slides_source_format(self, source, style):
         """
-        验证 Slides 风格的 source 是否符合格式要求
+         Slides  source
 
         Args:
-            source: source 字段的值
-            style: style 字段的值
+            source: source
+            style: style
 
         Returns:
-            (is_valid, error_message): (是否有效, 错误信息)
+            (is_valid, error_message): (, )
         """
         if style and "slides" in style.lower():
             if not source or not isinstance(source, str):
-                return False, "Slides 风格的 source 不能为空"
+                return False, "Slides  source "
 
             source = source.strip()
 
-            # 定义有效的格式模式（使用 \s* 允许零个或多个空格）
+            # （ \s* ）
             valid_patterns = [
-                # 匹配: Fig. 1, Fig 1, Fig.1, Fig.2c 等
+                # : Fig. 1, Fig 1, Fig.1, Fig.2c
                 r"^Fig\.?\s*\d+",
-                # 匹配: Figure. 1, Figure 1, Figure.1 等
+                # : Figure. 1, Figure 1, Figure.1
                 r"^Figure\.?\s*\d+",
-                # 匹配: Table. 1, Table 1, Table.1 等
+                # : Table. 1, Table 1, Table.1
                 r"^Table\.?\s*\d+",
-                # 匹配: Extended Data Fig. 1, Extended Data Fig 1, Extended Data Fig.1 等
+                # : Extended Data Fig. 1, Extended Data Fig 1, Extended Data Fig.1
                 r"^Extended\s+Data\s+Fig\.?\s*\d+",
-                # 匹配: Extended Data Figure. 1, Extended Data Figure 1 等
+                # : Extended Data Figure. 1, Extended Data Figure 1
                 r"^Extended\s+Data\s+Figure\.?\s*\d+",
-                # 匹配: Extended Data Table. 1, Extended Data Table 1 等
+                # : Extended Data Table. 1, Extended Data Table 1
                 r"^Extended\s+Data\s+Table\.?\s*\d+",
             ]
 
-            # 检查是否符合任一有效格式
+            #
             matches_format = any(
                 re.match(pattern, source, re.IGNORECASE) for pattern in valid_patterns
             )
 
             if not matches_format:
-                # 更新错误信息以反映所有支持的格式
-                error_message = f"Slides 风格的 source 格式不正确。当前值: '{source}'。必须是 'Fig. X', 'Figure X', 'Table X', 'Extended Data Fig. X', 或 'Extended Data Table X' 等格式。"
+                #
+                error_message = f"Slides  source 。: '{source}'。 'Fig. X', 'Figure X', 'Table X', 'Extended Data Fig. X',  'Extended Data Table X' 。"
                 self.workflow_logger.warning(
                     f"Source format validation failed: {error_message}"
                 )
@@ -978,24 +970,24 @@ Return ONLY the JSON object, no other text."""
 
             return True, None
 
-        return True, None  # 非 Slides 风格不需要验证
+        return True, None  #  Slides
 
     def validate_general_video_source(self, source):
         """
-        验证 General Video 风格的 source 是否合理
+         General Video  source
 
         Args:
-            source: source 字段的值
+            source: source
 
         Returns:
-            (is_valid, error_message): (是否有效, 错误信息)
+            (is_valid, error_message): (, )
         """
         if not source or not isinstance(source, str):
-            return True, None  # General Video的source可以为空
+            return True, None  # General Videosource
 
         source = source.strip()
 
-        # 定义图表引用的格式模式（这些不应该出现在General Video中）
+        # （General Video）
         figure_patterns = [
             r"^Fig\.\s*\d+",  # Fig. 1, Fig. 2, etc.
             r"^Figure\s+\d+",  # Figure 1, Figure 2, etc.
@@ -1004,7 +996,7 @@ Return ONLY the JSON object, no other text."""
             r"^Table\s+\d+",  # Table 1, Table 2, etc.
         ]
 
-        # 检查是否包含图表引用格式
+        #
         matches_figure_format = any(
             re.match(pattern, source, re.IGNORECASE) for pattern in figure_patterns
         )
@@ -1012,7 +1004,7 @@ Return ONLY the JSON object, no other text."""
         if matches_figure_format:
             return (
                 False,
-                f"General Video风格的source不应该包含图表引用（如 '{source}'）。如果场景中提到了图表，应该使用Slides风格。General Video的source应该是'Real_photo'或'AI-generated'。",
+                f"General Videosource（ '{source}'）。，Slides。General Videosource'Real_photo''AI-generated'。",
             )
 
         return True, None
@@ -1020,7 +1012,7 @@ Return ONLY the JSON object, no other text."""
     def low_evaluate_by_llm(self, plan_idx, low_plan_legal):
         import json
 
-        # 如果 low_plan_legal 是 dict，转换为 JSON 字符串
+        #  low_plan_legal  dict， JSON
         if isinstance(low_plan_legal, dict):
             low_plan_str = json.dumps(low_plan_legal, ensure_ascii=False, indent=2)
         else:
@@ -1039,28 +1031,28 @@ Return ONLY the JSON object, no other text."""
                     else match.group(3)
                 )
 
-            # 对于 source 字段（plan_idx=4），先进行格式验证
+            #  source （plan_idx=4），
             if current_sec == "source" and "style" in self.final_plan[self.scene_idx]:
                 style = self.final_plan[self.scene_idx].get("style", "")
                 source = self.final_plan[self.scene_idx].get("source", "")
 
-                # 验证Slides风格的source格式
+                # Slidessource
                 if "slides" in style.lower():
                     is_valid, error_msg = self.validate_slides_source_format(
                         source, style
                     )
                     if not is_valid:
-                        error_feedback = f"格式验证失败: {error_msg}. 请修改 source 字段为正确的格式。"
+                        error_feedback = f": {error_msg}.  source 。"
                         self.workflow_logger.warning(
                             f"Source format validation failed: {error_msg}"
                         )
                         return plan_idx, error_feedback
 
-                # 验证General Video风格的source不应该包含图表引用
+                # General Videosource
                 elif "general" in style.lower():
                     is_valid, error_msg = self.validate_general_video_source(source)
                     if not is_valid:
-                        error_feedback = f"格式验证失败: {error_msg}. General Video风格不应该引用论文中的图表，如果场景中提到了图表，应该考虑使用Slides风格。"
+                        error_feedback = f": {error_msg}. General Video，，Slides。"
                         self.workflow_logger.warning(
                             f"General Video source validation failed: {error_msg}"
                         )
@@ -1076,13 +1068,13 @@ Return ONLY the JSON object, no other text."""
                 content_text=self.content_text,
             )
 
-            # 评估结果是文本，不需要 eval
-            # 直接使用文本判断 YES/NO
+            # ， eval
+            #  YES/NO
             eval_results = response_str
             success = classify_response(eval_results)
             self.workflow_logger.info(f"Eval_Results: {eval_results}")
 
-            # 对于 source 字段，即使 LLM 返回 YES，也要再次验证格式
+            #  source ， LLM  YES，
             if (
                 current_sec == "source"
                 and success
@@ -1091,25 +1083,27 @@ Return ONLY the JSON object, no other text."""
                 style = self.final_plan[self.scene_idx].get("style", "")
                 source = self.final_plan[self.scene_idx].get("source", "")
 
-                # 再次验证Slides风格的source格式
+                # Slidessource
                 if "slides" in style.lower():
                     is_valid, error_msg = self.validate_slides_source_format(
                         source, style
                     )
                     if not is_valid:
                         success = False
-                        error_feedback = f"LLM 评估通过，但格式验证失败: {error_msg}. 请修改 source 字段为正确的格式。"
+                        error_feedback = f"LLM ，: {error_msg}.  source 。"
                         self.workflow_logger.warning(
                             f"Post-LLM validation failed: {error_msg}"
                         )
                         eval_results = error_feedback
 
-                # 再次验证General Video风格的source
+                # General Videosource
                 elif "general" in style.lower():
                     is_valid, error_msg = self.validate_general_video_source(source)
                     if not is_valid:
                         success = False
-                        error_feedback = f"LLM 评估通过，但格式验证失败: {error_msg}. General Video风格不应该引用论文中的图表，如果场景中提到了图表，应该考虑使用Slides风格。"
+                        error_feedback = (
+                            f"LLM ，: {error_msg}. General Video，，Slides。"
+                        )
                         self.workflow_logger.warning(
                             f"Post-LLM General Video validation failed: {error_msg}"
                         )
@@ -1145,7 +1139,7 @@ Return ONLY the JSON object, no other text."""
 
     def math_single_work(self, plan, eval_results=None, code_str=None):
         if eval_results is None:
-            # 改进的初始代码生成prompt
+            # prompt
             prompt = """Write a MANIM animation function for mathematical visualization.
 
 **TASK:** Create an `animate(self)` function that visualizes: {source}
@@ -1264,45 +1258,45 @@ Example:""".format(source=plan["source"], prompt=plan["prompt"])
                 "Rewrite this prompts as A WHOLE sentence to make it fits as a caption in a video. Keep the word with around 5 words perline"
                 + ' using "\n" to separate lines. JUST A MEANINGFUL sentence!'
             )
-            # 直接使用 LLM 返回的文本，不需要 eval()
+            #  LLM ， eval()
             plan["prompt"] = self.art_agent(
                 prompt=prompt_r + "\n" + plan["prompt"],
             )
 
-            # ==================== RAG 检索：注入公式、图表等细节 ====================
+            # ==================== RAG ：、 ====================
             rag_context = ""
             if self.paper_id and hasattr(self, "rag_system"):
                 try:
-                    # 检索与数学公式、方程相关的内容
-                    query = f"公式 方程 数学表达式 {plan.get('source', '')} {plan.get('prompt', '')}"
-                    self.workflow_logger.info(f"RAG 检索 (Manim): {query[:80]}...")
+                    # 、
+                    query = f"   {plan.get('source', '')} {plan.get('prompt', '')}"
+                    self.workflow_logger.info(f"RAG  (Manim): {query[:80]}...")
 
                     results = self.rag_system.search(
                         query=query, top_k=2, paper_id=self.paper_id
                     )
 
                     if results:
-                        rag_context = "\n\n# 论文中的相关内容（用于准确的公式和细节）\n"
+                        rag_context = "\n\n# （）\n"
                         for i, result in enumerate(results):
-                            rag_context += f"[参考 {i + 1}]:\n{result['text']}\n\n"
+                            rag_context += f"[ {i + 1}]:\n{result['text']}\n\n"
 
                         self.workflow_logger.info(
-                            f"[OK] RAG 检索成功 (Manim)，注入 {len(rag_context)} 字符"
+                            f"[OK] RAG  (Manim)， {len(rag_context)} "
                         )
                 except Exception as e:
-                    self.workflow_logger.warning(f"RAG 检索失败 (Manim): {e}")
+                    self.workflow_logger.warning(f"RAG  (Manim): {e}")
 
-            # 直接获取 LLM 返回的字符串，不使用 eval()
+            #  LLM ， eval()
             code_str = self.art_agent(
                 prompt=prompt + rag_context + self.manim_example,
                 content_text=self.content_text,
             )
         else:
-            # eval_results 是评估反馈，用于指导代码修改
-            # 需要根据评估反馈来修改代码
+            # eval_results ，
+            #
             if code_str is None:
-                # 如果没有代码，重新生成（不应该发生，但作为保护）
-                # 重新构建 prompt
+                # ，（，）
+                #  prompt
                 prompt = """
     You are an expert in creating MANIM animations for scientific content.
 
@@ -1323,8 +1317,8 @@ Example:""".format(source=plan["source"], prompt=plan["prompt"])
                     content_text=self.content_text,
                 )
             else:
-                # 根据评估反馈修改现有代码
-                # eval_results 包含评估反馈（YES/NO及原因）
+                #
+                # eval_results （YES/NO）
                 modification_prompt = f"""The following evaluation feedback was provided for the MANIM animation code:
 {eval_results}
 
@@ -1358,31 +1352,31 @@ Current code to modify:
                     prompt=modification_prompt,
                     content_text=self.content_text,
                 )
-        # 提取代码（移除 markdown 标记等）
+        # （ markdown ）
         code_str = extract_code(code_str)
 
-        # 格式化代码（确保格式正确）
+        # （）
         if (
             code_str
             and isinstance(code_str, str)
             and code_str.strip().startswith("def animate")
         ):
-            # 只有确认是代码才格式化
+            #
             code_str = self.art_agent(
                 prompt=prompts.pro_format_prompt + "\n" + code_str,
             )
-            # 再次提取（格式化后可能又包含 markdown）
+            # （ markdown）
             code_str = extract_code(code_str)
-        # 再次确保代码是干净的（移除任何残留的 markdown 标记和多余空白）
+        # （ markdown ）
         if code_str:
             code_str = re.sub(
                 r"^```(?:python)?\s*\n?", "", code_str, flags=re.MULTILINE
             )
             code_str = re.sub(r"\n?```\s*$", "", code_str, flags=re.MULTILINE)
             code_str = code_str.strip()
-            # 确保代码以 def animate(self): 开头
+            #  def animate(self):
             if not code_str.startswith("def animate(self):"):
-                # 尝试找到 def animate(self): 的位置
+                #  def animate(self):
                 match = re.search(r"def animate\(self\):", code_str)
                 if match:
                     code_str = code_str[match.start() :]
@@ -1391,20 +1385,20 @@ Current code to modify:
         max_retries = 5
         retry_count = 0
         while video_path is None and retry_count < max_retries:
-            # 尝试自动修复常见的字符串问题
+            #
             from utils.textwork import auto_fix_common_string_issues
 
             code_str, was_auto_fixed = auto_fix_common_string_issues(code_str)
             if was_auto_fixed:
-                self.workflow_logger.info("自动修复了代码中的常见字符串问题")
+                self.workflow_logger.info("")
 
-            # 在写入文件前验证代码
+            #
             is_valid, validation_error = validate_code_syntax(code_str)
             if not is_valid:
                 self.workflow_logger.warning(
-                    f"代码验证失败 (尝试 {retry_count + 1}/{max_retries}): {validation_error}"
+                    f" ( {retry_count + 1}/{max_retries}): {validation_error}"
                 )
-                # 如果验证失败，尝试修复
+                # ，
                 if retry_count < max_retries - 1:
                     fix_prompt = f"""The following code failed validation:
 {validation_error}
@@ -1447,7 +1441,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                         content_text=self.content_text,
                     )
                     code_str = extract_code(code_str)
-                    # 清理代码
+                    #
                     if code_str:
                         code_str = re.sub(
                             r"^```(?:python)?\s*\n?", "", code_str, flags=re.MULTILINE
@@ -1460,46 +1454,40 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                             match = re.search(r"def animate\(self\):", code_str)
                             if match:
                                 code_str = code_str[match.start() :]
-                    # 再次验证修复后的代码
+                    #
                     is_valid, validation_error = validate_code_syntax(code_str)
                     if not is_valid:
-                        self.workflow_logger.warning(
-                            f"修复后代码仍无效: {validation_error}"
-                        )
+                        self.workflow_logger.warning(f": {validation_error}")
                         retry_count += 1
                         continue
                     retry_count += 1
                     continue
                 else:
-                    self.workflow_logger.error(
-                        f"代码验证失败，无法修复: {validation_error}"
-                    )
+                    self.workflow_logger.error(f"，: {validation_error}")
                     return None, None
 
             try:
-                # 优先使用新的数学可视化工具包
+                #
                 try:
-                    self.workflow_logger.info(
-                        "使用 MathVisualizationToolkit (Manim) 生成视频..."
-                    )
-                    # 先写入代码到文件（保持原有逻辑）
+                    self.workflow_logger.info(" MathVisualizationToolkit (Manim) ...")
+                    # （）
                     replace_animate(self.animate_path, code_str)
-                    # 使用工具包执行（代码已写入文件，只需传递目录和plan）
+                    # （，plan）
                     video_path = self.math_toolkit.generate_manim_video(
                         plan=plan, scene_dir=str(self.curr_scene_dir)
                     )
-                    self.workflow_logger.info(f"[OK] Manim 视频生成成功: {video_path}")
+                    self.workflow_logger.info(f"[OK] Manim : {video_path}")
                 except Exception as toolkit_error:
-                    self.workflow_logger.warning(f"MathToolkit 失败: {toolkit_error}")
-                    # 根据用户选择：直接跳过这个场景
-                    self.workflow_logger.error("Manim 场景生成失败，跳过该场景")
+                    self.workflow_logger.warning(f"MathToolkit : {toolkit_error}")
+                    # ：
+                    self.workflow_logger.error("Manim ，")
                     raise toolkit_error
             except Exception as e:
                 retry_count += 1
                 error_message = str(e)
                 error_type = type(e).__name__
 
-                # 构建详细的错误修复prompt
+                # prompt
                 error_fix_prompt = prompts.pro_gen_prompt.format(
                     error_message=f"Error Type: {error_type}\nError Details: {error_message}",
                     code_str=code_str,
@@ -1509,25 +1497,25 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                     f"MANIM code execution failed (attempt {retry_count}/{max_retries}): {error_type} - {error_message}"
                 )
 
-                # 使用详细的错误修复prompt（不使用 eval）
+                # prompt（ eval）
                 code_str = self.evaluator(
                     prompt=error_fix_prompt,
                     content_source=self.content_source,
                     content_text=self.content_text,
                 )
-                # 再次格式化
+                #
                 code_str = self.evaluator(
                     prompt=prompts.pro_format_prompt + "\n" + code_str,
                 )
                 code_str = extract_code(code_str)
-                # 再次清理代码（移除 markdown 标记）
+                # （ markdown ）
                 if code_str:
                     code_str = re.sub(
                         r"^```(?:python)?\s*\n?", "", code_str, flags=re.MULTILINE
                     )
                     code_str = re.sub(r"\n?```\s*$", "", code_str, flags=re.MULTILINE)
                     code_str = code_str.strip()
-                    # 确保代码以 def animate(self): 开头
+                    #  def animate(self):
                     if not code_str.startswith("def animate(self):"):
                         match = re.search(r"def animate\(self\):", code_str)
                         if match:
@@ -1537,7 +1525,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                     self.workflow_logger.error(
                         f"Failed to generate valid MANIM code after {max_retries} attempts. Last error: {error_message}"
                     )
-                    # 不抛出异常,返回None让外层循环继续,最终触发降级机制
+                    # ,None,
                     return None, None
         return code_str, video_path
 
@@ -1550,7 +1538,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
 
         self.curr_video_path = self.curr_scene_dir / "video.mp4"
 
-        # 直接使用 LLM 返回的文本，不需要 eval()
+        #  LLM ， eval()
         style_ = self.evaluator(
             prompt=prompts.pro_classify_prompt + plan["prompt"],
         )
@@ -1558,13 +1546,13 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
             if os.path.exists(self.curr_video_path):
                 pass
             else:
-                # 最多3次评估-修复迭代,之后降级到captioning
+                # 3-,captioning
                 max_eval_iterations = 5
                 while not video_success and iter < max_eval_iterations:
                     code_str, video_path = self.math_single_work(
                         plan, eval_results, code_str
                     )
-                    # 如果math_single_work返回None,说明代码生成失败
+                    # math_single_workNone,
                     if video_path is None:
                         self.workflow_logger.warning(
                             f"Math code generation failed in iteration {iter + 1}/{max_eval_iterations}"
@@ -1580,20 +1568,20 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                         )
                     iter += 1
 
-                # 检查是否达到最大迭代次数仍未成功
+                #
                 if not video_success and iter >= max_eval_iterations:
                     self.workflow_logger.warning(
                         f"Math video generation failed after {iter} evaluation-fix attempts. Falling back to Captioning (Image-to-Video) generation."
                     )
-                    # 降级为 General Video
+                    #  General Video
                     self.final_plan[scene_idx]["style"] = (
                         "General Video (fallback from math after 3 eval attempts)"
                     )
                     return self.general_work(scene_idx)
 
-                # video_path 已经是 scene_8/video.mp4 (render_video 的输出)
-                # 如果路径不同，直接复制，避免重新编码导致内容变化
-                # 使用 Path.resolve() 确保正确比较路径（避免 str vs Path 类型问题）
+                # video_path  scene_8/video.mp4 (render_video )
+                # ，，
+                #  Path.resolve() （ str vs Path ）
                 import shutil
 
                 if Path(video_path).resolve() != Path(self.curr_video_path).resolve():
@@ -1607,7 +1595,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                     + " Return the name ONLY"
                 )
 
-                # 直接使用 LLM 返回的文本，不需要 eval()
+                #  LLM ， eval()
                 pdb_name = self.evaluator(
                     prompt=prompt_mol,
                 )
@@ -1621,7 +1609,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                     self.workflow_logger.warning(
                         f"No PDB ID found for '{pdb_name}'. Falling back to General Video generation."
                     )
-                    # 降级为 General Video
+                    #  General Video
                     self.final_plan[scene_idx]["style"] = (
                         "General Video (fallback from mol)"
                     )
@@ -1652,7 +1640,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
             self.curr_video_path, self.curr_audio_path, time, self.final_video_path
         )
 
-        # ==================== HMM³: 记录场景生成结果 ====================
+        # ==================== HMM³:  ====================
         if hasattr(self, "hmm_memory"):
             try:
                 from llms.memory import EpisodeMetadata
@@ -1682,7 +1670,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                 )
                 self.hmm_memory.record_scene(episode)
             except Exception as e:
-                self.workflow_logger.warning(f"Episode记录失败: {e}")
+                self.workflow_logger.warning(f"Episode: {e}")
 
         return self.final_video_path
 
@@ -1691,7 +1679,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
             prompt_r = " Please use {} as the materials to depict a video scene that a diffusion model can understand and generate.".format(
                 plan["prompt"]
             )
-            # 直接使用 LLM 返回的文本，不需要 eval()
+            #  LLM ， eval()
             plan["prompt"] = self.art_agent(
                 prompt=prompt_r + "\n" + plan["prompt"],
             )
@@ -1700,10 +1688,10 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                 prompt=eval_results + "\n" + plan["prompt"],
             )
 
-        # 优先使用新的视频工具包
+        #
         try:
-            self.workflow_logger.info("使用 VideoGenerationToolkit (Sora) 生成视频...")
-            # 解析 time_cost，处理各种格式如 "8 seconds", "10s", "8 econd" 等
+            self.workflow_logger.info(" VideoGenerationToolkit (Sora) ...")
+            #  time_cost， "8 seconds", "10s", "8 econd"
             time_str = plan.get("time_cost", "10")
             duration = self._parse_duration(time_str)
             video_url = self.video_toolkit.generate_video_with_sora(
@@ -1712,12 +1700,12 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                 orientation="landscape",
                 size="large",
             )
-            self.workflow_logger.info(f"[OK] 视频生成成功: {video_url}")
+            self.workflow_logger.info(f"[OK] : {video_url}")
             return video_url
         except Exception as e:
-            self.workflow_logger.warning(f"VideoToolkit 失败: {e}")
-            # 根据用户选择：直接跳过这个场景
-            self.workflow_logger.error("场景生成失败，跳过该场景")
+            self.workflow_logger.warning(f"VideoToolkit : {e}")
+            # ：
+            self.workflow_logger.error("，")
             return None
 
     def general_work(self, scene_idx):
@@ -1741,7 +1729,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                             f"Video generation failed or timed out for scene {scene_idx}, iteration {iter}"
                         )
                         iter += 1
-                        continue  # 跳过本次迭代，尝试下一次
+                        continue  # ，
                     try:
                         video_path = download_file(video_url, video_path)
                     except Exception as e:
@@ -1752,9 +1740,9 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                     plan, video_path, type="video"
                 )
                 iter += 1
-        # 检查视频是否成功生成
+        #
         if not video_success and not os.path.exists(video_path):
-            self.workflow_logger.error(f"场景 {scene_idx} 视频生成失败，跳过合并")
+            self.workflow_logger.error(f" {scene_idx} ，")
             return None
 
         if "time_cost" in plan:
@@ -1763,7 +1751,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
             time = "8"
         merge_video_audio(video_path, self.curr_audio_path, time, self.final_video_path)
 
-        # ==================== HMM³: 记录场景生成结果 ====================
+        # ==================== HMM³:  ====================
         if hasattr(self, "hmm_memory"):
             try:
                 from llms.memory import EpisodeMetadata
@@ -1774,34 +1762,34 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                     timestamp=datetime.now(),
                     style=plan.get("style", "Unknown"),
                     duration=float(time) if time else 8.0,
-                    visual_style={},  # TODO: 可以添加视觉特征提取
+                    visual_style={},  # TODO:
                     audio_features={
-                        "content": plan.get("audio_content", "")[:100],  # 前100字符
+                        "content": plan.get("audio_content", "")[:100],  # 100
                     },
                     generation_params={
-                        "prompt": plan.get("prompt", "")[:200],  # 前200字符
+                        "prompt": plan.get("prompt", "")[:200],  # 200
                         "source": plan.get("source", ""),
                         "iterations": iter,
                     },
-                    quality_score=0.85 if video_success else 0.5,  # 简化评分
+                    quality_score=0.85 if video_success else 0.5,  #
                     feedback=eval_results if eval_results else "Success",
                     video_path=self.final_video_path,
                     audio_path=self.curr_audio_path,
                 )
                 self.hmm_memory.record_scene(episode)
             except Exception as e:
-                self.workflow_logger.warning(f"Episode记录失败: {e}")
+                self.workflow_logger.warning(f"Episode: {e}")
 
         return self.final_video_path
 
     def captioning_single_work(self, plan, eval_results=None):
         if eval_results is None:
-            # 使用 get 方法避免 KeyError，如果 scenario 不存在则使用 prompt 作为后备
+            #  get  KeyError， scenario  prompt
             scenario = plan.get("scenario", plan.get("prompt", ""))
             prompt_r = " Please use {} and {} as the materials to depict a image scene that a diffusion model can understand and generate. Return the prompt ONLY".format(
                 scenario, plan.get("prompt", "")
             )
-            # 直接使用 LLM 返回的文本，不需要 eval()
+            #  LLM ， eval()
             plan["prompt"] = self.art_agent(
                 prompt=prompt_r + "\n" + plan.get("prompt", ""),
             )
@@ -1815,20 +1803,18 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                 + "Return the prompt ONLY.",
             )
 
-        # 优先使用新的图像工具包
+        #
         try:
-            self.workflow_logger.info(
-                "使用 ImageGenerationToolkit (NanoBanana) 生成图像..."
-            )
+            self.workflow_logger.info(" ImageGenerationToolkit (NanoBanana) ...")
             image_url = self.image_toolkit.generate_image(
                 prompt=plan.get("prompt", ""), size="16x9", quality="low"
             )
-            self.workflow_logger.info(f"[OK] 图像生成成功: {image_url}")
+            self.workflow_logger.info(f"[OK] : {image_url}")
             return image_url
         except Exception as e:
-            self.workflow_logger.warning(f"ImageToolkit 失败: {e}")
-            # 根据用户选择：直接跳过这个场景
-            self.workflow_logger.error("图像场景生成失败，跳过该场景")
+            self.workflow_logger.warning(f"ImageToolkit : {e}")
+            # ：
+            self.workflow_logger.error("，")
             return None
 
     def captioning_work(self, scene_idx):
@@ -1862,7 +1848,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
             time = "8"
         image_to_video(image_path, self.curr_audio_path, time, self.final_video_path)
 
-        # ==================== HMM³: 记录场景生成结果 ====================
+        # ==================== HMM³:  ====================
         if hasattr(self, "hmm_memory"):
             try:
                 from llms.memory import EpisodeMetadata
@@ -1892,7 +1878,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                 )
                 self.hmm_memory.record_scene(episode)
             except Exception as e:
-                self.workflow_logger.warning(f"Episode记录失败: {e}")
+                self.workflow_logger.warning(f"Episode: {e}")
 
         return self.final_video_path
 
@@ -1914,7 +1900,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                 "IMPORTANT: Use the exact ID format as shown in the available list. For extended data figures, include 'Extended Data' in the ID.\n"
                 "Example: {{'type': 'IMAGE', 'id': 'Extended Data Fig. 3', 'caption': 'Functional expression and substrate specificity'}}"
             )
-            # 直接使用 LLM 返回的文本，让 _load_json_dict 处理 JSON 解析
+            #  LLM ， _load_json_dict  JSON
             crop_dict = self.planner(
                 prompt=prompt_r,
                 content_source=self.content_source,
@@ -1922,22 +1908,22 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
             )
             result = _load_json_dict(crop_dict)
 
-            # 处理多元素情况：支持三种格式
+            # ：
             if isinstance(result, list):
-                # 列表格式：[{"type": "TABLE", "number": 2}, ...]
+                # ：[{"type": "TABLE", "number": 2}, ...]
                 result = result[0]
                 self.workflow_logger.info(
                     f"Multiple sources (list format), using first: {result}"
                 )
             elif "type" not in result:
-                # 嵌套字典格式：{"Figure 1": {"type": "IMAGE", "number": 1}, ...}
+                # ：{"Figure 1": {"type": "IMAGE", "number": 1}, ...}
                 first_key = list(result.keys())[0]
                 result = result[first_key]
                 self.workflow_logger.info(
                     f"Multiple sources (dict format), using first: {first_key}"
                 )
 
-            # 提取caption信息（如果有）
+            # caption（）
             element_caption = result.get("caption", "")
 
             # Use 'id' if available, otherwise fallback to 'number'
@@ -1957,7 +1943,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
         else:
             if not eval_results:
                 eval_results = ""
-            # 直接使用 LLM 返回的文本，不需要 eval()
+            #  LLM ， eval()
             self.final_plan[scene_idx]["prompt"] = self.planner(
                 prompt="With this reason"
                 + eval_results
@@ -1992,7 +1978,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                         scene_idx, plan, image_path, eval_results
                     )
 
-                    # 检查图片是否成功生成
+                    #
                     if image_path is None or not os.path.exists(image_path):
                         self.workflow_logger.warning(
                             f"Image not generated: {image_path}, skipping evaluation"
@@ -2011,13 +1997,13 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
             # with Image.open(self.curr_image_path) as img:
             # img.save(self.curr_image_path)
 
-            # 检查 image_path 是否存在
+            #  image_path
             if image_path is None or not os.path.exists(image_path):
                 self.workflow_logger.warning(
                     "Slide image generation failed after retries (Target not found). Falling back to General Video generation."
                 )
-                # 降级为 General Video
-                # 修改 plan 中的 style 以便记录（可选）
+                #  General Video
+                #  plan  style （）
                 self.final_plan[scene_idx]["style"] = "general (fallback from slides)"
                 return self.general_work(scene_idx)
 
@@ -2057,7 +2043,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
             prompt_e = prompts.slides_vis_eval + plan["prompt"]
         else:
             print("error: Please check the style file of" + plan["scenario"])
-        # 直接使用 LLM 返回的文本，不需要 eval()
+        #  LLM ， eval()
         eval_results = self.evaluator(
             prompt=prompt_e,
             img_path=img_list,
@@ -2087,11 +2073,11 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                 content_text=self.content_text,
             )
 
-            # 使用 json.loads 替代 eval
+            #  json.loads  eval
             import json
             import re
 
-            # 提取 JSON（移除 markdown 代码块标记，但不替换引号！）
+            #  JSON（ markdown ，！）
             cleaned = re.sub(r"```(?:json)?\s*", "", response_str)
             cleaned = re.sub(r"\s*```", "", cleaned)
             cleaned = cleaned.strip()
@@ -2102,7 +2088,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                 self.workflow_logger.warning(
                     f"JSON parsing failed: {e}, trying to fix..."
                 )
-                # 只移除尾随逗号，不替换引号（因为文本中可能有 robot's 这样的缩写）
+                # ，（ robot's ）
                 cleaned = re.sub(r",\s*}", "}", cleaned)
                 cleaned = re.sub(r",\s*]", "]", cleaned)
                 try:
@@ -2113,12 +2099,12 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                         raise
                     continue
 
-            # 尝试解析
+            #
             if step == "low":
                 try:
                     parsed_json = _load_json_dict(plan_legal)
                     if parsed_json:
-                        # 修复多选 Style 的问题 (针对正常解析的情况)
+                        #  Style  ()
                         if "," in parsed_json.get("style", ""):
                             parsed_json["style"] = (
                                 parsed_json["style"].split(",")[0].strip()
@@ -2127,10 +2113,10 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                         self.final_plan[self.scene_idx] = parsed_json
                         return plan_legal
                 except ValueError as e:
-                    # 如果是最后一次重试，或者是解析失败，尝试使用正则强制提取
+                    # ，，
                     print(f"JSON parsing failed ({i + 1}/{max_retries}): {e}")
 
-                    # 正则降级解析策略
+                    #
                     try:
                         print("Attempting regex fallback extraction...")
                         fallback_plan = {}
@@ -2143,7 +2129,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                             "prompt",
                         ]
                         for field in fields:
-                            # 尝试匹配 "field": "value" 或 "field": 'value'
+                            #  "field": "value"  "field": 'value'
                             pattern = rf'"{field}"\s*:\s*(?:"([^"]*)"|\'([^\']*)\')'
                             match = re.search(pattern, plan_legal, re.DOTALL)
                             if match:
@@ -2153,7 +2139,7 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                                     else match.group(2)
                                 )
                             else:
-                                # 尝试匹配未加引号的键
+                                #
                                 pattern = rf'{field}\s*:\s*(?:"([^"]*)"|\'([^\']*)\')'
                                 match = re.search(pattern, plan_legal, re.DOTALL)
                                 if match:
@@ -2163,25 +2149,25 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                                         else match.group(2)
                                     )
 
-                        # 检查是否至少提取到了部分关键信息
+                        #
                         if (
                             "prompt" in fallback_plan
                             or "audio_content" in fallback_plan
                         ):
                             print(f"Regex fallback successful: {fallback_plan.keys()}")
-                            # 补全缺失字段
+                            #
                             for field in fields:
                                 if field not in fallback_plan:
                                     fallback_plan[field] = ""
 
-                            # 修复多选 Style 的问题
+                            #  Style
                             if "," in fallback_plan.get("style", ""):
                                 fallback_plan["style"] = (
                                     fallback_plan["style"].split(",")[0].strip()
                                 )
 
                             self.final_plan[self.scene_idx] = fallback_plan
-                            # 返回构建好的 JSON 字符串
+                            #  JSON
                             return json.dumps(fallback_plan)
                     except Exception as fallback_error:
                         print(f"Regex fallback failed: {fallback_error}")
@@ -2199,66 +2185,66 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
 
     def _prepare_dir(self, input_path, output_dir) -> None:
         """
-        准备输出目录结构，支持时间戳分类和断点续传
-        目录结构: output_dir / run_test / YYYYMMDD_HHMMSS_article_name /
+        ，
+        : output_dir / run_test / YYYYMMDD_HHMMSS_article_name /
         """
         article_name = input_path.name  # Use directory name as article name
         self.input_path = input_path
 
-        # 获取调用脚本名称（例如 run_test.py -> run_test）
+        # （ run_test.py -> run_test）
         import sys
 
         script_name = Path(sys.argv[0]).stem if sys.argv else "run"
 
-        # 创建脚本对应的输出目录
+        #
         script_output_dir = output_dir / script_name
         script_output_dir.mkdir(parents=True, exist_ok=True)
 
-        # 检查是否存在检查点文件（断点续传）
+        # （）
         checkpoint_file = script_output_dir / f".checkpoint_{article_name}.json"
 
         if checkpoint_file.exists():
-            # 读取检查点信息
+            #
             try:
                 with open(checkpoint_file, "r", encoding="utf-8") as f:
                     checkpoint_data = json.load(f)
                 resume_dir = Path(checkpoint_data["work_dir"])
 
                 if resume_dir.exists():
-                    print("✓ 发现断点续传记录，继续上次的运行")
-                    print(f"  上次运行时间: {checkpoint_data['timestamp']}")
-                    print(f"  工作目录: {resume_dir}")
+                    print("✓ ，")
+                    print(f"  : {checkpoint_data['timestamp']}")
+                    print(f"  : {resume_dir}")
                     self.work_dir = resume_dir
                     self.resume_mode = True
                     self.last_completed_scene = checkpoint_data.get(
                         "last_completed_scene", -1
                     )
                 else:
-                    # 检查点目录不存在，创建新目录
+                    # ，
                     self.work_dir = self._create_timestamped_dir(
                         script_output_dir, article_name
                     )
                     self.resume_mode = False
                     self.last_completed_scene = -1
             except Exception as e:
-                print(f"⚠ 读取检查点失败: {e}，创建新的运行目录")
+                print(f"⚠ : {e}，")
                 self.work_dir = self._create_timestamped_dir(
                     script_output_dir, article_name
                 )
                 self.resume_mode = False
                 self.last_completed_scene = -1
         else:
-            # 没有检查点，创建新的带时间戳的目录
+            # ，
             self.work_dir = self._create_timestamped_dir(
                 script_output_dir, article_name
             )
             self.resume_mode = False
             self.last_completed_scene = -1
 
-        # 保存检查点文件路径
+        #
         self.checkpoint_file = checkpoint_file
 
-        # 创建标准目录结构
+        #
         if not os.path.isdir(self.work_dir):
             self.work_dir.mkdir(parents=True)
 
@@ -2271,19 +2257,19 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
         self.final_video_path_ = self.log_dir / "final_video.mp4"
         self.animate_path = Path("utils/math_vis.py").resolve()
 
-        # 更新检查点
+        #
         self._save_checkpoint()
 
     def _create_timestamped_dir(self, base_dir: Path, article_name: str) -> Path:
-        """创建带时间戳的输出目录"""
+        """"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         work_dir = base_dir / f"{timestamp}_{article_name}"
         work_dir.mkdir(parents=True, exist_ok=True)
-        print(f"✓ 创建新的输出目录: {work_dir.name}")
+        print(f"✓ : {work_dir.name}")
         return work_dir
 
     def _save_checkpoint(self, last_completed_scene: int = -1):
-        """保存断点续传信息"""
+        """"""
         checkpoint_data = {
             "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "work_dir": str(self.work_dir),
@@ -2297,17 +2283,17 @@ Output ONLY the corrected code, nothing else. No markdown, no explanations."""
                 json.dump(checkpoint_data, f, indent=2, ensure_ascii=False)
         except Exception as e:
             if hasattr(self, "workflow_logger"):
-                self.workflow_logger.warning(f"保存检查点失败: {e}")
+                self.workflow_logger.warning(f": {e}")
 
     def _clear_checkpoint(self):
-        """清除检查点（任务完成后调用）"""
+        """（）"""
         try:
             if hasattr(self, "checkpoint_file") and self.checkpoint_file.exists():
                 self.checkpoint_file.unlink()
-                print("✓ 任务完成，清除断点记录")
+                print("✓ ，")
         except Exception as e:
             if hasattr(self, "workflow_logger"):
-                self.workflow_logger.warning(f"清除检查点失败: {e}")
+                self.workflow_logger.warning(f": {e}")
 
     def _load_content_from_input(self) -> None:
         """Load content from input directory (JSON + images)"""

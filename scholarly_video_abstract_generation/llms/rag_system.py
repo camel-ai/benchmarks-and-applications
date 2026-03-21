@@ -12,8 +12,8 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-RAG 系统实现
-基于 Chroma 向量数据库和语义分段
+RAG
+ Chroma
 """
 
 from pathlib import Path
@@ -31,10 +31,10 @@ from camel.embeddings import (
 
 class PaperRAGSystem:
     """
-    论文内容的 RAG 系统
+     RAG
 
-    使用 Chroma 向量数据库存储论文内容分段，
-    支持基于语义的检索。
+     Chroma ，
+    。
     """
 
     def __init__(
@@ -48,54 +48,54 @@ class PaperRAGSystem:
         logger: Optional[logging.Logger] = None,
     ):
         """
-        初始化 RAG 系统
+         RAG
 
         Args:
-            embedding_model_type: 嵌入模型类型，支持：
-                - "sentence-transformers": 本地模型（推荐，免费）
-                - "openai-compatible": OpenAI兼容API
-            embedding_model_name: 嵌入模型名称
-                - sentence-transformers: "all-MiniLM-L6-v2", "paraphrase-multilingual-MiniLM-L12-v2"等
-                - openai-compatible: API提供的模型名称
-            embedding_api_key: API 密钥（仅API模式需要）
-            embedding_base_url: API 基础URL（仅API模式需要）
-            chunk_size: 分段大小（字符数）
-            storage_path: 向量数据库存储路径
-            logger: 日志记录器
+            embedding_model_type: ，：
+                - "sentence-transformers": （，）
+                - "openai-compatible": OpenAIAPI
+            embedding_model_name:
+                - sentence-transformers: "all-MiniLM-L6-v2", "paraphrase-multilingual-MiniLM-L12-v2"
+                - openai-compatible: API
+            embedding_api_key: API （API）
+            embedding_base_url: API URL（API）
+            chunk_size: （）
+            storage_path:
+            logger:
         """
         self.logger = logger or logging.getLogger(__name__)
         self.chunk_size = chunk_size
         self.storage_path = storage_path or Path("memory/vector_db")
         self.storage_path.mkdir(parents=True, exist_ok=True)
 
-        # 初始化嵌入模型
+        #
         try:
             if embedding_model_type == "sentence-transformers":
-                # 使用本地 Sentence-Transformers 模型（推荐）
+                #  Sentence-Transformers （）
                 self.embedding_model = SentenceTransformerEncoder(
                     model_name=embedding_model_name
                 )
-                vector_dim = 384  # all-MiniLM-L6-v2 的维度
+                vector_dim = 384  # all-MiniLM-L6-v2
                 self.logger.info(
                     f"Local embedding model initialized: {embedding_model_name}"
                 )
 
             elif embedding_model_type == "openai-compatible":
-                # 使用 OpenAI 兼容 API
+                #  OpenAI  API
                 self.embedding_model = OpenAICompatibleEmbedding(
                     model_type=embedding_model_name,
                     api_key=embedding_api_key,
                     url=embedding_base_url,
                 )
-                # 设置正确的向量维度
+                #
                 if "text-embedding-3-large" in embedding_model_name:
-                    vector_dim = 3072  # text-embedding-3-large 的维度
+                    vector_dim = 3072  # text-embedding-3-large
                 elif "text-embedding-3-small" in embedding_model_name:
-                    vector_dim = 1536  # text-embedding-3-small 的维度
+                    vector_dim = 1536  # text-embedding-3-small
                 elif "text-embedding-ada-002" in embedding_model_name:
-                    vector_dim = 1536  # text-embedding-ada-002 的维度
+                    vector_dim = 1536  # text-embedding-ada-002
                 else:
-                    vector_dim = 1536  # 默认维度，兼容其他模型
+                    vector_dim = 1536  # ，
                 self.logger.info(
                     f"API embedding model initialized: {embedding_model_name}"
                 )
@@ -109,7 +109,7 @@ class PaperRAGSystem:
             self.logger.error(f"Failed to initialize embedding model: {e}")
             raise
 
-        # 初始化向量数据库
+        #
         try:
             self.vector_db = ChromaStorage(
                 vector_dim=vector_dim,
@@ -122,13 +122,13 @@ class PaperRAGSystem:
             self.logger.error(f"Failed to initialize vector database: {e}")
             raise
 
-        # 确保 NLTK 数据可用
+        #  NLTK
         try:
             sent_tokenize("test")
         except LookupError:
             self.logger.info("Downloading NLTK punkt_tab tokenizer...")
             nltk.download("punkt_tab", quiet=True)
-            # 也下载旧版本的 punkt 以兼容
+            #  punkt
             try:
                 nltk.download("punkt", quiet=True)
             except Exception:
@@ -136,31 +136,31 @@ class PaperRAGSystem:
 
     def semantic_chunk_text(self, text: str) -> List[str]:
         """
-        按语义分段文本（基于句子边界）
+        （）
 
         Args:
-            text: 要分段的文本
+            text:
 
         Returns:
-            List[str]: 分段后的文本列表
+            List[str]:
         """
-        # 使用 NLTK 按句子分割
+        #  NLTK
         sentences = sent_tokenize(text)
 
         chunks = []
         current_chunk = ""
 
         for sent in sentences:
-            # 如果加上这句话不超过 chunk_size，就加入当前 chunk
+            #  chunk_size， chunk
             if len(current_chunk) + len(sent) + 1 < self.chunk_size:
                 current_chunk += sent + " "
             else:
-                # 否则保存当前 chunk，开始新的 chunk
+                #  chunk， chunk
                 if current_chunk:
                     chunks.append(current_chunk.strip())
                 current_chunk = sent + " "
 
-        # 添加最后一个 chunk
+        #  chunk
         if current_chunk:
             chunks.append(current_chunk.strip())
 
@@ -173,33 +173,33 @@ class PaperRAGSystem:
         self, paper_text: str, paper_id: str, metadata: Optional[Dict[str, Any]] = None
     ) -> int:
         """
-        将论文内容索引到向量数据库
+
 
         Args:
-            paper_text: 论文文本内容
-            paper_id: 论文唯一标识符
-            metadata: 额外的元数据（可选）
+            paper_text:
+            paper_id:
+            metadata: （）
 
         Returns:
-            int: 索引的分段数量
+            int:
         """
         self.logger.info(f"Indexing paper: {paper_id}")
 
-        # 1. 分段
+        # 1.
         chunks = self.semantic_chunk_text(paper_text)
 
-        # 2. 为每个分段生成嵌入并存储
+        # 2.
         indexed_count = 0
         records = []
 
         for i, chunk in enumerate(chunks):
             try:
-                # 生成嵌入
+                #
                 embedding = self.embedding_model.embed(chunk)
 
-                # 创建 VectorRecord
-                # 注意：VectorRecord 只有 id, vector, payload 三个字段
-                # 所有数据（包括文本和元数据）都放在 payload 中
+                #  VectorRecord
+                # ：VectorRecord  id, vector, payload
+                # （） payload
                 record = VectorRecord(
                     id=f"{paper_id}_chunk_{i}",
                     vector=embedding,
@@ -218,7 +218,7 @@ class PaperRAGSystem:
                 self.logger.warning(f"Failed to create record for chunk {i}: {e}")
                 continue
 
-        # 批量添加到向量数据库
+        #
         if records:
             try:
                 self.vector_db.add(records)
@@ -233,24 +233,24 @@ class PaperRAGSystem:
         self, query: str, top_k: int = 3, paper_id: Optional[str] = None
     ) -> List[Dict[str, Any]]:
         """
-        基于查询检索相关内容
+
 
         Args:
-            query: 查询文本
-            top_k: 返回的最相关结果数量
-            paper_id: 如果指定，只在特定论文中检索
+            query:
+            top_k:
+            paper_id: ，
 
         Returns:
-            List[Dict]: 检索结果列表，每个结果包含：
-                - text: 文本内容
-                - score: 相似度分数
-                - metadata: 元数据
+            List[Dict]: ，：
+                - text:
+                - score:
+                - metadata:
         """
         try:
-            # 生成查询的嵌入
+            #
             query_embedding = self.embedding_model.embed(query)
 
-            # 构建查询对象
+            #
             from camel.storages.vectordb_storages import VectorDBQuery
 
             query_obj = VectorDBQuery(
@@ -258,24 +258,24 @@ class PaperRAGSystem:
                 top_k=top_k,
             )
 
-            # 检索（返回 List[VectorDBQueryResult]）
+            # （ List[VectorDBQueryResult]）
             query_results = self.vector_db.query(query_obj)
 
-            # 格式化结果
+            #
             formatted_results = []
             for result in query_results:
-                # VectorDBQueryResult 包含: record (VectorRecord), similarity (float)
-                # VectorRecord 包含: id, vector, payload
+                # VectorDBQueryResult : record (VectorRecord), similarity (float)
+                # VectorRecord : id, vector, payload
                 payload = result.record.payload or {}
                 formatted_results.append(
                     {
                         "text": payload.get("text", ""),
                         "score": result.similarity,
-                        "metadata": payload,  # payload 就包含所有元数据
+                        "metadata": payload,  # payload
                     }
                 )
 
-            # 如果指定了 paper_id，过滤结果
+            #  paper_id，
             if paper_id:
                 formatted_results = [
                     r
@@ -297,41 +297,39 @@ class PaperRAGSystem:
         self, scene_description: str, paper_id: str, top_k: int = 3
     ) -> str:
         """
-        为场景获取相关的论文上下文
+
 
         Args:
-            scene_description: 场景描述（用于查询）
-            paper_id: 论文ID
-            top_k: 检索数量
+            scene_description: （）
+            paper_id: ID
+            top_k:
 
         Returns:
-            str: 合并后的上下文文本
+            str:
         """
         results = self.search(query=scene_description, top_k=top_k, paper_id=paper_id)
 
         if not results:
             return ""
 
-        # 合并检索结果
+        #
         context_parts = []
         for i, result in enumerate(results):
-            context_parts.append(f"[相关内容 {i + 1}]:\n{result['text']}\n")
+            context_parts.append(f"[ {i + 1}]:\n{result['text']}\n")
 
         return "\n".join(context_parts)
 
     def clear_paper(self, paper_id: str):
         """
-        清除特定论文的索引
+
 
         Args:
-            paper_id: 论文ID
+            paper_id: ID
         """
         try:
-            # 获取所有该论文的chunk IDs并删除
-            # 注意：Chroma可能不支持按metadata批量删除，需要逐个删除
-            ids_to_delete = [
-                f"{paper_id}_chunk_{i}" for i in range(1000)
-            ]  # 假设最多1000个chunks
+            # chunk IDs
+            # ：Chromametadata，
+            ids_to_delete = [f"{paper_id}_chunk_{i}" for i in range(1000)]  # 1000chunks
             self.vector_db.delete(ids=ids_to_delete)
             self.logger.info(f"Cleared index for paper: {paper_id}")
         except Exception as e:
@@ -339,27 +337,27 @@ class PaperRAGSystem:
 
     def get_paper_summary(self, paper_id: str, num_chunks: int = 5) -> str:
         """
-        获取论文摘要（前N个分段）
+        （N）
 
         Args:
-            paper_id: 论文ID
-            num_chunks: 返回的分段数量
+            paper_id: ID
+            num_chunks:
 
         Returns:
-            str: 摘要文本
+            str:
         """
         try:
-            # 直接获取前N个chunk（按ID顺序）
+            # Nchunk（ID）
             chunk_texts = []
             for i in range(num_chunks):
                 chunk_id = f"{paper_id}_chunk_{i}"
                 try:
-                    # 尝试获取该chunk
+                    # chunk
                     result = self.vector_db.get([chunk_id])
                     if result and result.records:
                         chunk_texts.append(result.records[0].payload.get("text", ""))
                 except Exception:
-                    break  # 如果获取失败，说明没有更多chunks
+                    break  # ，chunks
 
             return "\n\n".join(chunk_texts)
 

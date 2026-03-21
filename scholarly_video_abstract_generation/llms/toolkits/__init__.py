@@ -12,20 +12,20 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-Paper2Video 工具包集合
-基于 CAMEL 框架实现，支持自定义工具包和 CAMEL 原生工具包
+Paper2Video
+ CAMEL ， CAMEL
 """
 
 from typing import Dict, Type, Any
 
-# 导入自定义工具包
+#
 from .video_generation import VideoGenerationToolkit
 from .audio_generation import AudioGenerationToolkit
 from .image_generation import ImageGenerationToolkit
 from .math_visualization import MathVisualizationToolkit
 from .video_evaluation import VideoEvaluationToolkit
 
-# 导入 CAMEL 原生工具包
+#  CAMEL
 try:
     from camel.toolkits import (
         BrowserToolkit,
@@ -37,9 +37,9 @@ try:
 except ImportError:
     has_camel_toolkits = False
 
-# 工具包映射表
+#
 TOOLKIT_MAPPING: Dict[str, Type] = {
-    # 自定义工具包
+    #
     "video_generation": VideoGenerationToolkit,
     "audio_generation": AudioGenerationToolkit,
     "image_generation": ImageGenerationToolkit,
@@ -47,11 +47,11 @@ TOOLKIT_MAPPING: Dict[str, Type] = {
     "video_evaluation": VideoEvaluationToolkit,
 }
 
-# 如果导入成功，添加 CAMEL 原生工具包
+# ， CAMEL
 if has_camel_toolkits:
     TOOLKIT_MAPPING.update(
         {
-            # CAMEL 原生工具包
+            # CAMEL
             "browser": BrowserToolkit,
             "code_execution": CodeExecution,
             "context_summarizer": ContextSummarizerToolkit,
@@ -61,17 +61,17 @@ if has_camel_toolkits:
 
 def create_toolkit(toolkit_name: str, **kwargs) -> Any:
     """
-    工具包工厂函数，根据名称创建工具包实例
+    ，
 
     Args:
-        toolkit_name: 工具包名称
-        **kwargs: 工具包初始化参数
+        toolkit_name:
+        **kwargs:
 
     Returns:
-        工具包实例
+
 
     Raises:
-        ValueError: 如果工具包名称不存在
+        ValueError:
     """
     toolkit_class = TOOLKIT_MAPPING.get(toolkit_name)
     if not toolkit_class:
@@ -82,28 +82,28 @@ def create_toolkit(toolkit_name: str, **kwargs) -> Any:
 
 def get_available_toolkits() -> list:
     """
-    获取所有可用的工具包名称
+
 
     Returns:
-        工具包名称列表
+
     """
     return list(TOOLKIT_MAPPING.keys())
 
 
 __all__ = [
-    # 自定义工具包
+    #
     "VideoGenerationToolkit",
     "AudioGenerationToolkit",
     "ImageGenerationToolkit",
     "MathVisualizationToolkit",
     "VideoEvaluationToolkit",
-    # 工具包管理
+    #
     "create_toolkit",
     "get_available_toolkits",
     "TOOLKIT_MAPPING",
 ]
 
-# 如果导入成功，添加 CAMEL 原生工具包到 __all__
+# ， CAMEL  __all__
 if has_camel_toolkits:
     __all__.extend(
         [

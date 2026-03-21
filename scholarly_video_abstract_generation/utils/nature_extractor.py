@@ -60,14 +60,14 @@ class NatureCrawler:
             "Cache-Control": "max-age=0",
         }
 
-        # 图片下载专用的headers（浏览器请求图片时会使用不同的Accept）
+        # headers（Accept）
         self.image_headers = {
             "user-agent": self.headers["user-agent"],
             "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
             "Accept-Language": self.headers["Accept-Language"],
             "Accept-Encoding": self.headers["Accept-Encoding"],
             "Connection": "keep-alive",
-            "Referer": self.article_url,  # 添加Referer，表明是从文章页面跳转来的
+            "Referer": self.article_url,  # Referer，
             "Sec-Fetch-Dest": "image",
             "Sec-Fetch-Mode": "no-cors",
             "Sec-Fetch-Site": "cross-site",

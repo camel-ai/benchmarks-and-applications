@@ -47,7 +47,7 @@ def make_slides(plan, ppt_file, image_file, new_file):
     # save document
     pptx_path = ppt_file
     prs.save(pptx_path)
-    pptx_to_image(pptx_path, new_file)  # 假设已经将PPT转换为图片
+    pptx_to_image(pptx_path, new_file)  # PPT
 
 
 def pptx_to_image(ppt_file, new_file):
@@ -61,7 +61,7 @@ def ppt_to_image2(ppt_file, output_dir):
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
     # set the output path
-    output_path = os.path.join(output_dir, "output.png")  # 输出的图片路径
+    output_path = os.path.join(output_dir, "output.png")  #
 
     # use noconv with LibreOffice to convert PPT
     command = f"noconv -o {output_path} {ppt_file}"

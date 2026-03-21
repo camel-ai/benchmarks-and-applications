@@ -12,9 +12,9 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-数学可视化工具包
-包装 Manim 数学动画生成功能
-直接继承 CAMEL BaseToolkit (移除自定义中间层)
+
+Manim
+CAMEL BaseToolkit ()
 """
 
 from pathlib import Path
@@ -24,27 +24,27 @@ import json
 import sys
 import tempfile
 
-# 导入 CAMEL 工具
+#  CAMEL
 from camel.toolkits import BaseToolkit, FunctionTool, CodeExecutionToolkit
 
 
 class MathVisualizationToolkit(BaseToolkit):
     """
-    数学可视化工具包
-    基于 Manim 生成数学动画视频
-    使用 CAMEL 的 CodeExecutionToolkit 执行 Manim 代码
 
-    完全遵循 CAMEL BaseToolkit 标准接口:
-    - 直接继承 BaseToolkit (无中间层)
-    - 使用 CAMEL CodeExecutionToolkit 作为底层工具
-    - 实现 get_tools() 返回 FunctionTool 列表
-    - 所有工具方法包含完整的文档字符串
+     Manim
+     CAMEL  CodeExecutionToolkit  Manim
+
+     CAMEL BaseToolkit :
+    -  BaseToolkit ()
+    -  CAMEL CodeExecutionToolkit
+    -  get_tools()  FunctionTool
+    -
     """
 
-    # 重试配置
+    #
     MAX_RETRIES = 2
     RETRY_DELAY = 5
-    TIMEOUT = 600  # 10分钟超时
+    TIMEOUT = 600  # 10
 
     def __init__(
         self,
@@ -52,20 +52,20 @@ class MathVisualizationToolkit(BaseToolkit):
         timeout: Optional[float] = None,
     ):
         """
-        初始化数学可视化工具包
+
 
         Args:
-            config_path: 配置文件路径（config.yml）
-            timeout: 工具包超时时间（秒）
+            config_path: （config.yml）
+            timeout: （）
         """
         super().__init__()
 
         self.config_path = config_path
         self.timeout = timeout or self.TIMEOUT
 
-        # 初始化 CAMEL 的代码执行工具
+        #  CAMEL
         self.code_executor = CodeExecutionToolkit(
-            sandbox="subprocess",  # 使用 subprocess 模式
+            sandbox="subprocess",  #  subprocess
             verbose=False,
             timeout=self.timeout,
         )
@@ -74,32 +74,32 @@ class MathVisualizationToolkit(BaseToolkit):
         self, plan: Dict[str, Any], scene_dir: str, output_filename: str = "video.mp4"
     ) -> str:
         """
-        使用 CAMEL CodeExecutionToolkit 执行 Manim 代码生成数学动画视频
+         CAMEL CodeExecutionToolkit  Manim
 
-        注意：代码必须已经通过 replace_animate() 写入到 math_vis.py 文件中。
-        此函数使用 CAMEL 的沙箱环境执行 manim 命令。
+        ： replace_animate()  math_vis.py 。
+         CAMEL  manim 。
 
         Args:
-            plan: 场景规划字典，应包含以下字段：
-                 - audio_content: 音频文本内容（会显示在视频右侧）
-                 - scenario: 场景描述
-                 - prompt: 生成提示词
-                 - time_cost: 预计时长
-            scene_dir: 场景输出目录路径
-            output_filename: 输出视频文件名（默认 "video.mp4"）
+            plan: ，：
+                 - audio_content: （）
+                 - scenario:
+                 - prompt:
+                 - time_cost:
+            scene_dir:
+            output_filename: （ "video.mp4"）
 
         Returns:
-            str: 生成的视频文件路径（本地路径）
+            str: （）
 
         Raises:
-            RuntimeError: 如果视频生成失败
+            RuntimeError:
 
         Note:
-            - 使用 CAMEL 的 CodeExecutionToolkit 提供超时控制和错误处理
-            - 执行前需先调用 replace_animate() 将代码写入文件
-            - 执行时间取决于动画复杂度，通常30秒-3分钟
-            - 生成的视频为 MP4 格式，480p（低质量以提高速度）
-            - 视频右侧会自动添加文本内容显示
+            -  CAMEL  CodeExecutionToolkit
+            -  replace_animate()
+            - ，30-3
+            -  MP4 ，480p（）
+            -
         """
         retry_count = 0
         last_error = None
@@ -110,21 +110,21 @@ class MathVisualizationToolkit(BaseToolkit):
                 scene_dir.mkdir(parents=True, exist_ok=True)
                 output_path = scene_dir / output_filename
 
-                # 获取 math_vis.py 文件路径
+                #  math_vis.py
                 from utils import math_vis
 
                 math_vis_file = Path(math_vis.__file__).resolve()
 
-                # 使用系统临时目录
+                #
                 temp_dir = Path(tempfile.gettempdir()) / "manim_render"
                 temp_dir.mkdir(parents=True, exist_ok=True)
 
-                # 将 plan 保存到临时文件（Manim Scene 会读取）
+                #  plan （Manim Scene ）
                 temp_plan_file = temp_dir / ".temp_plan.json"
                 with open(temp_plan_file, "w", encoding="utf-8") as f:
                     json.dump(plan, f, ensure_ascii=False, indent=2)
 
-                # 构建 Manim 命令
+                #  Manim
                 quality_flag = "-ql"  # low quality (480p15)
                 manim_cmd = (
                     f"cd {temp_dir} && "
@@ -135,15 +135,15 @@ class MathVisualizationToolkit(BaseToolkit):
                     f"-o {output_path.stem}"
                 )
 
-                # 使用 CAMEL 的 CodeExecutionToolkit 执行命令
+                #  CAMEL  CodeExecutionToolkit
                 print("Executing Manim command via CAMEL CodeExecutionToolkit...")
                 result = self.code_executor.execute_command(manim_cmd)
 
-                # 解析执行结果
+                #
                 if "Error" in result or "failed" in result.lower():
                     raise RuntimeError(f"Manim execution failed: {result}")
 
-                # 查找生成的视频文件
+                #
                 quality_map = {
                     "-ql": "480p15",
                     "-qm": "720p30",
@@ -163,13 +163,13 @@ class MathVisualizationToolkit(BaseToolkit):
                         manim_output = max(mp4_files, key=lambda p: p.stat().st_mtime)
 
                 if manim_output is None:
-                    # 尝试在 temp_dir 直接查找
+                    #  temp_dir
                     mp4_files = list(temp_dir.glob("*.mp4"))
                     if mp4_files:
                         manim_output = max(mp4_files, key=lambda p: p.stat().st_mtime)
 
                 if manim_output and manim_output.exists():
-                    # 复制到目标位置
+                    #
                     import shutil
 
                     shutil.copy2(manim_output, output_path)
@@ -184,10 +184,10 @@ class MathVisualizationToolkit(BaseToolkit):
                 last_error = e
                 retry_count += 1
 
-                # 判断是否应该重试
+                #
                 error_msg = str(e).lower()
 
-                # 不可重试的错误
+                #
                 if any(
                     x in error_msg
                     for x in [
@@ -199,7 +199,7 @@ class MathVisualizationToolkit(BaseToolkit):
                 ):
                     raise RuntimeError(f"Non-retriable code error: {e}")
 
-                # 可以重试
+                #
                 if retry_count < self.MAX_RETRIES:
                     delay = self.RETRY_DELAY
                     print(
@@ -208,26 +208,26 @@ class MathVisualizationToolkit(BaseToolkit):
                     print(f"Retrying in {delay} seconds...")
                     time.sleep(delay)
 
-        # 所有重试都失败
+        #
         raise RuntimeError(
             f"Manim rendering failed after {self.MAX_RETRIES} attempts: {last_error}"
         )
 
     def validate_manim_code(self, code: str) -> Dict[str, Any]:
         """
-        验证 Manim 代码的基本格式
+         Manim
 
-        检查代码是否包含必需的元素，如 animate 函数、基本语法等。
-        这是一个辅助函数，可以在执行前快速检查代码质量。
+        ， animate 、。
+        ，。
 
         Args:
-            code: 要验证的 Manim 代码
+            code:  Manim
 
         Returns:
-            dict: 验证结果，包含：
-                - is_valid: 是否有效（bool）
-                - errors: 错误列表（List[str]）
-                - warnings: 警告列表（List[str]）
+            dict: ，：
+                - is_valid: （bool）
+                - errors: （List[str]）
+                - warnings: （List[str]）
 
         Example:
             >>> result = toolkit.validate_manim_code(code)
@@ -237,21 +237,21 @@ class MathVisualizationToolkit(BaseToolkit):
         errors = []
         warnings = []
 
-        # 检查是否包含 animate 函数
+        #  animate
         if "def animate(self)" not in code:
             errors.append("Missing 'def animate(self):' function")
 
-        # 检查是否包含 import（不应该有）
+        #  import（）
         if "import " in code and code.strip().startswith("import"):
             warnings.append("Code contains import statements (will be ignored)")
 
-        # 检查基本语法
+        #
         try:
             compile(code, "<string>", "exec")
         except SyntaxError as e:
             errors.append(f"Syntax error: {e}")
 
-        # 检查是否有 self.play
+        #  self.play
         if "self.play(" not in code:
             warnings.append("No animation calls (self.play) found")
 
@@ -259,13 +259,13 @@ class MathVisualizationToolkit(BaseToolkit):
 
     def get_tools(self) -> List[FunctionTool]:
         """
-        返回工具包中的所有工具
 
-        这是 CAMEL BaseToolkit 的标准接口方法。
-        将工具方法包装为 FunctionTool 对象，供 Agent 调用。
+
+         CAMEL BaseToolkit 。
+         FunctionTool ， Agent 。
 
         Returns:
-            List[FunctionTool]: CAMEL 原生 FunctionTool 对象列表
+            List[FunctionTool]: CAMEL  FunctionTool
         """
         return [
             FunctionTool(self.generate_manim_video),

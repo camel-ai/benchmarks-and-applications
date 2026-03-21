@@ -30,7 +30,7 @@ class NanoBanana:
         else:
             self.cfg = None
 
-        # 从nano-banana配置块读取配置
+        # nano-banana
         nano_cfg = self.cfg["nano-banana"]
         self.api_key = nano_cfg["API_KEY"]
         self.base_url = nano_cfg["BASE_URL"]
@@ -43,7 +43,7 @@ class NanoBanana:
         self.image_size = nano_cfg["IMAGE_SIZE"]
         self.image_quality = nano_cfg["IMAGE_QUALITY"]
 
-        # API端点
+        # API
         self.image_generation_url = f"{self.base_url}/v1/images/generations"
 
         self.headers = {
@@ -60,17 +60,17 @@ class NanoBanana:
         n: int = 1,
     ) -> Optional[str]:
         """
-        创建图像（同步返回）
+        （）
 
         Args:
-            prompt: 图像生成提示词
-            model: 模型名称，默认使用配置中的T2I_MODEL
-            size: 图像尺寸（4x3, 3x4, 16x9, 9x16, 2x3, 3x2），默认使用配置值
-            quality: 图像质量（low/standard/high），默认使用配置值
-            n: 生成图像数量，默认1
+            prompt:
+            model: ，T2I_MODEL
+            size: （4x3, 3x4, 16x9, 9x16, 2x3, 3x2），
+            quality: （low/standard/high），
+            n: ，1
 
         Returns:
-            图像URL，如果生成失败则返回None
+            URL，None
         """
         if model is None:
             model = self.model
@@ -95,7 +95,7 @@ class NanoBanana:
             response.raise_for_status()
             data = response.json()
 
-            # 解析响应格式：{"data": [{"url": "https://..."}]}
+            # ：{"data": [{"url": "https://..."}]}
             if "data" in data and len(data["data"]) > 0:
                 image_url = data["data"][0].get("url")
                 if image_url:
@@ -120,12 +120,12 @@ class NanoBanana:
 
     def query(self, prompt: str):
         """
-        查询图像生成（同步接口，直接返回结果）
+        （，）
 
         Args:
-            prompt: 图像生成提示词
+            prompt:
 
         Returns:
-            图像URL，如果生成失败则返回None
+            URL，None
         """
         return self.create_image(prompt)
