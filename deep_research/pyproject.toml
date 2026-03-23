@@ -1,0 +1,22 @@
+[tool.poetry]
+name = "deep-research"
+version = "0.1.0"
+description = "Multi-agent deep research benchmark using CAMEL framework"
+authors = ["CAMEL-AI.org"]
+readme = "README.md"
+license = "Apache License 2.0"
+keywords = [
+    "multi-agent-systems",
+    "deep-research",
+    "benchmark",
+]
+repository = "https://github.com/camel-ai/benchmarks_and_applications.git"
+
+[tool.poetry.dependencies]
+python = ">=3.10"
+camel-ai = {version = ">=0.2.80", extras = ["all"]}
+requests = ">=2.31.0"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
