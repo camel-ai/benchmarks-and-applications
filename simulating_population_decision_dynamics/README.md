@@ -52,7 +52,7 @@ Example setup:
 
 ```bash
 git clone https://github.com/Miracle1207/Mean-Field-LLM.git
-cp -r Mean-Field-LLM/mf_llm/data/rumdect /path/to/benchmarks_and_applications/simulating_population_decision_dynamics/data/
+cp -r Mean-Field-LLM/mf_llm/data/rumdect /path/to/camel/data/
 ```
 
 ## Usage
