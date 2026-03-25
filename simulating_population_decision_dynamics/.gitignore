@@ -1,0 +1,62 @@
+# Project files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Data (should be copied from Mean-Field-LLM repository)
+data/rumdect/
+data/*.json
+data/*.csv
+
+# Results and outputs
+results/
+results_*/
+sweep_results/
+output/
+*.csv
+*.json
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+.tmp
+*.tmp
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Pre-commit
+.pre-commit-config.yaml
