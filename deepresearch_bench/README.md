@@ -65,7 +65,7 @@ traceable citations.
 ## Folder Structure
 
 ```
-deep_research/
+deepresearch_bench/
 ├── README.md               # This file
 ├── pyproject.toml          # Python dependencies (recommended format)
 ├── requirements.txt        # Alternative dependency specification
@@ -90,15 +90,15 @@ checkout to clone only this benchmark folder:
 ```bash
 git clone --filter=blob:none --sparse https://github.com/camel-ai/benchmarks_and_applications.git
 cd benchmarks_and_applications
-git sparse-checkout set deep_research
-cd deep_research
+git sparse-checkout set deepresearch_bench
+cd deepresearch_bench
 ```
 
 Alternatively, clone the full repository:
 
 ```bash
 git clone https://github.com/camel-ai/benchmarks_and_applications.git
-cd benchmarks_and_applications/deep_research
+cd benchmarks_and_applications/deepresearch_bench
 ```
 
 ### Step 2: Install Dependencies
