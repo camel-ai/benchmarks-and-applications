@@ -1,3 +1,16 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
 Utility functions for batch evaluating Weibo comments with a mean-field style
 prompt. Designed to work with CAMEL ChatAgent backends, including VLLM.
@@ -58,7 +71,7 @@ def build_eval_prompt(topic: str, comments: List[str]) -> str:
 
     comments_part = f"{len(comments)}个网友评论如下：\n"
     for idx, c in enumerate(comments, start=1):
-        comments_part += f"第{idx}个网友的评论是：\"{c}\"\n"
+        comments_part += f'第{idx}个网友的评论是："{c}"\n'
 
     prompt_middle = (
         "\n输出格式：\n"
@@ -156,7 +169,7 @@ async def call_agent_for_evaluation_async(
                         break
                     # pad with empty dicts to avoid infinite loop
                     missing = len(batch_comments) - len(parsed)
-                    parsed = (parsed if isinstance(parsed, list) else [])
+                    parsed = parsed if isinstance(parsed, list) else []
                     parsed.extend([{}] * missing)
                     break
             except Exception as e:
