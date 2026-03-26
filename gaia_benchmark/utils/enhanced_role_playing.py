@@ -29,7 +29,6 @@ from utils.enhanced_chat_agent import OwlChatAgent
 
 from loguru import logger
 from copy import deepcopy
-from .common import *
 
 
 class OwlRolePlaying(RolePlaying):

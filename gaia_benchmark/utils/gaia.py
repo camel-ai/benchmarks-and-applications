@@ -38,7 +38,7 @@ from .enhanced_role_playing import OwlGaiaRolePlaying, run_society
 class GAIABenchmark(BaseBenchmark):
     r"""GAIA Benchmark adapted from `"GAIA: a benchmark for General AI
     Assistants"
-    <https://huggingface.co/datasets/gaia-benchmark/GAIA>`_.
+    <https://huggingface.co/samplesets/gaia-benchmark/GAIA>`_.
 
     Args:
         data_dir (str): The directory to save the data.
@@ -64,12 +64,12 @@ class GAIABenchmark(BaseBenchmark):
         super().__init__("gaia", data_dir, save_to, processes)
 
     def download(self):
-        r"""Download the GAIA dataset."""
+        r"""Download the GAIA sampleset."""
         from huggingface_hub import snapshot_download
 
         snapshot_download(
             repo_id="gaia-benchmark/GAIA",
-            repo_type="dataset",
+            repo_type="sampleset",
             revision="897f2dfbb5c952b5c3c1509e648381f9c7b70316",
             local_dir=self.data_dir,
             local_dir_use_symlinks=True,
@@ -87,9 +87,9 @@ class GAIABenchmark(BaseBenchmark):
                     return False
         return False
 
-    def dump_tasks(self, save_path: str, datas):
+    def dump_tasks(self, save_path: str, samples):
         constructed_data = []
-        for idx, data in enumerate(datas):
+        for idx, data in enumerate(samples):
             tmp_dict = {
                 "idx": idx,
                 "task_id": data["task_id"],
@@ -107,7 +107,7 @@ class GAIABenchmark(BaseBenchmark):
         print(f"Successfully dumped tasks to {save_path}")
 
     def load(self, force_download=False):
-        r"""Load the GAIA dataset.
+        r"""Load the GAIA sampleset.
 
         Args:
             force_download (bool, optional): Whether to
@@ -126,7 +126,7 @@ class GAIABenchmark(BaseBenchmark):
             logger.info("Data not found. Downloading data.")
             self.download()
 
-        # Load metadata for both validation and test datasets
+        # Load metadata for both validation and test samplesets
         for path, label in zip([valid_dir, test_dir], ["valid", "test"]):
             self._data[label] = []
             with open(path / "metadata.jsonl", "r") as f:
@@ -172,7 +172,7 @@ class GAIABenchmark(BaseBenchmark):
         subset: Optional[int] = None,
         idx: Optional[List[int]] = None,
     ) -> List[Dict[str, Any]]:
-        r"""Load tasks from the dataset."""
+        r"""Load tasks from the sampleset."""
         self.load()
         if on not in ["valid", "test"]:
             raise ValueError(
@@ -186,19 +186,19 @@ class GAIABenchmark(BaseBenchmark):
             else level
         )
 
-        datas = [data for data in self._data[on] if data["Level"] in levels]
+        samples = [data for data in self._data[on] if data["Level"] in levels]
 
         if randomize:
-            random.shuffle(datas)
+            random.shuffle(samples)
         if subset:
-            datas = datas[:subset]
+            samples = samples[:subset]
 
         if idx is not None:
             # pick only the tasks with the specified idx
             if len(idx) != 0:
-                datas = [datas[i] for i in idx]
+                samples = [samples[i] for i in idx]
 
-        return datas
+        return samples
 
     def get_formal_answer(self, question: str, text: str) -> str:
         model = ModelFactory.create(
@@ -252,8 +252,8 @@ Please output with the final answer according to the requirements without any ot
         save_result: bool = False,
     ) -> Dict[str, Any]:
         # Validate inputs
-        datas = self._load_tasks(on, level, randomize, subset, idx)
-        logger.info(f"Number of tasks: {len(datas)}")
+        samples = self._load_tasks(on, level, randomize, subset, idx)
+        logger.info(f"Number of tasks: {len(samples)}")
 
         self._results = []
 
@@ -261,7 +261,7 @@ Please output with the final answer according to the requirements without any ot
             self._results = self._load_results_from_file(self.save_to)
 
         # Process tasks
-        for task in tqdm(datas, desc="Running"):
+        for task in tqdm(samples, desc="Running"):
             if self._check_task_completed(task["task_id"]):
                 logger.success(
                     f"The following task is already completed:\n task id: {task['task_id']}, question: {task['Question']}"
@@ -345,7 +345,7 @@ Please output with the final answer according to the requirements without any ot
     ) -> Dict[str, Any]:
         r"""Run the benchmark with a single agent."""
 
-        datas = self._load_tasks(on, level, randomize, subset, idx)
+        samples = self._load_tasks(on, level, randomize, subset, idx)
 
         self._results = []
 
@@ -356,7 +356,7 @@ Please output with the final answer according to the requirements without any ot
         tries = 0
         trajectory_with_retry: List[dict] = []
 
-        for task in tqdm(datas, desc="Running"):
+        for task in tqdm(samples, desc="Running"):
             if self._check_task_completed(task["task_id"]):
                 logger.success(
                     f"The following task is already completed:\n task id: {task['task_id']}, question: {task['Question']}"
@@ -404,7 +404,7 @@ Please output with the final answer according to the requirements without any ot
 
                     score = self.question_scorer(answer, task["Final answer"])
                     success = (
-                        score == True
+                        score is True
                     )  # Consider task successful if score is perfect
                     trajectory_dict = {
                         "attempts": tries,
@@ -453,7 +453,7 @@ Please output with the final answer according to the requirements without any ot
         Args:
             workforce (Workforce): The workforce to use for task processing.
             max_tries (int): Maximum number of retries per task. Defaults to 3.
-            on (Literal["valid", "test"]): Which dataset split to run on.
+            on (Literal["valid", "test"]): Which sampleset split to run on.
             level (Union[int, List[int], Literal["all"]]): Which difficulty levels to run.
             max_tries (int): Maximum number of retries per task. Defaults to 3.
             max_replanning_tries (int): Maximum number of replanning tries. Defaults to 2.
@@ -512,7 +512,7 @@ Please output with the final answer according to the requirements without any ot
                     score = self.question_scorer(answer, task["Final answer"])
                     logger.info(f"Score: {score}")
                     success = (
-                        score == True
+                        score is True
                     )  # Consider task successful if score is perfect
                     trajectory_dict = {
                         "attempts": tries,

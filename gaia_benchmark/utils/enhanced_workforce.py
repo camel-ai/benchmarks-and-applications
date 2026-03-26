@@ -27,7 +27,7 @@ from camel.societies.workforce.task_channel import TaskChannel
 from camel.societies.workforce.utils import (
     check_if_running,
 )
-from camel.societies.workforce import Workforce, SingleAgentWorker
+from camel.societies.workforce import Workforce
 from camel.tasks.task import Task, TaskState
 import json
 from typing import Any
