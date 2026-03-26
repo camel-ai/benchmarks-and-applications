@@ -25,7 +25,7 @@ from camel.toolkits.base import BaseToolkit
 
 
 class CodeExecutionToolkit(BaseToolkit):
-    r"""A tookit for code execution.
+    r"""A toolkit for code execution.
 
     Args:
         sandbox (str): The environment type used to execute code.

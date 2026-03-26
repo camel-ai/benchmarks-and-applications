@@ -29,10 +29,10 @@ from camel.utils import download_github_subdirectory
 logger = logging.getLogger(__name__)
 
 
-# Mapping of dataset names to file names
+# Mapping of sampleset names to file names
 # 'Oracle' retriever used here which means all the full
 # API documentation will be included in the prompt
-dataset_mapping = {
+sampleset_mapping = {
     "huggingface": {
         "api": "huggingface_api.jsonl",
         "eval": "huggingface_eval.json",
@@ -56,15 +56,15 @@ dataset_mapping = {
 
 # This function is migrated from the original repo:
 # https://github.com/ShishirPatil/gorilla
-def encode_question(question: str, dataset_name: str) -> str:
+def encode_question(question: str, sampleset_name: str) -> str:
     r"""Encode multiple prompt instructions into a single string."""
 
-    if dataset_name == "torchhub":
+    if sampleset_name == "torchhub":
         domains = "1. $DOMAIN is inferred from the task description and \
         should include one of {Classification, Semantic Segmentation, \
         Object Detection, Audio Separation, Video Classification, \
         Text-to-Speech}."
-    elif dataset_name == "huggingface":
+    elif sampleset_name == "huggingface":
         domains = "1. $DOMAIN should include one of {Multimodal Feature \
             Extraction, Multimodal Text-to-Image, Multimodal \
             Image-to-Text, Multimodal Text-to-Video, \
@@ -93,7 +93,7 @@ def encode_question(question: str, dataset_name: str) -> str:
             Classification, Tabular Tabular Regression, \
             Reinforcement Learning Reinforcement Learning, \
             Reinforcement Learning Robotics }"
-    elif dataset_name == "tensorflowhub":
+    elif sampleset_name == "tensorflowhub":
         domains = "1. $DOMAIN is inferred from the task description \
         and should include one of {text-sequence-alignment, \
         text-embedding, text-language-model, text-preprocessing, \
@@ -119,7 +119,7 @@ def encode_question(question: str, dataset_name: str) -> str:
     prompt = (
         question
         + "\nWrite a python program in 1 to 2 lines to call API in "
-        + dataset_name
+        + sampleset_name
         + ".\n\nThe answer should follow the format: <<<domain>>> $DOMAIN, \
         <<<api_call>>>: $API_CALL, <<<api_provider>>>: $API_PROVIDER, \
         <<<explanation>>>: $EXPLANATION, <<<code>>>: $CODE}. \
@@ -137,7 +137,7 @@ def encode_question(question: str, dataset_name: str) -> str:
 class APIBenchBenchmark(BaseBenchmark):
     r"""APIBench Benchmark adopted from `Gorilla: Large Language Model
     Connected with Massive APIs`
-    <https://huggingface.co/datasets/gorilla-llm/APIBench>.
+    <https://huggingface.co/samplesets/gorilla-llm/APIBench>.
 
     Args:
         data_dir (str): The directory to save the data.
@@ -165,12 +165,12 @@ class APIBenchBenchmark(BaseBenchmark):
         super().__init__("apibench", data_dir, save_to, processes)
 
     def download(self):
-        r"""Download the APIBench dataset."""
+        r"""Download the APIBench sampleset."""
         from huggingface_hub import snapshot_download
 
         snapshot_download(
             repo_id="gorilla-llm/APIBench",
-            repo_type="dataset",
+            repo_type="sampleset",
             local_dir=self.data_dir,
             local_dir_use_symlinks=True,
         )
@@ -181,11 +181,11 @@ class APIBenchBenchmark(BaseBenchmark):
 
         download_github_subdirectory(repo, subdir, data_dir)
 
-    def load(self, dataset_name: str, force_download: bool = False):  # type: ignore[override]
-        r"""Load the APIBench Benchmark dataset.
+    def load(self, sampleset_name: str, force_download: bool = False):  # type: ignore[override]
+        r"""Load the APIBench Benchmark sampleset.
 
         Args:
-            dataset_name (str): Name of the specific dataset to be loaded.
+            sampleset_name (str): Name of the specific sampleset to be loaded.
             force_download (bool, optional): Whether to force
                 download the data. (default: :obj:`False`)
         """
@@ -204,14 +204,16 @@ class APIBenchBenchmark(BaseBenchmark):
             except json.JSONDecodeError as e:
                 raise ValueError(f"Error decoding JSON in file {file_path}: {e}")
 
-        dataset_path = self.data_dir / dataset_name
-        if not dataset_path.exists():
-            raise FileNotFoundError(f"Dataset directory does not exist: {dataset_path}")
+        sampleset_path = self.data_dir / sampleset_name
+        if not sampleset_path.exists():
+            raise FileNotFoundError(
+                f"Dataset directory does not exist: {sampleset_path}"
+            )
 
         for label in ["api", "eval", "questions"]:
-            file_name = dataset_mapping[dataset_name][label]
+            file_name = sampleset_mapping[sampleset_name][label]
             file_path = (
-                dataset_path / file_name
+                sampleset_path / file_name
                 if label == "questions"
                 else self.data_dir / file_name
             )
@@ -237,7 +239,7 @@ class APIBenchBenchmark(BaseBenchmark):
     def run(  # type: ignore[override]
         self,
         agent: ChatAgent,
-        dataset_name: Literal["huggingface", "tensorflowhub", "torchhub"],
+        sampleset_name: Literal["huggingface", "tensorflowhub", "torchhub"],
         randomize: bool = False,
         subset: Optional[int] = None,
     ) -> Dict[str, Any]:
@@ -246,36 +248,36 @@ class APIBenchBenchmark(BaseBenchmark):
         Args:
             agent (ChatAgent): The agent to run the
                 benchmark.
-            dataset_name (Literal["huggingface",
+            sampleset_name (Literal["huggingface",
                 "tensorflowhub", "torchhub"]):
-                The dataset to run the benchmark.
+                The sampleset to run the benchmark.
             randomize (bool, optional): Whether to randomize the data.
                 (default: :obj:`False`)
             subset (Optional[int], optional): The subset of data to run.
                 (default: :obj:`None`)
         """
 
-        if dataset_name not in dataset_mapping:
-            raise ValueError(f"Invalid value for dataset: {dataset_name}.")
+        if sampleset_name not in sampleset_mapping:
+            raise ValueError(f"Invalid value for sampleset: {sampleset_name}.")
 
-        logger.info(f"Running APIBench benchmark on {dataset_name}.")
-        self.load(dataset_name)
-        datas = self._data["questions"]
+        logger.info(f"Running APIBench benchmark on {sampleset_name}.")
+        self.load(sampleset_name)
+        samples = self._data["questions"]
 
         # Shuffle and subset data if necessary
         if randomize:
-            random.shuffle(datas)
+            random.shuffle(samples)
         if subset:
-            datas = datas[:subset]
+            samples = samples[:subset]
 
-        logger.info(f"Number of tasks: {len(datas)}")
+        logger.info(f"Number of tasks: {len(samples)}")
 
         # Initialize results storage
         self._results = []
 
         with open(self.save_to, "w") as f:
-            for question in tqdm(datas, desc="Running"):
-                prompt = encode_question(question["text"], dataset_name)
+            for question in tqdm(samples, desc="Running"):
+                prompt = encode_question(question["text"], sampleset_name)
                 try:
                     # Generate response
                     responses = agent.step(prompt)
@@ -289,7 +291,7 @@ class APIBenchBenchmark(BaseBenchmark):
                     error, correct, hallucination = evaluate_response(
                         response,
                         question_id,
-                        dataset_name,
+                        sampleset_name,
                         api_database,
                         qa_pairs,
                         ast_database,
@@ -374,11 +376,11 @@ def ast_parse(candidate):
 
 
 # Get all the arguments in the ast tree
-def get_args(node, dataset_name):
+def get_args(node, sampleset_name):
     if node.child_count == 0:
         return []
     args_list = []
-    if dataset_name == "huggingface":
+    if sampleset_name == "huggingface":
         for child in node.children[0].children[0].children[1].children:
             if "=" in child.text.decode():
                 args_list.append(child.children[2].text)
@@ -388,7 +390,7 @@ def get_args(node, dataset_name):
                 and child.text.decode() != ","
             ):
                 args_list.append(child.text)
-    elif dataset_name == "tensorflowhub":
+    elif sampleset_name == "tensorflowhub":
         for child in node.children[0].children[0].children[1].children:
             if "model=" in child.text.decode() or "model =" in child.text.decode():
                 args_list.append(child.children[2].text)
@@ -398,7 +400,7 @@ def get_args(node, dataset_name):
                 and child.text.decode() != ","
             ):
                 args_list.append(child.text)
-    elif dataset_name == "torchhub":
+    elif sampleset_name == "torchhub":
         for child in node.children[0].children[0].children[1].children:
             if "repo_or_dir" in child.text.decode() or "model" in child.text.decode():
                 args_list.append(child.children[2].text)
@@ -406,7 +408,7 @@ def get_args(node, dataset_name):
 
 
 # Check if there is an api match
-def ast_check(candidate_subtree_list, base_tree_list, dataset_name):
+def ast_check(candidate_subtree_list, base_tree_list, sampleset_name):
     for idx, base_tree in enumerate(base_tree_list):
         if base_tree.children[0].children[0].child_count == 0:
             continue
@@ -416,7 +418,7 @@ def ast_check(candidate_subtree_list, base_tree_list, dataset_name):
                 break
         # Now we have a sub-tree
         candidate_tree = candidate_tree[2]
-        args_list = get_args(base_tree, dataset_name)
+        args_list = get_args(base_tree, sampleset_name)
         if len(args_list) == 0:
             continue
         ast_match = True
@@ -430,7 +432,7 @@ def ast_check(candidate_subtree_list, base_tree_list, dataset_name):
 
 
 def evaluate_response(
-    response, question_id, dataset_name, api_database, qa_pairs, ast_database
+    response, question_id, sampleset_name, api_database, qa_pairs, ast_database
 ):
     try:
         # Index the "api_call" domain
@@ -458,7 +460,7 @@ def evaluate_response(
         # Search for a subtree
         ast_subtree_list = get_all_sub_trees(ast_tree)
         # Check which ast tree is matching
-        database_index = ast_check(ast_subtree_list, ast_database, dataset_name)
+        database_index = ast_check(ast_subtree_list, ast_database, sampleset_name)
         # We cannot index this ast in our database
         if database_index == -1:
             halluncination = True

@@ -116,7 +116,7 @@ class DefaultGAIARetriever(AutoRetriever):
 class GAIABenchmark(BaseBenchmark):
     r"""GAIA Benchmark adapted from `"GAIA: a benchmark for General AI
     Assistants"
-    <https://huggingface.co/datasets/gaia-benchmark/GAIA>`_.
+    <https://huggingface.co/samplesets/gaia-benchmark/GAIA>`_.
 
     Args:
         data_dir (str): The directory to save the data.
@@ -148,19 +148,19 @@ class GAIABenchmark(BaseBenchmark):
         self.retriever = retriever or DefaultGAIARetriever()
 
     def download(self):
-        r"""Download the GAIA dataset."""
+        r"""Download the GAIA sampleset."""
         from huggingface_hub import snapshot_download
 
         snapshot_download(
             repo_id="gaia-benchmark/GAIA",
-            repo_type="dataset",
+            repo_type="sampleset",
             revision="897f2dfbb5c952b5c3c1509e648381f9c7b70316",
             local_dir=self.data_dir,
             local_dir_use_symlinks=True,
         )
 
     def load(self, force_download=False):
-        r"""Load the GAIA dataset.
+        r"""Load the GAIA sampleset.
 
         Args:
             force_download (bool, optional): Whether to
@@ -179,7 +179,7 @@ class GAIABenchmark(BaseBenchmark):
             logger.info("Data not found. Downloading data.")
             self.download()
 
-        # Load metadata for both validation and test datasets
+        # Load metadata for both validation and test samplesets
         for path, label in zip([valid_dir, test_dir], ["valid", "test"]):
             self._data[label] = []
             with open(path / "metadata.jsonl", "r") as f:
@@ -240,22 +240,22 @@ class GAIABenchmark(BaseBenchmark):
             )
 
         logger.info(f"Running benchmark on {on} set at levels {levels}.")
-        datas = [data for data in self._data[on] if data["Level"] in levels]
+        samples = [data for data in self._data[on] if data["Level"] in levels]
 
         # Shuffle and subset data if necessary
         if randomize:
-            random.shuffle(datas)
+            random.shuffle(samples)
         if subset:
-            datas = datas[:subset]
+            samples = samples[:subset]
 
-        logger.info(f"Number of tasks: {len(datas)}")
+        logger.info(f"Number of tasks: {len(samples)}")
 
         # Initialize results storage
         self._results = []
 
         # Process tasks
         with open(self.save_to, "w") as f:
-            for task in tqdm(datas, desc="Running"):
+            for task in tqdm(samples, desc="Running"):
                 if not self._prepare_task(task):
                     continue
 

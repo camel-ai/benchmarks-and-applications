@@ -450,7 +450,7 @@ class Workforce(BaseNode):
             ```
             {failed_task.content}
             ```
-            the above task processing failed for the following reasons (responsed by an agent):
+            the above task processing failed for the following reasons (responded by an agent):
             ```
             {failed_task.failure_reason}
             ```

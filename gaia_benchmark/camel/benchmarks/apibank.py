@@ -103,7 +103,7 @@ class APIBankBenchmark(BaseBenchmark):
         self._data: Dict[str, List[APIBankSample]] = dict()  # type: ignore[assignment]
 
     def download(self):
-        r"""Download APIBank dataset and code from Github."""
+        r"""Download APIBank sampleset and code from Github."""
 
         repo = "AlibabaResearch/DAMO-ConvAI"
         subdir = "api-bank"
@@ -115,7 +115,7 @@ class APIBankBenchmark(BaseBenchmark):
         logger.info("Download completed.")
 
     def load(self, level: str, force_download: bool = False):  # type: ignore[override]
-        r"""Load the APIBank Benchmark dataset.
+        r"""Load the APIBank Benchmark sampleset.
 
         Args:
             level (str): Level to run benchmark on.
@@ -209,17 +209,17 @@ class APIBankBenchmark(BaseBenchmark):
         """
         logger.info(f"Running APIBench benchmark on {level}.")
         self.load(level)
-        datas = self._data
+        samples = self._data
 
         # Shuffle and subset data if necessary
         if randomize:
-            randomized_items = list(datas.items())
+            randomized_items = list(samples.items())
             random.shuffle(randomized_items)
-            datas = dict(randomized_items)
+            samples = dict(randomized_items)
         if subset:
-            datas = dict(list(datas.items())[:subset])
+            samples = dict(list(samples.items())[:subset])
 
-        logger.info(f"Number of tasks: {len(datas)}")
+        logger.info(f"Number of tasks: {len(samples)}")
 
         # Initialize results storage
         self._results = []
@@ -231,13 +231,13 @@ class APIBankBenchmark(BaseBenchmark):
         total_api_calls, correct_api_calls, rougel_scores = 0, 0, []
 
         with open(self.save_to, "w") as f:
-            for test in tqdm(datas, desc="Running"):
+            for test in tqdm(samples, desc="Running"):
                 samples = self._data[test]
                 evaluator = Evaluator(samples)  # type: ignore[arg-type]
 
                 for sample_id in evaluator.get_all_sample_ids():
                     # Process sample and generate response
-                    sample = evaluator.dataset[sample_id]
+                    sample = evaluator.sampleset[sample_id]
 
                     if sample.ground_truth["role"] == "API" and api_test_enabled:
                         if tool_search_enabled:
@@ -414,7 +414,7 @@ def get_api_call(model_output):
 
 
 class APIBankSample:
-    r"""APIBank sample used to load the datasets."""
+    r"""APIBank sample used to load the samplesets."""
 
     def __init__(self, chat_history, apis, ground_truth):
         self.chat_history = chat_history
@@ -457,8 +457,8 @@ class Evaluator:
             )
         except Exception as e:
             logger.info(f"{e}, Module will be imported after download.")
-        self.dataset = samples
-        self.sample_ids = list(range(len(self.dataset)))
+        self.sampleset = samples
+        self.sample_ids = list(range(len(self.sampleset)))
         os.chdir("api_bank")
         self.tool_manager = ToolManager("apis")
         os.chdir("..")
@@ -470,7 +470,7 @@ class Evaluator:
         return self.tool_manager.get_api_description(api_name)
 
     def get_model_input(self, sample_id: int):
-        sample = self.dataset[sample_id]
+        sample = self.sampleset[sample_id]
         apis = sample.apis
         chat_history = sample.chat_history
         api_descriptions = []
@@ -486,7 +486,7 @@ class Evaluator:
             )
         except Exception as e:
             logger.info(f"{e}, Module will be imported after download.")
-        sample = self.dataset[sample_id]
+        sample = self.sampleset[sample_id]
         ground_truth = sample.ground_truth
         if ground_truth["role"] == "API":
             api_name, param_dict = parse_api_call(model_output)

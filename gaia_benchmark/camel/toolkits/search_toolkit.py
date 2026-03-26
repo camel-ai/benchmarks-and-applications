@@ -998,7 +998,7 @@ Here are some tips that help you perform web search:
 Here are the question: {question}
 
 Please perform web search and return the listed search result, including urls and necessary webpage snapshots, introductions, etc.
-Your output should be like the followings (2-5 relevant pages from coarse-grained to fine-grained):
+Your output should be like the following (2-5 relevant pages from coarse-grained to fine-grained):
 [
     {{
         "url": [URL],

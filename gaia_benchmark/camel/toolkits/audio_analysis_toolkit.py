@@ -111,6 +111,7 @@ class AudioAnalysisToolkit(BaseToolkit):
             )
 
             reasoning_result = audio_reasoning_agent.step(reasoning_prompt)
+            duration = self.get_audio_duration(audio_path)
             response: str = str(reasoning_result.msg.content)
             response += f"\n\nAudio duration: {duration} seconds"
 

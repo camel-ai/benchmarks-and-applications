@@ -51,7 +51,7 @@ class SelfInstructTemplates:
     Task: Rank these countries by their population.
     Is it classification? No
 
-    Task: You are provided with a news article, and you need to identify all the categories that this article belongs to. Possible categories include: Music, Sports, Politics, Tech, Finance, Basketball, Soccer, Tennis, Entertainment, Digital Game, World News. Output its categories one by one, seperated by comma.
+    Task: You are provided with a news article, and you need to identify all the categories that this article belongs to. Possible categories include: Music, Sports, Politics, Tech, Finance, Basketball, Soccer, Tennis, Entertainment, Digital Game, World News. Output its categories one by one, separated by comma.
     Is it classification? Yes
 
     Task: Given the name of an exercise, explain how to do it.
@@ -63,7 +63,7 @@ class SelfInstructTemplates:
     Task: Find the four smallest perfect numbers.
     Is it classification? No
 
-    Task: Does the information in the document supports the claim? You can answer "Support" or "Unsupport".
+    Task: Does the information in the document supports the claim? You can answer "Support" or "Unsupported".
     Is it classification? Yes
 
     Task: Create a detailed budget for the given hypothetical trip.
@@ -162,8 +162,8 @@ class SelfInstructTemplates:
     Class label: Not Hate Speech
     Thread: The best way to cook a steak on the grill.
 
-    Task:  Does the information in the document supports the claim? You can answer "Support" or "Unsupport".
-    Class label: Unsupport
+    Task:  Does the information in the document supports the claim? You can answer "Support" or "Unsupported".
+    Class label: Unsupported
     Document: After a record-breaking run that saw mortgage rates plunge to all-time lows and home prices soar to new highs, the U.S. housing market finally is slowing. While demand and price gains are cooling, any correction is likely to be a modest one, housing economists and analysts say. No one expects price drops on the scale of the declines experienced during the Great Recession.
     Claim: The US housing market is going to crash soon.
     Class label: Support
