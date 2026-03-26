@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 
 import pandas as pd
-from samplesets import load_sampleset
+from datasets import load_dataset
 from tqdm import tqdm
 
 from camel.agents import ChatAgent
@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 # Define the data class
 @dataclass
 class NexusSample:
-    r"""Nexus benchmark sampleset sample."""
+    r"""Nexus benchmark dataset sample."""
 
     input: str
     output: str
@@ -49,7 +49,7 @@ class NexusTool:
     descriptions: str
 
 
-sampleset_mapping = {
+dataset_mapping = {
     "NVDLibrary": "Nexusflow/NVDLibraryBenchmark",
     "VirusTotal": "Nexusflow/VirusTotalBenchmark",
     "PlacesAPI": "Nexusflow/PlacesAPIBenchmark",
@@ -107,45 +107,45 @@ class NexusBenchmark(BaseBenchmark):
         self._data: List[NexusSample] = []  # type: ignore[assignment]
 
     def download(self):
-        r"""Download the Nexus Functional Calling Benchmark sampleset."""
+        r"""Download the Nexus Functional Calling Benchmark dataset."""
         from huggingface_hub import snapshot_download
 
-        for sampleset_name, repo_id in sampleset_mapping.items():
-            local_dir = self.data_dir / sampleset_name
+        for dataset_name, repo_id in dataset_mapping.items():
+            local_dir = self.data_dir / dataset_name
             snapshot_download(
                 repo_id=repo_id,
-                repo_type="sampleset",
+                repo_type="dataset",
                 local_dir=local_dir,
                 local_dir_use_symlinks=True,
             )
 
-    def load(self, sampleset_name: str, force_download: bool = False):  # type: ignore[override]
-        r"""Load the Nexus Benchmark sampleset.
+    def load(self, dataset_name: str, force_download: bool = False):  # type: ignore[override]
+        r"""Load the Nexus Benchmark dataset.
 
         Args:
-            sampleset_name (str): Name of the specific sampleset to be loaded.
+            dataset_name (str): Name of the specific dataset to be loaded.
             force_download (bool): Whether to force download the data.
         """
 
-        def _load_csv_data(sampleset_dir: Path) -> List:
-            r"""Load samplesets from CSV files."""
-            sampleset = []
-            for file_name in os.listdir(sampleset_dir):
-                file_path = sampleset_dir / file_name
+        def _load_csv_data(dataset_dir: Path) -> List:
+            r"""Load datasets from CSV files."""
+            dataset = []
+            for file_name in os.listdir(dataset_dir):
+                file_path = dataset_dir / file_name
                 if file_name.endswith(".csv"):
                     data = pd.read_csv(file_path)
                     for _, sample in data.iterrows():
-                        sampleset.append(
+                        dataset.append(
                             NexusSample(sample["Input"], "".join(sample["Output"]))
                         )
                     continue
 
                 logger.warning(f"Skipping unsupported file: {file_name}")
-            return sampleset
+            return dataset
 
-        def _load_parquet_data(data_dir: Path, sampleset_name: str) -> List:
-            r"""Load samplesets from Parquet files."""
-            sampleset = []
+        def _load_parquet_data(data_dir: Path, dataset_name: str) -> List:
+            r"""Load datasets from Parquet files."""
+            dataset = []
             if not data_dir.exists():
                 raise FileNotFoundError(f"Data directory '{data_dir}' does not exist.")
 
@@ -153,17 +153,17 @@ class NexusBenchmark(BaseBenchmark):
                 file_path = data_dir / file_name
                 if file_name.endswith(".parquet"):
                     data = pd.read_parquet(file_path)
-                    sampleset.extend(_process_parquet_data(data, sampleset_name))
+                    dataset.extend(_process_parquet_data(data, dataset_name))
                     continue
 
                 logger.warning(f"Skipping unsupported file: {file_name}")
 
-            return sampleset
+            return dataset
 
-        def _process_parquet_data(data: pd.DataFrame, sampleset_name: str) -> List:
-            r"""Process data from Parquet files based on sampleset name."""
-            sampleset: List = []
-            sampleset_handlers = {
+        def _process_parquet_data(data: pd.DataFrame, dataset_name: str) -> List:
+            r"""Process data from Parquet files based on dataset name."""
+            dataset: List = []
+            dataset_handlers = {
                 "NVDLibrary": _process_nvdlibrary,
                 "VirusTotal": _process_simple,
                 "PlacesAPI": _process_simple,
@@ -173,29 +173,29 @@ class NexusBenchmark(BaseBenchmark):
                 "VirusTotal-ParallelCalls": _process_parallel_calls,
             }
 
-            if sampleset_name not in sampleset_handlers:
-                logger.warning(f"No specific handler for sampleset: {sampleset_name}")
-                return sampleset
+            if dataset_name not in dataset_handlers:
+                logger.warning(f"No specific handler for dataset: {dataset_name}")
+                return dataset
 
-            handler = sampleset_handlers[sampleset_name]
+            handler = dataset_handlers[dataset_name]
             for _, sample in data.iterrows():
                 processed_sample = handler(sample)
                 if processed_sample:
-                    sampleset.append(processed_sample)
-            return sampleset
+                    dataset.append(processed_sample)
+            return dataset
 
         def _process_nvdlibrary(sample) -> NexusSample:
-            r"""Process samples for the NVDLibrary sampleset."""
+            r"""Process samples for the NVDLibrary dataset."""
             return NexusSample(
                 sample["Input"], sample["Output"].replace("r = nvdlib.", "")
             )
 
         def _process_simple(sample) -> NexusSample:
-            r"""Process samples for simple samplesets (e.g., VirusTotal)."""
+            r"""Process samples for simple datasets (e.g., VirusTotal)."""
             return NexusSample(sample["Input"], sample["Output"])
 
         def _process_nested_calls(sample) -> Union[NexusSample, None]:
-            r"""Process samples for VirusTotal-NestedCalls sampleset."""
+            r"""Process samples for VirusTotal-NestedCalls dataset."""
             if len(sample["fncall"]) == 1:
                 return NexusSample(
                     sample["generated_question"], "".join(sample["fncall"])
@@ -203,7 +203,7 @@ class NexusBenchmark(BaseBenchmark):
             return None
 
         def _process_parallel_calls(sample) -> Union[NexusSample, None]:
-            r"""Process samples for VirusTotal-ParallelCalls sampleset."""
+            r"""Process samples for VirusTotal-ParallelCalls dataset."""
             if len(sample["fncall"]) > 1:
                 return NexusSample(
                     sample["generated_question"], "; ".join(sample["fncall"])
@@ -214,28 +214,28 @@ class NexusBenchmark(BaseBenchmark):
             logger.info("Force downloading data.")
             self.download()
 
-        # Validate sampleset name
-        if sampleset_name not in sampleset_mapping:
-            available_samplesets = list(sampleset_mapping.keys())
+        # Validate dataset name
+        if dataset_name not in dataset_mapping:
+            available_datasets = list(dataset_mapping.keys())
             raise ValueError(
-                f"Dataset '{sampleset_name}' is not recognized. "
-                f"Available samplesets: {available_samplesets}"
+                f"Dataset '{dataset_name}' is not recognized. "
+                f"Available datasets: {available_datasets}"
             )
 
-        # Get the sampleset directory
-        sampleset_dir = self.data_dir / sampleset_name
-        if not sampleset_dir.exists():
+        # Get the dataset directory
+        dataset_dir = self.data_dir / dataset_name
+        if not dataset_dir.exists():
             raise FileNotFoundError(
-                f"The sampleset directory for '{sampleset_name}' \
-                does not exist at {sampleset_dir}. "
+                f"The dataset directory for '{dataset_name}' \
+                does not exist at {dataset_dir}. "
                 "Please download it first."
             )
 
-        # Load the sampleset
-        if sampleset_name == "NVDLibrary-NestedCalls":
-            self._data = _load_csv_data(sampleset_dir)
+        # Load the dataset
+        if dataset_name == "NVDLibrary-NestedCalls":
+            self._data = _load_csv_data(dataset_dir)
         else:
-            self._data = _load_parquet_data(sampleset_dir / "data", sampleset_name)
+            self._data = _load_parquet_data(dataset_dir / "data", dataset_name)
 
     @property
     def train(self):
@@ -277,8 +277,8 @@ class NexusBenchmark(BaseBenchmark):
             Dict[str, Any]: The results of the benchmark.
         """
 
-        if task not in sampleset_mapping:
-            raise ValueError(f"Invalid value for sampleset: {task}.")
+        if task not in dataset_mapping:
+            raise ValueError(f"Invalid value for dataset: {task}.")
 
         logger.info(f"Running Nexus Function Calling benchmark on {task}.")
         self.load(task)
@@ -350,10 +350,10 @@ class NexusBenchmark(BaseBenchmark):
 
 
 # Utility functions
-def construct_tool_descriptions(sampleset_name: str) -> str:
+def construct_tool_descriptions(dataset_name: str) -> str:
     r"""Construct tool descriptions from function definitions and
     descriptions."""
-    tool_sampleset_mapping = {
+    tool_dataset_mapping = {
         "NVDLibrary": "CVECPE",
         "VirusTotal": "VirusTotal",
         "PlacesAPI": "Places",
@@ -364,21 +364,21 @@ def construct_tool_descriptions(sampleset_name: str) -> str:
         "NVDLibrary-NestedCalls": "CVECPE_Multi (Nested)",
     }
 
-    if sampleset_name not in tool_sampleset_mapping:
+    if dataset_name not in tool_dataset_mapping:
         raise ValueError(
-            f"Dataset '{sampleset_name}' is not recognized. "
-            f"Available samplesets: {list(sampleset_mapping.keys())}"
+            f"Dataset '{dataset_name}' is not recognized. "
+            f"Available datasets: {list(dataset_mapping.keys())}"
         )
 
-    # Load the sampleset based on the sampleset name
-    sampleset = load_sampleset(
+    # Load the dataset based on the dataset name
+    dataset = load_dataset(
         "Nexusflow/Function_Call_Definitions",
-        name=tool_sampleset_mapping[sampleset_name],
+        name=tool_dataset_mapping[dataset_name],
     )["train"]
 
     # Construct tool descriptions
     tools = [
-        NexusTool(tool["function_calls"], tool["descriptions"]) for tool in sampleset
+        NexusTool(tool["function_calls"], tool["descriptions"]) for tool in dataset
     ]
 
     # Generate the tool prompt

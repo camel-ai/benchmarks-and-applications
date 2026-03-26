@@ -116,7 +116,7 @@ class DefaultGAIARetriever(AutoRetriever):
 class GAIABenchmark(BaseBenchmark):
     r"""GAIA Benchmark adapted from `"GAIA: a benchmark for General AI
     Assistants"
-    <https://huggingface.co/samplesets/gaia-benchmark/GAIA>`_.
+    <https://huggingface.co/datasets/gaia-benchmark/GAIA>`_.
 
     Args:
         data_dir (str): The directory to save the data.
@@ -148,19 +148,19 @@ class GAIABenchmark(BaseBenchmark):
         self.retriever = retriever or DefaultGAIARetriever()
 
     def download(self):
-        r"""Download the GAIA sampleset."""
+        r"""Download the GAIA dataset."""
         from huggingface_hub import snapshot_download
 
         snapshot_download(
             repo_id="gaia-benchmark/GAIA",
-            repo_type="sampleset",
+            repo_type="dataset",
             revision="897f2dfbb5c952b5c3c1509e648381f9c7b70316",
             local_dir=self.data_dir,
             local_dir_use_symlinks=True,
         )
 
     def load(self, force_download=False):
-        r"""Load the GAIA sampleset.
+        r"""Load the GAIA dataset.
 
         Args:
             force_download (bool, optional): Whether to
@@ -179,7 +179,7 @@ class GAIABenchmark(BaseBenchmark):
             logger.info("Data not found. Downloading data.")
             self.download()
 
-        # Load metadata for both validation and test samplesets
+        # Load metadata for both validation and test datasets
         for path, label in zip([valid_dir, test_dir], ["valid", "test"]):
             self._data[label] = []
             with open(path / "metadata.jsonl", "r") as f:
