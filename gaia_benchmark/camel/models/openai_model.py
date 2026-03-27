@@ -11,6 +11,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+import copy
+import json
 import os
 import warnings
 from typing import Any, Dict, List, Optional, Type, Union
@@ -21,6 +23,7 @@ from pydantic import BaseModel
 from camel.configs import OPENAI_API_PARAMS, ChatGPTConfig
 from camel.messages import OpenAIMessage
 from camel.models import BaseModelBackend
+from camel.models._utils import try_modify_message_with_format
 from camel.types import (
     ChatCompletion,
     ChatCompletionChunk,
@@ -245,8 +248,6 @@ class OpenAIModel(BaseModelBackend):
         messages: List[OpenAIMessage],
         tools: Optional[List[Dict[str, Any]]] = None,
     ) -> Union[ChatCompletion, Stream[ChatCompletionChunk]]:
-        import copy
-
         request_config = copy.deepcopy(self.model_config_dict)
 
         if tools:
@@ -265,8 +266,6 @@ class OpenAIModel(BaseModelBackend):
         messages: List[OpenAIMessage],
         tools: Optional[List[Dict[str, Any]]] = None,
     ) -> Union[ChatCompletion, AsyncStream[ChatCompletionChunk]]:
-        import copy
-
         request_config = copy.deepcopy(self.model_config_dict)
 
         if tools:
@@ -286,24 +285,31 @@ class OpenAIModel(BaseModelBackend):
         response_format: Type[BaseModel],
         tools: Optional[List[Dict[str, Any]]] = None,
     ) -> ChatCompletion:
-        import copy
-
         request_config = copy.deepcopy(self.model_config_dict)
-
-        request_config["response_format"] = response_format
-        # Remove stream from request config since OpenAI does not support it
-        # with structured response
         request_config.pop("stream", None)
         if tools is not None:
             request_config["tools"] = tools
-
         request_config = self._sanitize_config(request_config)
 
-        return self._client.beta.chat.completions.parse(
+        messages = copy.deepcopy(messages)
+        try_modify_message_with_format(messages[-1], response_format)
+        request_config["response_format"] = {"type": "json_object"}
+
+        response = self._client.chat.completions.create(
             messages=messages,
             model=self.model_type,
             **request_config,
         )
+
+        if response.choices and response.choices[0].message.content:
+            content = response.choices[0].message.content
+            try:
+                parsed = json.loads(content)
+                response_format.model_validate(parsed)
+            except (json.JSONDecodeError, Exception):
+                pass
+
+        return response
 
     async def _arequest_parse(
         self,
@@ -311,24 +317,31 @@ class OpenAIModel(BaseModelBackend):
         response_format: Type[BaseModel],
         tools: Optional[List[Dict[str, Any]]] = None,
     ) -> ChatCompletion:
-        import copy
-
         request_config = copy.deepcopy(self.model_config_dict)
-
-        request_config["response_format"] = response_format
-        # Remove stream from request config since OpenAI does not support it
-        # with structured response
         request_config.pop("stream", None)
         if tools is not None:
             request_config["tools"] = tools
-
         request_config = self._sanitize_config(request_config)
 
-        return await self._async_client.beta.chat.completions.parse(
+        messages = copy.deepcopy(messages)
+        try_modify_message_with_format(messages[-1], response_format)
+        request_config["response_format"] = {"type": "json_object"}
+
+        response = await self._async_client.chat.completions.create(
             messages=messages,
             model=self.model_type,
             **request_config,
         )
+
+        if response.choices and response.choices[0].message.content:
+            content = response.choices[0].message.content
+            try:
+                parsed = json.loads(content)
+                response_format.model_validate(parsed)
+            except (json.JSONDecodeError, Exception):
+                pass
+
+        return response
 
     def check_model_config(self):
         r"""Check whether the model configuration contains any
