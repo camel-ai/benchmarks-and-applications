@@ -13,12 +13,13 @@
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 import os
 import json
+import re
 import time
 import argparse
 import threading
 
 from tqdm import tqdm
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from dotenv import load_dotenv
 from typing import Any, Dict, List, Tuple
@@ -33,7 +34,6 @@ from camel.societies.workforce.workforce import Workforce, WorkforceMode
 from .clients import RetrieverClient
 from .fusion import fuse_rrf, rerank_light
 from .prompts import (
-    ANSWER_OPEN_SYSTEM,
     ANSWER_SYSTEM,
     JUDGE_SYSTEM,
     REWRITE_SYSTEM,
@@ -41,7 +41,6 @@ from .prompts import (
     JudgeOutput,
     RewriteOutput,
     build_answer_user,
-    build_answer_user_open,
     build_judge_user,
     build_rewrite_user,
 )
@@ -49,6 +48,16 @@ from .utils import em_max_over_ground_truths, parse_possible_answers
 
 
 _THREAD_STATE = threading.local()
+
+_TASK_HEADER_RE = re.compile(
+    r"^\s*---\s*Task\s+[^\n]+\s+Result\s*---\s*",
+    flags=re.IGNORECASE,
+)
+_TASK_INLINE_RE = re.compile(
+    r"^\s*Task\s+[^\n]+\s+Result\s*[:\-]?\s*",
+    flags=re.IGNORECASE,
+)
+_RESPONSE_PREFIX_RE = re.compile(r"^\s*Response\s*:\s*", flags=re.IGNORECASE)
 
 
 def make_model(args, max_tokens: int):
@@ -86,6 +95,16 @@ def dedup_keep_order(items: List[str]) -> List[str]:
     return out
 
 
+def strip_workforce_wrappers(text: str) -> str:
+    value = (text or "").strip()
+    if not value:
+        return ""
+    value = _TASK_HEADER_RE.sub("", value)
+    value = _TASK_INLINE_RE.sub("", value)
+    value = _RESPONSE_PREFIX_RE.sub("", value)
+    return value.strip()
+
+
 def _extract_json_object(text: str) -> str:
     value = (text or "").strip()
     if not value:
@@ -101,11 +120,20 @@ def _extract_json_object(text: str) -> str:
                 chunk = chunk[4:].strip()
             if chunk.startswith("{") and chunk.endswith("}"):
                 return chunk
+            if chunk.startswith("[") and chunk.endswith("]"):
+                return chunk
 
-    start = value.find("{")
+    start = -1
+    opener = ""
+    for i, ch in enumerate(value):
+        if ch in "{[":
+            start = i
+            opener = ch
+            break
     if start == -1:
         return ""
 
+    closer = "}" if opener == "{" else "]"
     depth = 0
     in_string = False
     escaped = False
@@ -121,9 +149,9 @@ def _extract_json_object(text: str) -> str:
         else:
             if ch == '"':
                 in_string = True
-            elif ch == "{":
+            elif ch == opener:
                 depth += 1
-            elif ch == "}":
+            elif ch == closer:
                 depth -= 1
                 if depth == 0:
                     return value[start : idx + 1]
@@ -131,7 +159,7 @@ def _extract_json_object(text: str) -> str:
 
 
 def _task_result_content(text: str) -> str:
-    value = (text or "").strip()
+    value = strip_workforce_wrappers(text)
     if not value:
         return ""
 
@@ -148,7 +176,7 @@ def _task_result_content(text: str) -> str:
         if isinstance(parsed, dict):
             content = parsed.get("content")
             if isinstance(content, str) and content.strip():
-                return content.strip()
+                return strip_workforce_wrappers(content)
     return value
 
 
@@ -159,26 +187,31 @@ def parse_model_json(model_cls, text: str):
 
     normalized = _task_result_content(value)
     candidates = [normalized, _extract_json_object(normalized)]
+
     if model_cls.__name__ == "RewriteOutput" and normalized:
         if normalized.lower() == "task processing failed":
             candidates.append(
-                json.dumps(
-                    {"queries": [], "entities": []},
-                    ensure_ascii=False,
-                )
+                json.dumps({"queries": [], "entities": []}, ensure_ascii=False)
             )
+
     elif model_cls.__name__ == "AnswerOutput" and normalized:
         if normalized.lower() == "task processing failed":
             candidates.append(json.dumps({"answer": "unknown"}, ensure_ascii=False))
-        candidates.append(json.dumps({"answer": normalized}, ensure_ascii=False))
+        candidates.append(
+            json.dumps(
+                {"answer": strip_workforce_wrappers(normalized)}, ensure_ascii=False
+            )
+        )
+
     elif model_cls.__name__ == "JudgeOutput" and normalized:
         if normalized.lower() == "task processing failed":
             candidates.append(
                 json.dumps(
                     {
-                        "support_level": "No support",
-                        "web_search_query": "",
-                        "missing_entities": [],
+                        "supported": False,
+                        "passage_id": None,
+                        "quote": "",
+                        "canonical_answer": "",
                     },
                     ensure_ascii=False,
                 )
@@ -195,7 +228,7 @@ def parse_model_json(model_cls, text: str):
 
 
 def task_text(task: Task) -> str:
-    return (getattr(task, "result", None) or "").strip()
+    return strip_workforce_wrappers((getattr(task, "result", None) or "").strip())
 
 
 def _message_like_content(message: Any) -> str:
@@ -244,66 +277,84 @@ def agent_text(response: Any) -> str:
     return str(response).strip()
 
 
-def step_parse(agent: ChatAgent, model_cls, prompt: str):
+def judge_once(judge_agent: ChatAgent, prompt: str):
     try:
-        response = agent.step(prompt)
+        response = judge_agent.step(prompt)
     except Exception:
         return None
-    return parse_model_json(model_cls, agent_text(response))
+    return parse_model_json(JudgeOutput, strip_workforce_wrappers(agent_text(response)))
 
 
-def judge_once(judge_agent: ChatAgent, prompt: str):
-    return step_parse(judge_agent, JudgeOutput, prompt)
+def _fallback_parse_rewrite(question: str, text: str, limit: int) -> List[str]:
+    value = strip_workforce_wrappers(text)
+    if not value:
+        return [question.strip()]
+
+    json_block = _extract_json_object(value)
+    if json_block:
+        try:
+            obj = json.loads(json_block)
+            if isinstance(obj, dict):
+                queries = obj.get("queries", []) or []
+                cleaned = [str(x).strip() for x in queries if str(x).strip()]
+                return dedup_keep_order([question.strip()] + cleaned)[: max(1, limit)]
+            if isinstance(obj, list):
+                cleaned = [str(x).strip() for x in obj if str(x).strip()]
+                return dedup_keep_order([question.strip()] + cleaned)[: max(1, limit)]
+        except Exception:
+            pass
+
+    lines = [ln.strip(" -?\t\r") for ln in value.splitlines()]
+    lines = [ln for ln in lines if ln]
+
+    cleaned: List[str] = []
+    for line in lines:
+        if line.startswith("{") or line.startswith("["):
+            continue
+        if "rewrite_task" in line.lower() or "answer_task" in line.lower():
+            continue
+        if line.lower().startswith(("queries", "entities")):
+            line = re.sub(
+                r"^(queries|query|entities|entity)\s*:\s*", "", line, flags=re.I
+            ).strip()
+        if line:
+            cleaned.append(line)
+
+    return dedup_keep_order([question.strip()] + cleaned)[: max(1, limit)]
 
 
-def get_thread_resources(
-    args,
-) -> Tuple[Workforce, RetrieverClient, ChatAgent, ChatAgent]:
+def sanitize_queries(question: str, rewritten: List[str], limit: int) -> List[str]:
+    cleaned: List[str] = []
+    for q in rewritten:
+        value = strip_workforce_wrappers(q)
+        if not value:
+            continue
+        if value.startswith("{") or value.startswith("["):
+            continue
+        if "rewrite_task" in value.lower() or "answer_task" in value.lower():
+            continue
+        cleaned.append(value)
+    return dedup_keep_order([question] + cleaned)[: max(1, limit)]
+
+
+def sanitize_answer(text: str) -> str:
+    value = strip_workforce_wrappers(text)
+    return value or "unknown"
+
+
+def get_thread_resources(args) -> Tuple[Workforce, ChatAgent]:
     workforce = getattr(_THREAD_STATE, "workforce", None)
-    retriever = getattr(_THREAD_STATE, "retriever", None)
     judge_agent = getattr(_THREAD_STATE, "judge_agent", None)
-    open_answer_agent = getattr(_THREAD_STATE, "open_answer_agent", None)
 
     if workforce is None:
         workforce = build_workforce(args)
         _THREAD_STATE.workforce = workforce
 
-    if retriever is None:
-        retriever = RetrieverClient(args.retrieval_url, timeout=args.retr_timeout)
-        _THREAD_STATE.retriever = retriever
-
     if judge_agent is None:
         judge_agent = make_agent(args, JUDGE_SYSTEM, args.judge_max_tokens)
         _THREAD_STATE.judge_agent = judge_agent
 
-    if open_answer_agent is None:
-        open_answer_agent = make_agent(args, ANSWER_OPEN_SYSTEM, args.max_new_tokens)
-        _THREAD_STATE.open_answer_agent = open_answer_agent
-
-    return workforce, retriever, judge_agent, open_answer_agent
-
-
-def process_sample(
-    item_id: int,
-    question: str,
-    gold_answers: List[str],
-    args,
-) -> Dict[str, Any]:
-    workforce, retriever, judge_agent, open_answer_agent = get_thread_resources(args)
-    pred, queries, entities, supported = run_one(
-        workforce, retriever, judge_agent, open_answer_agent, question, args
-    )
-    em = em_max_over_ground_truths(pred, gold_answers)
-    return {
-        "id": item_id,
-        "question": question,
-        "pred": pred,
-        "em": em,
-        "gold": gold_answers,
-        "queries": queries,
-        "entities": entities,
-        "judge_supported": bool(supported),
-    }
+    return workforce, judge_agent
 
 
 def build_workforce(args) -> Workforce:
@@ -333,29 +384,30 @@ def build_workforce(args) -> Workforce:
     return workforce
 
 
-def run_one(
-    workforce: Workforce,
-    retriever: RetrieverClient,
-    judge_agent: ChatAgent,
-    open_answer_agent: ChatAgent,
-    question: str,
-    args,
-) -> Tuple[str, List[str], List[str], bool]:
+def run_rewrite_step(question: str, args) -> Tuple[List[str], List[str]]:
+    workforce, _ = get_thread_resources(args)
     workforce.reset()
     rewrite_task = Task(content=build_rewrite_user(question, args.num_queries))
+    rewrite_task.set_id("rewrite_task")
     workforce.pipeline_add(rewrite_task).pipeline_build()
-    rewrite_obj = parse_model_json(
-        RewriteOutput, task_text(workforce.process_task(rewrite_task))
-    )
+    rewrite_text = task_text(workforce.process_task(rewrite_task))
+    rewrite_obj = parse_model_json(RewriteOutput, rewrite_text)
 
-    rewritten = dedup_keep_order(list(getattr(rewrite_obj, "queries", []) or []))
-    entities = dedup_keep_order(list(getattr(rewrite_obj, "entities", []) or []))[:5]
-    queries = dedup_keep_order([question] + rewritten)[: max(1, args.num_queries)]
+    if rewrite_obj is not None:
+        rewritten = dedup_keep_order(list(getattr(rewrite_obj, "queries", []) or []))
+        entities = dedup_keep_order(list(getattr(rewrite_obj, "entities", []) or []))[
+            :5
+        ]
+    else:
+        rewritten = _fallback_parse_rewrite(question, rewrite_text, args.num_queries)
+        entities = []
 
-    doc_lists = retriever.call_batch(queries, topk=args.retr_topk_per_query)
-    fused = fuse_rrf(doc_lists, rrf_k=args.rrf_k)
-    ctx_docs = rerank_light(question, fused, topn=args.fused_topn, out_k=args.ctx_topk)
+    queries = sanitize_queries(question, rewritten, args.num_queries)
+    return queries, entities
 
+
+def run_answer_step(question: str, ctx_docs: List[Dict[str, Any]], args) -> str:
+    workforce, _ = get_thread_resources(args)
     answer_prompt = build_answer_user(
         question, ctx_docs, max_passage_chars=args.max_passage_chars
     )
@@ -366,99 +418,166 @@ def run_one(
     answer_text = task_text(workforce.process_task(answer_task))
     answer_obj = parse_model_json(AnswerOutput, answer_text)
     pred = (getattr(answer_obj, "answer", "") or "").strip() if answer_obj else ""
-    if not pred:
-        pred = answer_text.strip()
+    return sanitize_answer(pred or answer_text.strip() or "unknown")
 
-    judge_obj = judge_once(
+
+def run_judge_step(question: str, pred: str, ctx_docs: List[Dict[str, Any]], args):
+    _, judge_agent = get_thread_resources(args)
+    return judge_once(
         judge_agent,
         build_judge_user(
             question, pred, ctx_docs, max_passage_chars=args.max_passage_chars
         ),
     )
-    support_level = (
-        (getattr(judge_obj, "support_level", "") or "").strip() if judge_obj else ""
-    )
-    supported = support_level == "Fully supported"
-    judge_query = (
-        (getattr(judge_obj, "web_search_query", "") or "").strip() if judge_obj else ""
-    )
-    judge_missing = (
-        list(getattr(judge_obj, "missing_entities", []) or []) if judge_obj else []
-    )
 
-    final_pred = pred or "unknown"
-    final_supported = supported
 
-    should_retry = args.enable_retry and (
-        (not supported) or (final_pred.strip().lower() == "unknown")
-    )
-    if should_retry:
-        retry_queries = dedup_keep_order(
-            queries
-            + entities
-            + judge_missing
-            + [judge_query, f"{question} {final_pred}", final_pred]
-        )[: max(1, args.retry_num_queries)]
-        retry_lists = retriever.call_batch(
-            retry_queries, topk=args.retry_retr_topk_per_query
+def build_ctx_docs_per_q(
+    questions: List[str],
+    queries_per_q: List[List[str]],
+    retriever: RetrieverClient,
+    topk: int,
+    args,
+) -> List[List[Dict[str, Any]]]:
+    flat_queries: List[str] = []
+    offsets: List[Tuple[int, int]] = []
+    cur = 0
+    for queries in queries_per_q:
+        flat_queries.extend(queries)
+        offsets.append((cur, cur + len(queries)))
+        cur += len(queries)
+
+    flat_doc_lists = retriever.call_batch(flat_queries, topk=topk)
+
+    ctx_docs_per_q: List[List[Dict[str, Any]]] = []
+    for question, (a, b) in zip(questions, offsets):
+        fused = fuse_rrf(flat_doc_lists[a:b], rrf_k=args.rrf_k)
+        ctx_docs = rerank_light(
+            question, fused, topn=args.fused_topn, out_k=args.ctx_topk
         )
-        retry_fused = fuse_rrf(retry_lists, rrf_k=args.rrf_k)
-        retry_ctx = rerank_light(
-            question, retry_fused, topn=args.fused_topn, out_k=args.ctx_topk
+        ctx_docs_per_q.append(ctx_docs)
+    return ctx_docs_per_q
+
+
+def process_batch(
+    ids: List[int],
+    questions: List[str],
+    golds: List[List[str]],
+    retriever: RetrieverClient,
+    args,
+    executor: ThreadPoolExecutor,
+) -> List[Dict[str, Any]]:
+    rewrite_results = list(executor.map(lambda q: run_rewrite_step(q, args), questions))
+    queries_per_q = [item[0] for item in rewrite_results]
+    entities_per_q = [item[1] for item in rewrite_results]
+
+    ctx_docs_per_q = build_ctx_docs_per_q(
+        questions, queries_per_q, retriever, args.retr_topk_per_query, args
+    )
+
+    preds = list(
+        executor.map(
+            lambda pair: run_answer_step(pair[0], pair[1], args),
+            zip(questions, ctx_docs_per_q),
         )
+    )
 
-        if final_pred.strip().lower() == "unknown":
-            answer_obj_2 = step_parse(
-                open_answer_agent, AnswerOutput, build_answer_user_open(question)
-            )
-            pred_2 = (
-                (getattr(answer_obj_2, "answer", "") or "").strip()
-                if answer_obj_2
-                else ""
-            )
-        else:
-            answer_prompt_2 = build_answer_user(
-                question, retry_ctx, max_passage_chars=args.max_passage_chars
-            )
-            workforce.reset()
-            answer_task_2 = Task(content=answer_prompt_2)
-            answer_task_2.set_id("answer_task_2")
-            workforce.pipeline_add(answer_task_2).pipeline_build()
-            answer_text_2 = task_text(workforce.process_task(answer_task_2))
-            answer_obj_2 = parse_model_json(AnswerOutput, answer_text_2)
-            pred_2 = (
-                (getattr(answer_obj_2, "answer", "") or "").strip()
-                if answer_obj_2
-                else ""
-            )
-            if not pred_2:
-                pred_2 = answer_text_2.strip()
-
-        judge_obj_2 = judge_once(
-            judge_agent,
-            build_judge_user(
-                question,
-                pred_2,
-                retry_ctx,
-                max_passage_chars=args.max_passage_chars,
-            ),
+    judge_objs = list(
+        executor.map(
+            lambda triple: run_judge_step(triple[0], triple[1], triple[2], args),
+            zip(questions, preds, ctx_docs_per_q),
         )
-        support_level_2 = (
-            (getattr(judge_obj_2, "support_level", "") or "").strip()
-            if judge_obj_2
-            else ""
+    )
+
+    final_preds = preds[:]
+    supported = [False] * len(preds)
+    for i, judge_obj in enumerate(judge_objs):
+        ok = bool(getattr(judge_obj, "supported", False)) if judge_obj else False
+        supported[i] = ok
+        if ok:
+            canonical_answer = sanitize_answer(
+                (getattr(judge_obj, "canonical_answer", "") or "").strip()
+            )
+            quote = sanitize_answer((getattr(judge_obj, "quote", "") or "").strip())
+            final_preds[i] = canonical_answer or quote or final_preds[i]
+
+    if args.enable_retry:
+        fail_idx = [i for i, ok in enumerate(supported) if not ok]
+        if fail_idx:
+            retry_queries_per_fail: List[List[str]] = []
+            retry_questions: List[str] = []
+            for i in fail_idx:
+                retry_qs = dedup_keep_order(
+                    queries_per_q[i]
+                    + entities_per_q[i]
+                    + [f"{questions[i]} {final_preds[i]}", final_preds[i]]
+                )[: max(1, args.retry_num_queries)]
+                retry_queries_per_fail.append(retry_qs)
+                retry_questions.append(questions[i])
+
+            retry_ctx_docs = build_ctx_docs_per_q(
+                retry_questions,
+                retry_queries_per_fail,
+                retriever,
+                args.retry_retr_topk_per_query,
+                args,
+            )
+
+            retry_preds = list(
+                executor.map(
+                    lambda pair: run_answer_step(pair[0], pair[1], args),
+                    zip(retry_questions, retry_ctx_docs),
+                )
+            )
+            retry_judges = list(
+                executor.map(
+                    lambda triple: run_judge_step(
+                        triple[0], triple[1], triple[2], args
+                    ),
+                    zip(retry_questions, retry_preds, retry_ctx_docs),
+                )
+            )
+
+            for j, i in enumerate(fail_idx):
+                judge_obj = retry_judges[j]
+                ok = (
+                    bool(getattr(judge_obj, "supported", False)) if judge_obj else False
+                )
+                if ok:
+                    canonical_answer = sanitize_answer(
+                        (getattr(judge_obj, "canonical_answer", "") or "").strip()
+                    )
+                    quote = sanitize_answer(
+                        (getattr(judge_obj, "quote", "") or "").strip()
+                    )
+                    final_preds[i] = canonical_answer or quote or retry_preds[j]
+                    supported[i] = True
+                else:
+                    supported[i] = False
+                    if args.force_unknown_if_unsupported:
+                        final_preds[i] = "unknown"
+                    else:
+                        final_preds[i] = sanitize_answer(
+                            retry_preds[j] or final_preds[i]
+                        )
+
+    rows: List[Dict[str, Any]] = []
+    for item_id, question, pred, gold, queries, entities, ok in zip(
+        ids, questions, final_preds, golds, queries_per_q, entities_per_q, supported
+    ):
+        pred = sanitize_answer(pred)
+        rows.append(
+            {
+                "id": item_id,
+                "question": question,
+                "pred": pred,
+                "em": em_max_over_ground_truths(pred, gold),
+                "gold": gold,
+                "queries": queries,
+                "entities": entities,
+                "judge_supported": bool(ok),
+            }
         )
-        supported_2 = support_level_2 == "Fully supported"
-
-        if supported_2:
-            final_pred = pred_2 or final_pred
-            final_supported = True
-        else:
-            final_supported = False
-            if args.force_unknown_if_unsupported:
-                final_pred = "unknown"
-
-    return final_pred, queries, entities, final_supported
+    return rows
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -517,15 +636,16 @@ def main() -> None:
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    retriever = RetrieverClient(args.retrieval_url, timeout=args.retr_timeout)
 
     em_total = 0
     n = 0
     start_time = time.time()
 
-    sample_workers = max(1, int(args.sample_concurrency))
+    worker_count = max(1, int(args.sample_concurrency))
 
     with out_path.open("w", encoding="utf-8") as f_out:
-        with ThreadPoolExecutor(max_workers=sample_workers) as executor:
+        with ThreadPoolExecutor(max_workers=worker_count) as executor:
             for start in tqdm(range(0, len(dataset), args.batch_size)):
                 batch = dataset.select(
                     range(start, min(start + args.batch_size, len(dataset)))
@@ -534,17 +654,7 @@ def main() -> None:
                 golds = [parse_possible_answers(ex["possible_answers"]) for ex in batch]
                 ids = [int(ex["id"]) for ex in batch]
 
-                futures = [
-                    executor.submit(
-                        process_sample, item_id, question, gold_answers, args
-                    )
-                    for item_id, question, gold_answers in zip(ids, questions, golds)
-                ]
-
-                rows: List[Dict[str, Any]] = []
-                for future in as_completed(futures):
-                    rows.append(future.result())
-
+                rows = process_batch(ids, questions, golds, retriever, args, executor)
                 rows.sort(key=lambda row: row["id"])
                 for row in rows:
                     em_total += int(row["em"])
