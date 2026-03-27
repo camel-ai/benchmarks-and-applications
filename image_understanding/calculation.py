@@ -113,12 +113,12 @@ class calculate_metrics:
 
     def process_result(self, results_dir):
         if not os.path.exists(results_dir):
-            print(f"错误：目录不存在 - {results_dir}")
-            print("当前工作目录:", os.getcwd())
+            print(f"Error: Directory not found - {results_dir}")
+            print("Current working directory:", os.getcwd())
             return
 
-        print(f"正在检查目录: {results_dir}")
-        print("目录内容:")
+        print(f"Checking directory: {results_dir}")
+        print("Directory contents:")
         for item in os.listdir(results_dir):
             print(f"  {item}")
 
@@ -130,26 +130,26 @@ class calculate_metrics:
 
             for task_name in task_name_list:
                 task_txt = os.path.join(results_dir, task_name + ".txt")
-                print(f"正在处理: {task_txt}")
+                print(f"Processing: {task_txt}")
 
-                # 检查文件是否存在
+                # Check if file exists
                 if not os.path.exists(task_txt):
-                    print(f"文件不存在，跳过: {task_txt}")
+                    print(f"File not found, skipping: {task_txt}")
                     continue
 
                 try:
                     with open(task_txt, "r", encoding="utf-8") as f:
                         lines = f.readlines()
-                    # 移除空行
+                    # Remove empty lines
                     lines = [line.strip() for line in lines if line.strip()]
-                    print(f"读取到 {len(lines)} 行数据")
+                    print(f"Read {len(lines)} lines of data")
 
                 except Exception as e:
-                    print(f"读取文件错误 {task_txt}: {e}")
+                    print(f"Error reading file {task_txt}: {e}")
                     continue
 
                 if len(lines) == 0:
-                    print(f"文件为空，跳过: {task_txt}")
+                    print(f"File is empty, skipping: {task_txt}")
                     continue
 
                 chunk_lines = list(self.divide_chunks(lines))
@@ -163,7 +163,7 @@ class calculate_metrics:
                 for img_idx, img_items in enumerate(chunk_lines):
                     if len(img_items) != 2:
                         print(
-                            f"警告：图片 {img_idx} 应该有2个问题，实际有 {len(img_items)} 个"
+                            f"Warning: Image {img_idx} should have 2 questions, but has {len(img_items)}"
                         )
                         continue
 
@@ -174,9 +174,9 @@ class calculate_metrics:
                             parts = img_item.split("\t")
                             if len(parts) != 4:
                                 print(
-                                    f"格式错误 - 图片 {img_idx}, 问题 {item_idx}: 期望4个字段，实际{len(parts)}个"
+                                    f"Format error - Image {img_idx}, Question {item_idx}: Expected 4 fields, got {len(parts)}"
                                 )
-                                print(f"内容: {repr(img_item)}")
+                                print(f"Content: {repr(img_item)}")
                                 continue
 
                             img_name, question, gt_ans, pred_ans = parts
@@ -184,7 +184,9 @@ class calculate_metrics:
                             pred_ans = pred_ans.lower().strip()
 
                             if gt_ans not in ["yes", "no"]:
-                                print(f"警告：GT答案应为yes/no，得到: '{gt_ans}'")
+                                print(
+                                    f"Warning: GT answer should be yes/no, but got: '{gt_ans}'"
+                                )
 
                             pred_ans = self.parse_pred_ans(pred_ans)
                             gts.append(gt_ans)
@@ -197,14 +199,16 @@ class calculate_metrics:
                                 task_other_ans_num += 1
 
                         except Exception as e:
-                            print(f"处理错误 - 图片 {img_idx}, 问题 {item_idx}: {e}")
+                            print(
+                                f"Processing error - Image {img_idx}, Question {item_idx}: {e}"
+                            )
                             continue
 
                     if img_correct_num == 2:
                         acc_plus_correct_num += 1
 
                 if len(gts) == 0:
-                    print(f"没有有效数据: {task_name}")
+                    print(f"No valid data for: {task_name}")
                     continue
 
                 metric_dict = self.compute_metric(gts, preds)
@@ -222,7 +226,7 @@ class calculate_metrics:
                     f"{task_name}: ACC={metric_dict['acc']:.3f}, ACC+={metric_dict['acc_plus']:.3f}"
                 )
 
-            print(f"总分: {scores}\n")
+            print(f"Total score: {scores}\n")
             for task_name, score in task_score_dict.items():
                 print(f"\t{task_name}: {score}")
             print()
