@@ -37,8 +37,8 @@ class WeiboMeanFieldEnv(Environment):
                 "uid": tweet["uid"],
                 "text": tweet["text"]
                 if tweet["text"]
-                else "转发微博" + tweet["original_text"],
-                "user_description": tweet.get("user_description", "未知"),
+                else "Repost: " + tweet["original_text"],
+                "user_description": tweet.get("user_description", "Unknown"),
                 "friends_count": tweet.get("friends_count", 0),
                 "followers_count": tweet.get("followers_count", 0),
                 "hot_count": tweet.get("reposts_count", 0)
@@ -62,7 +62,7 @@ class WeiboMeanFieldEnv(Environment):
         return self._get_observation()
 
     def step(self, generated_comments: List[str]) -> (Dict[str, Any], int, bool, Dict):
-        # Before simulation_start，始终使用真实评论对齐 baseline
+        # Before simulation_start, always use real comments to align with baseline
         start_idx = self.step_counter * self.batch_size
         end_idx = min(start_idx + self.batch_size, self.comment_n)
         if start_idx < self.simulation_start:
@@ -73,17 +73,17 @@ class WeiboMeanFieldEnv(Environment):
         # Optional interventions for ablation baselines
         if self.alg == "mf_w_inter" and self.step_counter == 4:
             interventions = {
-                1: "真的假的？",
-                3: "求真相",
-                5: "我不相信，奥运会又不是闹着玩的？",
-                7: "等待真相，不要传谣！请大家理智看待！！",
+                1: "Is this real or fake?",
+                3: "Seeking the truth",
+                5: "I don't believe it. The Olympics is not a joke?",
+                7: "Wait for the truth, don't spread rumors! Please be rational!!",
             }
             for idx, val in interventions.items():
                 if idx < len(generated_comments):
                     generated_comments[idx] = val
         elif self.alg == "mf_w_key":
             if self.step_counter == 4 and generated_comments:
-                generated_comments[-1] = "真的假的？"
+                generated_comments[-1] = "Is this real or fake?"
             if self.step_counter == 5:
                 if len(generated_comments) > 1 and start_idx + 1 < len(
                     self.agents_data
@@ -170,7 +170,7 @@ class WeiboMeanFieldEnv(Environment):
             "mf_wo_sft_mf",
             "mf_wo_sft_mf_a",
         }:
-            return "暂无最新热门评论"
+            return "No hot comments yet"
 
         # Determine label: real or generated
         is_before_simulation = start_idx < self.simulation_start
@@ -182,22 +182,22 @@ class WeiboMeanFieldEnv(Environment):
                 relevant_results, key=lambda x: x.get("fans_count", 0), reverse=True
             )[:5]
             if not top_hot_comments:
-                return "暂无最新热门评论"
-            all_hot_comment = "当前最热门的评论如下："
+                return "No hot comments yet"
+            all_hot_comment = "The current hottest comments are as follows: "
             for i, comment in enumerate(top_hot_comments):
-                all_hot_comment += f"第{i+1}位网友评论：{comment.get(label, '')}。\n"
+                all_hot_comment += f"User {i+1} comment: {comment.get(label, '')}. "
             return all_hot_comment
 
         if "pre" in self.alg:
             relevant_results = self.results[max(len(self.results) - 5, 0) :]
             if not relevant_results:
-                return "暂无最新热门评论"
-            all_hot_comment = "最新的网友评论如下："
+                return "No hot comments yet"
+            all_hot_comment = "The latest user comments are as follows: "
             for i, comment in enumerate(relevant_results):
-                all_hot_comment += f"第{i+1}位网友评论：{comment.get(label, '')}。\n"
+                all_hot_comment += f"User {i+1} comment: {comment.get(label, '')}. "
             return all_hot_comment
 
-        return "暂无最新热门评论"
+        return "No hot comments yet"
 
 
 # Avoid importing `camel.rl.mean_field.prompts.build_state` at module import time
@@ -207,29 +207,29 @@ def _build_state(item: dict) -> str:
     Lightweight local state builder to avoid importing the full prompt module.
     Produces a concise semantic description used by rollouts.
     """
-    user_description = item.get("user_description", "未知")
+    user_description = item.get("user_description", "Unknown")
     friends = item.get("friends_count", 0)
     followers = item.get("followers_count", 0)
     hot = item.get("hot_count", 0)
     # simple coarse-grained categorizations similar to full build_state
     if followers < 100:
-        influence = "影响力较低"
+        influence = "low influence"
     elif followers < 1000:
-        influence = "影响力中等"
+        influence = "medium influence"
     else:
-        influence = "影响力较高"
+        influence = "high influence"
 
     if friends < 50:
-        friends_level = "好友较少"
+        friends_level = "few friends"
     elif friends < 500:
-        friends_level = "好友适中"
+        friends_level = "moderate friends"
     else:
-        friends_level = "好友很多"
+        friends_level = "many friends"
 
-    activity_level = "活跃" if hot >= 10 else "不太活跃"
+    activity_level = "active" if hot >= 10 else "inactive"
 
     state = (
-        f"描述：{user_description}；{friends_level}；{influence}；"
-        f"互动数：{hot}，{activity_level}。"
+        f"Description: {user_description}; {friends_level}; {influence}; "
+        f"interactions: {hot}, {activity_level}."
     )
     return state

@@ -113,7 +113,7 @@ async def run_rollout(rollout: Rollout) -> List[MeanFieldStep]:
                 model=rollout.mean_field_agent,
             )
             rollout.env.mean_field = new_mean_field
-            # 让下一轮 prompt 能看到最新均场
+            # Update mean field so the next round of prompts can see the latest mean field
             obs["mean_field"] = new_mean_field
 
         # Record latest batch
