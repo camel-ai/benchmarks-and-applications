@@ -1,6 +1,10 @@
 .venv
 
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
 collaborative_software_development/.env
-collaborative_software_development/**/__pycache__/
 collaborative_software_development/WareHouse/*
 !collaborative_software_development/WareHouse/.gitkeep
