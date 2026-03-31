@@ -19,7 +19,7 @@ keywords = [
     "cooperative-ai",
     "natural-language-processing",
     "large-language-models",
-    "mean-field", 
+    "mean-field",
     "simulation"
 ]
 classifiers = [
