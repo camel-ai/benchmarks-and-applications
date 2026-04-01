@@ -1,0 +1,7 @@
+# Core dependencies for Chimera security threat simulation
+# OWL and Camel frameworks are installed separately from zip files (see README.md)
+
+google-genai
+json5
+playwright
+python-dotenv
