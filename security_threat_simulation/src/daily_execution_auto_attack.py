@@ -509,15 +509,9 @@ class Member:
         self.move_to_next_task(current_time)
 
     def loaf(self, current_time):
-        """
-        在下一任务前随机插入一次 "loaf browsing" 活动，模拟闲逛。
-        插入位置为当前 schedule_index, 插入后 schedule_index 保持不变，以便下次执行选中该 loaf 活动。
-        """
-        # 随机等待时长 1-3 分钟
         loaf_wait_time = timedelta(seconds=random.randint(1, 3) * 60)
         loaf_time = current_time + loaf_wait_time
         loaf_task = {"Time": loaf_time.strftime("%H:%M:%S"), "Activity": "LoafBrowsing"}
-        # 插入到当前下一个任务之前
         self.schedule.insert(self.schedule_index, loaf_task)
         # important: update the time for new next task
         self.next_task_time = datetime.strptime(
@@ -612,7 +606,6 @@ class Member:
                 )
 
             if not self.start_to_work:
-                # 模拟时间
                 time_step = timedelta(
                     seconds=config.sim_seconds
                     + random.uniform(-config.interval_seconds, config.interval_seconds)
@@ -622,7 +615,6 @@ class Member:
                 continue
 
             if not self.no_more_task and current_time >= self.next_task_time:
-                # 执行任务
                 activity = self.schedule[self.schedule_index]["Activity"]
                 attack_activity = False
                 if self.schedule[self.schedule_index].get("Attack", False):

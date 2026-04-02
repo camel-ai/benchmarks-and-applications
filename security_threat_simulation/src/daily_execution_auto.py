@@ -568,7 +568,6 @@ class Member:
                 )
 
             if not self.start_to_work:
-                # 模拟时间
                 time_step = timedelta(
                     seconds=config.sim_seconds
                     + random.uniform(-config.interval_seconds, config.interval_seconds)
