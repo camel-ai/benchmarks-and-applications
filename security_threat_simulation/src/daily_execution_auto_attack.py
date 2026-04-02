@@ -651,8 +651,6 @@ class Member:
                         # remove the email from the waiting_communication
                         self.reply_lock = False
                         self.waiting_communication.pop(0)
-
-            # 模拟时间
             time_step = timedelta(
                 seconds=config.sim_seconds
                 + random.uniform(-config.interval_seconds, config.interval_seconds)
