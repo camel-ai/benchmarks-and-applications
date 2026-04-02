@@ -1,0 +1,22 @@
+[project]
+name = "security-threat-simulation"
+version = "0.1.0"
+description = "Chimera: Multi-agent LLM-driven framework for automatic insider threat simulation"
+requires-python = ">=3.10"
+dependencies = [
+    "google-genai",
+    "json5",
+    "playwright",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pre-commit",
+    "mypy",
+]
+
+[tool.uv]
+# OWL and Camel are installed separately from github repo or zip files (see README.md)
+# cd owl/ && uv pip install -e .
+# cd camel/ && uv pip install -e ".[all]"
