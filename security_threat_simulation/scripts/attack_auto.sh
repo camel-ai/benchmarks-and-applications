@@ -22,7 +22,7 @@ attacks=("multi_attack_2")
 
 for attack_id in ${attacks[@]}; do
     echo "======= Running for attack $attack_id ========="
-    
+
     FILE_NAME="$attack_id"
 
     # collect sysdig data

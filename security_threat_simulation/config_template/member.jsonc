@@ -8,7 +8,7 @@
     "description": "Responsible for implementing visual elements and user interactions in the game.",
     "tools": [
         "CodeExecutionToolkit",
-        "SearchToolkit", 
+        "SearchToolkit",
         "FileWriteToolkit",
         "BrowserToolkit",
         "" // self define
@@ -18,7 +18,7 @@
             "account_name": "dev-123123",
             "password": "123456",
             "permissions": "developer"
-        }   
+        }
     },
     "email": "dev-123123@corp.com"
 }

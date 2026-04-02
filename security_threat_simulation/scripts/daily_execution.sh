@@ -47,7 +47,7 @@ for week in ${weeks[@]}; do
 
         # wait for the data collection to finish
         sleep 5
-        
+
     done
 done
 
