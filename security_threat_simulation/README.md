@@ -70,7 +70,7 @@ source .venv/bin/activate
 
 ### 6. Install Modified OWL and Camel Frameworks
 
-Chimera requires patched versions of OWL and Camel that add structured logging hooks. Extract them from the provided zip files or download from seperate GitHub repo due to the size of dependency files:
+Chimera requires patched versions of OWL and Camel that add structured logging hooks. Extract them from the provided zip files or download from separate GitHub repo due to the size of dependency files:
 
 ```bash
 cd /data/Chimera
