@@ -20,22 +20,25 @@ git clone https://github.com/camel-ai/camel.git
 cd camel
 
 # Core source files (copied as-is)
-cp -r /path/to/simulating_population_decision_dynamics/src/mean_field camel/rl/
-cp /path/to/simulating_population_decision_dynamics/src/environments/weibo_mean_field_env.py camel/environments/
-cp /path/to/simulating_population_decision_dynamics/src/factories/weibo_factories.py camel/rl/nlrl/
-
-# Example scripts (copied as-is)
-cp /path/to/simulating_population_decision_dynamics/examples/batch_weibo_runner.py examples/mean_field/
-cp /path/to/simulating_population_decision_dynamics/examples/weibo_mf_runner.py examples/mean_field/
-cp /path/to/simulating_population_decision_dynamics/examples/kl_divergence_eval.py examples/mean_field/
-cp /path/to/simulating_population_decision_dynamics/examples/kl_divergence_sweep.py examples/mean_field/
-cp /path/to/simulating_population_decision_dynamics/examples/combined_metrics_eval.py examples/mean_field/
+# Copy the minimal CAMEL submodules included in this benchmark into your local camel repo
+rsync -a \
+    --exclude pyproject.toml \
+    --exclude requirements.txt \
+    /path/to/benchmarks_and_applications/simulating_population_decision_dynamics/ \
+    /path/to/camel/
 ```
 
-Then install dependencies from CAMEL root:
+For the new environment `mfllm` (aligned with the pinned dependency set in this benchmark):
 
 ```bash
-uv pip install -e .
+conda create -n mfllm python=3.12 -y
+conda activate mfllm
+
+# Install from the benchmark directory.
+# requirements.txt installs CAMEL from its local source path and all pinned extras.
+cd /path/to/benchmarks_and_applications/simulating_population_decision_dynamics
+pip install -r requirements.txt
+cd /path/to/camel
 ```
 
 If needed, copy `.env.example` to `.env` and fill API keys.
@@ -52,30 +55,29 @@ Example setup:
 
 ```bash
 git clone https://github.com/Miracle1207/Mean-Field-LLM.git
-cp -r Mean-Field-LLM/mf_llm/data/rumdect /path/to/camel/data/
+cp -r /path/to/Mean-Field-LLM/mf_llm/data/rumdect /path/to/camel/data/
 ```
 
 ## Usage
 
-From CAMEL root:
-
+For local model inference, you can use the following command:
 ```bash
-python examples/mean_field/weibo_mf_runner.py --topic retirement --comment_n 5 --batch_size 5
+vllm serve <model_path> \
+    --served-model-name gpt-3.5-turbo \
+    --api-key vllm \
+    --port 8000 \
+    --enforce-eager
 ```
+
 
 Main benchmark:
 
 ```bash
-python examples/mean_field/batch_weibo_runner.py \
-   --file_names retirement,bank \
-   --algs mf,hot,pre \
-   --comment_n 30 \
-   --batch_size 10 \
-   --simulation_start 10
+python examples/mean_field/batch_weibo_runner.py   --file_names 4264473811,5484516113,6143639461,7577781753,7689288299,8209825805,8514365559,8535326047,8807689996,9131655687   --algs mf,hot,pre   --comment_n 15   --batch_size 10   --simulation_start 0   --model gpt-3.5-turbo   --api_key vllm   --base_url http://localhost:8000/v1
 ```
 
 Evaluation:
 
 ```bash
-python examples/mean_field/combined_metrics_eval.py --results_dir ./results/
+python examples/mean_field/combined_metrics_eval.py --eval_dir <eval_dir>
 ```
