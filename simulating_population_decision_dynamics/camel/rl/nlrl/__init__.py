@@ -13,7 +13,6 @@
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """Natural-language RL helpers built on top of CAMEL RL primitives."""
 
-from .agents import ActorWithMemory, CriticWithMemory
 from .factories import (
     create_actor_agent,
     create_critic_agent,
@@ -24,21 +23,14 @@ from .factories import (
     create_nlrl_evaluator_agent,
 )
 from .logging import log_episode
-from .rollout import rollout_episode, summarize_trajectory
-from .trainer import NLRLTrainer
 from .types import EpisodeTrace, LVFEntry, PolicyEntry, StepRecord, state_key
 
 __all__ = [
-    "ActorWithMemory",
-    "CriticWithMemory",
-    "NLRLTrainer",
     "EpisodeTrace",
     "LVFEntry",
     "PolicyEntry",
     "StepRecord",
     "state_key",
-    "rollout_episode",
-    "summarize_trajectory",
     "log_episode",
     "create_actor_agent",
     "create_critic_agent",
