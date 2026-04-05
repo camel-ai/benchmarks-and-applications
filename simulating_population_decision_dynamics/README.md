@@ -33,12 +33,13 @@ For the new environment `mfllm` (aligned with the pinned dependency set in this 
 ```bash
 conda create -n mfllm python=3.12 -y
 conda activate mfllm
-
+# Install CAMEL from the local path, with all extras. This ensures you have the exact versions of dependencies as specified by this benchmark.
+pip install -e .
 # Install from the benchmark directory.
 # requirements.txt installs CAMEL from its local source path and all pinned extras.
 cd /path/to/benchmarks_and_applications/simulating_population_decision_dynamics
 pip install -r requirements.txt
-cd /path/to/camel
+cd -
 ```
 
 If needed, copy `.env.example` to `.env` and fill API keys.

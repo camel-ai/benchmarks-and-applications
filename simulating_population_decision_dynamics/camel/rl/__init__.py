@@ -19,7 +19,6 @@ core CAMEL tree and share infrastructure with other modules.
 """
 
 from .agents import build_agent, build_chat_agent, build_critic_agent
-from .nlrl import NLRLTrainer
 from .types import (
     AgentIO,
     MemoryRecord,
@@ -47,5 +46,4 @@ __all__ = [
     "PromptMemoryStore",
     "PromptMemoryLoader",
     "NaiveTokenCounter",
-    "NLRLTrainer",
 ]
