@@ -40,5 +40,3 @@ data/
         └── train/             # Training dataset
             └── ... (event JSON files)
 ```
-
-
