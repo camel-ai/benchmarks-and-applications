@@ -41,11 +41,4 @@ data/
             └── ... (event JSON files)
 ```
 
-## Dataset Description
 
-- **Source**: Sina Weibo community management center
-- **Total Events**: 4,664 labeled events
-- **Labels**: 1 = rumor, 0 = non-rumor
-- **Format**: Each event is a JSON file named by event_id
-  - Contains all posts (comments) in the propagation thread
-  - Source post (first post) serves as the main claim

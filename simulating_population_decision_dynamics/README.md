@@ -29,6 +29,15 @@ rsync -a \
 ```
 
 For the new environment `mfllm` (aligned with the pinned dependency set in this benchmark):
+# Copy the minimal CAMEL submodules included in this benchmark into your local camel repo
+rsync -a \
+    --exclude pyproject.toml \
+    --exclude requirements.txt \
+    /path/to/benchmarks_and_applications/simulating_population_decision_dynamics/ \
+    /path/to/camel/
+```
+
+For the new environment `mfllm` (aligned with the pinned dependency set in this benchmark):
 
 ```bash
 conda create -n mfllm python=3.12 -y
@@ -57,12 +66,21 @@ Example setup:
 ```bash
 git clone https://github.com/Miracle1207/Mean-Field-LLM.git
 cp -r /path/to/Mean-Field-LLM/mf_llm/data/rumdect /path/to/camel/data/
+cp -r /path/to/Mean-Field-LLM/mf_llm/data/rumdect /path/to/camel/data/
 ```
 
 ## Usage
 
 For local model inference, you can use the following command:
+For local model inference, you can use the following command:
 ```bash
+vllm serve <model_path> \
+    --served-model-name gpt-3.5-turbo \
+    --api-key vllm \
+    --port 8000 \
+    --enforce-eager
+```
+
 vllm serve <model_path> \
     --served-model-name gpt-3.5-turbo \
     --api-key vllm \
@@ -75,10 +93,12 @@ Main benchmark:
 
 ```bash
 python examples/mean_field/batch_weibo_runner.py   --file_names 4264473811,5484516113,6143639461,7577781753,7689288299,8209825805,8514365559,8535326047,8807689996,9131655687   --algs mf,hot,pre   --comment_n 15   --batch_size 10   --simulation_start 0   --model gpt-3.5-turbo   --api_key vllm   --base_url http://localhost:8000/v1
+python examples/mean_field/batch_weibo_runner.py   --file_names 4264473811,5484516113,6143639461,7577781753,7689288299,8209825805,8514365559,8535326047,8807689996,9131655687   --algs mf,hot,pre   --comment_n 15   --batch_size 10   --simulation_start 0   --model gpt-3.5-turbo   --api_key vllm   --base_url http://localhost:8000/v1
 ```
 
 Evaluation:
 
 ```bash
+python examples/mean_field/combined_metrics_eval.py --eval_dir <eval_dir>
 python examples/mean_field/combined_metrics_eval.py --eval_dir <eval_dir>
 ```
