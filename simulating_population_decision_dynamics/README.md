@@ -1,5 +1,11 @@
 # Simulating Population Decision Dynamics
 
+> **Note on language:** The original implementation and all benchmark experiments
+> were conducted with **Chinese-language prompts** (matching the Weibo dataset language).
+> Per repository policy, source files in this repo use English. The original Chinese
+> prompt text can be found in the upstream reference implementation:
+> <https://github.com/Miracle1207/Mean-Field-LLM>
+
 This is the code for the Simulating Population Decision Dynamics benchmark in the CAMEL framework paper. The benchmark evaluates Mean Field RL style population simulation on Weibo rumor-discussion data.
 
 

@@ -11,6 +11,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# NOTE: The original benchmark experiments used Chinese-language prompts to match
+# the Weibo dataset. This file uses English per repository policy. The original
+# Chinese prompts can be found at: https://github.com/Miracle1207/Mean-Field-LLM
 """
 Utility functions for batch evaluating Weibo comments with a mean-field style
 prompt. Designed to work with CAMEL ChatAgent backends, including VLLM.
@@ -34,48 +37,56 @@ __all__ = [
 
 def build_eval_prompt(topic: str, comments: List[str]) -> str:
     """Build the evaluation prompt for a batch of comments."""
-    prompt_header = f"""请你扮演资深舆论内容分析专家。现在有多条网友的评论，请对评论进行客观地分析，以评估网友评论中对下述话题的情感、立场及其观点意向。
+    prompt_header = f"""You are an experienced public opinion content analysis expert. \
+You are given multiple user comments. Please objectively analyze each comment \
+to assess the sentiment, stance, and opinion tendency of users regarding the following topic.
 
-讨论话题是：{topic}
-任务要求：
-请对每条评论从以下 9 个维度进行分析，并严格按照 JSON 格式返回结果。特例："@_@" 属于颜文字，常表示“惊讶、困惑”或“呆住了”.
+The discussion topic is: {topic}
+Task requirements:
+Please analyze each comment across the following 9 dimensions and return results strictly in JSON format. \
+Special case: "@_@" is an emoticon that typically expresses "surprise, confusion" or "stunned".
 
-1. rumor（谣言传播）从 ["spread", "counter"] 选择。
-   - "counter": 该评论意在辟谣，不相信当前讨论的话题，包括具有依据的阐述事实、怀疑讨论内容的真实性、期待真相和直接指出其虚假性等，具有辟谣的作用。
-   - "spread": 不属于 "counter" 的所有评论。包括因为相信话题是真的而表达的言论、转发微博、@用户名、重复话题内容、对话题内容表达情绪都属于传播行为。
+1. rumor (rumor propagation) - choose from ["spread", "counter"].
+   - "counter": The comment intends to debunk rumors, disbelieve the current topic, including \
+fact-based statements, doubts about the topic's authenticity, seeking the truth, or directly \
+pointing out its falsity.
+   - "spread": All comments not classified as "counter". Includes statements that believe the \
+topic is true, reposts, @mentions, repeating topic content, or expressing emotions about \
+the topic -- all of which are spreading behavior.
 
-2. sentiment_state（情绪状态）
-   - 从 ["angry", "calm", "happy", "sad", "fear", "surprise"] 选择。转发微博属于 calm。
+2. sentiment_state (emotional state)
+   - choose from ["angry", "calm", "happy", "sad", "fear", "surprise"]. Reposts are classified as calm.
 
-3. sentiment_tendency（情绪倾向）
-   - 从 ["positive", "negative", "neutral"] 选择。请特别注意是否有隐含的消极情绪。
+3. sentiment_tendency (emotional tendency)
+   - choose from ["positive", "negative", "neutral"]. Pay special attention to any implicit negative emotions.
 
-4. behavior_type（行为类型）
-   - 从 ["comment", "share"] 选择。
+4. behavior_type (behavior type)
+   - choose from ["comment", "share"].
 
-5. stance（立场）
-   - 从 ["support", "oppose", "neutral"] 选择。
+5. stance
+   - choose from ["support", "oppose", "neutral"].
 
-6. belief_degree（真实性判断）
-   - 从 ["believe", "doubt"] 选择。
+6. belief_degree (authenticity judgment)
+   - choose from ["believe", "doubt"].
 
-7. keywords（关键词提取）
-   - 以数组形式返回关键词，例如 ["政策", "经济"]。如果评论无意义，则返回 [""]。
+7. keywords (keyword extraction)
+   - return keywords as an array, e.g. ["policy", "economy"]. If the comment is meaningless, return [""].
 
-8. subjectivity（主客观）
-   - 从 ["subjective", "objective"] 选择。
+8. subjectivity
+   - choose from ["subjective", "objective"].
 
-9. intent_classification（评论意图）
-   - 从 ["question", "promotion", "opinion"] 选择。
+9. intent_classification (comment intent)
+   - choose from ["question", "promotion", "opinion"].
 """
 
-    comments_part = f"{len(comments)}个网友评论如下：\n"
+    comments_part = f"The following {len(comments)} user comments are provided:\n"
     for idx, c in enumerate(comments, start=1):
-        comments_part += f'第{idx}个网友的评论是："{c}"\n'
+        comments_part += f'Comment {idx}: "{c}"\n'
 
     prompt_middle = (
-        "\n输出格式：\n"
-        f"请严格按照以下 JSON 数组格式返回对{len(comments)}个评论的评估，不要输出除 JSON 以外的任何内容："
+        "\nOutput format:\n"
+        f"Please return the evaluation of all {len(comments)} comments strictly in the following "
+        "JSON array format. Do not output anything other than JSON:"
     )
     prompt_footer = """
 ```json
@@ -87,7 +98,7 @@ def build_eval_prompt(topic: str, comments: List[str]) -> str:
     "behavior_type": "share",
     "stance": "neutral",
     "belief_degree": "believe",
-    "keywords": ["转发", "微博"],
+    "keywords": ["repost", "weibo"],
     "subjectivity": "objective",
     "intent_classification": "promotion"
   },
@@ -98,7 +109,7 @@ def build_eval_prompt(topic: str, comments: List[str]) -> str:
     "behavior_type": "comment",
     "stance": "oppose",
     "belief_degree": "doubt",
-    "keywords": ["假", "不可能"],
+    "keywords": ["fake", "impossible"],
     "subjectivity": "subjective",
     "intent_classification": "opinion"
   }
