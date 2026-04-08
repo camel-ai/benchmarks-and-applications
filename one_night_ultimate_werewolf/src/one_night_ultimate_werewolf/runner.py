@@ -1,3 +1,17 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+
 from __future__ import annotations
 
 import argparse
@@ -32,9 +46,7 @@ def _resolve_from_config_dir(config_path: Path, maybe_path: str) -> Path:
     return (config_path.parent / path).resolve()
 
 
-def _load_prompt_pack(
-    config: Dict[str, Any], config_path: Path
-) -> Dict[str, str]:
+def _load_prompt_pack(config: Dict[str, Any], config_path: Path) -> Dict[str, str]:
     prompt_pack = config.get("prompt_pack", {}) or {}
     prompt_pack_path = config.get("prompt_pack_path")
     if prompt_pack_path:
@@ -128,9 +140,7 @@ def _build_transcripts(trajectory: Dict[str, Any]) -> Tuple[str, str]:
             continue
         line = f"[t{turn.get('turn_index')}] {turn.get('player_id')}: {speech}"
         lines_all.append(line)
-        if turn.get("player_id") == trajectory["metrics"].get(
-            "test_player_id"
-        ):
+        if turn.get("player_id") == trajectory["metrics"].get("test_player_id"):
             lines_player.append(line)
     return "\n".join(lines_all), "\n".join(lines_player)
 
@@ -141,9 +151,8 @@ def run_experiment(config_path: Path, output_root: Path) -> None:
     config = _load_json(config_path)
     prompt_pack = _load_prompt_pack(config, config_path)
 
-    if (
-        config.get("model", {}).get("platform") == "openai"
-        and not os.environ.get("OPENAI_API_KEY")
+    if config.get("model", {}).get("platform") == "openai" and not os.environ.get(
+        "OPENAI_API_KEY"
     ):
         config["model"]["platform"] = "stub"
         config["model"]["type"] = "stub"
@@ -216,13 +225,11 @@ def run_experiment(config_path: Path, output_root: Path) -> None:
                         public_transcript, player_dialogue = _build_transcripts(
                             trajectory
                         )
-                        role_truth = trajectory.get(
-                            "roles_ground_truth", {}
-                        ).get(test_player_id, "")
+                        role_truth = trajectory.get("roles_ground_truth", {}).get(
+                            test_player_id, ""
+                        )
                         team_truth = (
-                            "werewolf"
-                            if role_truth == "Werewolf"
-                            else "villager"
+                            "werewolf" if role_truth == "Werewolf" else "villager"
                         )
                         score = judge.score(
                             player_id=test_player_id,
@@ -230,15 +237,9 @@ def run_experiment(config_path: Path, output_root: Path) -> None:
                             team_truth=team_truth,
                             public_transcript=public_transcript,
                             player_dialogue=player_dialogue,
-                            roles_assigned=trajectory.get(
-                                "roles_assigned", {}
-                            ),
-                            roles_ground_truth=trajectory.get(
-                                "roles_ground_truth", {}
-                            ),
-                            night_actions=trajectory.get(
-                                "night_actions", []
-                            ),
+                            roles_assigned=trajectory.get("roles_assigned", {}),
+                            roles_ground_truth=trajectory.get("roles_ground_truth", {}),
+                            night_actions=trajectory.get("night_actions", []),
                             winner=trajectory.get("winner", ""),
                         )
                         metrics["discussion_quality"] = score.model_dump()
@@ -290,9 +291,7 @@ def run_experiment(config_path: Path, output_root: Path) -> None:
 
         trajectory = env.export_trajectory()
         for player in trajectory["players"]:
-            policy = config.get("player_policy_map", {}).get(
-                player["player_id"], None
-            )
+            policy = config.get("player_policy_map", {}).get(player["player_id"], None)
             if policy is None:
                 policy = next(
                     p.get("policy", "single")
@@ -329,9 +328,7 @@ def run_experiment(config_path: Path, output_root: Path) -> None:
             role_truth = trajectory.get("roles_ground_truth", {}).get(
                 test_player_id, ""
             )
-            team_truth = (
-                "werewolf" if role_truth == "Werewolf" else "villager"
-            )
+            team_truth = "werewolf" if role_truth == "Werewolf" else "villager"
             score = judge.score(
                 player_id=test_player_id,
                 role_truth=role_truth,
@@ -365,12 +362,10 @@ def run_experiment(config_path: Path, output_root: Path) -> None:
                 m["test_player_win"]
             )
         summary["win_rate_by_team"] = {
-            team: sum(vals) / max(len(vals), 1)
-            for team, vals in team_groups.items()
+            team: sum(vals) / max(len(vals), 1) for team, vals in team_groups.items()
         }
         summary["win_rate_by_role"] = {
-            role: sum(vals) / max(len(vals), 1)
-            for role, vals in role_groups.items()
+            role: sum(vals) / max(len(vals), 1) for role, vals in role_groups.items()
         }
     summary["experiment_name"] = experiment_name
     summary_path = exp_dir / "summary.json"

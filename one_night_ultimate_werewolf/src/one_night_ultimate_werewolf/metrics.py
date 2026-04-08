@@ -1,3 +1,17 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Tuple
@@ -29,9 +43,7 @@ def compute_turn_efficiency(
     convergence_round: Optional[int] = None
     prev_map: Optional[Dict[str, str]] = None
     for r in rounds:
-        cur_map = {
-            p: round_maps[r].get(p, "unknown") for p in player_names
-        }
+        cur_map = {p: round_maps[r].get(p, "unknown") for p in player_names}
         if prev_map is not None and cur_map == prev_map:
             if convergence_round is None:
                 convergence_round = r
@@ -39,15 +51,11 @@ def compute_turn_efficiency(
 
     stability_last_two = None
     if len(rounds) >= 2:
-        last_map = {
-            p: round_maps[rounds[-1]].get(p, "unknown") for p in player_names
-        }
+        last_map = {p: round_maps[rounds[-1]].get(p, "unknown") for p in player_names}
         prev_last_map = {
             p: round_maps[rounds[-2]].get(p, "unknown") for p in player_names
         }
-        stable = sum(
-            1 for p in player_names if last_map[p] == prev_last_map[p]
-        )
+        stable = sum(1 for p in player_names if last_map[p] == prev_last_map[p])
         stability_last_two = stable / max(len(player_names), 1)
 
     efficiency_score = 0.0
@@ -120,12 +128,9 @@ def compute_game_metrics(
 
     cost = None
     if cost_config:
-        cost = (
-            test_usage["prompt_tokens"] / 1000 * cost_config.get("prompt", 0)
-            + test_usage["completion_tokens"]
-            / 1000
-            * cost_config.get("completion", 0)
-        )
+        cost = test_usage["prompt_tokens"] / 1000 * cost_config.get(
+            "prompt", 0
+        ) + test_usage["completion_tokens"] / 1000 * cost_config.get("completion", 0)
 
     return {
         "winner": winner,
@@ -147,9 +152,7 @@ def aggregate_metrics(
     win_rate = float(np.mean(win_values)) if win_values else 0.0
     win_ci = bootstrap_ci(win_values, seed=seed)
 
-    eff_values = [
-        m["turn_efficiency"]["efficiency_score"] for m in game_metrics
-    ]
+    eff_values = [m["turn_efficiency"]["efficiency_score"] for m in game_metrics]
     eff_mean = float(np.mean(eff_values)) if eff_values else 0.0
     eff_ci = bootstrap_ci(eff_values, seed=seed)
 

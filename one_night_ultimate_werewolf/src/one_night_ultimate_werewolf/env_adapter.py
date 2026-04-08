@@ -1,3 +1,17 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+
 from __future__ import annotations
 
 import os
@@ -52,9 +66,7 @@ def _install_agent_compat_shim() -> None:
         return
     agent_module = types.ModuleType("onuw.agents.agent")
     # The environment only needs the sentinel constant, not the full agent stack.
-    agent_module.SIGNAL_END_OF_CONVERSATION = (
-        "<<<<<<END_OF_CONVERSATION>>>>>>"
-    )
+    agent_module.SIGNAL_END_OF_CONVERSATION = "<<<<<<END_OF_CONVERSATION>>>>>>"
     sys.modules["onuw.agents.agent"] = agent_module
 
 
@@ -145,9 +157,7 @@ class OnuwEnvAdapter:
         self.speech_per_round = speech_per_round
         self.game_seed = int(game_seed)
         self.role_seed = int(role_seed) if role_seed is not None else game_seed + 1
-        self.night_seed = (
-            int(night_seed) if night_seed is not None else game_seed + 2
-        )
+        self.night_seed = int(night_seed) if night_seed is not None else game_seed + 2
         seed_everything(self.game_seed)
         self._role_rng = random.Random(self.role_seed)
         self._night_rng = random.Random(self.night_seed)
@@ -339,9 +349,7 @@ class OnuwEnvAdapter:
                     "phase": phase_before,
                     "player_id": player_id,
                     "action": action,
-                    "roles_ground_truth_after": dict(
-                        self.env.roles_ground_truth
-                    ),
+                    "roles_ground_truth_after": dict(self.env.roles_ground_truth),
                 }
             )
 
@@ -350,9 +358,7 @@ class OnuwEnvAdapter:
         return {
             "terminal": timestep.terminal,
             "next_player": next_player,
-            "observation": self.get_observation(next_player)
-            if next_player
-            else None,
+            "observation": self.get_observation(next_player) if next_player else None,
             "phase": self.env._current_phase,
         }
 
@@ -364,8 +370,7 @@ class OnuwEnvAdapter:
                 "num_players": self.num_players,
                 "discuss_rounds": self.discuss_rounds,
                 "speech_per_round": self.speech_per_round,
-                "max_discuss_round": self.discuss_rounds
-                * self.speech_per_round,
+                "max_discuss_round": self.discuss_rounds * self.speech_per_round,
                 "role_pool_full": list(self.full_role_pool),
             },
             "seeds": {

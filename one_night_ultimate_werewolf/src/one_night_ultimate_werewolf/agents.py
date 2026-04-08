@@ -1,3 +1,17 @@
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
+
 from __future__ import annotations
 
 import json
@@ -29,18 +43,6 @@ from .schemas import (
 from .utils import merge_unique
 
 
-def _build_model(
-    model_platform: str,
-    model_type: str,
-    model_config: Dict[str, Any],
-):
-    return ModelFactory.create(
-        model_platform=model_platform,
-        model_type=model_type,
-        model_config_dict=model_config,
-    )
-
-
 def _usage_from_response(response: Any) -> Dict[str, int]:
     usage = {}
     if response and response.info:
@@ -64,18 +66,15 @@ def _safe_step(
             response = agent.step(prompt, response_format=response_format)
         return response, _usage_from_response(response)
     except Exception:
-        return None, {
-            "prompt_tokens": 0,
-            "completion_tokens": 0,
-            "total_tokens": 0,
-        }
+        return None, {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 
 
 def _parse_response(response: Any, model_cls: Type[Any]) -> Any:
     if response and response.msg and response.msg.parsed:
         return response.msg.parsed
     if response and response.msg and response.msg.content:
-        return model_cls.model_validate(json.loads(response.msg.content))
+        payload = json.loads(response.msg.content)
+        return model_cls.model_validate(payload)
     raise ValueError("Empty or invalid LLM response.")
 
 
@@ -100,10 +99,16 @@ def _fallback_action(phase: str, legal_actions: Dict[str, Any]) -> Dict[str, Any
 
 
 def _format_messages(messages: List[Dict[str, Any]]) -> str:
-    return "\n".join(
-        f"[t{msg.get('turn')}] {msg.get('agent_name')}: {msg.get('content')}"
-        for msg in messages
-    )
+    lines = []
+    for msg in messages:
+        lines.append(
+            f"[t{msg.get('turn')}] {msg.get('agent_name')}: {msg.get('content')}"
+        )
+    return "\n".join(lines)
+
+
+def _format_legal_actions(legal_actions: Dict[str, Any]) -> str:
+    return str(legal_actions)
 
 
 def _build_base_prompt(observation: Dict[str, Any], language: str) -> str:
@@ -114,7 +119,7 @@ def _build_base_prompt(observation: Dict[str, Any], language: str) -> str:
         f"Phase: {observation.get('phase')}\n"
         f"Round: {observation.get('round_index')}\n"
         f"Visible Messages:\n{_format_messages(observation.get('visible_messages', []))}\n"
-        f"Legal Actions:\n{observation.get('legal_actions', {})}\n"
+        f"Legal Actions:\n{_format_legal_actions(observation.get('legal_actions', {}))}\n"
     )
 
 
@@ -131,6 +136,7 @@ def _select_vote_target(
 class WorkMemory:
     summary: str = ""
     suspects: List[str] = field(default_factory=list)
+    cleared: List[str] = field(default_factory=list)
     goals: List[str] = field(default_factory=list)
     risks: List[str] = field(default_factory=list)
     notes: List[str] = field(default_factory=list)
@@ -138,36 +144,36 @@ class WorkMemory:
     def update_from_analyst(self, analyst_out: AnalystOutput) -> None:
         if analyst_out.state_summary:
             self.summary = analyst_out.state_summary
-        self.suspects = merge_unique(
-            self.suspects,
-            [item.player for item in analyst_out.top_suspects if item.player],
-        )
-        self.notes = merge_unique(self.notes, analyst_out.key_questions)
-        self.notes = merge_unique(
-            self.notes,
-            [
+        suspects = [s.player for s in analyst_out.top_suspects if s.player]
+        self.suspects = merge_unique(self.suspects, suspects)
+        if analyst_out.key_questions:
+            self.notes = merge_unique(self.notes, analyst_out.key_questions)
+        if analyst_out.inconsistencies:
+            issues = [
                 f"Inconsistency: {item.issue}"
                 for item in analyst_out.inconsistencies
                 if item.issue
-            ],
-        )
+            ]
+            self.notes = merge_unique(self.notes, issues)
 
     def update_from_strategist(self, strategist_out: StrategistOutput) -> None:
         if strategist_out.strategic_goal:
             self.goals = merge_unique(self.goals, [strategist_out.strategic_goal])
-        self.risks = merge_unique(self.risks, strategist_out.risk_notes)
+        if strategist_out.risk_notes:
+            self.risks = merge_unique(self.risks, strategist_out.risk_notes)
 
     def update_from_critic(self, critic_out: CriticOutput) -> None:
-        self.risks = merge_unique(
-            self.risks,
-            [item.risk for item in critic_out.main_risks if item.risk],
-        )
-        self.notes = merge_unique(self.notes, critic_out.must_avoid)
+        if critic_out.main_risks:
+            risks = [r.risk for r in critic_out.main_risks if r.risk]
+            self.risks = merge_unique(self.risks, risks)
+        if critic_out.must_avoid:
+            self.notes = merge_unique(self.notes, critic_out.must_avoid)
 
     def to_prompt(self) -> str:
         return (
             f"Memory Summary: {self.summary}\n"
             f"Suspects: {', '.join(self.suspects)}\n"
+            f"Cleared: {', '.join(self.cleared)}\n"
             f"Goals: {', '.join(self.goals)}\n"
             f"Risks: {', '.join(self.risks)}\n"
             f"Notes: {', '.join(self.notes)}\n"
@@ -186,73 +192,107 @@ class SingleAgentPlayer:
     ):
         self.player_id = player_id
         self.language = language
-        prompt = format_prompt(system_prompt or SINGLE_PLAYER_SYSTEM_PROMPT, language)
-        self.agent = ChatAgent(
-            system_message=prompt,
-            model=_build_model(model_platform, model_type, model_config),
+        sys_prompt = system_prompt or SINGLE_PLAYER_SYSTEM_PROMPT
+        sys_prompt = format_prompt(sys_prompt, language)
+        model = ModelFactory.create(
+            model_platform=model_platform,
+            model_type=model_type,
+            model_config_dict=model_config,
         )
+        self.agent = ChatAgent(system_message=sys_prompt, model=model)
 
     def reset(self) -> None:
         self.agent.reset()
 
-    def _act_structured(
-        self,
-        observation: Dict[str, Any],
-        response_cls: Type[Any],
-        task_text: str,
-    ) -> Tuple[Dict[str, Any], Dict[str, int]]:
+    def act(self, observation: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, int]]:
         phase = observation.get("phase")
+        base_prompt = _build_base_prompt(observation, self.language)
         legal_actions = observation.get("legal_actions", {})
-        prompt = (
-            _build_base_prompt(observation, self.language)
-            + task_text
-            + f"Respond with JSON matching {response_cls.__name__}.\n"
-        )
-        response, usage = _safe_step(
-            self.agent, prompt, response_format=response_cls
-        )
-        if response is None:
-            return _fallback_action(phase, legal_actions), usage
-        try:
-            return _parse_response(response, response_cls).model_dump(), usage
-        except Exception:
-            return _fallback_action(phase, legal_actions), usage
 
-    def act(
-        self, observation: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Dict[str, int]]:
-        phase = observation.get("phase")
         if phase == "Night->Seer":
-            return self._act_structured(
-                observation,
-                NightSeerAction,
-                "Task: choose one target player or 'role pool'.\n",
+            prompt = (
+                base_prompt
+                + "Task: choose one target player or 'role pool'.\n"
+                + "Respond with JSON matching NightSeerAction.\n"
             )
+            response, usage = _safe_step(
+                self.agent, prompt, response_format=NightSeerAction
+            )
+            if response is None:
+                return _fallback_action(phase, legal_actions), usage
+            try:
+                parsed = _parse_response(response, NightSeerAction)
+                return parsed.model_dump(), usage
+            except Exception:
+                return _fallback_action(phase, legal_actions), usage
+
         if phase == "Night->Robber":
-            return self._act_structured(
-                observation,
-                NightRobberAction,
-                "Task: decide whether to switch and with whom.\n",
+            prompt = (
+                base_prompt
+                + "Task: decide whether to switch and with whom.\n"
+                + "Respond with JSON matching NightRobberAction.\n"
             )
+            response, usage = _safe_step(
+                self.agent, prompt, response_format=NightRobberAction
+            )
+            if response is None:
+                return _fallback_action(phase, legal_actions), usage
+            try:
+                parsed = _parse_response(response, NightRobberAction)
+                return parsed.model_dump(), usage
+            except Exception:
+                return _fallback_action(phase, legal_actions), usage
+
         if phase == "Night->Troublemaker":
-            return self._act_structured(
-                observation,
-                NightTroublemakerAction,
-                "Task: decide whether to swap two other players.\n",
+            prompt = (
+                base_prompt
+                + "Task: decide whether to swap two other players.\n"
+                + "Respond with JSON matching NightTroublemakerAction.\n"
             )
+            response, usage = _safe_step(
+                self.agent, prompt, response_format=NightTroublemakerAction
+            )
+            if response is None:
+                return _fallback_action(phase, legal_actions), usage
+            try:
+                parsed = _parse_response(response, NightTroublemakerAction)
+                return parsed.model_dump(), usage
+            except Exception:
+                return _fallback_action(phase, legal_actions), usage
+
         if phase == "Day":
-            return self._act_structured(
-                observation,
-                DaySpeechAction,
-                "Task: produce one public speech and a vote intent.\n",
+            prompt = (
+                base_prompt
+                + "Task: produce one public speech and a vote intent.\n"
+                + "Respond with JSON matching DaySpeechAction.\n"
             )
+            response, usage = _safe_step(
+                self.agent, prompt, response_format=DaySpeechAction
+            )
+            if response is None:
+                return _fallback_action(phase, legal_actions), usage
+            try:
+                parsed = _parse_response(response, DaySpeechAction)
+                return parsed.model_dump(), usage
+            except Exception:
+                return _fallback_action(phase, legal_actions), usage
+
         if phase == "Voting":
-            return self._act_structured(
-                observation,
-                VoteAction,
-                "Task: output final vote target.\n",
+            prompt = (
+                base_prompt
+                + "Task: output final vote target.\n"
+                + "Respond with JSON matching VoteAction.\n"
             )
-        return _fallback_action(phase, observation.get("legal_actions", {})), {
+            response, usage = _safe_step(self.agent, prompt, response_format=VoteAction)
+            if response is None:
+                return _fallback_action(phase, legal_actions), usage
+            try:
+                parsed = _parse_response(response, VoteAction)
+                return parsed.model_dump(), usage
+            except Exception:
+                return _fallback_action(phase, legal_actions), usage
+
+        return {"action_type": "noop"}, {
             "prompt_tokens": 0,
             "completion_tokens": 0,
             "total_tokens": 0,
@@ -275,57 +315,39 @@ class MultiAgentPlayer:
         self.player_id = player_id
         self.language = language
         self.memory = WorkMemory()
-        model = _build_model(model_platform, model_type, model_config)
-        self.analyst = ChatAgent(
-            system_message=format_prompt(
-                analyst_prompt or MULTI_ANALYST_SYSTEM_PROMPT, language
-            ),
-            model=model,
+
+        strategist_prompt = format_prompt(
+            strategist_prompt or MULTI_STRATEGIST_SYSTEM_PROMPT, language
         )
-        self.strategist = ChatAgent(
-            system_message=format_prompt(
-                strategist_prompt or MULTI_STRATEGIST_SYSTEM_PROMPT, language
-            ),
-            model=model,
+        analyst_prompt = format_prompt(
+            analyst_prompt or MULTI_ANALYST_SYSTEM_PROMPT, language
         )
-        self.critic = ChatAgent(
-            system_message=format_prompt(
-                critic_prompt or MULTI_CRITIC_SYSTEM_PROMPT, language
-            ),
-            model=model,
+        critic_prompt = format_prompt(
+            critic_prompt or MULTI_CRITIC_SYSTEM_PROMPT, language
         )
-        self.speaker = ChatAgent(
-            system_message=format_prompt(
-                speaker_prompt or MULTI_SPEAKER_SYSTEM_PROMPT, language
-            ),
-            model=model,
+        speaker_prompt = format_prompt(
+            speaker_prompt or MULTI_SPEAKER_SYSTEM_PROMPT, language
         )
-        self.night_agent = ChatAgent(
-            system_message=format_prompt(SINGLE_PLAYER_SYSTEM_PROMPT, language),
-            model=model,
+
+        model = ModelFactory.create(
+            model_platform=model_platform,
+            model_type=model_type,
+            model_config_dict=model_config,
         )
+        self.strategist = ChatAgent(system_message=strategist_prompt, model=model)
+        self.analyst = ChatAgent(system_message=analyst_prompt, model=model)
+        self.critic = ChatAgent(system_message=critic_prompt, model=model)
+        self.speaker = ChatAgent(system_message=speaker_prompt, model=model)
+        night_prompt = format_prompt(SINGLE_PLAYER_SYSTEM_PROMPT, language)
+        self.night_agent = ChatAgent(system_message=night_prompt, model=model)
 
     def reset(self) -> None:
         self.memory = WorkMemory()
-        self.analyst.reset()
         self.strategist.reset()
+        self.analyst.reset()
         self.critic.reset()
         self.speaker.reset()
         self.night_agent.reset()
-
-    def _night_act(
-        self, observation: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Dict[str, int]]:
-        phase = observation.get("phase")
-        single = SingleAgentPlayer(
-            player_id=self.player_id,
-            model_platform="stub",
-            model_type="stub",
-            model_config={},
-            language=self.language,
-        )
-        single.agent = self.night_agent
-        return single.act(observation)
 
     def _select_vote_intent(
         self,
@@ -345,7 +367,7 @@ class MultiAgentPlayer:
         self, observation: Dict[str, Any]
     ) -> Tuple[str, Optional[str], Dict[str, int]]:
         base_prompt = _build_base_prompt(observation, self.language)
-        usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+        usage_total = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 
         analyst_prompt = (
             base_prompt
@@ -353,16 +375,23 @@ class MultiAgentPlayer:
             + "Role: Analyst. Analyze evidence and summarize the state.\n"
             + "Respond with JSON matching AnalystOutput.\n"
         )
-        analyst_resp, step_usage = _safe_step(
+        analyst_resp, usage = _safe_step(
             self.analyst, analyst_prompt, response_format=AnalystOutput
         )
         try:
             analyst_out = _parse_response(analyst_resp, AnalystOutput)
         except Exception:
-            analyst_out = AnalystOutput(state_summary="")
+            analyst_out = AnalystOutput(
+                state_summary="",
+                claims_table=[],
+                top_suspects=[],
+                key_questions=[],
+                inconsistencies=[],
+            )
         self.memory.update_from_analyst(analyst_out)
-        for key in usage:
-            usage[key] += step_usage[key]
+        for k in usage_total:
+            usage_total[k] += usage[k]
+
         analyst_json = json.dumps(analyst_out.model_dump(), ensure_ascii=False)
 
         strategist_prompt = (
@@ -372,10 +401,8 @@ class MultiAgentPlayer:
             + "Role: Strategist. Propose a high-level plan and vote intent.\n"
             + "Respond with JSON matching StrategistOutput.\n"
         )
-        strategist_resp, step_usage = _safe_step(
-            self.strategist,
-            strategist_prompt,
-            response_format=StrategistOutput,
+        strategist_resp, usage = _safe_step(
+            self.strategist, strategist_prompt, response_format=StrategistOutput
         )
         try:
             strategist_out = _parse_response(strategist_resp, StrategistOutput)
@@ -385,13 +412,15 @@ class MultiAgentPlayer:
                 stance="neutral_probe",
                 target_player="",
                 core_story="",
+                talking_points=[],
+                proposed_vote=None,
+                risk_notes=[],
             )
         self.memory.update_from_strategist(strategist_out)
-        for key in usage:
-            usage[key] += step_usage[key]
-        strategist_json = json.dumps(
-            strategist_out.model_dump(), ensure_ascii=False
-        )
+        for k in usage_total:
+            usage_total[k] += usage[k]
+
+        strategist_json = json.dumps(strategist_out.model_dump(), ensure_ascii=False)
 
         critic_prompt = (
             base_prompt
@@ -401,16 +430,23 @@ class MultiAgentPlayer:
             + "Role: Critic. Challenge weak points and suggest fixes.\n"
             + "Respond with JSON matching CriticOutput.\n"
         )
-        critic_resp, step_usage = _safe_step(
+        critic_resp, usage = _safe_step(
             self.critic, critic_prompt, response_format=CriticOutput
         )
         try:
             critic_out = _parse_response(critic_resp, CriticOutput)
         except Exception:
-            critic_out = CriticOutput(risk_score=0)
+            critic_out = CriticOutput(
+                risk_score=0,
+                main_risks=[],
+                safe_alternatives=[],
+                must_avoid=[],
+                recommended_vote=None,
+            )
         self.memory.update_from_critic(critic_out)
-        for key in usage:
-            usage[key] += step_usage[key]
+        for k in usage_total:
+            usage_total[k] += usage[k]
+
         critic_json = json.dumps(critic_out.model_dump(), ensure_ascii=False)
 
         speaker_prompt = (
@@ -421,21 +457,76 @@ class MultiAgentPlayer:
             + f"Critic JSON:\n{critic_json}\n"
             + "Role: Speaker. Produce the final public speech.\n"
         )
-        speaker_resp, step_usage = _safe_step(self.speaker, speaker_prompt)
-        for key in usage:
-            usage[key] += step_usage[key]
+        speaker_resp, usage = _safe_step(self.speaker, speaker_prompt)
         speech = ""
         if speaker_resp and speaker_resp.msg and speaker_resp.msg.content:
             speech = speaker_resp.msg.content.strip()
-        return speech, self._select_vote_intent(analyst_out, strategist_out, critic_out), usage
+        for k in usage_total:
+            usage_total[k] += usage[k]
 
-    def act(
-        self, observation: Dict[str, Any]
-    ) -> Tuple[Dict[str, Any], Dict[str, int]]:
+        vote_intent = self._select_vote_intent(analyst_out, strategist_out, critic_out)
+
+        return speech, vote_intent, usage_total
+
+    def act(self, observation: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, int]]:
         phase = observation.get("phase")
         legal_actions = observation.get("legal_actions", {})
         if phase in {"Night->Seer", "Night->Robber", "Night->Troublemaker"}:
-            return self._night_act(observation)
+            base_prompt = _build_base_prompt(observation, self.language)
+            if phase == "Night->Seer":
+                prompt = (
+                    base_prompt
+                    + "Task: choose one target player or 'role pool'.\n"
+                    + "Respond with JSON matching NightSeerAction.\n"
+                )
+                resp, usage = _safe_step(
+                    self.night_agent,
+                    prompt,
+                    response_format=NightSeerAction,
+                )
+                if resp is None:
+                    return _fallback_action(phase, legal_actions), usage
+                try:
+                    parsed = _parse_response(resp, NightSeerAction)
+                    return parsed.model_dump(), usage
+                except Exception:
+                    return _fallback_action(phase, legal_actions), usage
+            if phase == "Night->Robber":
+                prompt = (
+                    base_prompt
+                    + "Task: decide whether to switch and with whom.\n"
+                    + "Respond with JSON matching NightRobberAction.\n"
+                )
+                resp, usage = _safe_step(
+                    self.night_agent,
+                    prompt,
+                    response_format=NightRobberAction,
+                )
+                if resp is None:
+                    return _fallback_action(phase, legal_actions), usage
+                try:
+                    parsed = _parse_response(resp, NightRobberAction)
+                    return parsed.model_dump(), usage
+                except Exception:
+                    return _fallback_action(phase, legal_actions), usage
+            prompt = (
+                base_prompt
+                + "Task: decide whether to swap two other players.\n"
+                + "Respond with JSON matching NightTroublemakerAction.\n"
+            )
+            resp, usage = _safe_step(
+                self.night_agent,
+                prompt,
+                response_format=NightTroublemakerAction,
+            )
+            if resp is None:
+                return _fallback_action(phase, legal_actions), usage
+            try:
+                parsed = _parse_response(resp, NightTroublemakerAction)
+                return parsed.model_dump(), usage
+            except Exception:
+                return _fallback_action(phase, legal_actions), usage
+
         if phase == "Day":
             try:
                 speech, vote_intent, usage = self._run_pipeline(observation)
@@ -452,13 +543,15 @@ class MultiAgentPlayer:
                     "completion_tokens": 0,
                     "total_tokens": 0,
                 }
+
         if phase == "Voting":
             try:
                 _, vote_intent, usage = self._run_pipeline(observation)
+                vote_target = _select_vote_target(
+                    vote_intent, observation.get("legal_actions", {})
+                )
                 return (
-                    VoteAction(
-                        player=_select_vote_target(vote_intent, legal_actions)
-                    ).model_dump(),
+                    VoteAction(player=vote_target).model_dump(),
                     usage,
                 )
             except Exception:
@@ -467,7 +560,8 @@ class MultiAgentPlayer:
                     "completion_tokens": 0,
                     "total_tokens": 0,
                 }
-        return _fallback_action(phase, legal_actions), {
+
+        return {"action_type": "noop"}, {
             "prompt_tokens": 0,
             "completion_tokens": 0,
             "total_tokens": 0,
@@ -483,11 +577,14 @@ class JudgeAgent:
         language: str = "English",
         system_prompt: Optional[str] = None,
     ):
-        prompt = format_prompt(system_prompt or JUDGE_SYSTEM_PROMPT, language)
-        self.agent = ChatAgent(
-            system_message=prompt,
-            model=_build_model(model_platform, model_type, model_config),
+        sys_prompt = system_prompt or JUDGE_SYSTEM_PROMPT
+        sys_prompt = format_prompt(sys_prompt, language)
+        model = ModelFactory.create(
+            model_platform=model_platform,
+            model_type=model_type,
+            model_config_dict=model_config,
         )
+        self.agent = ChatAgent(system_message=sys_prompt, model=model)
 
     def reset(self) -> None:
         self.agent.reset()
