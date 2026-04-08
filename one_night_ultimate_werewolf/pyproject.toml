@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "one-night-ultimate-werewolf"
+version = "0.1.0"
+description = "CAMEL benchmark and application case for One Night Ultimate Werewolf"
+readme = "README.md"
+requires-python = ">=3.10,<3.15"
+license = "Apache-2.0"
+authors = [{ name = "CAMEL-AI" }]
+dependencies = [
+    "camel-ai",
+    "matplotlib>=3.8",
+    "numpy>=1.25",
+    "pandas>=2.2",
+    "pydantic>=2.10,<3",
+]
+
+[project.scripts]
+onuw-run = "one_night_ultimate_werewolf.runner:main"
+onuw-report = "one_night_ultimate_werewolf.report:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/one_night_ultimate_werewolf"]
