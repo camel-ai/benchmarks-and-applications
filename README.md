@@ -1,56 +1,130 @@
-# [benchmarks_and_applications](https://github.com/camel-ai/benchmarks_and_applications)
-Code for various benchmarks and applications in the CAMEL framework paper.
+<div align="center">
 
-# Contribution Guidelines
+# CAMEL Benchmarks & Applications Experimental Code
 
-## Folder Organization
+[![Documentation][docs-image]][docs-url]
+[![Discord][discord-image]][discord-url]
+[![X][x-image]][x-url]
+[![Reddit][reddit-image]][reddit-url]
+[![Wechat][wechat-image]][wechat-url]
+[![Hugging Face][huggingface-image]][huggingface-url]
+[![Star][star-image]][star-url]
+[![Package License][package-license-image]][package-license-url]
+[![PyPI Download][package-download-image]][package-download-url]
+[![][join-us-image]][join-us]
 
-To maintain consistency, each use case folder should be named after its corresponding section title in the paper, using snake_case. Please refer to the latest rendered version of `CAMEL_camel-ai.tex` on Overleaf for the exact use case names.
+</div>
 
-For example, the folder for "popQA Benchmark" should be named `popqa_benchmark`, and the folder for "Agent as a Judge" should be named `agent_as_a_judge`.
+<p align="center">
+  <img src="./misc/intro.png" alt="CAMEL Introduction" width="820">
+</p>
 
-If your subsection covers multiple benchmarks, please still use one folder per paper section — each section maps to exactly one folder. You are free to organize files within that folder however you like.
+This repository collects the experiment code for every benchmark and application reported in the CAMEL framework paper, each with a step-by-step guideline so you can reproduce the results end-to-end.
 
-(For example, the "Web Search Benchmarks" section contains multiple benchmarks, but they should all live under a single `web_search_benchmarks` folder.)
+<div align="center">
+  <img src="./misc/stars.gif" alt="Star">
+</div>
 
-## Size Limit & Data Policy
+## Repository Structure & Acknowledgments
 
-- **Each use case folder must not exceed 10 MB in total size.** Please check your folder size before committing (`du -sh your_folder/`).
-- **Do NOT commit datasets or large data files directly to this repository.** Instead, upload your data to your own Hugging Face account (see [Hugging Face Datasets guide](https://huggingface.co/docs/datasets/)) and share the link in your use case's `README.md`.
-- Large binary files (PDFs, images, model weights, etc.) should also be hosted externally and linked in the README.
+Thanks to every team behind these benchmarks and applications for their contributions! Each folder contains the implementation and a step-by-step guide so you can reproduce the results end-to-end. The person listed as *Code Owner* is the point of contact for that use case. Feel free to `@`-mention them when you [open an issue](https://github.com/camel-ai/benchmarks_and_applications/issues) about questions, bugs, or feature requests.
 
-## Inside Your Use Case Folder
+### `benchmarks/`
 
-1. **[Required]** A dependency/environment specification file that declares the Python version and dependencies, such as `pyproject.toml` (recommended), `requirements.txt`, `environment.yaml`, etc.
-   (If the core code of your implementation has already been packaged as a pip package, you don't need to include the source code — just declare it as a dependency.)
-2. **[Required]** A `README.md` file describing your use case in detail, including:
-   - A brief description of your use case.
-   - Step-by-step installation and execution instructions that guide readers through reproducing your experiments:
-     - **(Required)** Start from `git clone`. Since this repository is large, it is **(recommended)** to provide a command that allows readers to clone only your specific benchmark (e.g., using sparse checkout).
-     - If your experiment requires specific datasets, list all of them in the README with download links.
-     - Make sure you have personally tested the entire workflow from scratch — following your own README should fully reproduce your experiments and results.
-3. **[Optional]** If your experiment requires environment variables or API keys, provide a `.env.example` file listing all required variables with example values.
+| Use Case | Code | Code Owner |
+| --- | --- | --- |
+| DeepResearch Bench | [deepresearch_bench/](./benchmarks/deepresearch_bench) | [@zoe-yyx](https://github.com/zoe-yyx) (Yingxuan Yang) |
+| GAIA Benchmark | [gaia_benchmark/](./benchmarks/gaia_benchmark) | [@Lemaqwq](https://github.com/Lemaqwq) (Simon Chen) |
+| M3Bench | [m3bench/](./benchmarks/m3bench) | [@EtaYang10th](https://github.com/EtaYang10th) (Yang Zhou) |
+| MME Bench | [mme_bench/](./benchmarks/mme_bench) | [@jsqh](https://github.com/jsqh) |
+| PopQA Benchmark | [popqa_benchmark/](./benchmarks/popqa_benchmark) | [@Beauty-Riceball](https://github.com/Beauty-Riceball) |
+| RoboTwin 2.0 Benchmark | [robotwin_2_0_benchmark/](./benchmarks/robotwin_2_0_benchmark) | [@CSCSX](https://github.com/CSCSX) (Sixiang Chen) |
+| SWE-Bench | [swe_bench/](./benchmarks/swe_bench) | [@EtaYang10th](https://github.com/EtaYang10th) (Yang Zhou) |
+| τ²-Bench | [tau2_bench/](./benchmarks/tau2_bench) | [@Zhangzeyu97](https://github.com/Zhangzeyu97) (Zeyu Zhang) |
+| Terminal-Bench | [terminal_bench/](./benchmarks/terminal_bench) | [@Michaelsqj](https://github.com/Michaelsqj) (Qijia Shen) |
+| Web Search Benchmarks | [web_search_benchmarks/](./benchmarks/web_search_benchmarks) | [@Lawhy](https://github.com/Lawhy) (Yuan He) |
 
-**Note: We provide an [`example_benchmark`](./example_benchmark) folder as a reference template. Please refer to its structure and README when setting up your own use case folder.** (Each new benchmark or application folder should be a sibling of `example_benchmark` — do not place it inside the `example_benchmark` folder.)
+### `applications/`
 
-# Submission Policy
+| Use Case | Code | Code Owner |
+| --- | --- | --- |
+| Agent as a Judge | [agent_as_a_judge/](./applications/agent_as_a_judge) | [@MAXNORM8650](https://github.com/MAXNORM8650) (Komal Kumar) |
+| AIME Data Synthesis | [aime_data_synthesis/](./applications/aime_data_synthesis) | [@jjyaoao](https://github.com/jjyaoao) |
+| Autonomous Data Curation | [autonomous_data_curation/](./applications/autonomous_data_curation) | [@haolpku](https://github.com/haolpku) (Hao Liang) |
+| Collaborative Software Development | [collaborative_software_development/](./applications/collaborative_software_development) | [@huatl98](https://github.com/huatl98) |
+| Customizable Role Playing | [customizable_role_playing/](./applications/customizable_role_playing) | [@Tsumugii24](https://github.com/Tsumugii24) (Shufan Jiang) |
+| Distilling Tool Knowledge | [distilling_tool_knowledge/](./applications/distilling_tool_knowledge) | [@HxyScotthuang](https://github.com/HxyScotthuang) (Xingyue Huang) |
+| Genetic Perturbation Analysis | [genetic_perturbation_analysis/](./applications/genetic_perturbation_analysis) | [@pklchristine](https://github.com/pklchristine) (Christine Kanglu Pei) |
+| Interactive Medical Consultation | [interactive_medical_consultation/](./applications/interactive_medical_consultation) | [@NanshineLoong](https://github.com/NanshineLoong) |
+| Long-Form Video Generation | [long_form_video_generation/](./applications/long_form_video_generation) | [@cardenasmackessy175-ship-it](https://github.com/cardenasmackessy175-ship-it) |
+| One Night Ultimate Werewolf | [one_night_ultimate_werewolf/](./applications/one_night_ultimate_werewolf) | [@ziyan-wang98](https://github.com/ziyan-wang98) (Ziyan Wang) |
+| Paper2Poster | [paper2poster/](./applications/paper2poster) | [@weipang142857](https://github.com/weipang142857) (Wei Pang) |
+| Paper2Video | [paper2video/](./applications/paper2video) | [@Zeyu-Zhu](https://github.com/Zeyu-Zhu) |
+| Scholarly Video Abstract Generation | [scholarly_video_abstract_generation/](./applications/scholarly_video_abstract_generation) | [@cardenasmackessy175-ship-it](https://github.com/cardenasmackessy175-ship-it) |
+| Security Threat Simulation | [security_threat_simulation/](./applications/security_threat_simulation) | [@fish98](https://github.com/fish98) |
+| Security Vulnerability Assessment | [security_vulnerability_assessment/](./applications/security_vulnerability_assessment) | [@EonHao](https://github.com/EonHao) |
+| Simulating Population Decision Dynamics | [simulating_population_decision_dynamics/](./applications/simulating_population_decision_dynamics) | [@zhiyu-zhao-ucas](https://github.com/zhiyu-zhao-ucas) (Zhiyu Zhao) |
 
-## Formatting Before You Commit
-We have configured pre-commit hooks to enforce code formatting. Please make sure your code passes all checks before committing. Run:
+For general questions about the repository, `@`-mention [@echo-yiyiyi](https://github.com/echo-yiyiyi) (Ziyi Yang).
 
-```bash
-pip install pre-commit
+## Contributing More Experiments
 
-pre-commit install
+If you'd like to contribute more experiments, we appreciate your interest in contributing to our open-source initiative. Please take a moment to review our contributing guidelines ([English](./CONTRIBUTING.md) / [中文](./CONTRIBUTING_ZH.md)) to get started on a smooth collaboration journey.🚀
 
-pre-commit run
+We also welcome you to help CAMEL grow by sharing it on social media, at events, or during conferences. Your support makes a big difference!
+
+## License
+
+This repository is released under the [Apache-2.0 license](./LICENSE).
+
+## Citation
+
+<!-- TODO: add citation -->
+```
+placeholder
 ```
 
-This will check your code against the configured rules and automatically fix any issues.
+## Community & Contact
 
-## Submitting Code
-Each use case should be developed on its own branch (e.g., `feat/add_popqa_benchmark`). When ready, create a pull request and assign `echo-yiyiyi` (Ziyi Yang) as the reviewer. She will review whether the code structure meets the requirements and either leave comments (if changes are needed) or merge (if approved).
+For more information please contact camel-ai@eigent.ai
 
-Before requesting a review, please make sure you have completed all the checklist items in the pull request template.
+- **GitHub Issues:** Report bugs, request features, and track development. [Submit an issue](https://github.com/camel-ai/camel/issues)
 
-If the reviewer requests changes, please address them promptly. Once updated, go to the pull request → Reviewers → click "Re-request review" to notify Ziyi for another round of review.
+- **Discord:** Get real-time support, chat with the community, and stay updated. [Join us](https://discord.camel-ai.org/)
+
+- **X (Twitter):** Follow for updates, AI insights, and key announcements. [Follow us](https://x.com/CamelAIOrg)
+
+- **Ambassador Project:** Advocate for CAMEL-AI, host events, and contribute content. [Learn more](https://www.camel-ai.org/community)
+
+- **WeChat Community:** Scan the QR code below to join our WeChat community.
+
+  <div align="center">
+    <img src="misc/wechat.jpeg" alt="WeChat QR Code" width="200">
+  </div>
+
+[docs-image]: https://img.shields.io/badge/Documentation-EB3ECC
+[docs-url]: https://camel-ai.github.io/camel/index
+[star-image]: https://img.shields.io/github/stars/camel-ai/camel?label=stars&logo=github&color=brightgreen
+[star-url]: https://github.com/camel-ai/benchmakrs_and_applications/stargazers
+[package-license-image]: https://img.shields.io/badge/License-Apache_2.0-blue.svg
+[package-license-url]: https://github.com/camel-ai/camel/blob/master/licenses/LICENSE
+[package-download-image]: https://img.shields.io/pypi/dm/camel-ai
+
+[colab-url]: https://colab.research.google.com/drive/1AzP33O8rnMW__7ocWJhVBXjKziJXPtim?usp=sharing
+[colab-image]: https://colab.research.google.com/assets/colab-badge.svg
+[huggingface-url]: https://huggingface.co/camel-ai
+[huggingface-image]: https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-CAMEL--AI-ffc107?color=ffc107&logoColor=white
+[discord-url]: https://discord.camel-ai.org/
+[discord-image]: https://img.shields.io/discord/1082486657678311454?logo=discord&labelColor=%20%235462eb&logoColor=%20%23f5f5f5&color=%20%235462eb
+[wechat-url]: https://ghli.org/camel/wechat.png
+[wechat-image]: https://img.shields.io/badge/WeChat-CamelAIOrg-brightgreen?logo=wechat&logoColor=white
+[x-url]: https://x.com/CamelAIOrg
+[x-image]: https://img.shields.io/twitter/follow/CamelAIOrg?style=social
+[twitter-image]: https://img.shields.io/twitter/follow/CamelAIOrg?style=social&color=brightgreen&logo=twitter
+[reddit-url]: https://www.reddit.com/r/CamelAI/
+[reddit-image]: https://img.shields.io/reddit/subreddit-subscribers/CamelAI?style=plastic&logo=reddit&label=r%2FCAMEL&labelColor=white
+[ambassador-url]: https://www.camel-ai.org/community
+[package-download-url]: https://pypi.org/project/camel-ai
+[join-us]: https://eigent-ai.notion.site/eigent-ai-careers
+[join-us-image]: https://img.shields.io/badge/Join%20Us-yellow?style=plastic
+[image-join-us]: https://camel-ai.github.io/camel_asset/graphics/join_us.png

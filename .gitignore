@@ -5,9 +5,9 @@ __pycache__/
 *.pyc
 *.pyo
 
-collaborative_software_development/.env
-collaborative_software_development/WareHouse/*
-!collaborative_software_development/WareHouse/.gitkeep
+applications/collaborative_software_development/.env
+applications/collaborative_software_development/WareHouse/*
+!applications/collaborative_software_development/WareHouse/.gitkeep
 
 # Python cache files
 __pycache__/

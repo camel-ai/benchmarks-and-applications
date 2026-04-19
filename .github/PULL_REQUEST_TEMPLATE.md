@@ -4,9 +4,9 @@
 
 ## Use Case Folder
 
-<!-- e.g., `popqa_benchmark`, `agent_as_a_judge` -->
+<!-- e.g., `benchmarks/popqa_benchmark`, `applications/agent_as_a_judge` -->
 
-Folder name: `<your_use_case_folder>`
+Folder path: `<benchmarks_or_applications>/<your_use_case_folder>`
 
 ## Checklist
 
