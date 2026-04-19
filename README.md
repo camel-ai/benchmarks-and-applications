@@ -72,6 +72,10 @@ If you'd like to contribute more experiments, we appreciate your interest in con
 
 We also welcome you to help CAMEL grow by sharing it on social media, at events, or during conferences. Your support makes a big difference!
 
+## License
+
+This repository is released under the [Apache-2.0 license](./LICENSE).
+
 ## Citation
 
 <!-- TODO: add citation -->
@@ -96,10 +100,6 @@ For more information please contact camel-ai@eigent.ai
   <div align="center">
     <img src="misc/wechat.jpeg" alt="WeChat QR Code" width="200">
   </div>
-
-## License
-
-This repository is released under the [Apache-2.0 license](./LICENSE).
 
 [docs-image]: https://img.shields.io/badge/Documentation-EB3ECC
 [docs-url]: https://camel-ai.github.io/camel/index
