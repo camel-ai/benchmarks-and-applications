@@ -16,51 +16,78 @@
 </div>
 
 <p align="center">
-  <img src="./assets/intro.png" alt="CAMEL Introduction" width="820">
+  <img src="./misc/intro.png" alt="CAMEL Introduction" width="820">
 </p>
 
 This repository collects the experiment code for every benchmark and application reported in the CAMEL framework paper, each with a step-by-step guideline so you can reproduce the results end-to-end.
 
 <div align="center">
-  <img src="./assets/stars.gif" alt="Star">
+  <img src="./misc/stars.gif" alt="Star">
 </div>
+
+## Repository Structure
 
 ### `benchmarks/`
 
-- [`deepresearch_bench`](./benchmarks/deepresearch_bench)
-- [`gaia_benchmark`](./benchmarks/gaia_benchmark)
-- [`m3bench`](./benchmarks/m3bench)
-- [`mme_bench`](./benchmarks/mme_bench)
-- [`popqa_benchmark`](./benchmarks/popqa_benchmark)
-- [`robotwin_2_0_benchmark`](./benchmarks/robotwin_2_0_benchmark)
-- [`swe_bench`](./benchmarks/swe_bench)
-- [`tau2_bench`](./benchmarks/tau2_bench)
-- [`terminal_bench`](./benchmarks/terminal_bench)
-- [`web_search_benchmarks`](./benchmarks/web_search_benchmarks)
+- [DeepResearch Bench](./benchmarks/deepresearch_bench)
+- [GAIA Benchmark](./benchmarks/gaia_benchmark)
+- [M3Bench](./benchmarks/m3bench)
+- [MME Bench](./benchmarks/mme_bench)
+- [PopQA Benchmark](./benchmarks/popqa_benchmark)
+- [RoboTwin 2.0 Benchmark](./benchmarks/robotwin_2_0_benchmark)
+- [SWE-Bench](./benchmarks/swe_bench)
+- [τ²-Bench](./benchmarks/tau2_bench)
+- [Web Search Benchmarks](./benchmarks/web_search_benchmarks)
 
 ### `applications/`
 
-- [`agent_as_a_judge`](./applications/agent_as_a_judge)
-- [`aime_data_synthesis`](./applications/aime_data_synthesis)
-- [`autonomous_data_curation`](./applications/autonomous_data_curation)
-- [`collaborative_software_development`](./applications/collaborative_software_development)
-- [`customizable_role_playing`](./applications/customizable_role_playing)
-- [`distilling_tool_knowledge`](./applications/distilling_tool_knowledge)
-- [`genetic_perturbation_analysis`](./applications/genetic_perturbation_analysis)
-- [`interactive_medical_consultation`](./applications/interactive_medical_consultation)
-- [`long_form_video_generation`](./applications/long_form_video_generation)
-- [`one_night_ultimate_werewolf`](./applications/one_night_ultimate_werewolf)
-- [`paper2poster`](./applications/paper2poster)
-- [`paper2video`](./applications/paper2video)
-- [`scholarly_video_abstract_generation`](./applications/scholarly_video_abstract_generation)
-- [`security_threat_simulation`](./applications/security_threat_simulation)
-- [`security_vulnerability_assessment`](./applications/security_vulnerability_assessment)
-- [`simulating_population_decision_dynamics`](./applications/simulating_population_decision_dynamics)
+- [Agent as a Judge](./applications/agent_as_a_judge)
+- [AIME Data Synthesis](./applications/aime_data_synthesis)
+- [Autonomous Data Curation](./applications/autonomous_data_curation)
+- [Collaborative Software Development](./applications/collaborative_software_development)
+- [Customizable Role Playing](./applications/customizable_role_playing)
+- [Distilling Tool Knowledge](./applications/distilling_tool_knowledge)
+- [Genetic Perturbation Analysis](./applications/genetic_perturbation_analysis)
+- [Interactive Medical Consultation](./applications/interactive_medical_consultation)
+- [Long-Form Video Generation](./applications/long_form_video_generation)
+- [One Night Ultimate Werewolf](./applications/one_night_ultimate_werewolf)
+- [Paper2Poster](./applications/paper2poster)
+- [Paper2Video](./applications/paper2video)
+- [Scholarly Video Abstract Generation](./applications/scholarly_video_abstract_generation)
+- [Security Threat Simulation](./applications/security_threat_simulation)
+- [Security Vulnerability Assessment](./applications/security_vulnerability_assessment)
+- [Simulating Population Decision Dynamics](./applications/simulating_population_decision_dynamics)
 
-## Contribution
+## Contributing Experimental Code
 
-- English: [CONTRIBUTING.md](./CONTRIBUTING.md)
-- 中文: [CONTRIBUTING_ZH.md](./CONTRIBUTING_ZH.md)
+For those who'd like to contribute experimental code, we appreciate your interest in contributing to our open-source initiative. Please take a moment to review our contributing guidelines ([English](./CONTRIBUTING.md) / [中文](./CONTRIBUTING_ZH.md)) to get started on a smooth collaboration journey.🚀
+
+We also welcome you to help CAMEL grow by sharing it on social media, at events, or during conferences. Your support makes a big difference!
+
+## Citation
+
+<!-- TODO: add citation -->
+```
+placeholder
+```
+
+## Community & Contact
+
+For more information please contact camel-ai@eigent.ai
+
+- **GitHub Issues:** Report bugs, request features, and track development. [Submit an issue](https://github.com/camel-ai/camel/issues)
+
+- **Discord:** Get real-time support, chat with the community, and stay updated. [Join us](https://discord.camel-ai.org/)
+
+- **X (Twitter):** Follow for updates, AI insights, and key announcements. [Follow us](https://x.com/CamelAIOrg)
+
+- **Ambassador Project:** Advocate for CAMEL-AI, host events, and contribute content. [Learn more](https://www.camel-ai.org/community)
+
+- **WeChat Community:** Scan the QR code below to join our WeChat community.
+
+  <div align="center">
+    <img src="misc/wechat.jpeg" alt="WeChat QR Code" width="200">
+  </div>
 
 ## License
 
