@@ -25,42 +25,50 @@ This repository collects the experiment code for every benchmark and application
   <img src="./misc/stars.gif" alt="Star">
 </div>
 
-## Repository Structure
+## Repository Structure & Acknowledgments
+
+Thanks to every team behind these benchmarks and applications for their contributions! Each folder contains the implementation and a step-by-step guide so you can reproduce the results end-to-end. The person listed as *Code Owner* is the point of contact for that use case — please `@`-mention them when you [open an issue](https://github.com/camel-ai/benchmarks_and_applications/issues) about questions, bugs, or feature requests.
 
 ### `benchmarks/`
 
-- [DeepResearch Bench](./benchmarks/deepresearch_bench)
-- [GAIA Benchmark](./benchmarks/gaia_benchmark)
-- [M3Bench](./benchmarks/m3bench)
-- [MME Bench](./benchmarks/mme_bench)
-- [PopQA Benchmark](./benchmarks/popqa_benchmark)
-- [RoboTwin 2.0 Benchmark](./benchmarks/robotwin_2_0_benchmark)
-- [SWE-Bench](./benchmarks/swe_bench)
-- [τ²-Bench](./benchmarks/tau2_bench)
-- [Web Search Benchmarks](./benchmarks/web_search_benchmarks)
+| Use Case | Code | Code Owner |
+| --- | --- | --- |
+| DeepResearch Bench | [deepresearch_bench/](./benchmarks/deepresearch_bench) | [@zoe-yyx](https://github.com/zoe-yyx) (Yingxuan Yang) |
+| GAIA Benchmark | [gaia_benchmark/](./benchmarks/gaia_benchmark) | [@Lemaqwq](https://github.com/Lemaqwq) (Simon Chen) |
+| M3Bench | [m3bench/](./benchmarks/m3bench) | [@EtaYang10th](https://github.com/EtaYang10th) (Yang Zhou) |
+| MME Bench | [mme_bench/](./benchmarks/mme_bench) | [@jsqh](https://github.com/jsqh) |
+| PopQA Benchmark | [popqa_benchmark/](./benchmarks/popqa_benchmark) | [@Beauty-Riceball](https://github.com/Beauty-Riceball) |
+| RoboTwin 2.0 Benchmark | [robotwin_2_0_benchmark/](./benchmarks/robotwin_2_0_benchmark) | [@CSCSX](https://github.com/CSCSX) (Sixiang Chen) |
+| SWE-Bench | [swe_bench/](./benchmarks/swe_bench) | [@EtaYang10th](https://github.com/EtaYang10th) (Yang Zhou) |
+| τ²-Bench | [tau2_bench/](./benchmarks/tau2_bench) | [@Zhangzeyu97](https://github.com/Zhangzeyu97) (Zeyu Zhang) |
+| Web Search Benchmarks | [web_search_benchmarks/](./benchmarks/web_search_benchmarks) | [@Lawhy](https://github.com/Lawhy) (Yuan He) |
 
 ### `applications/`
 
-- [Agent as a Judge](./applications/agent_as_a_judge)
-- [AIME Data Synthesis](./applications/aime_data_synthesis)
-- [Autonomous Data Curation](./applications/autonomous_data_curation)
-- [Collaborative Software Development](./applications/collaborative_software_development)
-- [Customizable Role Playing](./applications/customizable_role_playing)
-- [Distilling Tool Knowledge](./applications/distilling_tool_knowledge)
-- [Genetic Perturbation Analysis](./applications/genetic_perturbation_analysis)
-- [Interactive Medical Consultation](./applications/interactive_medical_consultation)
-- [Long-Form Video Generation](./applications/long_form_video_generation)
-- [One Night Ultimate Werewolf](./applications/one_night_ultimate_werewolf)
-- [Paper2Poster](./applications/paper2poster)
-- [Paper2Video](./applications/paper2video)
-- [Scholarly Video Abstract Generation](./applications/scholarly_video_abstract_generation)
-- [Security Threat Simulation](./applications/security_threat_simulation)
-- [Security Vulnerability Assessment](./applications/security_vulnerability_assessment)
-- [Simulating Population Decision Dynamics](./applications/simulating_population_decision_dynamics)
+| Use Case | Code | Code Owner |
+| --- | --- | --- |
+| Agent as a Judge | [agent_as_a_judge/](./applications/agent_as_a_judge) | [@MAXNORM8650](https://github.com/MAXNORM8650) (Komal Kumar) |
+| AIME Data Synthesis | [aime_data_synthesis/](./applications/aime_data_synthesis) | [@jjyaoao](https://github.com/jjyaoao) |
+| Autonomous Data Curation | [autonomous_data_curation/](./applications/autonomous_data_curation) | [@haolpku](https://github.com/haolpku) (Hao Liang) |
+| Collaborative Software Development | [collaborative_software_development/](./applications/collaborative_software_development) | [@huatl98](https://github.com/huatl98) |
+| Customizable Role Playing | [customizable_role_playing/](./applications/customizable_role_playing) | [@Tsumugii24](https://github.com/Tsumugii24) (Shufan Jiang) |
+| Distilling Tool Knowledge | [distilling_tool_knowledge/](./applications/distilling_tool_knowledge) | [@HxyScotthuang](https://github.com/HxyScotthuang) (Xingyue Huang) |
+| Genetic Perturbation Analysis | [genetic_perturbation_analysis/](./applications/genetic_perturbation_analysis) | [@pklchristine](https://github.com/pklchristine) (Christine Kanglu Pei) |
+| Interactive Medical Consultation | [interactive_medical_consultation/](./applications/interactive_medical_consultation) | [@NanshineLoong](https://github.com/NanshineLoong) |
+| Long-Form Video Generation | [long_form_video_generation/](./applications/long_form_video_generation) | [@cardenasmackessy175-ship-it](https://github.com/cardenasmackessy175-ship-it) |
+| One Night Ultimate Werewolf | [one_night_ultimate_werewolf/](./applications/one_night_ultimate_werewolf) | [@ziyan-wang98](https://github.com/ziyan-wang98) (Ziyan Wang) |
+| Paper2Poster | [paper2poster/](./applications/paper2poster) | [@weipang142857](https://github.com/weipang142857) (Wei Pang) |
+| Paper2Video | [paper2video/](./applications/paper2video) | [@Zeyu-Zhu](https://github.com/Zeyu-Zhu) |
+| Scholarly Video Abstract Generation | [scholarly_video_abstract_generation/](./applications/scholarly_video_abstract_generation) | [@cardenasmackessy175-ship-it](https://github.com/cardenasmackessy175-ship-it) |
+| Security Threat Simulation | [security_threat_simulation/](./applications/security_threat_simulation) | [@fish98](https://github.com/fish98) |
+| Security Vulnerability Assessment | [security_vulnerability_assessment/](./applications/security_vulnerability_assessment) | [@EonHao](https://github.com/EonHao) |
+| Simulating Population Decision Dynamics | [simulating_population_decision_dynamics/](./applications/simulating_population_decision_dynamics) | [@zhiyu-zhao-ucas](https://github.com/zhiyu-zhao-ucas) (Zhiyu Zhao) |
 
-## Contributing Experimental Code
+For general questions about the repository, `@`-mention [@echo-yiyiyi](https://github.com/echo-yiyiyi) (Ziyi Yang).
 
-For those who'd like to contribute experimental code, we appreciate your interest in contributing to our open-source initiative. Please take a moment to review our contributing guidelines ([English](./CONTRIBUTING.md) / [中文](./CONTRIBUTING_ZH.md)) to get started on a smooth collaboration journey.🚀
+## Contributing More Experiments
+
+If you'd like to contribute more experiments, we appreciate your interest in contributing to our open-source initiative. Please take a moment to review our contributing guidelines ([English](./CONTRIBUTING.md) / [中文](./CONTRIBUTING_ZH.md)) to get started on a smooth collaboration journey.🚀
 
 We also welcome you to help CAMEL grow by sharing it on social media, at events, or during conferences. Your support makes a big difference!
 
