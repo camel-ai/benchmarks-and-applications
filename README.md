@@ -27,7 +27,7 @@ This repository collects the experiment code for every benchmark and application
 
 ## Repository Structure & Acknowledgments
 
-Thanks to every team behind these benchmarks and applications for their contributions! Each folder contains the implementation and a step-by-step guide so you can reproduce the results end-to-end. The person listed as *Code Owner* is the point of contact for that use case — please `@`-mention them when you [open an issue](https://github.com/camel-ai/benchmarks_and_applications/issues) about questions, bugs, or feature requests.
+Thanks to every team behind these benchmarks and applications for their contributions! Each folder contains the implementation and a step-by-step guide so you can reproduce the results end-to-end. The person listed as *Code Owner* is the point of contact for that use case. Feel free to `@`-mention them when you [open an issue](https://github.com/camel-ai/benchmarks_and_applications/issues) about questions, bugs, or feature requests.
 
 ### `benchmarks/`
 
