@@ -11,7 +11,7 @@ repos:
     rev: v2.4.1
     hooks:
       - id: codespell
-        exclude: ^(README\.md$|docs/|applications/paper2poster/(assets|logo_store|requirements\.txt)/|benchmarks/tau2_bench/(tau2|data)/|applications/interactive_medical_consultation/data/|benchmarks/gaia_benchmark/tasks/)
+        exclude: ^(docs/|applications/paper2poster/(assets|logo_store|requirements\.txt)/|benchmarks/tau2_bench/(tau2|data)/|applications/interactive_medical_consultation/data/|benchmarks/gaia_benchmark/tasks/)
         args: ["-L", "ABD,ajust,ths,experimint,rouge,requestor,ACI,aci,SoM,NotIn"]
         additional_dependencies:
           - tomli  # for python_version < '3.11'
