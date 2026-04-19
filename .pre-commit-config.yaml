@@ -4,14 +4,14 @@ repos:
     hooks:
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix, --show-fixes]
-        exclude: ^tau2_bench/(tau2|data)/
+        exclude: ^benchmarks/tau2_bench/(tau2|data)/
       - id: ruff-format
-        exclude: ^tau2_bench/(tau2|data)/
+        exclude: ^benchmarks/tau2_bench/(tau2|data)/
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.1
     hooks:
       - id: codespell
-        exclude: ^(docs/|paper2poster/(assets|logo_store|requirements\.txt)/|tau2_bench/(tau2|data)/|interactive_medical_consultation/data/|gaia_benchmark/tasks/)
+        exclude: ^(docs/|applications/paper2poster/(assets|logo_store|requirements\.txt)/|benchmarks/tau2_bench/(tau2|data)/|applications/interactive_medical_consultation/data/|benchmarks/gaia_benchmark/tasks/)
         args: ["-L", "ABD,ajust,ths,experimint,rouge,requestor,ACI,aci,SoM,NotIn"]
         additional_dependencies:
           - tomli  # for python_version < '3.11'
@@ -22,16 +22,16 @@ repos:
         entry: python licenses/update_license.py . licenses/license_template.txt
         language: system
         types: [python]
-        exclude: ^(docs/|examples/usecases/|tau2_bench/(tau2|data)/)
+        exclude: ^(docs/|examples/usecases/|benchmarks/tau2_bench/(tau2|data)/)
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.16.3
     hooks:
       - id: gitleaks
-        exclude: ^(docs/|paper2poster/logo_store/)
+        exclude: ^(docs/|applications/paper2poster/logo_store/)
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.4.0
     hooks:
       - id: end-of-file-fixer
-        exclude: ^(docs/|tau2_bench/(tau2|data)/)
+        exclude: ^(docs/|benchmarks/tau2_bench/(tau2|data)/)
       - id: trailing-whitespace
-        exclude: ^(docs/|tau2_bench/(tau2|data)/)
+        exclude: ^(docs/|benchmarks/tau2_bench/(tau2|data)/)
