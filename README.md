@@ -16,7 +16,7 @@
 </div>
 
 <p align="center">
-  <img src="./misc/intro.png" alt="CAMEL Introduction" width="820">
+  <img src="./misc/Intro_high.png" alt="CAMEL Introduction" width="820">
 </p>
 
 This repository collects the experiment code for every benchmark and application reported in the CAMEL framework paper, each with a step-by-step guideline so you can reproduce the results end-to-end.
