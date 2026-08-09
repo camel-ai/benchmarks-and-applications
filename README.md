@@ -51,6 +51,7 @@ Thanks to every team behind these benchmarks and applications for their contribu
 | Agent as a Judge | [agent_as_a_judge/](./applications/agent_as_a_judge) | [@MAXNORM8650](https://github.com/MAXNORM8650) (Komal Kumar) |
 | AIME Data Synthesis | [aime_data_synthesis/](./applications/aime_data_synthesis) | [@jjyaoao](https://github.com/jjyaoao) |
 | Autonomous Data Curation | [autonomous_data_curation/](./applications/autonomous_data_curation) | [@haolpku](https://github.com/haolpku) (Hao Liang) |
+| Catalysis Digital Twin | [catalysis_digital_twin/](./applications/catalysis_digital_twin) | [@sherrylixuecheng](https://github.com/sherrylixuecheng) |
 | Collaborative Software Development | [collaborative_software_development/](./applications/collaborative_software_development) | [@huatl98](https://github.com/huatl98) |
 | Customizable Role Playing | [customizable_role_playing/](./applications/customizable_role_playing) | [@Tsumugii24](https://github.com/Tsumugii24) (Shufan Jiang) |
 | Distilling Tool Knowledge | [distilling_tool_knowledge/](./applications/distilling_tool_knowledge) | [@HxyScotthuang](https://github.com/HxyScotthuang) (Xingyue Huang) |
