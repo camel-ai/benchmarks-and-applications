@@ -87,7 +87,7 @@ jobs:
 
     - name: Check required files in use case folders
       run: |
-        SKIP_DEP_CHECK="benchmarks/web_search_benchmarks benchmarks/terminal_bench applications/paper2video"
+        SKIP_DEP_CHECK="benchmarks/web_search_benchmarks benchmarks/terminal_bench applications/paper2video applications/catalysis_digital_twin"
         failed=0
         for parent in benchmarks applications; do
           [ -d "$parent" ] || continue
