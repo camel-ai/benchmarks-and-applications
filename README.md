@@ -65,7 +65,7 @@ Thanks to every team behind these benchmarks and applications for their contribu
 | Security Threat Simulation | [security_threat_simulation/](./applications/security_threat_simulation) | [@fish98](https://github.com/fish98) |
 | Security Vulnerability Assessment | [security_vulnerability_assessment/](./applications/security_vulnerability_assessment) | [@EonHao](https://github.com/EonHao) |
 | Simulating Population Decision Dynamics | [simulating_population_decision_dynamics/](./applications/simulating_population_decision_dynamics) | [@zhiyu-zhao-ucas](https://github.com/zhiyu-zhao-ucas) (Zhiyu Zhao) |
-| State-based Multi-agent Harness | [state_based_multi_agent_harness/](./applications/state_based_multi_agent_harness) | [@M-X-05](https://github.com/M-X-05) |
+| State-based Multi-agent Harness | [state_based_multi_agent_harness/](./applications/state_based_multi_agent_harness) | [@M-X-05](https://github.com/M-X-05) (Tengxuan Liu) |
 
 For general questions about the repository, `@`-mention [@echo-yiyiyi](https://github.com/echo-yiyiyi) (Ziyi Yang).
 
