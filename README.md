@@ -42,6 +42,7 @@ Thanks to every team behind these benchmarks and applications for their contribu
 | SWE-Bench | [swe_bench/](./benchmarks/swe_bench) | [@EtaYang10th](https://github.com/EtaYang10th) (Yang Zhou) |
 | τ²-Bench | [tau2_bench/](./benchmarks/tau2_bench) | [@Zhangzeyu97](https://github.com/Zhangzeyu97) (Zeyu Zhang) |
 | Terminal-Bench | [terminal_bench/](./benchmarks/terminal_bench) | [@Michaelsqj](https://github.com/Michaelsqj) (Qijia Shen) |
+| VIS_APP Benchmark | [vista_app_benchmark/](./benchmarks/vista_app_benchmark) | [@yh-yao](https://github.com/yh-yao) (Yuhang Yao) |
 | Web Search Benchmarks | [web_search_benchmarks/](./benchmarks/web_search_benchmarks) | [@Lawhy](https://github.com/Lawhy) (Yuan He) |
 
 ### `applications/`
