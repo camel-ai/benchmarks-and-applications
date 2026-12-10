@@ -82,9 +82,7 @@ This repository is released under the [Apache-2.0 license](./LICENSE).
 ## Citation
 
 <!-- TODO: add citation -->
-```
-placeholder
-```
+Waiting for arXiv. The citation will be added once the paper is available.
 
 ## Community & Contact
 
