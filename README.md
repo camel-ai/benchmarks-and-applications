@@ -39,7 +39,6 @@ Thanks to every team behind these benchmarks and applications for their contribu
 | MME Bench | [mme_bench/](./benchmarks/mme_bench) | [@jsqh](https://github.com/jsqh) |
 | PopQA Benchmark | [popqa_benchmark/](./benchmarks/popqa_benchmark) | [@Beauty-Riceball](https://github.com/Beauty-Riceball) |
 | RoboTwin 2.0 Benchmark | [robotwin_2_0_benchmark/](./benchmarks/robotwin_2_0_benchmark) | [@CSCSX](https://github.com/CSCSX) (Sixiang Chen) |
-| SWE-Bench | [swe_bench/](./benchmarks/swe_bench) | [@EtaYang10th](https://github.com/EtaYang10th) (Yang Zhou) |
 | τ²-Bench | [tau2_bench/](./benchmarks/tau2_bench) | [@Zhangzeyu97](https://github.com/Zhangzeyu97) (Zeyu Zhang) |
 | Terminal-Bench | [terminal_bench/](./benchmarks/terminal_bench) | [@Michaelsqj](https://github.com/Michaelsqj) (Qijia Shen) |
 | VIS_APP Benchmark | [vista_app_benchmark/](./benchmarks/vista_app_benchmark) | [@yh-yao](https://github.com/yh-yao) (Yuhang Yao) |
