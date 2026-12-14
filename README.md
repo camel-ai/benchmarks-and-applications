@@ -2,6 +2,7 @@
 
 # CAMEL Benchmarks & Applications Experimental Code
 
+[![arXiv][arxiv-image]][arxiv-url]
 [![Documentation][docs-image]][docs-url]
 [![Discord][discord-image]][discord-url]
 [![X][x-image]][x-url]
@@ -19,7 +20,7 @@
   <img src="./misc/Intro_high.png" alt="CAMEL Introduction" width="820">
 </p>
 
-This repository collects the experiment code for every benchmark and application reported in the CAMEL framework paper, each with a step-by-step guideline so you can reproduce the results end-to-end.
+This repository collects the experiment code for every benchmark and application reported in the [CAMEL framework paper](https://arxiv.org/abs/2612.18082), each with a step-by-step guideline so you can reproduce the results end-to-end.
 
 <div align="center">
   <img src="./misc/stars.gif" alt="Star">
@@ -114,6 +115,8 @@ For more information please contact camel-ai@eigent.ai
 
 <br>
 
+[arxiv-image]: https://img.shields.io/badge/arXiv-2612.18082-b31b1b?logo=arxiv&logoColor=white
+[arxiv-url]: https://arxiv.org/abs/2612.18082
 [docs-image]: https://img.shields.io/badge/Documentation-EB3ECC
 [docs-url]: https://camel-ai.github.io/camel/index
 [star-image]: https://img.shields.io/github/stars/camel-ai/camel?label=stars&logo=github&color=brightgreen
