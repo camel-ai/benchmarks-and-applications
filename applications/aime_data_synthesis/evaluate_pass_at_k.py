@@ -35,17 +35,12 @@ load_dotenv(dotenv_path=".env")
 
 # ==================== Model Configuration ====================
 # Azure GPT-4o Configuration
-AZURE_API_KEY = os.getenv(
-    "AZURE_API_KEY",
-    "9uKNtiZhmZ4sv7zLnSlotomFZKm7duybxVE1chhsPS9TQC3pVmoAJQQJ99BKACYeBjFXJ3w3AAABACOG1TNH",
-)
+AZURE_API_KEY = os.getenv("AZURE_API_KEY")
 AZURE_API_URL = "https://eigentairesource.openai.azure.com/"
 AZURE_API_VERSION = "2024-12-01-preview"
 
 # ModelScope API Configuration
-MODELSCOPE_API_KEY = os.getenv(
-    "MODELSCOPE_SDK_TOKEN", "ms-df6198ff-8eb1-4487-a4a7-df5a576f2aab"
-)
+MODELSCOPE_API_KEY = os.getenv("MODELSCOPE_SDK_TOKEN")
 MODELSCOPE_API_URL = "https://api-inference.modelscope.cn/v1/"
 
 # Supported model configurations
