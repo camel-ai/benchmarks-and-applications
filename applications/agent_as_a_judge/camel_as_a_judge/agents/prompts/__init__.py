@@ -19,38 +19,38 @@ separating system prompts from user prompts for better organization.
 """
 
 # System prompts (define agent roles and behaviors)
-from camel.camel_as_a_judge.agents.prompts.system_prompt_judge import (
+from camel_as_a_judge.agents.prompts.system_prompt_judge import (
     get_judge_system_prompt,
 )
-from camel.camel_as_a_judge.agents.prompts.system_prompt_ask import (
+from camel_as_a_judge.agents.prompts.system_prompt_ask import (
     get_ask_system_prompt,
 )
-from camel.camel_as_a_judge.agents.prompts.system_prompt_locate import (
+from camel_as_a_judge.agents.prompts.system_prompt_locate import (
     get_locate_system_prompt,
 )
-from camel.camel_as_a_judge.agents.prompts.system_prompt_planning import (
+from camel_as_a_judge.agents.prompts.system_prompt_planning import (
     get_planning_system_prompt,
 )
-from camel.camel_as_a_judge.agents.prompts.system_prompt_retrieve import (
+from camel_as_a_judge.agents.prompts.system_prompt_retrieve import (
     get_retrieve_system_prompt,
 )
-from camel.camel_as_a_judge.agents.prompts.system_prompt_evidence import (
+from camel_as_a_judge.agents.prompts.system_prompt_evidence import (
     get_evidence_system_prompt,
 )
 
 # User prompts (task-specific templates)
-from camel.camel_as_a_judge.agents.prompts.prompt_judge import get_judge_prompt
-from camel.camel_as_a_judge.agents.prompts.prompt_judge_scoring import (
+from camel_as_a_judge.agents.prompts.prompt_judge import get_judge_prompt
+from camel_as_a_judge.agents.prompts.prompt_judge_scoring import (
     get_judge_scoring_prompt,
 )
-from camel.camel_as_a_judge.agents.prompts.prompt_judge_pairwise import (
+from camel_as_a_judge.agents.prompts.prompt_judge_pairwise import (
     get_judge_pairwise_prompt,
     get_judge_pairwise_prompt_multi_turn,
 )
-from camel.camel_as_a_judge.agents.prompts.prompt_ask import get_ask_prompt
-from camel.camel_as_a_judge.agents.prompts.prompt_locate import get_locate_prompt
-from camel.camel_as_a_judge.agents.prompts.prompt_planning import get_planning_prompt
-from camel.camel_as_a_judge.agents.prompts.prompt_retrieve import get_retrieve_prompt
+from camel_as_a_judge.agents.prompts.prompt_ask import get_ask_prompt
+from camel_as_a_judge.agents.prompts.prompt_locate import get_locate_prompt
+from camel_as_a_judge.agents.prompts.prompt_planning import get_planning_prompt
+from camel_as_a_judge.agents.prompts.prompt_retrieve import get_retrieve_prompt
 
 # Backwards-compatible constants (default English prompts)
 # These allow existing code to import constants directly

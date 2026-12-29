@@ -27,8 +27,8 @@ from camel.messages import BaseMessage
 from camel.societies.workforce import Workforce
 from camel.tasks import Task
 
-from camel.camel_as_a_judge.models.model_factory import create_model
-from camel.camel_as_a_judge.toolkits.judge_toolkit import JudgeToolkit
+from camel_as_a_judge.models.model_factory import create_model
+from camel_as_a_judge.toolkits.judge_toolkit import JudgeToolkit
 
 
 logger = logging.getLogger(__name__)

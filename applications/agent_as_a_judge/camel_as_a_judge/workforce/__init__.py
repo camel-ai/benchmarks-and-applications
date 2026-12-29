@@ -12,12 +12,13 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-Model configuration module for CAMEL-based Agent-as-a-Judge.
+Workforce module for CAMEL-based Agent-as-a-Judge.
+
+Provides multi-agent orchestration for scalable evaluation.
 """
 
-from camel.camel_as_a_judge.models.model_factory import create_model, get_model_manager
+from camel_as_a_judge.workforce.judge_workforce import JudgeWorkforce
 
 __all__ = [
-    "create_model",
-    "get_model_manager",
+    "JudgeWorkforce",
 ]

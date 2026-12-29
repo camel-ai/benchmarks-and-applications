@@ -28,14 +28,14 @@ from typing import List, Dict, Any, Optional, Tuple
 
 from camel.toolkits import FunctionTool
 
-from camel.camel_as_a_judge.toolkits.file_toolkit import FileToolkit, list_directory
-from camel.camel_as_a_judge.toolkits.search_toolkit import (
+from camel_as_a_judge.toolkits.file_toolkit import FileToolkit, list_directory
+from camel_as_a_judge.toolkits.search_toolkit import (
     CodeSearchToolkit,
     TrajectorySearchToolkit,
 )
-from camel.camel_as_a_judge.toolkits.graph_toolkit import GraphToolkit
-from camel.camel_as_a_judge.toolkits.text_retrieve_toolkit import TextRetrieveToolkit
-from camel.camel_as_a_judge.toolkits.multimodal_toolkit import MultimodalToolkit
+from camel_as_a_judge.toolkits.graph_toolkit import GraphToolkit
+from camel_as_a_judge.toolkits.text_retrieve_toolkit import TextRetrieveToolkit
+from camel_as_a_judge.toolkits.multimodal_toolkit import MultimodalToolkit
 
 
 logger = logging.getLogger(__name__)
@@ -469,7 +469,7 @@ class JudgeToolkit:
         Returns:
             Dict with total_files, code_files, non_code_files, lines_of_code
         """
-        from camel.camel_as_a_judge.utils.statistics import Statistics
+        from camel_as_a_judge.utils.statistics import Statistics
 
         if self.workspace_path:
             stats = Statistics(self.workspace_path)

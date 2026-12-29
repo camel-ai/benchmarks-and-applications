@@ -21,8 +21,8 @@ from typing import Dict, Any, List
 from camel.agents import ChatAgent
 from camel.messages import BaseMessage
 
-from camel.camel_as_a_judge.models.model_factory import create_model
-from camel.camel_as_a_judge.agents.prompts import (
+from camel_as_a_judge.models.model_factory import create_model
+from camel_as_a_judge.agents.prompts import (
     LOCATOR_SYSTEM_PROMPT,
     get_locate_prompt,
 )

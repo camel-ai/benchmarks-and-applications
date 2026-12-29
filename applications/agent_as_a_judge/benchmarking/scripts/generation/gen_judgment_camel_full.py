@@ -47,9 +47,9 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent.parent.parent))
 
-from camel.camel_as_a_judge.judge import CamelJudgeAgent
-from camel.camel_as_a_judge.config import JudgeConfig
-from camel.camel_as_a_judge.agents.judge_agent import JudgeAgent
+from camel_as_a_judge.judge import CamelJudgeAgent
+from camel_as_a_judge.config import JudgeConfig
+from camel_as_a_judge.agents.judge_agent import JudgeAgent
 
 # Import data loading utilities
 try:
@@ -118,7 +118,7 @@ class MTBenchAdapter:
     def judge_agent(self) -> JudgeAgent:
         """Lazy-loaded judge agent for pairwise comparisons."""
         if self._judge_agent is None:
-            from camel.camel_as_a_judge.models.model_factory import create_model
+            from camel_as_a_judge.models.model_factory import create_model
 
             model = create_model(
                 model_type=self.judge_model,

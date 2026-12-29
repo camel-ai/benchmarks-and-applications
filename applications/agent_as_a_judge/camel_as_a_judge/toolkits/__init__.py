@@ -18,13 +18,13 @@ Provides specialized tools for file reading, code search, trajectory analysis,
 AST parsing, multimodal analysis, research paper parsing, and more.
 """
 
-from camel.camel_as_a_judge.toolkits.judge_toolkit import JudgeToolkit
-from camel.camel_as_a_judge.toolkits.file_toolkit import FileToolkit
-from camel.camel_as_a_judge.toolkits.search_toolkit import CodeSearchToolkit
-from camel.camel_as_a_judge.toolkits.graph_toolkit import GraphToolkit, Tag
-from camel.camel_as_a_judge.toolkits.text_retrieve_toolkit import TextRetrieveToolkit
-from camel.camel_as_a_judge.toolkits.multimodal_toolkit import MultimodalToolkit
-from camel.camel_as_a_judge.toolkits.research_paper_toolkit import (
+from camel_as_a_judge.toolkits.judge_toolkit import JudgeToolkit
+from camel_as_a_judge.toolkits.file_toolkit import FileToolkit
+from camel_as_a_judge.toolkits.search_toolkit import CodeSearchToolkit
+from camel_as_a_judge.toolkits.graph_toolkit import GraphToolkit, Tag
+from camel_as_a_judge.toolkits.text_retrieve_toolkit import TextRetrieveToolkit
+from camel_as_a_judge.toolkits.multimodal_toolkit import MultimodalToolkit
+from camel_as_a_judge.toolkits.research_paper_toolkit import (
     ResearchPaperToolkit,
     ParsedPaper,
     PaperSection,

@@ -34,11 +34,11 @@ from rich.table import Table
 from rich.panel import Panel
 from rich.text import Text
 
-from camel.camel_as_a_judge.utils.truncate import truncate_string
-from camel.camel_as_a_judge.agents.prompts.system_prompt_retrieve import (
+from camel_as_a_judge.utils.truncate import truncate_string
+from camel_as_a_judge.agents.prompts.system_prompt_retrieve import (
     get_retrieve_system_prompt,
 )
-from camel.camel_as_a_judge.agents.prompts.prompt_retrieve import get_retrieve_prompt
+from camel_as_a_judge.agents.prompts.prompt_retrieve import get_retrieve_prompt
 
 logger = logging.getLogger(__name__)
 console = Console()

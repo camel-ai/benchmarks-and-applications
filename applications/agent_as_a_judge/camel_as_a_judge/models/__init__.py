@@ -12,20 +12,12 @@
 # limitations under the License.
 # ========= Copyright 2023-2026 @ CAMEL-AI.org. All Rights Reserved. =========
 """
-Utility functions for CAMEL-based Agent-as-a-Judge.
+Model configuration module for CAMEL-based Agent-as-a-Judge.
 """
 
-from camel.camel_as_a_judge.utils.truncate import truncate_string
-from camel.camel_as_a_judge.utils.display import display_judgment, display_tree
-from camel.camel_as_a_judge.utils.cost import Cost
-from camel.camel_as_a_judge.utils.memory import Memory
-from camel.camel_as_a_judge.utils.statistics import Statistics
+from camel_as_a_judge.models.model_factory import create_model, get_model_manager
 
 __all__ = [
-    "truncate_string",
-    "display_judgment",
-    "display_tree",
-    "Cost",
-    "Memory",
-    "Statistics",
+    "create_model",
+    "get_model_manager",
 ]

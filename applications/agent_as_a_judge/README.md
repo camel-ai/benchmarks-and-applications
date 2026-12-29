@@ -48,10 +48,9 @@ pip install -e ".[all]"
 python -m spacy download en_core_web_sm
 ```
 
-You can also install specific extras as needed:
+Trajectory search (BM25, embedding, fuzzy) is part of the base install. You can also install specific extras as needed:
 
 ```bash
-pip install -e ".[trajectory]"      # BM25, embedding, fuzzy search
 pip install -e ".[code-analysis]"   # AST/graph analysis
 pip install -e ".[multimodal]"      # Image, video, PDF support
 pip install -e ".[benchmarking]"    # MT-Bench benchmarking pipeline
@@ -81,7 +80,7 @@ OPENAI_BASE_URL="http://localhost:11434/v1"
 
 ```python
 from pathlib import Path
-from camel.camel_as_a_judge import CamelJudgeAgent, JudgeConfig
+from camel_as_a_judge import CamelJudgeAgent, JudgeConfig
 
 config = JudgeConfig(setting="gray_box")
 judge = CamelJudgeAgent(

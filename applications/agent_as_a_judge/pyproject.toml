@@ -11,7 +11,7 @@ keywords = [
     "agent-as-a-judge",
 ]
 packages = [
-    { include = "camel" },
+    { include = "camel_as_a_judge" },
 ]
 repository = "https://github.com/camel-ai/benchmarks_and_applications.git"
 
@@ -26,12 +26,23 @@ requests = ">=2.31.0"
 tqdm = ">=4.65.0"
 shortuuid = ">=1.0.0"
 PyYAML = ">=6.0"
+# Imported when the package loads (camel_as_a_judge/__init__.py), so they are required
+litellm = ">=1.40.0"          # model_factory.py uses CAMEL's LiteLLM backend
+mcp = ">=1.0.0,<2.0.0"       # camel-ai's toolkits import mcp.server.FastMCP, removed in mcp 2
+pandas = ">=2.0.0"
+beautifulsoup4 = ">=4.12.0"
+charset-normalizer = ">=3.0.0"
+markdown = ">=3.5"
+pylatexenc = ">=2.10"
+PyPDF2 = ">=3.0.0"
+sentence-transformers = ">=2.2.0"
+rank-bm25 = ">=0.2.2"
+rapidfuzz = ">=3.0.0"
+spacy = ">=3.7.0"
+python-docx = ">=1.0.0"
+python-pptx = ">=0.6.0"
 
 # Trajectory search
-sentence-transformers = { version = ">=2.2.0", optional = true }
-rank-bm25 = { version = ">=0.2.2", optional = true }
-rapidfuzz = { version = ">=3.0.0", optional = true }
-spacy = { version = ">=3.7.0", optional = true }
 
 # Code analysis
 networkx = { version = ">=3.0", optional = true }
@@ -43,26 +54,21 @@ opencv-python = { version = ">=4.8.0", optional = true }
 Pillow = { version = ">=10.0.0", optional = true }
 PyMuPDF = { version = ">=1.23.0", optional = true }
 pdf2image = { version = ">=1.16.0", optional = true }
-python-docx = { version = ">=1.0.0", optional = true }
-python-pptx = { version = ">=0.6.0", optional = true }
 
 # Benchmarking (MT-Bench)
 fschat = { version = ">=0.2.0", extras = ["model_worker", "webui"], optional = true }
 anthropic = { version = ">=0.18.0", optional = true }
-pandas = { version = ">=2.0.0", optional = true }
 gradio = { version = ">=4.0.0", optional = true }
 torch = { version = ">=2.0.0", optional = true }
 
 [tool.poetry.extras]
-trajectory = ["sentence-transformers", "rank-bm25", "rapidfuzz", "spacy"]
 code-analysis = ["networkx", "tree-sitter-languages", "grep-ast"]
-multimodal = ["opencv-python", "Pillow", "PyMuPDF", "pdf2image", "python-docx", "python-pptx"]
-benchmarking = ["fschat", "anthropic", "pandas", "gradio", "torch"]
+multimodal = ["opencv-python", "Pillow", "PyMuPDF", "pdf2image"]
+benchmarking = ["fschat", "anthropic", "gradio", "torch"]
 all = [
-    "sentence-transformers", "rank-bm25", "rapidfuzz", "spacy",
     "networkx", "tree-sitter-languages", "grep-ast",
-    "opencv-python", "Pillow", "PyMuPDF", "pdf2image", "python-docx", "python-pptx",
-    "fschat", "anthropic", "pandas", "gradio", "torch",
+    "opencv-python", "Pillow", "PyMuPDF", "pdf2image",
+    "fschat", "anthropic", "gradio", "torch",
 ]
 
 [build-system]

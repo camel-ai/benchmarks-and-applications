@@ -21,8 +21,8 @@ from typing import Dict, Any, Optional
 from camel.agents import ChatAgent
 from camel.messages import BaseMessage
 
-from camel.camel_as_a_judge.models.model_factory import create_model
-from camel.camel_as_a_judge.agents.prompts import (
+from camel_as_a_judge.models.model_factory import create_model
+from camel_as_a_judge.agents.prompts import (
     JUDGE_SYSTEM_PROMPT,
     get_judge_prompt,
     get_judge_scoring_prompt,

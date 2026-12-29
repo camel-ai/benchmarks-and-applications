@@ -22,11 +22,11 @@ from pathlib import Path
 from camel.agents import ChatAgent
 from camel.messages import BaseMessage
 
-from camel.camel_as_a_judge.models.model_factory import create_model
-from camel.camel_as_a_judge.agents.prompts import EVIDENCE_COLLECTOR_SYSTEM_PROMPT
+from camel_as_a_judge.models.model_factory import create_model
+from camel_as_a_judge.agents.prompts import EVIDENCE_COLLECTOR_SYSTEM_PROMPT
 
 # Lazy import to avoid circular dependency
-# from camel.camel_as_a_judge.toolkits.judge_toolkit import JudgeToolkit
+# from camel_as_a_judge.toolkits.judge_toolkit import JudgeToolkit
 
 
 logger = logging.getLogger(__name__)
@@ -62,11 +62,11 @@ class EvidenceCollectorAgent:
         self.trajectory_file = Path(trajectory_file) if trajectory_file else None
 
         # Lazy import to avoid circular dependency
-        from camel.camel_as_a_judge.toolkits.file_toolkit import (
+        from camel_as_a_judge.toolkits.file_toolkit import (
             FileToolkit,
             list_directory,
         )
-        from camel.camel_as_a_judge.toolkits.search_toolkit import (
+        from camel_as_a_judge.toolkits.search_toolkit import (
             CodeSearchToolkit,
             TrajectorySearchToolkit,
         )
@@ -330,11 +330,11 @@ class EvidenceCollectorAgent:
             workspace_path: Path to the workspace directory
             trajectory_file: Optional path to the trajectory JSON file
         """
-        from camel.camel_as_a_judge.toolkits.file_toolkit import (
+        from camel_as_a_judge.toolkits.file_toolkit import (
             FileToolkit,
             list_directory,
         )
-        from camel.camel_as_a_judge.toolkits.search_toolkit import (
+        from camel_as_a_judge.toolkits.search_toolkit import (
             CodeSearchToolkit,
             TrajectorySearchToolkit,
         )

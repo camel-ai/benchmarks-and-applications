@@ -36,19 +36,19 @@ from dotenv import load_dotenv
 from rich.console import Console
 from rich.logging import RichHandler
 
-from camel.camel_as_a_judge.config import JudgeConfig
-from camel.camel_as_a_judge.models.model_factory import create_model
-from camel.camel_as_a_judge.toolkits.judge_toolkit import JudgeToolkit
-from camel.camel_as_a_judge.agents.judge_agent import JudgeAgent
-from camel.camel_as_a_judge.agents.planner_agent import PlannerAgent
-from camel.camel_as_a_judge.agents.locator_agent import LocatorAgent
-from camel.camel_as_a_judge.agents.evidence_agent import EvidenceCollectorAgent
-from camel.camel_as_a_judge.workforce.judge_workforce import JudgeWorkforce
-from camel.camel_as_a_judge.utils.truncate import truncate_string
-from camel.camel_as_a_judge.utils.display import display_judgment
-from camel.camel_as_a_judge.utils.cost import Cost
-from camel.camel_as_a_judge.utils.memory import Memory
-from camel.camel_as_a_judge.utils.statistics import Statistics
+from camel_as_a_judge.config import JudgeConfig
+from camel_as_a_judge.models.model_factory import create_model
+from camel_as_a_judge.toolkits.judge_toolkit import JudgeToolkit
+from camel_as_a_judge.agents.judge_agent import JudgeAgent
+from camel_as_a_judge.agents.planner_agent import PlannerAgent
+from camel_as_a_judge.agents.locator_agent import LocatorAgent
+from camel_as_a_judge.agents.evidence_agent import EvidenceCollectorAgent
+from camel_as_a_judge.workforce.judge_workforce import JudgeWorkforce
+from camel_as_a_judge.utils.truncate import truncate_string
+from camel_as_a_judge.utils.display import display_judgment
+from camel_as_a_judge.utils.cost import Cost
+from camel_as_a_judge.utils.memory import Memory
+from camel_as_a_judge.utils.statistics import Statistics
 
 
 # Load .env from project root
@@ -549,6 +549,15 @@ class CamelJudgeAgent:
                         full_path = Path(f)
                     else:
                         full_path = self.workspace / f
+                        # The tree shown to the locator starts with the workspace's own
+                        # folder name ("ws/"), so it often answers "ws/answer.md".
+                        parts = Path(f).parts
+                        if (
+                            not full_path.exists()
+                            and len(parts) > 1
+                            and parts[0] == self.workspace.name
+                        ):
+                            full_path = self.workspace.joinpath(*parts[1:])
 
                     if full_path.exists():
                         located_files.append(str(full_path))

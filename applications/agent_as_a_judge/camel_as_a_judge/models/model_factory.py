@@ -58,6 +58,13 @@ def create_model(
     if model_type is None:
         model_type = os.getenv("DEFAULT_LLM", "gpt-4o-mini")
 
+    # "pi:<provider>/<model id>" reuses a model already set up for the pi agent
+    # (~/.pi/agent/models.json, or PI_MODELS_JSON): its baseUrl and apiKey.
+    if model_type.startswith("pi:"):
+        model_type, pi_url, pi_key = _from_pi_config(model_type[3:])
+        base_url = base_url or pi_url
+        api_key = api_key or pi_key or "none"
+
     # Get base URL from environment if not specified
     if base_url is None:
         base_url = os.getenv("OPENAI_BASE_URL", None)
@@ -81,6 +88,30 @@ def create_model(
     )
 
     return model
+
+
+def _from_pi_config(name: str):
+    """Map "provider/model id" to ("openai/<model id>", baseUrl, apiKey) from pi's models.json."""
+    import json
+
+    path = Path(os.getenv("PI_MODELS_JSON", Path.home() / ".pi/agent/models.json"))
+    provider, _, model_id = name.partition("/")
+    providers = json.loads(path.read_text()).get("providers", {})
+    if provider not in providers:
+        raise ValueError(
+            f"pi provider {provider!r} not in {path}; have {sorted(providers)}"
+        )
+    p = providers[provider]
+    if p.get("api") not in (None, "openai-completions"):
+        raise ValueError(
+            f"pi provider {provider!r} uses api {p.get('api')!r}; only openai-completions is supported"
+        )
+    ids = [m.get("id") for m in p.get("models", [])]
+    if model_id not in ids:
+        raise ValueError(
+            f"model {model_id!r} not under pi provider {provider!r}; have {ids}"
+        )
+    return f"openai/{model_id}", p.get("baseUrl"), p.get("apiKey")
 
 
 def get_model_manager(
